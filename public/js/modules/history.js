@@ -532,8 +532,8 @@ window.addEventListener("mori_file_saved", async (e) => {
               localThumbnail: localThumbnail,
               thumbnail: keepOriginalThumb,
               thumbVersion: 5,
-              versionCode: 24,
-              versionName: "4.6.1",
+              versionCode: 26,
+              versionName: "4.7.0",
               thumbRepaired: true,
             };
           }
