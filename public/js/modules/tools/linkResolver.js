@@ -1,4 +1,4 @@
-// sflgl.js — Safelinku / SFLGL link bypass engine
+// linkResolver.js — Multi-source shortlink destination resolver
 import { scraperFetch } from "../../scrapers/httpHelper.js";
 
 const DEFAULT_UA =
@@ -173,7 +173,21 @@ async function fetchHttp(url, options = {}, jar) {
 function checkBase64Params(urlStr) {
   try {
     const parsed = new URL(urlStr);
-    const keys = ["url", "link", "target", "go", "u", "dest"];
+    const keys = [
+      "url",
+      "link",
+      "target",
+      "go",
+      "u",
+      "dest",
+      "to",
+      "r",
+      "d",
+      "download",
+      "redirect",
+      "site",
+      "file",
+    ];
     for (const key of keys) {
       const val = parsed.searchParams.get(key);
       if (!val) continue;
@@ -185,6 +199,142 @@ function checkBase64Params(urlStr) {
       } catch (_) {}
       if (/^https?:\/\//i.test(val)) {
         return val.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+      }
+    }
+  } catch (_) {}
+  return null;
+}
+
+export async function resolveMove2link(url) {
+  const clean = extractCleanUrl(url);
+  // 1. Primary solver: Theresav Move2Link bypass API
+  try {
+    const res = await scraperFetch(
+      {
+        url: `https://api.theresav.eu/api/bypass/move2link?url=${encodeURIComponent(clean)}`,
+        method: "GET",
+        headers: {
+          "x-apikey": "SQ7Dw",
+          Accept: "application/json",
+          "User-Agent": DEFAULT_UA,
+        },
+        timeout: 15000,
+      },
+      "MOVE2LINK",
+    );
+    const data =
+      typeof res === "object" && res !== null
+        ? res.data || res
+        : JSON.parse(res);
+    if (data && data.status && data.bypassed_url) {
+      return data.bypassed_url;
+    }
+  } catch (_) {}
+
+  // 2. Secondary fallback: Bypass-Link API
+  try {
+    const tokenRes = await scraperFetch(
+      {
+        url: "https://bypass-link.com/api/token",
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": DEFAULT_UA,
+        },
+        timeout: 10000,
+      },
+      "MOVE2LINK_FALLBACK",
+    );
+    const tokenData =
+      typeof tokenRes === "object" && tokenRes !== null
+        ? tokenRes.data || tokenRes
+        : JSON.parse(tokenRes);
+    const token = tokenData?.token;
+    if (token) {
+      const bypassRes = await scraperFetch(
+        {
+          url: "https://bypass-link.com/api/bypass",
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "User-Agent": DEFAULT_UA,
+          },
+          data: JSON.stringify({ url: clean, bypass_token: token }),
+          timeout: 15000,
+        },
+        "MOVE2LINK_FALLBACK",
+      );
+      const bData =
+        typeof bypassRes === "object" && bypassRes !== null
+          ? bypassRes.data || bypassRes
+          : JSON.parse(bypassRes);
+      if (bData && (bData.destination || bData.result)) {
+        return bData.destination || bData.result;
+      }
+    }
+  } catch (_) {}
+
+  return null;
+}
+
+export function resolveBoostInk(html) {
+  if (!html || typeof html !== "string") return null;
+  // Boost.ink embeds destination as base64 in attribute bufpsvdhmjybvgfncqfa or attributes with aHR0c
+  const b64Regex = /["'](aHR0c[A-Za-z0-9+/=_-]{10,})["']/g;
+  let match;
+  while ((match = b64Regex.exec(html)) !== null) {
+    try {
+      const decoded = atob(match[1]);
+      if (/^https?:\/\//i.test(decoded)) {
+        return decoded.replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
+      }
+    } catch (_) {}
+  }
+  return null;
+}
+
+export async function resolveGenericBypass(url) {
+  const clean = extractCleanUrl(url);
+  try {
+    const tokenRes = await scraperFetch(
+      {
+        url: "https://bypass-link.com/api/token",
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          "User-Agent": DEFAULT_UA,
+        },
+        timeout: 10000,
+      },
+      "GENERIC_BYPASS",
+    );
+    const tokenData =
+      typeof tokenRes === "object" && tokenRes !== null
+        ? tokenRes.data || tokenRes
+        : JSON.parse(tokenRes);
+    const token = tokenData?.token;
+    if (token) {
+      const bypassRes = await scraperFetch(
+        {
+          url: "https://bypass-link.com/api/bypass",
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "User-Agent": DEFAULT_UA,
+          },
+          data: JSON.stringify({ url: clean, bypass_token: token }),
+          timeout: 15000,
+        },
+        "GENERIC_BYPASS",
+      );
+      const bData =
+        typeof bypassRes === "object" && bypassRes !== null
+          ? bypassRes.data || bypassRes
+          : JSON.parse(bypassRes);
+      if (bData && (bData.destination || bData.result)) {
+        return bData.destination || bData.result;
       }
     }
   } catch (_) {}
@@ -342,7 +492,13 @@ async function resolveGateway(html, currentUrl, jar) {
     jar,
   );
 
-  if (rReady.url && !rReady.url.includes("sfl.gl") && !rReady.url.includes("safelinku.com")) {
+  if (
+    rReady.url &&
+    !rReady.url.includes("sfl.gl") &&
+    !rReady.url.includes("sfl.ink") &&
+    !rReady.url.includes("safelinku.com") &&
+    !rReady.url.includes("safelinkku.com")
+  ) {
     return rReady.url;
   }
 
@@ -373,7 +529,9 @@ async function resolveGateway(html, currentUrl, jar) {
       .trim();
     if (
       !clean.includes("sfl.gl") &&
+      !clean.includes("sfl.ink") &&
       !clean.includes("safelinku.com") &&
+      !clean.includes("safelinkku.com") &&
       !clean.includes("khaddavi.net") &&
       !clean.includes("google") &&
       !clean.includes("schema.org") &&
@@ -391,6 +549,7 @@ export async function skipSflgl(url) {
     if (!url || typeof url !== "string") throw new Error("Invalid URL.");
     let initialUrl = extractCleanUrl(url);
 
+    // 1. Instant check: Base64 parameters in URL (?url=, ?to=, ?dest=, etc.)
     const b64Check = checkBase64Params(initialUrl);
     if (b64Check) {
       return {
@@ -402,10 +561,31 @@ export async function skipSflgl(url) {
       };
     }
 
+    // 2. Move2link solver (move2link.co, move2link.com)
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(initialUrl);
+    } catch (_) {}
+    const host = parsedUrl?.host?.toLowerCase() || "";
+    if (host.includes("move2link.co") || host.includes("move2link.com")) {
+      const move2linkDest = await resolveMove2link(initialUrl);
+      if (move2linkDest) {
+        return {
+          status: true,
+          result: {
+            originalUrl: initialUrl,
+            destinationUrl: move2linkDest,
+          },
+        };
+      }
+    }
+
+    // 3. Multi-hop redirect & Gateway resolver
     const jar = new DomainCookieJar();
     const visited = new Set();
     let currentUrl = initialUrl;
     const maxChain = 8;
+    let lastHtml = "";
 
     for (let hop = 0; hop < maxChain; hop++) {
       if (visited.has(currentUrl)) break;
@@ -414,7 +594,22 @@ export async function skipSflgl(url) {
       const res = await fetchHttp(currentUrl, {}, jar);
       currentUrl = res.url || currentUrl;
       const html = typeof res.data === "string" ? res.data : "";
+      lastHtml = html;
 
+      // Boost.ink HTML attribute parser
+      if (
+        currentUrl.includes("boost.ink") ||
+        currentUrl.includes("bst.gg") ||
+        html.includes("boost.ink")
+      ) {
+        const boostDest = resolveBoostInk(html);
+        if (boostDest) {
+          currentUrl = boostDest;
+          break;
+        }
+      }
+
+      // Safelinku gateway form detector
       if (
         html.includes('name="ray_id"') ||
         html.includes("name='ray_id'") ||
@@ -447,6 +642,11 @@ export async function skipSflgl(url) {
       break;
     }
 
+    if (resolveBoostInk(lastHtml)) {
+      const boostDest = resolveBoostInk(lastHtml);
+      if (boostDest) currentUrl = boostDest;
+    }
+
     const cleanResult = currentUrl
       .replace(/[\u200B-\u200D\uFEFF]/g, "")
       .trim();
@@ -455,12 +655,35 @@ export async function skipSflgl(url) {
       .trim()
       .replace(/\/$/, "");
 
-    if (
+    // 4. Fallback for stubborn shortlinks (*.ink, work.ink, etc.)
+    const isStillShortener =
       cleanResult.replace(/\/$/, "") === cleanInitial ||
       cleanResult.includes("sfl.gl") ||
-      cleanResult.includes("safelinku.com")
-    ) {
-      throw new Error("Unable to bypass this link. Target may be expired or protected by CAPTCHA.");
+      cleanResult.includes("sfl.ink") ||
+      cleanResult.includes("safelinku.com") ||
+      cleanResult.includes("move2link.co") ||
+      cleanResult.includes("move2link.com") ||
+      cleanResult.includes("work.ink");
+
+    if (isStillShortener) {
+      const genericDest = await resolveGenericBypass(initialUrl);
+      if (
+        genericDest &&
+        genericDest !== cleanInitial &&
+        !genericDest.includes("sfl.gl") &&
+        !genericDest.includes("sfl.ink")
+      ) {
+        return {
+          status: true,
+          result: {
+            originalUrl: initialUrl,
+            destinationUrl: genericDest,
+          },
+        };
+      }
+      throw new Error(
+        "Unable to resolve this link. Target may be expired or protected by CAPTCHA.",
+      );
     }
 
     return {
@@ -473,7 +696,10 @@ export async function skipSflgl(url) {
   } catch (error) {
     return {
       status: false,
-      message: error.message || "Failed to bypass link",
+      message: error.message || "Failed to resolve link",
     };
   }
 }
+
+export const resolveShortlink = skipSflgl;
+export const skipShortlink = skipSflgl;

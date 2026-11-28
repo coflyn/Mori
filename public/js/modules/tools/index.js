@@ -9,7 +9,7 @@ import {
 } from "../../utils/index.js";
 import { startNativeDownload } from "../../ui/nativeDownload.js";
 import { sniffWebMedia } from "./sniffer.js";
-import { skipSflgl } from "./sflgl.js";
+import { skipSflgl } from "./linkResolver.js";
 import { findTikTokUser } from "./tiktokFinder.js";
 import { searchAnimeScene, formatTimestamp } from "./animeSearch.js";
 import { convertImage } from "./imageConverter.js";
@@ -552,7 +552,7 @@ function initSflglController() {
     const url = input?.value?.trim();
     if (!url) {
       showToast(
-        t("toast-no-link") || "Please enter a valid Safelinku/SFLGL URL",
+        t("toast-no-link") || "Please enter a valid link",
       );
       return;
     }
