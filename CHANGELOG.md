@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.7.0] - 2026-11-29
+
+### Added
+
+- **Multi-Link Destination Resolver**: upgraded tool to universal Link Resolver supporting Safelinku (`sfl.gl`, `sfl.ink`), Move2Link (`move2link.co`, `move2link.com`), Boost.ink, and generic `.ink` shortlinks with instant direct extraction and client-side base64 decoding.
+- **Images to PDF & PDF to Images Tools**:
+  - Images to PDF (`img2pdf`): combine multiple images (JPG, PNG, WebP) into a single PDF with Fit and A4 presets via `pdf-lib`.
+  - PDF to Images (`pdf2img`): render PDF pages into high-resolution JPG or PNG images with 1.5x and 2.0x HD scale presets via `pdf.js`.
+- **Offline Video Compressor Tool**: client-side video compressor using Canvas 2D downscaling and MediaRecorder bitrate regulation (Low, Medium, High, and Custom presets) with zero WASM/FFmpeg dependencies and accurate MP4/WebM duration header patching (`patchMediaDuration`).
+- **Offline Video FPS Converter Tool**: hardware-accelerated video frame rate converter supporting 15, 24, 30, 60, and custom 1–120 FPS via canvas stream recording with Web Audio API pass-through.
+- **Copy Caption Button**: added `#copyCaptionBtn` to copy full raw captions and titles (including hashtags and emojis) directly to clipboard with visual checkmark feedback.
+- **Central Kurdish (ckb) Localization**: added Central Kurdish (کوردی / Sorani) translation across 680+ keys with full RTL (Right-to-Left) layout support (#34).
+
+### Fixed
+
+- Fixed TikTok Server 1 (TikTokIO) scraper endpoint migration to `/api-tik/html`.
+- Fixed Facebook SnapSave scraper download link parsing to properly extract direct video downloads.
+- Fixed YouTube Server 2 (ytmp3.gl) HTTP 403 authorization error by updating default API key.
+- Fixed language and settings dropdown height limit and off-screen viewport clipping (#33).
+
+---
+
 ## [4.6.1] - 2026-11-21
 
 ### Added
