@@ -252,11 +252,26 @@ export async function scraperFetch(options, serverName = "Server") {
       }
     }
 
+    const cleanHeaders = { ...headers };
+    // In browser environment, strip forbidden headers that trigger preflight rejection
+    delete cleanHeaders["Sec-Fetch-Mode"];
+    delete cleanHeaders["sec-fetch-mode"];
+    delete cleanHeaders["Sec-Fetch-Dest"];
+    delete cleanHeaders["sec-fetch-dest"];
+    delete cleanHeaders["User-Agent"];
+    delete cleanHeaders["user-agent"];
+    delete cleanHeaders["Referer"];
+    delete cleanHeaders["referer"];
+    delete cleanHeaders["Host"];
+    delete cleanHeaders["host"];
+    delete cleanHeaders["Origin"];
+    delete cleanHeaders["origin"];
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), getRequestTimeout());
     const res = await fetch(fetchUrl, {
       method,
-      headers,
+      headers: cleanHeaders,
       body,
       redirect: options.redirect || "follow",
       signal: controller.signal,

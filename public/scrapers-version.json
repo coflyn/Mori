@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 7,
-  "updatedAt": 1794619079778,
+  "scraperVersion": 8,
+  "updatedAt": 1795908631140,
   "minAppVersion": "4.3.0",
-  "sourceHash": "4ebfc267d28c7b4167ea070d6dfe21fe54a983c87060fa7133a2dade1efdfc37",
-  "changelog": "Migrate YouTube Server 2 to ytmp3.gl and preserve Bilibili part parameter"
+  "sourceHash": "b8c75e4b6ef5eef175cdad76b304f1fef5b82ca2072a8983bf4a90e2831eda17",
+  "changelog": "Fix TikTokIO API endpoint, Facebook download link parsing, and YouTube Server 2 API key"
 }
