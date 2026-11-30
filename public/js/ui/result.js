@@ -783,7 +783,7 @@ export function renderResult(result, originalUrl) {
       copyCaptionBtn.classList.remove("hidden");
       copyCaptionBtn.onclick = async (e) => {
         e.stopPropagation();
-        await copyToClipboard(rawCaption);
+        await copyToClipboard((result.title || "").trim() || rawCaption);
         copyCaptionBtn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
         copyCaptionBtn.classList.add("copied");
         setTimeout(() => {
@@ -793,6 +793,51 @@ export function renderResult(result, originalUrl) {
       };
     } else {
       copyCaptionBtn.classList.add("hidden");
+    }
+  }
+
+  const renameTitleBtn = document.getElementById("renameTitleBtn");
+  if (renameTitleBtn) {
+    if ((result.title || "").trim()) {
+      renameTitleBtn.classList.remove("hidden");
+      renameTitleBtn.onclick = (e) => {
+        e.stopPropagation();
+        if (!resultTitle || resultTitle.querySelector("input")) return;
+        const original = (result.title || "").trim();
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "title-edit-input";
+        input.value = original;
+        input.maxLength = 120;
+        resultTitle.textContent = "";
+        resultTitle.appendChild(input);
+        input.focus();
+        input.select();
+
+        const commit = () => {
+          const next = input.value.trim();
+          result.title = next || original;
+          resultTitle.textContent = truncate(
+            (result.title || translations[currentLang]["label-content"])
+              .replace(/#[^\s#]+/g, "")
+              .replace(/\s{2,}/g, " ")
+              .trim(),
+            80,
+          );
+        };
+        input.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            input.blur();
+          } else if (ev.key === "Escape") {
+            input.value = original;
+            input.blur();
+          }
+        });
+        input.addEventListener("blur", commit);
+      };
+    } else {
+      renameTitleBtn.classList.add("hidden");
     }
   }
 
