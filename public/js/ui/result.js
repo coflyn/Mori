@@ -807,6 +807,7 @@ export function renderResult(result, originalUrl) {
         const input = document.createElement("input");
         input.type = "text";
         input.className = "title-edit-input";
+        input.dir = "auto";
         input.value = original;
         input.maxLength = 120;
         resultTitle.textContent = "";
