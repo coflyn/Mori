@@ -26,13 +26,21 @@ const touchPos = {
   active: false,
 };
 
+function isInteractiveTarget(e) {
+  return !!e.target?.closest?.(
+    "input, textarea, button, a, select, label, .modal-content, .settings-item",
+  );
+}
+
 function onPointerMove(e) {
+  if (isInteractiveTarget(e)) return;
   touchPos.x = e.clientX;
   touchPos.y = e.clientY;
   touchPos.active = true;
 }
 
 function onPointerDown(e) {
+  if (isInteractiveTarget(e)) return;
   touchPos.x = e.clientX;
   touchPos.y = e.clientY;
   touchPos.active = true;
@@ -564,7 +572,10 @@ function spawnRainRipple(x, y) {
   }
 }
 
+let hasInitializedElements = false;
+
 function initElements() {
+  hasInitializedElements = true;
   starNodes = [];
   bubbles = [];
   ambientOrbs = [];
@@ -695,6 +706,7 @@ function drawConstellationLines(colorRGB, brightnessFactor) {
 
 function resizeCanvas() {
   if (!canvas) return;
+  const prevWidth = width;
   width = window.innerWidth;
   height = window.innerHeight;
   dpr = window.devicePixelRatio || 1;
@@ -704,9 +716,11 @@ function resizeCanvas() {
   canvas.style.height = `${height}px`;
 
   if (ctx) {
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  initElements();
+  if (!hasInitializedElements || width !== prevWidth) {
+    initElements();
+  }
 }
 
 function animate() {
