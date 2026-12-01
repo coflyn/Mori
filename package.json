@@ -3,6 +3,7 @@
   "private": true,
   "version": "4.7.0",
   "description": "",
+  "type": "module",
   "main": "index.js",
   "workspaces": [
     "cli"

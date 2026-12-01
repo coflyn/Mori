@@ -1,0 +1,35 @@
+name: 💡 Feature Request / New Platform
+description: Suggest a new scraper platform or feature for Mori
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for your suggestion! Please ensure the platform or feature fits Mori's principles: no accounts required, public URLs, privacy-first, and client-side processing.
+  - type: input
+    id: feature-title
+    attributes:
+      label: Feature Summary
+      description: A short, descriptive title for the feature or platform.
+      placeholder: e.g. Support public Telegram channel videos
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case / Problem
+      description: What problem does this solve, or why should this be added to Mori?
+    validations:
+      required: true
+  - type: textarea
+    id: example-urls
+    attributes:
+      label: Example Public URLs (if requesting a new platform)
+      description: Provide sample public links to test parsing against.
+      placeholder: |
+        https://...
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any extra details, API references, or technical thoughts.
