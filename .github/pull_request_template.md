@@ -8,6 +8,6 @@
 ## Verification & Testing
 <!-- Per CONTRIBUTING.md, all changes must be verified locally before submitting. -->
 - [ ] Ran `npm test` and all tests passed
-- [ ] Manually tested on a real device, simulator, or browser
+- [ ] Manually tested on a real device, emulator, or CLI
 - [ ] Added or updated relevant i18n keys in `public/js/i18n/locales/` (if UI was changed)
 - [ ] No extraneous debug files, personal credentials, or unverified AI dumps

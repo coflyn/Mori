@@ -13,6 +13,7 @@ Mori is a free, open-source media utility built with web technologies and native
    * [Initial Setup](#initial-setup)
    * [Building for Android](#building-for-android)
    * [Building for iOS](#building-for-ios)
+   * [Testing the CLI](#testing-the-cli)
 4. [Architecture & Scraper Engine](#architecture--scraper-engine)
 5. [Contributing Translations (i18n)](#contributing-translations-i18n)
 6. [CSS Architecture](#css-architecture)
@@ -33,7 +34,7 @@ Mori is a free, open-source media utility built with web technologies and native
 
 ### Reporting Bugs & Requesting Features
 - Search existing [GitHub Issues](https://github.com/coflyn/Mori/issues) first to avoid duplicate reports.
-- Include your platform, OS version, Mori version, and the target URL that triggered the issue.
+- Use the provided GitHub Issue templates (Bug Report / Feature Request) and fill in the required fields (platform, OS version, Mori version, target URL).
 
 ### Translating & Localization
 Mori supports 10 languages: English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic (RTL), Russian, Tagalog, Hindi, and Spanish. To add or fix translations, edit dictionary files in `public/js/i18n/locales/`.
@@ -167,6 +168,17 @@ zip -r "Mori.ipa" Payload && rm -rf Payload build
 
 ---
 
+### Testing the CLI
+
+Mori provides a terminal CLI interface powered by `@clack/prompts`:
+
+```bash
+# Run CLI locally
+npm run cli
+```
+
+---
+
 ## Architecture & Scraper Engine
 
 - **Frontend**: Vanilla ES6 JavaScript with a modular CSS system under `public/`.
@@ -242,6 +254,7 @@ Guidelines:
    git checkout -b feat/your-feature-name
    ```
 2. Write concise commit messages following conventional commits (`feat:`, `fix:`, `docs:`, `i18n:`).
-3. Test your build locally (both web and Android/iOS if touching native code).
-4. Do not include personal build files, temporary keys, or test workflows in your PR.
-5. Push to your fork and open a PR against `main` explaining what changed, why, and how you tested it.
+3. Run `npm test` to verify that all unit tests pass.
+4. Test your changes locally on target platforms (Android, iOS, or CLI).
+5. Do not include personal build files, temporary keys, or test workflows in your PR.
+6. Push to your fork and open a PR against `main` explaining what changed, why, and how you tested it.
