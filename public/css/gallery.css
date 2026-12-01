@@ -10,27 +10,28 @@
 .gallery-search-wrap {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--surface);
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-xl);
-  padding: 0 10px;
+  background: var(--bg-color);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-l);
+  padding: 0 12px;
   color: var(--text-secondary);
   transition: var(--transition);
   box-sizing: border-box;
 }
 
 .gallery-search-wrap:focus-within {
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.15);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
 }
 
 .gallery-search-wrap svg {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 .gallery-search-wrap input {
@@ -39,7 +40,7 @@
   outline: none;
   background: transparent;
   color: var(--text-main);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-family: inherit;
   min-width: 0;
   padding: 0;
@@ -53,19 +54,19 @@
 
 .gallery-custom-select {
   position: relative;
-  height: 36px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
   background: var(--surface);
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-xl);
-  padding: 0 10px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-l);
+  padding: 0 12px;
   cursor: pointer;
   user-select: none;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--text-main);
   transition: var(--transition);
   box-sizing: border-box;
@@ -74,7 +75,7 @@
 }
 
 .gallery-custom-select:hover {
-  background: rgba(var(--primary-rgb), 0.06);
+  background: var(--surface-high);
 }
 
 .gallery-sort-text {
@@ -101,12 +102,10 @@
   top: calc(100% + 6px);
   right: 0;
   min-width: 130px;
-  background: var(--surface);
-  border: 1px solid var(--primary);
-  border-radius: var(--radius-lg, 12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-l);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   padding: 4px;
   z-index: 50;
   display: flex;
@@ -121,32 +120,32 @@
 
 .gallery-sort-item {
   padding: 8px 12px;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 500;
   color: var(--text-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   cursor: pointer;
   transition: var(--transition);
   white-space: nowrap;
 }
 
 .gallery-sort-item:hover {
-  background: rgba(var(--primary-rgb), 0.1);
+  background: var(--surface-high);
   color: var(--text-main);
 }
 
 .gallery-sort-item.active {
   background: var(--primary);
   color: var(--on-primary);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .gallery-rescan {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-l);
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   color: var(--text-main);
   display: flex;
   align-items: center;
@@ -157,8 +156,7 @@
 }
 
 .gallery-rescan:hover {
-  background: var(--primary);
-  color: var(--bg-color);
+  background: var(--surface-high);
 }
 
 .gallery-rescan.scanning svg {
@@ -180,12 +178,11 @@
 
 .gallery-chip {
   background: var(--surface);
-  border: 1px solid var(--primary);
-  border-radius: 30px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-l);
   color: var(--text-secondary);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  font-size: 0.78rem;
+  font-weight: 500;
   padding: 7px 14px;
   cursor: pointer;
   transition: var(--transition);
@@ -195,24 +192,23 @@
 
 .gallery-chip:hover {
   color: var(--text-main);
-  background: rgba(var(--primary-rgb), 0.08);
+  background: var(--surface-high);
 }
 
 .gallery-chip.active {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 3px 10px rgba(var(--primary-rgb), 0.3);
+  border-color: transparent;
 }
 
 .gallery-chip:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 
 .gallery-count {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--text-secondary);
-  letter-spacing: 0.5px;
   margin-bottom: 10px;
 }
 
@@ -224,7 +220,7 @@
 
 .gallery-skeleton-card {
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
 }
@@ -312,7 +308,7 @@
 
 .gallery-item {
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   cursor: pointer;
@@ -647,7 +643,7 @@
   color: var(--text-secondary);
   text-align: center;
   font-size: 0.85rem;
-  border: 1px dashed var(--primary);
+  border: 1px dashed var(--card-border);
   border-radius: var(--radius-xl);
   background: rgba(var(--primary-rgb), 0.03);
 }
@@ -671,7 +667,7 @@
   align-items: center;
   gap: 12px;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-  border-bottom: 1px solid var(--primary);
+  border-bottom: 1px solid var(--card-border);
   background: var(--bg-color);
   flex-shrink: 0;
 }
@@ -865,7 +861,7 @@
 
 .gallery-doc-card {
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   padding: 32px 24px;
   display: flex;
@@ -951,7 +947,7 @@
   width: 100%;
   max-width: 380px;
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   padding: 24px 20px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
@@ -1015,7 +1011,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--primary);
+  border-top: 1px solid var(--card-border);
   font-size: 0.72rem;
   color: var(--text-secondary);
   flex-shrink: 0;
