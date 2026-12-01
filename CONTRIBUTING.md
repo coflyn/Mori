@@ -37,7 +37,7 @@ Mori is a free, open-source media utility built with web technologies and native
 - Use the provided GitHub Issue templates (Bug Report / Feature Request) and fill in the required fields (platform, OS version, Mori version, target URL).
 
 ### Translating & Localization
-Mori supports 10 languages: English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic (RTL), Russian, Tagalog, Hindi, and Spanish. To add or fix translations, edit dictionary files in `public/js/i18n/locales/`.
+Mori supports 11 languages: English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic (RTL), Kurdish (Sorani RTL), Russian, Tagalog, Hindi, and Spanish. To add or fix translations, edit dictionary files in `public/js/i18n/locales/`.
 
 Documentation is available in:
 - Simplified Chinese: [translations/README-zh-CN.md](translations/README-zh-CN.md) / [translations/GUIDE-zh-CN.md](translations/GUIDE-zh-CN.md)
@@ -191,7 +191,7 @@ The scraper source files are maintained under `src-scrapers/` and compiled to `p
 
 ## Contributing Translations (i18n)
 
-Mori supports 10 languages:
+Mori supports 11 languages:
 
 ```
 public/js/i18n/
@@ -202,6 +202,7 @@ public/js/i18n/
 │   ├── ko.js        # 한국어 (Korean)
 │   ├── zh.js        # 中文 (Simplified Chinese)
 │   ├── ar.js        # العربية (Arabic with RTL)
+│   ├── ckb.js       # کوردی (Kurdish Sorani with RTL)
 │   ├── ru.js        # Русский (Russian)
 │   ├── tl.js        # Tagalog (Filipino)
 │   ├── hi.js        # हिन्दी (Hindi)
