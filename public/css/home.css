@@ -368,11 +368,25 @@ input[type="text"]:focus {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0;
-  text-transform: uppercase;
   letter-spacing: 1px;
   overflow-wrap: break-word;
   word-break: break-word;
   flex: 1;
+}
+
+.title-edit-input {
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-main);
+  background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-m, 6px);
+  padding: 6px 10px;
+  outline: none;
+  min-width: 0;
+  letter-spacing: 1px;
 }
 
 .copy-caption-btn {
