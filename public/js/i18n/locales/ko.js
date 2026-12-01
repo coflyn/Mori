@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "다운로드 동작",
   "section-storage-cleanup": "저장 공간 및 정리",
   "section-connection-rules": "연결 및 프로토콜",
+  "btn-retry-failed": "실패 항목 재시도",
+  "btn-delete-selected": "삭제 (${count})",
+  "msg-delete-selected-confirm": "선택한 ${count}개 항목을 기록에서 삭제할까요?",
 };

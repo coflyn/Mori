@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "Perilaku unduhan",
   "section-storage-cleanup": "Penyimpanan & pembersihan",
   "section-connection-rules": "Koneksi & protokol",
+  "btn-retry-failed": "Coba lagi yang gagal",
+  "btn-delete-selected": "Hapus (${count})",
+  "msg-delete-selected-confirm": "Hapus ${count} item terpilih dari riwayat?",
 };

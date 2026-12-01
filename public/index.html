@@ -553,18 +553,22 @@
             </div>
             <div class="history-actions-wrapper">
               <button id="editHistoryBtn" class="edit-btn" data-i18n="btn-edit">
-                EDIT
+                Edit
               </button>
               <div id="historyActions" class="history-actions hidden">
+                <button
+                  id="deleteSelectedHistoryBtn"
+                  class="delete-selected-btn hidden"
+                ></button>
                 <button
                   id="clearAllBtn"
                   class="clear-all-btn"
                   data-i18n="btn-clear-all"
                 >
-                  CLEAR ALL
+                  Clear all
                 </button>
                 <button id="doneEditBtn" class="done-btn" data-i18n="btn-done">
-                  DONE
+                  Done
                 </button>
               </div>
             </div>
@@ -5223,18 +5227,25 @@
           <div id="batchProgressList" class="batch-progress-list"></div>
           <div class="batch-modal-actions">
             <button
+              id="batchRetryFailedBtn"
+              class="secondary-btn hidden"
+              data-i18n="btn-retry-failed"
+            >
+              Retry failed
+            </button>
+            <button
               id="batchDownloadAllBtn"
               class="primary-btn hidden"
               data-i18n="batch-download-all"
             >
-              DOWNLOAD ALL (0)
+              Download all (0)
             </button>
             <button
               id="batchCloseBtn"
               class="secondary-btn"
               data-i18n="btn-close"
             >
-              CLOSE
+              Close
             </button>
           </div>
         </div>

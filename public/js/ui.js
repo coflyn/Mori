@@ -1,5 +1,6 @@
 // ui.js — history rendering + shared UI state + re-exports
 import { truncate, triggerHaptic } from "./utils/index.js";
+import { t } from "./i18n/index.js";
 import {
   currentLang,
   isEditingHistory,
@@ -8,6 +9,25 @@ import {
   setCurrentSlideIndex,
   setSlideData,
 } from "./modules/core.js";
+
+export const selectedHistoryUrls = new Set();
+
+export function updateDeleteSelectedBtn() {
+  const btn = document.getElementById("deleteSelectedHistoryBtn");
+  if (!btn) return;
+  const count = selectedHistoryUrls.size;
+  if (count > 0 && isEditingHistory) {
+    btn.textContent = t("btn-delete-selected", { count });
+    btn.classList.remove("hidden");
+  } else {
+    btn.classList.add("hidden");
+  }
+}
+
+export function clearHistorySelection() {
+  selectedHistoryUrls.clear();
+  updateDeleteSelectedBtn();
+}
 
 // Escape HTML to prevent XSS from scraped titles
 export function escapeHtml(str) {
@@ -116,7 +136,11 @@ function createHistoryCard(
 
   const fallbackUrl = item.thumbnail || defaultPlaceholder;
 
+  const isSelected = isEditingHistory && selectedHistoryUrls.has(item.url);
+  if (isSelected) card.classList.add("is-selected");
+
   card.innerHTML = `
+    ${isEditingHistory ? `<span class="hist-select-check ${isSelected ? "checked" : ""}"></span>` : ""}
     <div class="history-thumb-container">
         <img src="${escapeHtml(thumbSrc)}" alt="" class="hist-img" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(fallbackUrl)}';">
         ${item.localFiles && item.localFiles.length > 1 ? `<div class="multi-indicator">${item.localFiles.length}</div>` : ""}
@@ -220,7 +244,15 @@ function createHistoryCard(
     card.style.cursor = "pointer";
     card.addEventListener("click", (e) => {
       e.stopPropagation();
-      onDeleteClick(item.url);
+      if (selectedHistoryUrls.has(item.url)) {
+        selectedHistoryUrls.delete(item.url);
+      } else {
+        selectedHistoryUrls.add(item.url);
+      }
+      const checked = selectedHistoryUrls.has(item.url);
+      card.classList.toggle("is-selected", checked);
+      card.querySelector(".hist-select-check")?.classList.toggle("checked", checked);
+      updateDeleteSelectedBtn();
     });
     const delBtn = card.querySelector(".delete-item-btn");
     if (delBtn) {
@@ -284,6 +316,7 @@ export function renderHistory(onItemClick, onDeleteClick) {
 
   if (history.length === 0) {
     setIsEditingHistory(false);
+    clearHistorySelection();
     emptyState?.classList.remove("hidden");
     editHistoryBtn?.classList.add("hidden");
     historyActions?.classList.add("hidden");
@@ -294,7 +327,9 @@ export function renderHistory(onItemClick, onDeleteClick) {
   if (isEditingHistory) {
     editHistoryBtn?.classList.add("hidden");
     historyActions?.classList.remove("hidden");
+    updateDeleteSelectedBtn();
   } else {
+    clearHistorySelection();
     editHistoryBtn?.classList.remove("hidden");
     historyActions?.classList.add("hidden");
   }

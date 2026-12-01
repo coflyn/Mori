@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "Paraan ng pag-download",
   "section-storage-cleanup": "Storage at paglilinis",
   "section-connection-rules": "Koneksyon at protocol",
+  "btn-retry-failed": "Subukan ulit ang nabigo",
+  "btn-delete-selected": "Tanggalin (${count})",
+  "msg-delete-selected-confirm": "Alisin ang ${count} napiling item mula sa history?",
 };

@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "Поведение загрузки",
   "section-storage-cleanup": "Хранилище и очистка",
   "section-connection-rules": "Подключение и протокол",
+  "btn-retry-failed": "Повторить ошибки",
+  "btn-delete-selected": "Удалить (${count})",
+  "msg-delete-selected-confirm": "Удалить выбранные элементы (${count}) из истории?",
 };

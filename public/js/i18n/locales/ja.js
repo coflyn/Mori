@@ -722,4 +722,7 @@
   "section-download-behavior": "ダウンロード動作",
   "section-storage-cleanup": "ストレージとクリーンアップ",
   "section-connection-rules": "接続とプロトコル",
+  "btn-retry-failed": "失敗分を再試行",
+  "btn-delete-selected": "削除 (${count})",
+  "msg-delete-selected-confirm": "選択した ${count} 件を履歴から削除しますか？",
 };

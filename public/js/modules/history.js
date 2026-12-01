@@ -1,12 +1,18 @@
 // history.js — history CRUD, callbacks, auto-clear
-import { translations } from "../i18n/index.js";
+import { translations, t } from "../i18n/index.js";
 import {
   getVideoThumbnail,
   Filesystem,
   cleanUrl,
   triggerHaptic,
 } from "../utils/index.js";
-import { showModal, renderHistory, setUIState } from "../ui.js";
+import {
+  showModal,
+  renderHistory,
+  setUIState,
+  selectedHistoryUrls,
+  clearHistorySelection,
+} from "../ui.js";
 import { showConfirm } from "./modals.js";
 import {
   currentLang,
@@ -240,41 +246,76 @@ export function safeSetHistory(history) {
 }
 window.safeSetMoriHistory = safeSetHistory;
 
+async function deleteHistoryThumbs(items) {
+  if (!Filesystem) return;
+  const thumbs = [];
+  for (const item of items) {
+    thumbs.push(item.thumbnail, item.localThumbnail);
+    for (const f of item.localFiles || []) thumbs.push(f.thumbnail);
+  }
+  for (const thumb of thumbs) {
+    if (thumb && thumb.startsWith("thumb_")) {
+      try {
+        await Filesystem.deleteFile({ path: thumb, directory: "CACHE" });
+      } catch (e) {}
+    }
+  }
+}
+
 // History Edit Handlers
 editHistoryBtn?.addEventListener("click", () => {
+  clearHistorySelection();
   setIsEditingHistory(true);
   setUIState({ isEditingHistory: true });
   renderHistory(onHistoryItemClick, onHistoryDeleteClick);
 });
 
 doneEditBtn?.addEventListener("click", () => {
+  clearHistorySelection();
   setIsEditingHistory(false);
   setUIState({ isEditingHistory: false });
   renderHistory(onHistoryItemClick, onHistoryDeleteClick);
 });
 
+document
+  .getElementById("deleteSelectedHistoryBtn")
+  ?.addEventListener("click", () => {
+    const count = selectedHistoryUrls.size;
+    if (count === 0) return;
+    showConfirm(
+      t("btn-delete-selected", { count }),
+      t("msg-delete-selected-confirm", { count }),
+      async () => {
+        const history = JSON.parse(
+          localStorage.getItem("mori_history") || "[]",
+        );
+        const toDelete = history.filter((h) =>
+          selectedHistoryUrls.has(h.url),
+        );
+        await deleteHistoryThumbs(toDelete);
+        const remaining = history.filter(
+          (h) => !selectedHistoryUrls.has(h.url),
+        );
+        safeSetHistory(remaining);
+        clearHistorySelection();
+        setIsEditingHistory(false);
+        setUIState({ isEditingHistory: false });
+        renderHistory(onHistoryItemClick, onHistoryDeleteClick);
+      },
+    );
+  });
+
 clearAllBtn?.addEventListener("click", () => {
   showConfirm(
-    translations[currentLang]["btn-clear-all"] || "Clear All",
+    translations[currentLang]["btn-clear-all"] || "Clear all",
     translations[currentLang]["msg-clear-all-confirm"] ||
       "Are you sure you want to delete all download history?",
     async () => {
-      // Clean up physical thumbnail files
       const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-      const thumbs = [];
-      for (const item of history) {
-        thumbs.push(item.thumbnail, item.localThumbnail);
-        for (const f of item.localFiles || []) thumbs.push(f.thumbnail);
-      }
-      for (const t of thumbs) {
-        if (t && t.startsWith("thumb_") && Filesystem) {
-          try {
-            await Filesystem.deleteFile({ path: t, directory: "CACHE" });
-          } catch (e) {}
-        }
-      }
+      await deleteHistoryThumbs(history);
 
       localStorage.removeItem("mori_history");
+      clearHistorySelection();
       setIsEditingHistory(false);
       setUIState({ isEditingHistory: false });
       renderHistory(onHistoryItemClick, onHistoryDeleteClick);
@@ -293,7 +334,7 @@ export function onHistoryItemClick(item) {
 
 export async function onHistoryDeleteClick(url) {
   showConfirm(
-    translations[currentLang]["btn-delete"] || "Delete Item",
+    translations[currentLang]["btn-delete"] || "Delete",
     translations[currentLang]["msg-delete-item-confirm"] ||
       "Remove this item from history?",
     async () => {
@@ -302,25 +343,9 @@ export async function onHistoryDeleteClick(url) {
       if (index === -1) return;
       const itemToDelete = history[index];
 
-      // Delete physical thumbnail if it exists
-      const thumbs = [
-        itemToDelete.thumbnail,
-        itemToDelete.localThumbnail,
-        ...(itemToDelete.localFiles || []).map((f) => f.thumbnail),
-      ];
-      for (const t of thumbs) {
-        if (t && t.startsWith("thumb_") && Filesystem) {
-          try {
-            await Filesystem.deleteFile({
-              path: t,
-              directory: "CACHE",
-            });
-          } catch (e) {
-            console.warn("Could not delete thumbnail file:", e);
-          }
-        }
-      }
+      await deleteHistoryThumbs([itemToDelete]);
 
+      selectedHistoryUrls.delete(url);
       history.splice(index, 1);
       safeSetHistory(history);
       renderHistory(onHistoryItemClick, onHistoryDeleteClick);

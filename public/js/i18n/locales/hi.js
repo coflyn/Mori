@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "डाउनलोड व्यवहार",
   "section-storage-cleanup": "स्टोरेज और सफ़ाई",
   "section-connection-rules": "कनेक्शन और प्रोटोकॉल",
+  "btn-retry-failed": "विफल पुनः प्रयास करें",
+  "btn-delete-selected": "हटाएं (${count})",
+  "msg-delete-selected-confirm": "क्या इतिहास से चुने गए ${count} आइटम हटाएं?",
 };

@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "شێوازی داگرتن",
   "section-storage-cleanup": "کۆگا و پاککردنەوە",
   "section-connection-rules": "پەیوەندی و پرۆتۆکۆڵ",
+  "btn-retry-failed": "هەوڵدانەوەی شکستخواردووەکان",
+  "btn-delete-selected": "سڕینەوە (${count})",
+  "msg-delete-selected-confirm": "دڵنیایت لە سڕینەوەی ${count} بڕگەی هەڵبژێردراو لە مێژوو؟",
 };

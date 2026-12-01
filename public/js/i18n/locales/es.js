@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "Comportamiento de descarga",
   "section-storage-cleanup": "Almacenamiento y limpieza",
   "section-connection-rules": "Conexión y protocolo",
+  "btn-retry-failed": "Reintentar fallidos",
+  "btn-delete-selected": "Eliminar (${count})",
+  "msg-delete-selected-confirm": "¿Eliminar ${count} elementos seleccionados del historial?",
 };

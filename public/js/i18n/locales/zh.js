@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "下载行为",
   "section-storage-cleanup": "存储与清理",
   "section-connection-rules": "连接与协议",
+  "btn-retry-failed": "重试失败项",
+  "btn-delete-selected": "删除 (${count})",
+  "msg-delete-selected-confirm": "确定从历史记录中删除选中的 ${count} 项吗？",
 };

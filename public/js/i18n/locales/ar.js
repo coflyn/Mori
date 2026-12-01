@@ -700,4 +700,7 @@ export default {
   "section-download-behavior": "سلوك التنزيل",
   "section-storage-cleanup": "التخزين والتنظيف",
   "section-connection-rules": "الاتصال والبروتوكول",
+  "btn-retry-failed": "إعادة محاولة الفاشلة",
+  "btn-delete-selected": "حذف (${count})",
+  "msg-delete-selected-confirm": "هل تريد إزالة ${count} عناصر محددة من السجل؟",
 };
