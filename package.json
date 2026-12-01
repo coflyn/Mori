@@ -31,7 +31,7 @@
     "@capacitor/ios": "^7.6.8",
     "@capacitor/network": "^7.0.4",
     "@capacitor/share": "^7.0.4",
-    "@capgo/capacitor-native-biometric": "^7.6.0",
+    "@capgo/capacitor-native-biometric": "^8.9.3",
     "axios": "^1.16.0",
     "cheerio": "^1.2.0",
     "fflate": "^0.8.3",
