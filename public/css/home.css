@@ -368,7 +368,6 @@ input[type="text"]:focus {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0;
-  text-transform: uppercase;
   letter-spacing: 1px;
   overflow-wrap: break-word;
   word-break: break-word;
@@ -387,7 +386,6 @@ input[type="text"]:focus {
   padding: 6px 10px;
   outline: none;
   min-width: 0;
-  text-transform: uppercase;
   letter-spacing: 1px;
 }
 
