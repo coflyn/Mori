@@ -57,7 +57,7 @@ jobs:
           ./gradlew assembleRelease
 
       - name: Upload Android Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mori-Android-Release-APK
           path: android/app/build/outputs/apk/release/*.apk
@@ -98,7 +98,7 @@ jobs:
           zip -r "dist-assets/Mori-v${VERSION}-iOS-Unsigned.ipa" Payload
 
       - name: Upload iOS Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mori-iOS-Unsigned-IPA
           path: dist-assets/*.ipa
