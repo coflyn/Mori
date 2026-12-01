@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "लिंक कॉपी करें",
   "aria-copy-uid": "UID कॉपी करें",
   "aria-copy-secuid": "SecUID कॉपी करें",
+  "aria-rename-title": "शीर्षक बदलें",
+  "toast-title-renamed": "शीर्षक अपडेट हो गया",
   "aria-download-avatar": "HD अवतार डाउनलोड करें",
   "aria-open-profile": "प्रोफ़ाइल खोलें",
   "btn-live-browser": "लाइव ब्राउज़र",

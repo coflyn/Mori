@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "링크 복사",
   "aria-copy-uid": "UID 복사",
   "aria-copy-secuid": "SecUID 복사",
+  "aria-rename-title": "제목 변경",
+  "toast-title-renamed": "제목이 업데이트되었습니다",
   "aria-download-avatar": "HD 프로필 다운로드",
   "aria-open-profile": "프로필 열기",
   "btn-live-browser": "라이브 브라우저",

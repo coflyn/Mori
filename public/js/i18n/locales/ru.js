@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "Копировать ссылку",
   "aria-copy-uid": "Копировать UID",
   "aria-copy-secuid": "Копировать SecUID",
+  "aria-rename-title": "Переименовать заголовок",
+  "toast-title-renamed": "Заголовок обновлён",
   "aria-download-avatar": "Скачать HD-аватар",
   "aria-open-profile": "Открыть профиль",
   "btn-live-browser": "Живой браузер",

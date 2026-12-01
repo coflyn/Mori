@@ -582,6 +582,8 @@
   "aria-copy-link": "リンクをコピー",
   "aria-copy-uid": "UIDをコピー",
   "aria-copy-secuid": "SecUIDをコピー",
+  "aria-rename-title": "タイトルを変更",
+  "toast-title-renamed": "タイトルを更新しました",
   "aria-download-avatar": "HDアバターをダウンロード",
   "aria-open-profile": "プロフィールを開く",
   "btn-live-browser": "ライブブラウザ",

@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "نسخ الرابط",
   "aria-copy-uid": "نسخ UID",
   "aria-copy-secuid": "نسخ SecUID",
+  "aria-rename-title": "تعديل العنوان",
+  "toast-title-renamed": "تم تحديث العنوان",
   "aria-download-avatar": "تنزيل الصورة الرمزية بدقة عالية",
   "aria-open-profile": "فتح الملف الشخصي",
   "btn-live-browser": "المتصفح المباشر",

@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "Salin tautan",
   "aria-copy-uid": "Salin UID",
   "aria-copy-secuid": "Salin SecUID",
+  "aria-rename-title": "Ubah judul",
+  "toast-title-renamed": "Judul diperbarui",
   "aria-download-avatar": "Unduh avatar HD",
   "aria-open-profile": "Buka profil",
   "btn-live-browser": "Browser Langsung",

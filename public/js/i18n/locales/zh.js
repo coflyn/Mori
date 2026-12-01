@@ -558,6 +558,7 @@ export default {
   "aria-copy-uid": "复制 UID",
   "aria-copy-secuid": "复制 SecUID",
   "aria-rename-title": "重命名标题",
+  "toast-title-renamed": "标题已更新",
   "aria-download-avatar": "下载高清头像",
   "aria-open-profile": "打开主页",
   "btn-live-browser": "实时浏览器",

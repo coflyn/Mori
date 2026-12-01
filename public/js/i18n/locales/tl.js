@@ -557,6 +557,8 @@ export default {
   "aria-copy-link": "Kopyahin ang link",
   "aria-copy-uid": "Kopyahin ang UID",
   "aria-copy-secuid": "Kopyahin ang SecUID",
+  "aria-rename-title": "Palitan ang pamagat",
+  "toast-title-renamed": "Na-update ang pamagat",
   "aria-download-avatar": "I-download ang HD avatar",
   "aria-open-profile": "Buksan ang profile",
   "btn-live-browser": "Live Browser",

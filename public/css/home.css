@@ -374,8 +374,9 @@ input[type="text"]:focus {
   flex: 1;
 }
 
-.title-edit-input {
-  flex: 1;
+.result-title-row input.title-edit-input {
+  width: 100%;
+  box-sizing: border-box;
   font-size: 1rem;
   font-weight: 600;
   font-family: inherit;
@@ -387,6 +388,10 @@ input[type="text"]:focus {
   outline: none;
   min-width: 0;
   letter-spacing: 1px;
+}
+
+.result-title-row input.title-edit-input:focus {
+  box-shadow: none;
 }
 
 .copy-caption-btn {

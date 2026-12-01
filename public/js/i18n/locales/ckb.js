@@ -525,6 +525,8 @@ export default {
   "aria-copy-link": "کۆپیکردنی لینک",
   "aria-copy-uid": "کۆپیکردنی UID",
   "aria-copy-secuid": "کۆپیکردنی SecUID",
+  "aria-rename-title": "گۆڕینی ناونیشان",
+  "toast-title-renamed": "ناونیشان نوێ کرایەوە",
   "aria-download-avatar": "دابەزاندنی ئەڤەتاری HD",
   "aria-open-profile": "کردنەوەی پرۆفایل",
   "btn-live-browser": "وێبگەڕی زیندوو",

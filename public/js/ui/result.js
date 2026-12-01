@@ -799,12 +799,26 @@ export function renderResult(result, originalUrl) {
 
   const renameTitleBtn = document.getElementById("renameTitleBtn");
   if (renameTitleBtn) {
+    const pencilSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
+    renameTitleBtn.innerHTML = pencilSvg;
+    renameTitleBtn.classList.remove("copied");
+
     if ((result.title || "").trim()) {
       renameTitleBtn.classList.remove("hidden");
+      renameTitleBtn.onpointerdown = (e) => {
+        if (resultTitle?.querySelector("input")) e.preventDefault();
+      };
       renameTitleBtn.onclick = (e) => {
         e.stopPropagation();
-        if (!resultTitle || resultTitle.querySelector("input")) return;
-        const original = (result.title || "").trim();
+        if (!resultTitle) return;
+        const existingInput = resultTitle.querySelector("input");
+        if (existingInput) {
+          existingInput.blur();
+          return;
+        }
+
+        const original = (cleanTitleText || result.title || "").trim();
         const input = document.createElement("input");
         input.type = "text";
         input.className = "title-edit-input";
@@ -813,13 +827,21 @@ export function renderResult(result, originalUrl) {
         input.maxLength = 120;
         resultTitle.textContent = "";
         resultTitle.appendChild(input);
+        renameTitleBtn.innerHTML = checkSvg;
+        renameTitleBtn.classList.add("copied");
         input.focus();
         input.select();
 
+        let cancelled = false;
         const commit = () => {
+          renameTitleBtn.innerHTML = pencilSvg;
+          renameTitleBtn.classList.remove("copied");
           const next = input.value.trim();
-          result.title = next || original;
-          saveToHistory(result, originalUrl || result.sourceUrl);
+          if (!cancelled && next && next !== original) {
+            result.title = next;
+            saveToHistory(result, originalUrl || result.sourceUrl);
+            showToast(t("toast-title-renamed"));
+          }
           resultTitle.textContent = truncate(
             (result.title || translations[currentLang]["label-content"])
               .replace(/#[^\s#]+/g, "")
@@ -833,11 +855,11 @@ export function renderResult(result, originalUrl) {
             ev.preventDefault();
             input.blur();
           } else if (ev.key === "Escape") {
-            input.value = original;
+            cancelled = true;
             input.blur();
           }
         });
-        input.addEventListener("blur", commit);
+        input.addEventListener("blur", commit, { once: true });
       };
     } else {
       renameTitleBtn.classList.add("hidden");
