@@ -28,8 +28,34 @@
   <body>
     <canvas id="bgAnimationCanvas" class="bg-animation-canvas"></canvas>
     <div class="app-container">
-      <header>
-        <h1>Mori</h1>
+      <header class="mori-header">
+        <div class="mori-top-bar">
+          <button
+            type="button"
+            class="mori-icon-btn"
+            aria-label="Settings"
+            onclick="document.querySelector('.nav-item[data-page=\'settings\']')?.click()"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="mori-icon-btn"
+            aria-label="History"
+            onclick="document.querySelector('.nav-item[data-page=\'history\']')?.click()"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="mori-title-row">
+          <h1 style="cursor: pointer;" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">Mori</h1>
+          <span class="mori-header-spinner" aria-hidden="true"></span>
+        </div>
+        <p class="mori-header-sub">Save anything, from anywhere.</p>
       </header>
 
       <main>
@@ -37,18 +63,7 @@
         <div id="homePage" class="page-content">
           <div class="input-section">
             <div class="input-wrapper" id="inputWrapper">
-              <span class="search-icon" id="searchIcon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                  />
-                </svg>
-              </span>
+              <label class="mori-input-label" for="urlInput">Video link</label>
               <input
                 type="text"
                 id="urlInput"
@@ -81,22 +96,6 @@
                 </svg>
               </button>
               <button
-                id="pasteBtn"
-                class="input-action-btn"
-                aria-label="Paste link"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"
-                  />
-                </svg>
-              </button>
-              <button
                 id="clearBtn"
                 class="input-action-btn hidden"
                 aria-label="Clear input"
@@ -113,7 +112,27 @@
                 </svg>
               </button>
             </div>
-            <button id="downloadBtn" data-i18n="btn-analyze">Analyze</button>
+          </div>
+
+          <div class="mori-fab-actions">
+            <button
+              id="pasteBtn"
+              class="mori-fab-tonal"
+              aria-label="Paste link"
+              title="Paste"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="currentColor"
+              >
+                <path
+                  d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"
+                />
+              </svg>
+            </button>
+            <button id="downloadBtn" class="mori-fab-primary" data-i18n="btn-analyze">Analyze</button>
           </div>
 
           <div id="loader" class="hidden">
@@ -519,9 +538,14 @@
         <!-- History Page -->
         <div id="historyPage" class="page-content hidden">
           <div class="page-header history-header">
-            <div class="header-main">
-              <h2 data-i18n="nav-history">History</h2>
-              <p data-i18n="history-desc">Your recent downloads</p>
+            <div class="mori-page-title-row">
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              </button>
+              <div class="header-main">
+                <h2 data-i18n="nav-history">History</h2>
+                <p data-i18n="history-desc">Your recent downloads</p>
+              </div>
             </div>
             <div class="history-actions-wrapper">
               <button id="editHistoryBtn" class="edit-btn" data-i18n="btn-edit">
@@ -581,8 +605,15 @@
         <!-- Gallery Page -->
         <div id="galleryPage" class="page-content hidden">
           <div class="page-header">
-            <h2 data-i18n="nav-gallery">Gallery</h2>
-            <p data-i18n="gallery-desc">Media saved in your Mori folders</p>
+            <div class="mori-page-title-row">
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              </button>
+              <div>
+                <h2 data-i18n="nav-gallery">Gallery</h2>
+                <p data-i18n="gallery-desc">Media saved in your Mori folders</p>
+              </div>
+            </div>
           </div>
 
           <div class="gallery-toolbar">
@@ -646,8 +677,15 @@
           <!-- Tools Main Menu -->
           <div id="toolsMainMenu">
             <div class="page-header">
-              <h2 data-i18n="nav-tools">Tools</h2>
-              <p data-i18n="tools-subtitle">Experimental media & link utility tools</p>
+              <div class="mori-page-title-row">
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                </button>
+                <div>
+                  <h2 data-i18n="nav-tools">Tools</h2>
+                  <p data-i18n="tools-subtitle">Experimental media & link utility tools</p>
+                </div>
+              </div>
             </div>
 
             <div class="tools-grid">
@@ -1636,8 +1674,15 @@
           <!-- Main Settings Menu -->
           <div id="settingsMainMenu">
             <div class="page-header">
-              <h2 data-i18n="nav-settings">Settings</h2>
-              <p data-i18n="settings-desc">Configure your experience</p>
+              <div class="mori-page-title-row">
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                </button>
+                <div>
+                  <h2 data-i18n="nav-settings">Settings</h2>
+                  <p data-i18n="settings-desc">Configure your experience</p>
+                </div>
+              </div>
             </div>
 
             <div class="settings-menu-list">
@@ -4828,6 +4873,55 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="mori-left-nav" id="moriLeftNav">
+        <div class="mori-dropup-menu hidden" id="navDropupMenu">
+          <button
+            type="button"
+            class="mori-dropup-item"
+            data-jump="gallery"
+            aria-label="Gallery"
+            title="Gallery"
+          >
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="mori-dropup-item"
+            data-jump="tools"
+            aria-label="Tools"
+            title="Tools"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="mori-dropup-item"
+            data-jump="bubble"
+            aria-label="Downloads"
+            title="Downloads"
+          >
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
+              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" />
+            </svg>
+          </button>
+        </div>
+        <button
+          type="button"
+          id="navDropupBtn"
+          class="mori-fab-tonal"
+          aria-label="Navigation Menu"
+          title="Menu"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z" />
+          </svg>
+        </button>
       </div>
 
       <nav class="bottom-nav">

@@ -293,6 +293,7 @@ async function switchPage(pageId) {
 
   const targetPage = document.getElementById(targetPageId);
   if (targetPage) targetPage.classList.remove("hidden");
+  document.body.dataset.page = pageId;
 
   // Reset settings to main menu when entering settings page
   if (pageId === "settings") {
@@ -332,8 +333,46 @@ document.addEventListener("visibilitychange", () => {
 
 setTimeout(refreshAllVideoThumbnails, 5000);
 
-// Global Event Delegation for Navigation Items
+// Global Event Delegation for Navigation Items & Left Dropup
+document.body.dataset.page = "home";
 document.addEventListener("click", (e) => {
+  const dropupBtn = document.getElementById("navDropupBtn");
+  const dropupMenu = document.getElementById("navDropupMenu");
+  if (dropupBtn && dropupMenu) {
+    if (e.target.closest("#navDropupBtn")) {
+      e.stopPropagation();
+      document.getElementById("downloadBubbleDropup")?.classList.remove("open");
+      const showGallery = localStorage.getItem("mori_show_gallery") !== "false";
+      const showTools = localStorage.getItem("mori_show_tools") !== "false";
+      const galBtn = dropupMenu.querySelector('[data-jump="gallery"]');
+      const toolsBtn = dropupMenu.querySelector('[data-jump="tools"]');
+      if (galBtn) galBtn.classList.toggle("hidden", !showGallery);
+      if (toolsBtn) toolsBtn.classList.toggle("hidden", !showTools);
+      dropupMenu.classList.toggle("hidden");
+      return;
+    }
+    const jumpBtn = e.target.closest(".mori-dropup-item");
+    if (jumpBtn) {
+      e.stopPropagation();
+      const pageId = jumpBtn.getAttribute("data-jump");
+      dropupMenu.classList.add("hidden");
+      if (pageId === "bubble") {
+        document.getElementById("downloadBubbleBtn")?.click();
+        return;
+      }
+      if (pageId) {
+        switchPage(pageId);
+        dropupMenu.querySelectorAll(".mori-dropup-item").forEach((b) => {
+          b.classList.toggle("active", b === jumpBtn);
+        });
+      }
+      return;
+    }
+    if (!e.target.closest("#moriLeftNav")) {
+      dropupMenu.classList.add("hidden");
+    }
+  }
+
   const navItem = e.target.closest(".nav-item");
   if (navItem) {
     e.preventDefault();

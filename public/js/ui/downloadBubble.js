@@ -366,6 +366,10 @@ class DownloadBubbleManager {
       }
     }
 
+    if (typeof document !== "undefined" && document.body) {
+      document.body.classList.toggle("has-active-downloads", count > 0);
+    }
+
     this.updateOverallProgress();
   }
 

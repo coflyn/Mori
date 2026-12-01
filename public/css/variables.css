@@ -5,19 +5,23 @@
   --bg-rgb: 255, 251, 242;
   --surface: #f7f3e9;
   --surface-rgb: 247, 243, 233;
+  --surface-high: #ede8dc;
   --primary: #1a1917;
   --primary-rgb: 26, 25, 23;
+  --primary-container: #e6e1d3;
+  --on-primary-container: #1a1917;
   --on-primary: #fffbf2;
   --text-main: #1a1917;
   --text-secondary: #6e6a64;
   --border-color: rgba(26, 25, 23, 0.12);
+  --outline: rgba(26, 25, 23, 0.32);
   --radius-xs: 2px;
   --radius-s: 3px;
   --radius-m: 4px;
   --radius-l: 4px;
   --radius-lg: 4px;
   --radius-xl: 4px;
-  --transition: all 0.2s ease;
+  --transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
   /* Animation Speed */
   --anim-duration: 0.2s;
   --anim-scale: 1;
@@ -28,12 +32,16 @@
   --bg-rgb: 20, 20, 22;
   --surface: #1e1e22;
   --surface-rgb: 30, 30, 34;
+  --surface-high: #28282d;
   --primary: #f8f8fa;
   --primary-rgb: 248, 248, 250;
+  --primary-container: #2e2e34;
+  --on-primary-container: #f8f8fa;
   --on-primary: #141416;
   --text-main: #f8f8fa;
   --text-secondary: #94949e;
   --border-color: rgba(248, 248, 250, 0.12);
+  --outline: rgba(248, 248, 250, 0.3);
 }
 
 /* Font Presets */

@@ -4,14 +4,8 @@ import { showToast } from "../../utils/index.js";
 import { currentLang, darkModeToggle } from "../core.js";
 import { syncSettingToNative } from "./nativeSync.js";
 
-const accentColors = {
-  black: { light: "#1a1917", dark: "#fffbf2" },
-};
-
 export function applyColorAccent() {
-  const theme = localStorage.getItem("mori_theme") || "light";
-  const color = accentColors.black[theme] || "#1a1917";
-  document.documentElement.style.setProperty("--primary", color);
+  document.documentElement.style.removeProperty("--primary");
 }
 
 export function applyFont() {
