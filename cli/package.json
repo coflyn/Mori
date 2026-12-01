@@ -42,8 +42,8 @@
     "access": "public"
   },
   "dependencies": {
-    "@clack/prompts": "^1.8.1",
-    "linkedom": "^0.18.5",
+    "@clack/prompts": "^1.9.0",
+    "linkedom": "^0.18.15",
     "picocolors": "^1.1.1"
   }
 }
