@@ -16,7 +16,7 @@ input[type="text"] {
   width: 100%;
   padding: 16px 80px 16px 48px;
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   color: var(--text-main);
   font-size: 16px;
@@ -71,7 +71,7 @@ input[type="text"]:focus {
   padding: 16px;
   background-color: var(--primary);
   color: var(--on-primary);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   font-size: 0.9rem;
   font-weight: 600;
@@ -96,7 +96,7 @@ input[type="text"]:focus {
 .skeleton-card {
   width: 100%;
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   margin-bottom: 20px;
@@ -187,7 +187,7 @@ input[type="text"]:focus {
 
 .settings-list {
   background-color: var(--bg-color);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-l);
   position: relative;
   z-index: 10;
@@ -195,7 +195,7 @@ input[type="text"]:focus {
 
 .media-card {
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   overflow: hidden;
   position: relative;
@@ -228,7 +228,7 @@ input[type="text"]:focus {
 .thumbnail-wrapper {
   width: 100%;
   background-color: var(--surface);
-  border-bottom: 1px solid var(--primary);
+  border-bottom: 1px solid var(--card-border);
   overflow: hidden;
   min-height: 200px;
   display: flex;
@@ -381,7 +381,7 @@ input[type="text"]:focus {
   font-family: inherit;
   color: var(--text-main);
   background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 6px);
   padding: 6px 10px;
   outline: none;
@@ -395,7 +395,7 @@ input[type="text"]:focus {
 
 .copy-caption-btn {
   background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 6px);
   color: var(--text-main);
   padding: 6px;
@@ -431,7 +431,7 @@ input[type="text"]:focus {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-top: 1px solid var(--primary);
+  border-top: 1px solid var(--card-border);
 }
 
 .progress-container {
@@ -622,7 +622,7 @@ input[type="text"]:focus {
   height: 60px;
   background: rgba(var(--primary-rgb), 0.2);
   backdrop-filter: blur(5px);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -837,7 +837,7 @@ body.mori-has-fullscreen {
   align-items: center;
   padding: 16px;
   border: none;
-  border-bottom: 1px solid var(--primary);
+  border-bottom: 1px solid var(--card-border);
   background: none;
   color: var(--text-main);
   font-size: 0.9rem;
@@ -905,7 +905,7 @@ body.mori-has-fullscreen {
 
 .dl-all-btn {
   border-radius: var(--radius-l) !important;
-  border: 1px solid var(--primary) !important;
+  border: 1px solid var(--card-border) !important;
   margin-top: 12px;
   margin-bottom: 8px;
   background-color: var(--primary) !important;
@@ -931,7 +931,7 @@ body.mori-has-fullscreen {
 
 .pdf-btn {
   border-radius: var(--radius-l) !important;
-  border: 1px solid var(--primary) !important;
+  border: 1px solid var(--card-border) !important;
   margin-top: 10px;
   margin-bottom: 14px;
   background-color: var(--surface) !important;
@@ -1063,7 +1063,7 @@ body.mori-has-fullscreen {
   gap: 8px;
   padding: 12px 16px;
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 4px);
   transition: all 0.2s ease;
   width: 100%;
@@ -1110,7 +1110,7 @@ body.mori-has-fullscreen {
   min-height: 120px;
   padding: 14px 76px 14px 16px;
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   color: var(--text-main);
   font-family: inherit;

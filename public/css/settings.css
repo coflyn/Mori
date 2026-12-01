@@ -6,7 +6,7 @@
   padding: 4px 8px;
   background: rgba(var(--primary-rgb), 0.05);
   border-radius: 4px;
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   font-size: 0.8rem;
 }
 
@@ -23,7 +23,7 @@
   align-items: center;
   padding: 16px;
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg, 10px);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -48,7 +48,7 @@
   width: 44px;
   height: 44px;
   background: var(--bg-color);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 8px);
   display: flex;
   align-items: center;
@@ -110,7 +110,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   background: var(--surface);
   color: var(--text-main);
   display: flex;
@@ -139,7 +139,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--primary);
+  border-bottom: 1px solid var(--card-border);
   position: relative;
   min-height: 58px;
   box-sizing: border-box;
@@ -202,13 +202,13 @@
   background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
   padding: 8px 12px;
   border-radius: var(--radius-lg, 10px);
-  border: 1px dashed var(--primary);
+  border: 1px dashed var(--card-border);
 }
 
 .custom-select {
   position: relative;
   background: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-lg, 10px);
   padding: 6px 12px;
   height: 38px;
@@ -253,7 +253,7 @@
   background: var(--surface) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: 12px;
   width: auto;
   min-width: 160px;
@@ -595,7 +595,7 @@ body.dark-theme .action-item:active,
   padding: 14px 18px 16px;
   min-height: auto;
   cursor: pointer;
-  border-bottom: 1px solid var(--primary);
+  border-bottom: 1px solid var(--card-border);
   transition: background-color 0.2s ease;
 }
 
@@ -682,7 +682,7 @@ body.dark-theme .action-item:active,
 
 .bg-anim-card {
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-l, 8px);
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);

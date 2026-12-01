@@ -15,6 +15,7 @@
   --text-secondary: #6e6a64;
   --border-color: rgba(26, 25, 23, 0.12);
   --outline: rgba(26, 25, 23, 0.32);
+  --card-border: var(--primary);
   --radius-xs: 2px;
   --radius-s: 3px;
   --radius-m: 4px;
@@ -28,20 +29,21 @@
 }
 
 [data-theme="dark"] {
-  --bg-color: #141416;
-  --bg-rgb: 20, 20, 22;
-  --surface: #1e1e22;
-  --surface-rgb: 30, 30, 34;
-  --surface-high: #28282d;
-  --primary: #f8f8fa;
-  --primary-rgb: 248, 248, 250;
-  --primary-container: #2e2e34;
-  --on-primary-container: #f8f8fa;
-  --on-primary: #141416;
-  --text-main: #f8f8fa;
-  --text-secondary: #94949e;
-  --border-color: rgba(248, 248, 250, 0.12);
-  --outline: rgba(248, 248, 250, 0.3);
+  --bg-color: #161513;
+  --bg-rgb: 22, 21, 19;
+  --surface: #1f1e1b;
+  --surface-rgb: 31, 30, 27;
+  --surface-high: #292723;
+  --primary: #e6e0d4;
+  --primary-rgb: 230, 224, 212;
+  --primary-container: #2e2c27;
+  --on-primary-container: #e6e0d4;
+  --on-primary: #161513;
+  --text-main: #e6e0d4;
+  --text-secondary: #9c968b;
+  --border-color: rgba(230, 224, 212, 0.12);
+  --outline: rgba(230, 224, 212, 0.26);
+  --card-border: var(--border-color);
 }
 
 /* Font Presets */
@@ -186,7 +188,7 @@ body.glass-deep .settings-item {
 [data-theme="dark"] body.glass-deep .bg-anim-card,
 [data-theme="dark"] body.glass-deep .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.84) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid var(--border-color) !important;
   box-shadow:
     0 14px 40px rgba(0, 0, 0, 0.35),
     inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;

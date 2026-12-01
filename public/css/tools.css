@@ -179,7 +179,7 @@
   width: 100%;
   padding: 16px 52px 16px 48px;
   background-color: var(--surface);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   color: var(--text-main);
   font-size: 1rem;
@@ -232,7 +232,7 @@
   padding: 16px;
   background-color: var(--primary);
   color: var(--on-primary);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   font-size: 0.9rem;
   font-weight: 600;
@@ -366,7 +366,7 @@
 .tool-btn-primary {
   background: var(--primary);
   color: var(--on-primary);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
 }
 
 .tool-btn-secondary {
@@ -613,7 +613,7 @@
   height: 40px;
   background: var(--primary);
   color: var(--on-primary);
-  border: 1px solid var(--primary);
+  border: 1px solid var(--card-border);
   border-radius: var(--radius-l, 6px);
   font-size: 0.82rem;
   font-weight: 700;
