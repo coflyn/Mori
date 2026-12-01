@@ -47,7 +47,7 @@ async function fetchLatestRelease() {
 }
 
 function formatChangelog(raw, latest, publishedAt, lang = {}) {
-  const badgeText = lang["label-latest"] || "LATEST";
+  const badgeText = lang["label-latest"] || "Latest";
   const pubDate = publishedAt ? new Date(publishedAt) : new Date();
   const dateStr = !isNaN(pubDate.getTime())
     ? pubDate.toLocaleDateString(currentLang || "en", {
@@ -218,7 +218,7 @@ async function downloadAndInstallApk(apkAsset, latest, btn) {
       const apkSize = apkAsset?.size
         ? ` (${(apkAsset.size / (1024 * 1024)).toFixed(1)} MB)`
         : "";
-      btn.textContent = `${lang["btn-download-install"] || "DOWNLOAD & INSTALL"}${apkSize}`;
+      btn.textContent = `${lang["btn-download-install"] || "Download & install"}${apkSize}`;
     }
   }
 }
@@ -255,11 +255,11 @@ function showUpdateModal(data, latest, isManual = false) {
     lang,
   );
 
-  let btnLabel = lang["btn-update"] || "UPDATE";
+  let btnLabel = lang["btn-update"] || "Update";
   if (isAndroid) {
-    btnLabel = `${lang["btn-download-install"] || "DOWNLOAD & INSTALL"}${apkSize ? ` ${apkSize}` : ""}`;
+    btnLabel = `${lang["btn-download-install"] || "Download & install"}${apkSize ? ` ${apkSize}` : ""}`;
   } else if (isIos) {
-    btnLabel = `${lang["btn-update"] || "UPDATE"} .IPA${ipaSize ? ` ${ipaSize}` : ""}`;
+    btnLabel = `${lang["btn-update"] || "Update"} .IPA${ipaSize ? ` ${ipaSize}` : ""}`;
   }
   const openGithubLabel = lang["label-open-github"] || "Open in GitHub";
 

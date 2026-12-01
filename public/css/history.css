@@ -77,7 +77,6 @@
 .history-stats-card .stats-subtext {
   font-size: 0.68rem;
   color: var(--text-secondary);
-  text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
@@ -118,7 +117,6 @@
   padding: 6px 14px;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 1px;
   border-radius: var(--radius-l);
   cursor: pointer;
@@ -142,7 +140,6 @@
   padding: 6px 12px;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 1px;
   border-radius: var(--radius-l);
   cursor: pointer;
@@ -170,7 +167,6 @@
   padding: 6px 14px;
   font-size: 0.72rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 1px;
   border-radius: var(--radius-l);
   cursor: pointer;
@@ -335,7 +331,6 @@
   line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-transform: uppercase;
 }
 
 .history-info p {
@@ -350,7 +345,6 @@
 .page-header h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 4px;
 }

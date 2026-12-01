@@ -237,7 +237,7 @@ downloadBtn.addEventListener("click", async () => {
 
       if (!batchCancelled && batchResults.length > 0 && batchDownloadAllBtn) {
         const dlAllText =
-          translations[currentLang]["batch-download-all"] || "DOWNLOAD ALL";
+          translations[currentLang]["batch-download-all"] || "Download all";
         batchDownloadAllBtn.textContent = `${dlAllText} (${batchResults.length})`;
         batchDownloadAllBtn.classList.remove("hidden");
 
@@ -696,7 +696,7 @@ downloadBtn.addEventListener("click", async () => {
   showLoader();
   downloadBtn.disabled = false; // Keep enabled so it acts as Cancel
   downloadBtn.classList.add("is-cancelling");
-  downloadBtn.textContent = translations[currentLang]["btn-cancel"] || "CANCEL";
+  downloadBtn.textContent = translations[currentLang]["btn-cancel"] || "Cancel";
 
   // Flag to detect if user cancelled analyze
   let analyzeCancelled = false;
@@ -725,7 +725,7 @@ downloadBtn.addEventListener("click", async () => {
       data = await scrapeTikTok(url);
       if (data && data.requireSource) {
         confirmTitle.textContent =
-          translations[currentLang]["label-choose-server"] || "Choose Server";
+          translations[currentLang]["label-choose-server"] || "Choose server";
         confirmMessage.textContent = t("server-desc-tiktok");
         if (cancelConfirmBtn) {
           cancelConfirmBtn.textContent = t("btn-server-2");
@@ -764,7 +764,7 @@ downloadBtn.addEventListener("click", async () => {
       data = await scrapeInstagram(url);
       if (data && data.requireSource) {
         confirmTitle.textContent =
-          translations[currentLang]["label-choose-server"] || "Choose Server";
+          translations[currentLang]["label-choose-server"] || "Choose server";
         confirmMessage.textContent = t("server-desc-instagram");
         if (cancelConfirmBtn) {
           cancelConfirmBtn.textContent = t("btn-server-2");
@@ -817,7 +817,7 @@ downloadBtn.addEventListener("click", async () => {
       data = await scrapeYouTube(targetYouTubeUrl);
       if (data && data.requireSource) {
         confirmTitle.textContent =
-          translations[currentLang]["label-choose-server"] || "Choose Server";
+          translations[currentLang]["label-choose-server"] || "Choose server";
         confirmMessage.textContent = t("server-desc-youtube");
         if (cancelConfirmBtn) {
           cancelConfirmBtn.textContent = t("btn-server-2");
@@ -862,7 +862,7 @@ downloadBtn.addEventListener("click", async () => {
       data = await scrapeTwitter(url);
       if (data && data.requireSource) {
         confirmTitle.textContent =
-          translations[currentLang]["label-choose-server"] || "Choose Server";
+          translations[currentLang]["label-choose-server"] || "Choose server";
         confirmMessage.textContent = t("server-desc-twitter");
         if (cancelConfirmBtn) {
           cancelConfirmBtn.textContent = t("btn-server-2");
@@ -901,7 +901,7 @@ downloadBtn.addEventListener("click", async () => {
       data = await scrapeSpotify(url);
       if (data && data.requireSource) {
         confirmTitle.textContent =
-          translations[currentLang]["label-choose-server"] || "Choose Server";
+          translations[currentLang]["label-choose-server"] || "Choose server";
         confirmMessage.textContent = t("server-desc-spotify");
         if (cancelConfirmBtn) {
           cancelConfirmBtn.textContent = t("btn-server-2");

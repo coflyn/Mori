@@ -75,7 +75,6 @@ input[type="text"]:focus {
   border-radius: var(--radius-xl);
   font-size: 0.9rem;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 1px;
   cursor: pointer;
   transition: var(--transition);
@@ -482,7 +481,6 @@ input[type="text"]:focus {
   border-radius: 30px;
   font-size: 11px;
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   z-index: 20;
   display: flex;
@@ -865,7 +863,6 @@ body.mori-has-fullscreen {
 
 .dl-item span {
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.8rem;
 }
 
@@ -897,7 +894,6 @@ body.mori-has-fullscreen {
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.5px;
-  text-transform: uppercase;
   transition:
     transform 0.2s ease,
     opacity 0.2s ease;
@@ -1036,7 +1032,6 @@ body.mori-has-fullscreen {
 .section-label {
   display: block;
   font-size: 0.65rem;
-  text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--text-secondary);
   font-weight: 600;
@@ -1091,7 +1086,6 @@ body.mori-has-fullscreen {
 .chip span {
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 1px;
   color: var(--text-main);
   transition: var(--transition);

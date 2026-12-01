@@ -82,7 +82,6 @@
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 4px;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   background-color: transparent;
   color: var(--text-secondary);
@@ -418,7 +417,6 @@
 .sflgl-label {
   font-size: 0.68rem;
   font-weight: 700;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
 }
@@ -574,7 +572,6 @@
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   background: var(--bg-color);
   color: var(--text-secondary);
@@ -711,7 +708,6 @@
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 4px;
-  text-transform: capitalize;
   background: transparent;
   color: var(--text-secondary);
   border: 1px solid var(--border-color);
@@ -782,7 +778,6 @@
 .tiktok-stat-lbl {
   font-size: 0.62rem;
   color: var(--text-secondary);
-  text-transform: capitalize;
   letter-spacing: 0.5px;
 }
 
@@ -951,7 +946,6 @@
 .anime-meta-col .lbl {
   font-size: 0.62rem;
   font-weight: 700;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
 }
@@ -1090,7 +1084,6 @@
 .tool-config-label {
   font-size: 0.68rem;
   font-weight: 700;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
 }
@@ -1187,7 +1180,6 @@
 .username-card-category {
   font-size: 0.65rem;
   color: var(--text-secondary);
-  text-transform: capitalize;
   letter-spacing: 0.5px;
 }
 
@@ -1203,7 +1195,6 @@
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
-  text-transform: capitalize;
   letter-spacing: 0.5px;
   border: 1px solid var(--border-color);
 }
@@ -1365,7 +1356,6 @@
 .compressor-size-box .label {
   font-size: 0.68rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-secondary);
 }

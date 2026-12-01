@@ -67,7 +67,6 @@
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 2px;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
@@ -104,7 +103,6 @@
 .sub-page-header h3 {
   font-size: 1.1rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 1px;
 }
 
@@ -132,7 +130,6 @@
   font-size: 0.7rem;
   font-weight: 800;
   color: var(--primary);
-  text-transform: uppercase;
   letter-spacing: 1.5px;
   opacity: 0.8;
 }
@@ -348,7 +345,6 @@
 
 .settings-item span {
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.9rem;
 }
 
@@ -362,7 +358,6 @@
   font-size: 0.6rem;
   font-weight: 800;
   color: var(--primary);
-  text-transform: uppercase;
   max-width: 80px;
   text-align: right;
   line-height: 1.1;
@@ -371,7 +366,6 @@
 .toggle {
   font-size: 0.8rem;
   color: var(--text-secondary);
-  text-transform: uppercase;
 }
 
 .toggle-switch {
@@ -564,7 +558,6 @@ body.dark-theme .action-item:active,
   gap: 10px;
   font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   min-width: 0;
   flex: 1;

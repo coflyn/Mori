@@ -90,7 +90,7 @@ if (batchToggleBtn) {
       inputWrapper?.classList.add("batch-active");
       urlInput.classList.add("hidden");
       batchUrlInput.classList.remove("hidden");
-      downloadBtn.textContent = lang["btn-analyze-batch"] || "ANALYZE BATCH";
+      downloadBtn.textContent = lang["btn-analyze-batch"] || "Analyze batch";
       const isEmpty = batchUrlInput ? batchUrlInput.value === "" : true;
       clearBtn.classList.toggle("hidden", isEmpty);
       pasteBtn.classList.toggle("hidden", !isEmpty);
@@ -99,7 +99,7 @@ if (batchToggleBtn) {
       inputWrapper?.classList.remove("batch-active");
       urlInput.classList.remove("hidden");
       batchUrlInput.classList.add("hidden");
-      downloadBtn.textContent = lang["btn-analyze"] || "ANALYZE";
+      downloadBtn.textContent = lang["btn-analyze"] || "Analyze";
       const isEmpty = urlInput.value === "";
       clearBtn.classList.toggle("hidden", isEmpty);
       pasteBtn.classList.toggle("hidden", !isEmpty);

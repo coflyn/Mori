@@ -371,7 +371,7 @@ export function renderMediaSlides(container, items, resultThumbnail) {
         <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
           <path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
         </svg>
-        <span>${translations[currentLang]["label-offline"] || "OFFLINE"}</span>
+        <span>${translations[currentLang]["label-offline"] || "Offline"}</span>
       `;
       slide.appendChild(badge);
     }

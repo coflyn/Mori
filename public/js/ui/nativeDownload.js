@@ -474,7 +474,7 @@ export async function startNativeDownload(
       checkCancelled,
       onSaving: () => {
         const savingText =
-          translations[currentLang]?.["label-saving"] || "SAVING...";
+          translations[currentLang]?.["label-saving"] || "Saving...";
         updateProgress(99, savingText, savingText);
       },
     });
@@ -561,7 +561,7 @@ export async function startNativeDownload(
           b.style.color = "#ffffff";
         } else {
           b.textContent =
-            translations[currentLang]?.["label-download"] || "DOWNLOAD";
+            translations[currentLang]?.["label-download"] || "Download";
         }
       } else {
         btn.innerHTML = originalContent;

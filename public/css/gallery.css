@@ -185,7 +185,6 @@
   color: var(--text-secondary);
   font-size: 0.7rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 7px 14px;
   cursor: pointer;
@@ -213,7 +212,6 @@
   display: block;
   font-size: 0.68rem;
   color: var(--text-secondary);
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 10px;
 }
@@ -547,7 +545,6 @@
   color: #fff;
   font-size: 0.58rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 0.5px;
   padding: 3px 9px;
   border-radius: 30px;

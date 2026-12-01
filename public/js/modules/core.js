@@ -285,7 +285,7 @@ export function switchToSingleMode(url) {
     urlInput?.classList.remove("hidden");
     batchUrlInput?.classList.add("hidden");
     const lang = translations[currentLang];
-    downloadBtn.textContent = lang["btn-analyze"] || "ANALYZE";
+    downloadBtn.textContent = lang["btn-analyze"] || "Analyze";
   }
   if (url && urlInput) {
     urlInput.value = url;

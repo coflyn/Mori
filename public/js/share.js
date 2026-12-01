@@ -382,7 +382,7 @@ function renderDownloadList(result) {
 
   const optionLabel = lang["label-option"] || "Option";
   const downloadBadgeText = (
-    lang["label-download"] || "DOWNLOAD"
+    lang["label-download"] || "Download"
   ).toUpperCase();
 
   downloads.forEach((dl, idx) => {
@@ -418,7 +418,7 @@ async function triggerDownload(dlItem, title, idx) {
   if (btn) {
     btn.classList.add("downloading");
     const badge = btn.querySelector(".dl-badge");
-    if (badge) badge.textContent = lang["label-saving"] || "SAVING...";
+    if (badge) badge.textContent = lang["label-saving"] || "Saving...";
   }
 
   const filename = generateFilename(title, dlItem.type, idx);
@@ -926,7 +926,7 @@ window.onDownloadComplete = function (filename, savedPath) {
   window.showToast(`${lang["toast-saved"] || "Saved:"} ${filename}`);
 
   const downloadBadgeText = (
-    lang["label-download"] || "DOWNLOAD"
+    lang["label-download"] || "Download"
   ).toUpperCase();
   document.querySelectorAll(".dl-item-btn").forEach((btn) => {
     btn.classList.remove("downloading");
@@ -944,7 +944,7 @@ window.onDownloadComplete = function (filename, savedPath) {
 window.onDownloadFailed = function (filename, error) {
   window.showToast(`${lang["toast-failed"] || "Failed:"} ${error}`);
   const downloadBadgeText = (
-    lang["label-download"] || "DOWNLOAD"
+    lang["label-download"] || "Download"
   ).toUpperCase();
   document.querySelectorAll(".dl-item-btn").forEach((btn) => {
     btn.classList.remove("downloading");

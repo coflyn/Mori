@@ -72,7 +72,6 @@ header {
 .dynamic-greeting #greetingText {
   font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
   letter-spacing: 2.5px;
   color: var(--text-main);
   opacity: 0.9;
@@ -90,7 +89,6 @@ header h1 {
   font-weight: 600;
   color: var(--primary);
   margin-bottom: 8px;
-  text-transform: uppercase;
   letter-spacing: 2px;
 }
 
@@ -139,7 +137,6 @@ header p {
   font-size: 0.62rem;
   font-weight: 600;
   letter-spacing: 0.2px;
-  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -100,7 +100,7 @@ export async function handlePostDownload({
       const b = btn.querySelector(".dl-badge");
       if (b) {
         b.textContent =
-          translations[currentLang]?.["label-download"] || "DOWNLOAD";
+          translations[currentLang]?.["label-download"] || "Download";
       } else {
         btn.innerHTML = originalContent;
       }
