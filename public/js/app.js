@@ -293,6 +293,9 @@ async function switchPage(pageId) {
 
   const targetPage = document.getElementById(targetPageId);
   if (targetPage) targetPage.classList.remove("hidden");
+  if (pageId !== "history" && isEditingHistory) {
+    setUIState({ isEditingHistory: false });
+  }
   document.body.dataset.page = pageId;
 
   // Reset settings to main menu when entering settings page
@@ -362,9 +365,6 @@ document.addEventListener("click", (e) => {
       }
       if (pageId) {
         switchPage(pageId);
-        dropupMenu.querySelectorAll(".mori-dropup-item").forEach((b) => {
-          b.classList.toggle("active", b === jumpBtn);
-        });
       }
       return;
     }
