@@ -91,8 +91,7 @@ body.glass-off .media-card,
 body.glass-off .result-card,
 body.glass-off .history-item,
 body.glass-off .bg-anim-card,
-body.glass-off .back-btn-settings,
-body.glass-off .path-setting-item {
+body.glass-off .back-btn-settings {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   background-color: var(--surface) !important;
@@ -124,8 +123,7 @@ body.glass-subtle .media-card,
 body.glass-subtle .result-card,
 body.glass-subtle .history-item,
 body.glass-subtle .bg-anim-card,
-body.glass-subtle .back-btn-settings,
-body.glass-subtle .path-setting-item {
+body.glass-subtle .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.92) !important;
   backdrop-filter: blur(8px) saturate(120%) !important;
   -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
@@ -155,8 +153,7 @@ body.glass-deep .media-card,
 body.glass-deep .result-card,
 body.glass-deep .history-item,
 body.glass-deep .bg-anim-card,
-body.glass-deep .back-btn-settings,
-body.glass-deep .path-setting-item {
+body.glass-deep .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.84) !important;
   backdrop-filter: blur(14px) saturate(135%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
@@ -187,8 +184,7 @@ body.glass-deep .settings-item {
 [data-theme="dark"] body.glass-deep .result-card,
 [data-theme="dark"] body.glass-deep .history-item,
 [data-theme="dark"] body.glass-deep .bg-anim-card,
-[data-theme="dark"] body.glass-deep .back-btn-settings,
-[data-theme="dark"] body.glass-deep .path-setting-item {
+[data-theme="dark"] body.glass-deep .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.84) !important;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow:

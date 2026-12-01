@@ -34,6 +34,7 @@
             type="button"
             class="mori-icon-btn"
             aria-label="Settings"
+            data-i18n-aria="nav-settings"
             onclick="document.querySelector('.nav-item[data-page=\'settings\']')?.click()"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -44,6 +45,7 @@
             type="button"
             class="mori-icon-btn"
             aria-label="History"
+            data-i18n-aria="nav-history"
             onclick="document.querySelector('.nav-item[data-page=\'history\']')?.click()"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -55,7 +57,7 @@
           <h1 style="cursor: pointer;" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">Mori</h1>
           <span class="mori-header-spinner" aria-hidden="true"></span>
         </div>
-        <p class="mori-header-sub">Save anything, from anywhere.</p>
+        <p class="mori-header-sub" data-i18n="home-subtitle">Save anything, from anywhere.</p>
       </header>
 
       <main>
@@ -63,7 +65,7 @@
         <div id="homePage" class="page-content">
           <div class="input-section">
             <div class="input-wrapper" id="inputWrapper">
-              <label class="mori-input-label" for="urlInput">Video link</label>
+              <label class="mori-input-label" for="urlInput" data-i18n="label-video-link">Media link</label>
               <input
                 type="text"
                 id="urlInput"
@@ -118,8 +120,10 @@
             <button
               id="pasteBtn"
               class="mori-fab-tonal"
-              aria-label="Paste link"
+              aria-label="Paste"
               title="Paste"
+              data-i18n-aria="aria-paste"
+              data-i18n-title="aria-paste"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -539,7 +543,7 @@
         <div id="historyPage" class="page-content hidden">
           <div class="page-header history-header">
             <div class="mori-page-title-row">
-              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
               </button>
               <div class="header-main">
@@ -606,7 +610,7 @@
         <div id="galleryPage" class="page-content hidden">
           <div class="page-header">
             <div class="mori-page-title-row">
-              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
               </button>
               <div>
@@ -678,7 +682,7 @@
           <div id="toolsMainMenu">
             <div class="page-header">
               <div class="mori-page-title-row">
-                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
                 </button>
                 <div>
@@ -1675,7 +1679,7 @@
           <div id="settingsMainMenu">
             <div class="page-header">
               <div class="mori-page-title-row">
-                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
                 </button>
                 <div>
@@ -2555,6 +2559,12 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-interface-feedback">
+              Interface & feedback
+            </div>
+            <div class="settings-list">
               <!-- Dark Mode -->
               <div class="settings-item">
                 <div class="item-label">
@@ -3441,6 +3451,12 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-download-behavior">
+              Download behavior
+            </div>
+            <div class="settings-list">
               <!-- Duplicate Files -->
               <div class="settings-item">
                 <div class="item-label">
@@ -3802,6 +3818,12 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-storage-cleanup">
+              Storage & cleanup
+            </div>
+            <div class="settings-list">
               <!-- Total Media Size -->
               <div class="settings-item info-only">
                 <div class="item-label">
@@ -3860,7 +3882,7 @@
                   </svg>
                   <span data-i18n="label-clearcache">Clear Cache</span>
                 </div>
-                <span class="action-label" data-i18n="btn-clear">CLEAR</span>
+                <span class="action-label" data-i18n="btn-clear">Clear</span>
               </div>
               <!-- Wipe All Data -->
               <div class="settings-item action-item" id="wipeDataBtn">
@@ -3878,7 +3900,7 @@
                   </svg>
                   <span data-i18n="label-wipedata">Wipe All Data</span>
                 </div>
-                <span class="action-label" data-i18n="btn-reset">RESET</span>
+                <span class="action-label" data-i18n="btn-reset">Reset</span>
               </div>
             </div>
           </div>
@@ -4151,9 +4173,15 @@
                   class="info-val"
                   id="latencyResultVal"
                   data-i18n="btn-check"
-                  >TEST</span
+                  >Test</span
                 >
               </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-connection-rules">
+              Connection & protocol
+            </div>
+            <div class="settings-list">
               <!-- Download via Wi-Fi Only -->
               <div class="settings-item">
                 <div class="item-label">
@@ -4540,7 +4568,7 @@
                   <span data-i18n="label-reset-settings">Reset Settings</span>
                 </div>
                 <span class="action-label danger" data-i18n="btn-reset-settings"
-                  >RESET</span
+                  >Reset</span
                 >
               </div>
             </div>
@@ -4580,7 +4608,7 @@
                 </div>
                 <div class="update-info">
                   <span class="info-val" id="appVersionVal">&nbsp;4.7.0</span>
-                  <span class="action-label" data-i18n="btn-check">CHECK</span>
+                  <span class="action-label" data-i18n="btn-check">Check</span>
                 </div>
               </div>
               <div class="settings-item info-only">
@@ -4613,7 +4641,7 @@
                   </svg>
                   <span data-i18n="label-howtouse">How to Use</span>
                 </div>
-                <span class="action-label" data-i18n="btn-view">VIEW</span>
+                <span class="action-label" data-i18n="btn-view">View</span>
               </div>
               <div class="settings-item action-item" id="aboutAppBtn">
                 <div class="item-label">
@@ -4629,7 +4657,7 @@
                   </svg>
                   <span data-i18n="label-about">About Mori</span>
                 </div>
-                <span class="action-label" data-i18n="btn-view">VIEW</span>
+                <span class="action-label" data-i18n="btn-view">View</span>
               </div>
               <div class="settings-item action-item" id="shareAppBtn">
                 <div class="item-label">
@@ -4645,7 +4673,7 @@
                   </svg>
                   <span data-i18n="label-shareapp">Share Mori App</span>
                 </div>
-                <span class="action-label" data-i18n="btn-share">SHARE</span>
+                <span class="action-label" data-i18n="btn-share">Share</span>
               </div>
               <div class="settings-item action-item" id="reportBugBtn">
                 <div class="item-label">
@@ -4661,7 +4689,7 @@
                   </svg>
                   <span data-i18n="label-reportbug">Report a Bug</span>
                 </div>
-                <span class="action-label" data-i18n="btn-report">REPORT</span>
+                <span class="action-label" data-i18n="btn-report">Report</span>
               </div>
             </div>
 
@@ -4883,6 +4911,8 @@
             data-jump="gallery"
             aria-label="Gallery"
             title="Gallery"
+            data-i18n-aria="nav-gallery"
+            data-i18n-title="nav-gallery"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
@@ -4894,6 +4924,8 @@
             data-jump="tools"
             aria-label="Tools"
             title="Tools"
+            data-i18n-aria="nav-tools"
+            data-i18n-title="nav-tools"
           >
             <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
               <path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z" />
@@ -4905,6 +4937,8 @@
             data-jump="bubble"
             aria-label="Downloads"
             title="Downloads"
+            data-i18n-aria="nav-downloads"
+            data-i18n-title="nav-downloads"
           >
             <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
               <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" />
@@ -4915,8 +4949,10 @@
           type="button"
           id="navDropupBtn"
           class="mori-fab-tonal"
-          aria-label="Navigation Menu"
-          title="Menu"
+          aria-label="Navigation menu"
+          title="Navigation menu"
+          data-i18n-aria="aria-nav-menu"
+          data-i18n-title="aria-nav-menu"
         >
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
             <path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z" />
