@@ -136,7 +136,8 @@ function createHistoryCard(
 
   const fallbackUrl = item.thumbnail || defaultPlaceholder;
 
-  const isSelected = isEditingHistory && selectedHistoryUrls.has(item.url);
+  const itemKey = String(item.id ?? item.url);
+  const isSelected = isEditingHistory && selectedHistoryUrls.has(itemKey);
   if (isSelected) card.classList.add("is-selected");
 
   card.innerHTML = `
@@ -152,7 +153,7 @@ function createHistoryCard(
     </div>
     ${
       isEditingHistory
-        ? `<button class="delete-item-btn" data-url="${escapeHtml(item.url)}">×</button>`
+        ? `<button class="delete-item-btn" data-key="${escapeHtml(itemKey)}">×</button>`
         : `<button class="hist-fav-btn ${item.favorite ? "active" : ""}" data-url="${escapeHtml(item.url)}" aria-label="Favorite" title="${item.favorite ? "Favorited" : "Favorite"}">
             <svg class="heart-icon" viewBox="0 0 24 24" width="18" height="18" fill="${item.favorite ? "#ff3b5c" : "none"}" stroke="${item.favorite ? "#ff3b5c" : "currentColor"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -194,7 +195,7 @@ function createHistoryCard(
           window.getSelection()?.removeAllRanges();
         } catch (_) {}
         triggerHaptic();
-        onDeleteClick(item.url);
+        onDeleteClick(itemKey);
       }, 500);
     };
 
@@ -244,12 +245,12 @@ function createHistoryCard(
     card.style.cursor = "pointer";
     card.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (selectedHistoryUrls.has(item.url)) {
-        selectedHistoryUrls.delete(item.url);
+      if (selectedHistoryUrls.has(itemKey)) {
+        selectedHistoryUrls.delete(itemKey);
       } else {
-        selectedHistoryUrls.add(item.url);
+        selectedHistoryUrls.add(itemKey);
       }
-      const checked = selectedHistoryUrls.has(item.url);
+      const checked = selectedHistoryUrls.has(itemKey);
       card.classList.toggle("is-selected", checked);
       card.querySelector(".hist-select-check")?.classList.toggle("checked", checked);
       updateDeleteSelectedBtn();
@@ -259,7 +260,7 @@ function createHistoryCard(
       delBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         e.preventDefault();
-        onDeleteClick(item.url);
+        onDeleteClick(itemKey);
       });
     }
   }

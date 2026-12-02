@@ -289,12 +289,13 @@ document
         const history = JSON.parse(
           localStorage.getItem("mori_history") || "[]",
         );
+        const keyOf = (h) => String(h.id ?? h.url);
         const toDelete = history.filter((h) =>
-          selectedHistoryUrls.has(h.url),
+          selectedHistoryUrls.has(keyOf(h)),
         );
         await deleteHistoryThumbs(toDelete);
         const remaining = history.filter(
-          (h) => !selectedHistoryUrls.has(h.url),
+          (h) => !selectedHistoryUrls.has(keyOf(h)),
         );
         safeSetHistory(remaining);
         clearHistorySelection();
@@ -332,20 +333,21 @@ export function onHistoryItemClick(item) {
   });
 }
 
-export async function onHistoryDeleteClick(url) {
+export async function onHistoryDeleteClick(itemKey) {
   showConfirm(
     translations[currentLang]["btn-delete"] || "Delete",
     translations[currentLang]["msg-delete-item-confirm"] ||
       "Remove this item from history?",
     async () => {
       let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-      const index = history.findIndex((h) => h.url === url);
+      const target = String(itemKey);
+      const index = history.findIndex((h) => String(h.id ?? h.url) === target);
       if (index === -1) return;
       const itemToDelete = history[index];
 
       await deleteHistoryThumbs([itemToDelete]);
 
-      selectedHistoryUrls.delete(url);
+      selectedHistoryUrls.delete(target);
       history.splice(index, 1);
       safeSetHistory(history);
       renderHistory(onHistoryItemClick, onHistoryDeleteClick);
