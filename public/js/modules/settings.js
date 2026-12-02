@@ -31,6 +31,7 @@ import {
   switchLanguage,
   initLanguageAndNavigation,
 } from "./settings/language.js";
+import { initDiagnostics } from "./settings/diagnostics.js";
 
 // Re-export all 19 public API symbols for complete backward compatibility
 export {
@@ -61,6 +62,7 @@ initAppearance();
 initBehaviorSettings();
 initStorageSettings();
 initLanguageAndNavigation();
+initDiagnostics();
 
 // Initial lifecycle checks and UI synchronizations
 checkAutoClearDays();

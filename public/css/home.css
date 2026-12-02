@@ -97,7 +97,7 @@ input[type="text"]:focus {
   width: 100%;
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-l);
   overflow: hidden;
   margin-bottom: 20px;
 }
@@ -105,18 +105,68 @@ input[type="text"]:focus {
 .skeleton-thumb {
   width: 100%;
   height: 200px;
+  position: relative;
+  border-bottom: 1px solid var(--card-border);
   background: linear-gradient(
     90deg,
     var(--surface) 25%,
-    var(--bg-color) 50%,
+    var(--surface-high) 50%,
     var(--surface) 75%
   );
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite linear;
 }
 
+.skeleton-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(var(--primary-rgb), 0.1);
+}
+
 .skeleton-info {
   padding: 20px;
+}
+
+.skeleton-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.skeleton-icon-group {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.skeleton-icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-m);
+  background: rgba(var(--primary-rgb), 0.08);
+}
+
+.skeleton-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeleton-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-l);
+  background: var(--bg-color);
 }
 
 .skeleton-line {
@@ -124,23 +174,40 @@ input[type="text"]:focus {
   background: linear-gradient(
     90deg,
     var(--surface) 25%,
-    var(--bg-color) 50%,
+    var(--surface-high) 50%,
     var(--surface) 75%
   );
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite linear;
-  border-radius: 4px;
-  margin-bottom: 12px;
+  border-radius: var(--radius-m);
 }
 
 .skeleton-line.title {
-  height: 16px;
-  width: 70%;
+  height: 18px;
+  width: 65%;
+}
+
+.skeleton-line.opt-label {
+  width: 48%;
 }
 
 .skeleton-line.short {
-  width: 40%;
-  margin-bottom: 0;
+  width: 34%;
+}
+
+.skeleton-badge {
+  width: 72px;
+  height: 24px;
+  border-radius: var(--radius-m);
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--surface-high) 50%,
+    var(--surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite linear;
+  flex-shrink: 0;
 }
 
 @keyframes skeleton-loading {

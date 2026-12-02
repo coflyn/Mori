@@ -141,11 +141,27 @@
 
           <div id="loader" class="hidden">
             <div class="skeleton-card">
-              <div class="skeleton-thumb"></div>
+              <div class="skeleton-thumb">
+                <div class="skeleton-close"></div>
+              </div>
               <div class="skeleton-info">
-                <div class="skeleton-line title"></div>
-                <div class="skeleton-line"></div>
-                <div class="skeleton-line short"></div>
+                <div class="skeleton-title-row">
+                  <div class="skeleton-line title"></div>
+                  <div class="skeleton-icon-group">
+                    <div class="skeleton-icon-btn"></div>
+                    <div class="skeleton-icon-btn"></div>
+                  </div>
+                </div>
+                <div class="skeleton-options">
+                  <div class="skeleton-option">
+                    <div class="skeleton-line opt-label"></div>
+                    <div class="skeleton-badge"></div>
+                  </div>
+                  <div class="skeleton-option">
+                    <div class="skeleton-line opt-label short"></div>
+                    <div class="skeleton-badge"></div>
+                  </div>
+                </div>
               </div>
             </div>
             <p id="loaderText" data-i18n="loader-analyzing">
@@ -1740,6 +1756,29 @@
                 </div>
               </div>
 
+              <div class="settings-menu-item" data-target="settingsDownloads">
+                <div class="menu-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
+                    />
+                  </svg>
+                </div>
+                <div class="menu-text">
+                  <div class="menu-title" data-i18n="menu-downloads-title">
+                    Downloads
+                  </div>
+                  <div class="menu-desc" data-i18n="menu-downloads-desc">
+                    Filename, quality, batch & retries
+                  </div>
+                </div>
+              </div>
+
               <div class="settings-menu-item" data-target="settingsStorage">
                 <div class="menu-icon">
                   <svg
@@ -1755,10 +1794,10 @@
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-storage-title">
-                    Storage & Download
+                    Storage
                   </div>
                   <div class="menu-desc" data-i18n="menu-storage-desc">
-                    Save Paths, Filename & Cache Cleaning
+                    Save paths, media size & cache cleanup
                   </div>
                 </div>
               </div>
@@ -1782,6 +1821,29 @@
                   </div>
                   <div class="menu-desc" data-i18n="menu-network-desc">
                     Preferred Server, User-Agent & Data Saver
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-menu-item" data-target="settingsDiagnostics">
+                <div class="menu-icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"
+                    />
+                  </svg>
+                </div>
+                <div class="menu-text">
+                  <div class="menu-title" data-i18n="menu-diagnostics-title">
+                    Diagnostics
+                  </div>
+                  <div class="menu-desc" data-i18n="menu-diagnostics-desc">
+                    Environment, health check & report
                   </div>
                 </div>
               </div>
@@ -3312,6 +3374,111 @@
                   >
                 </div>
               </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-storage-cleanup">
+              Storage & cleanup
+            </div>
+            <div class="settings-list">
+              <!-- Total Media Size -->
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M12 2C6.48 2 2 4.24 2 7v10c0 2.76 4.48 5 10 5s10-2.24 10-5V7c0-2.76-4.48-5-10-5zm0 2c3.11 0 6 .9 7.42 2-1.42 1.1-4.31 2-7.42 2s-6-.9-7.42-2c1.42-1.1 4.31-2 7.42-2zm0 14c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2zm0-4c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2zm0-4c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2z"
+                    />
+                  </svg>
+                  <span data-i18n="label-storagesize">Total Media Size</span>
+                </div>
+                <span class="info-val" id="storageSizeVal">0 MB</span>
+              </div>
+              <!-- Auto-Clean Tools Cache Toggle -->
+              <div class="settings-item">
+                <div class="item-label">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"
+                    />
+                  </svg>
+                  <span data-i18n="label-tools-autoclean"
+                    >Auto-Clean Tools Cache</span
+                  >
+                </div>
+                <div class="toggle-switch">
+                  <input
+                    type="checkbox"
+                    id="toolsAutoCleanToggle"
+                    checked
+                  />
+                  <label for="toolsAutoCleanToggle"></label>
+                </div>
+              </div>
+              <!-- Clear Cache -->
+              <div class="settings-item action-item" id="clearCacheBtn">
+                <div class="item-label">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M15 4V3H9v1H4v2h16V4h-5zM5 8v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8H5zm7 11h-2v-8h2v8zm4 0h-2v-8h2v8z"
+                    />
+                  </svg>
+                  <span data-i18n="label-clearcache">Clear Cache</span>
+                </div>
+                <span class="action-label" data-i18n="btn-clear">Clear</span>
+              </div>
+              <!-- Wipe All Data -->
+              <div class="settings-item action-item" id="wipeDataBtn">
+                <div class="item-label">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"
+                      transform="rotate(45 12 12)"
+                    />
+                  </svg>
+                  <span data-i18n="label-wipedata">Wipe All Data</span>
+                </div>
+                <span class="action-label" data-i18n="btn-reset">Reset</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-page: Downloads -->
+          <div id="settingsDownloads" class="settings-sub-page hidden">
+            <div class="sub-page-header">
+              <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                  />
+                </svg>
+              </button>
+              <h3 data-i18n="menu-downloads-title">Downloads</h3>
+            </div>
+            <div class="settings-list">
               <!-- Filename Template -->
               <div class="settings-item">
                 <div class="item-label">
@@ -3416,12 +3583,6 @@
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div class="settings-section-divider" data-i18n="section-download-behavior">
-              Download behavior
-            </div>
-            <div class="settings-list">
               <!-- Duplicate Files -->
               <div class="settings-item">
                 <div class="item-label">
@@ -3782,90 +3943,6 @@
                     </div>
                   </div>
                 </div>
-              </div>
-            </div>
-
-            <div class="settings-section-divider" data-i18n="section-storage-cleanup">
-              Storage & cleanup
-            </div>
-            <div class="settings-list">
-              <!-- Total Media Size -->
-              <div class="settings-item info-only">
-                <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 4.24 2 7v10c0 2.76 4.48 5 10 5s10-2.24 10-5V7c0-2.76-4.48-5-10-5zm0 2c3.11 0 6 .9 7.42 2-1.42 1.1-4.31 2-7.42 2s-6-.9-7.42-2c1.42-1.1 4.31-2 7.42-2zm0 14c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2zm0-4c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2zm0-4c-3.11 0-6-.9-7.42-2 1.42 1.1 4.31 2 7.42 2s6-.9 7.42-2c-1.42 1.1-4.31 2-7.42 2z"
-                    />
-                  </svg>
-                  <span data-i18n="label-storagesize">Total Media Size</span>
-                </div>
-                <span class="info-val" id="storageSizeVal">0 MB</span>
-              </div>
-              <!-- Auto-Clean Tools Cache Toggle -->
-              <div class="settings-item">
-                <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"
-                    />
-                  </svg>
-                  <span data-i18n="label-tools-autoclean"
-                    >Auto-Clean Tools Cache</span
-                  >
-                </div>
-                <div class="toggle-switch">
-                  <input
-                    type="checkbox"
-                    id="toolsAutoCleanToggle"
-                    checked
-                  />
-                  <label for="toolsAutoCleanToggle"></label>
-                </div>
-              </div>
-              <!-- Clear Cache -->
-              <div class="settings-item action-item" id="clearCacheBtn">
-                <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M15 4V3H9v1H4v2h16V4h-5zM5 8v12c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8H5zm7 11h-2v-8h2v8zm4 0h-2v-8h2v8z"
-                    />
-                  </svg>
-                  <span data-i18n="label-clearcache">Clear Cache</span>
-                </div>
-                <span class="action-label" data-i18n="btn-clear">Clear</span>
-              </div>
-              <!-- Wipe All Data -->
-              <div class="settings-item action-item" id="wipeDataBtn">
-                <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"
-                      transform="rotate(45 12 12)"
-                    />
-                  </svg>
-                  <span data-i18n="label-wipedata">Wipe All Data</span>
-                </div>
-                <span class="action-label" data-i18n="btn-reset">Reset</span>
               </div>
             </div>
           </div>
@@ -4272,6 +4349,118 @@
                   <input type="checkbox" id="bypassSslToggle" />
                   <label for="bypassSslToggle"></label>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-page: Diagnostics -->
+          <div id="settingsDiagnostics" class="settings-sub-page hidden">
+            <div class="sub-page-header">
+              <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
+                  />
+                </svg>
+              </button>
+              <h3 data-i18n="menu-diagnostics-title">Diagnostics</h3>
+            </div>
+            <div class="settings-list">
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z" />
+                  </svg>
+                  <span data-i18n="label-diag-platform">Platform & version</span>
+                </div>
+                <span class="info-val" id="diagPlatformVal">web · v4.7.0</span>
+              </div>
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
+                  </svg>
+                  <span data-i18n="label-diag-network">Connection status</span>
+                </div>
+                <span class="info-val" id="diagNetworkVal">Online</span>
+              </div>
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
+                  </svg>
+                  <span data-i18n="label-diag-history">Storage & history</span>
+                </div>
+                <span class="info-val" id="diagHistoryVal">0 · 0 KB</span>
+              </div>
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" />
+                  </svg>
+                  <span data-i18n="label-diag-config">Network config</span>
+                </div>
+                <span class="info-val" id="diagNetConfigVal">auto · off · 30s</span>
+              </div>
+              <div class="settings-item info-only">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" />
+                  </svg>
+                  <span data-i18n="label-diag-bridge">Native bridge</span>
+                </div>
+                <span class="info-val" id="diagBridgeVal">Web</span>
+              </div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-diagnostics-endpoints">
+              Endpoint checks
+            </div>
+            <div class="settings-list">
+              <div class="settings-item action-item" id="runDiagCheckBtn">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                  </svg>
+                  <span data-i18n="label-diag-health">Run health check</span>
+                </div>
+                <span class="info-val" id="diagHealthStatus" data-i18n="btn-check">Test</span>
+              </div>
+              <div id="diagEndpointsList"></div>
+            </div>
+
+            <div class="settings-section-divider" data-i18n="section-diagnostics-actions">
+              Error log & report
+            </div>
+            <div class="settings-list">
+              <div class="settings-item stacked-item" id="diagErrorsRow">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                  <div class="item-label">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                      <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+                    </svg>
+                    <span data-i18n="label-diag-errors">Recent errors</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="info-val" id="diagErrorCountVal">0</span>
+                    <button type="button" id="clearDiagErrorsBtn" class="edit-btn hidden" data-i18n="btn-clear">Clear</button>
+                  </div>
+                </div>
+                <div id="diagErrorList" class="hidden" style="width:100%;font-size:0.75rem;color:var(--text-secondary);line-height:1.45;word-break:break-word;"></div>
+              </div>
+              <div class="settings-item action-item" id="copyDiagReportBtn">
+                <div class="item-label">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
+                  </svg>
+                  <span data-i18n="label-diag-copy">Copy diagnostics report</span>
+                </div>
+                <span class="action-label" data-i18n="btn-copy">Copy</span>
               </div>
             </div>
           </div>
