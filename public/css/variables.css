@@ -74,9 +74,19 @@ body.anim-off * {
 body.anim-slow * {
   transition-duration: 0.5s !important;
 }
+body.anim-slow .page-content:not(.hidden),
+body.anim-slow .settings-sub-page,
+body.anim-slow .modal-content {
+  animation-duration: 0.35s !important;
+}
 /* anim-normal = default, no override */
 body.anim-fast * {
   transition-duration: 0.08s !important;
+}
+body.anim-fast .page-content:not(.hidden),
+body.anim-fast .settings-sub-page,
+body.anim-fast .modal-content {
+  animation-duration: 0.08s !important;
 }
 
 /* Glassmorphism Presets */

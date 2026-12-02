@@ -103,7 +103,7 @@ export function getGalleryScanFolders() {
 }
 
 export function isGalleryEnabled() {
-  return localStorage.getItem("mori_show_gallery") !== "false";
+  return true;
 }
 
 export async function scanGallery(force = false) {

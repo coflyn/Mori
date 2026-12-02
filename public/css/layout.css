@@ -79,7 +79,7 @@ header.mori-header h1 {
 @keyframes moriPageIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -87,8 +87,38 @@ header.mori-header h1 {
   }
 }
 
+@keyframes moriPageFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes moriPageFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .page-content:not(.hidden) {
   animation: moriPageIn 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+#settingsPage.page-content:not(.hidden) {
+  animation: moriPageFromLeft 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+#historyPage.page-content:not(.hidden) {
+  animation: moriPageFromRight 0.16s cubic-bezier(0.2, 0, 0, 1);
 }
 
 /* Home Page Flow */
@@ -415,6 +445,15 @@ body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after {
 .mori-page-back {
   flex-shrink: 0;
   margin-left: -8px;
+}
+
+.mori-title-back-right {
+  justify-content: space-between;
+}
+
+.mori-title-back-right .mori-page-back {
+  margin-left: 0;
+  margin-right: -8px;
 }
 
 .page-header h2 {

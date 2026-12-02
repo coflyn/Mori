@@ -65,10 +65,6 @@ import "./ui/downloadBubble.js";
 import { initBgAnimation } from "./modules/bgAnimation.js";
 import { refreshGalleryPage } from "./modules/gallery.js";
 import {
-  applyGalleryVisibility,
-  applyToolsVisibility,
-} from "./modules/settings/appearance.js";
-import {
   initTools,
   isInsideToolSubView,
   closeCurrentToolSubView,
@@ -76,8 +72,6 @@ import {
 } from "./modules/tools/index.js";
 
 initBgAnimation();
-applyGalleryVisibility();
-applyToolsVisibility();
 initTools();
 
 // Batch Mode Toggle
@@ -213,16 +207,6 @@ window.addEventListener("mori_download_cancelled", refreshHistoryIfVisible);
 const pages = ["home", "gallery", "tools", "history", "settings"];
 
 async function switchPage(pageId) {
-  if (pageId === "gallery" && localStorage.getItem("mori_show_gallery") === "false") {
-    switchPage("home");
-    return;
-  }
-
-  if (pageId === "tools" && localStorage.getItem("mori_show_tools") === "false") {
-    switchPage("home");
-    return;
-  }
-
   const isPrivacyOn = localStorage.getItem("mori_privacy_lock") === "true";
   const lockType = localStorage.getItem("mori_lock_type") || "none";
 
@@ -345,12 +329,6 @@ document.addEventListener("click", (e) => {
     if (e.target.closest("#navDropupBtn")) {
       e.stopPropagation();
       document.getElementById("downloadBubbleDropup")?.classList.remove("open");
-      const showGallery = localStorage.getItem("mori_show_gallery") !== "false";
-      const showTools = localStorage.getItem("mori_show_tools") !== "false";
-      const galBtn = dropupMenu.querySelector('[data-jump="gallery"]');
-      const toolsBtn = dropupMenu.querySelector('[data-jump="tools"]');
-      if (galBtn) galBtn.classList.toggle("hidden", !showGallery);
-      if (toolsBtn) toolsBtn.classList.toggle("hidden", !showTools);
       dropupMenu.classList.toggle("hidden");
       return;
     }
@@ -426,12 +404,7 @@ document.addEventListener(
     const activeNavItem = document.querySelector(".nav-item.active");
     if (!activeNavItem) return;
 
-    const isGalleryOn = localStorage.getItem("mori_show_gallery") !== "false";
-    const isToolsOn = localStorage.getItem("mori_show_tools") !== "false";
-    const activePages = ["home"];
-    if (isGalleryOn) activePages.push("gallery");
-    if (isToolsOn) activePages.push("tools");
-    activePages.push("history", "settings");
+    const activePages = ["home", "gallery", "tools", "history", "settings"];
 
     const currentPage = activeNavItem.getAttribute("data-page");
     const currentIndex = activePages.indexOf(currentPage);

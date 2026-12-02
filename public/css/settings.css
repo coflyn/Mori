@@ -78,12 +78,12 @@
 
 /* Sub-page Transitions */
 .settings-sub-page {
-  animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideInRight 0.16s cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 @keyframes slideInRight {
   from {
-    transform: translateX(15px);
+    transform: translateX(14px);
     opacity: 0;
   }
   to {
