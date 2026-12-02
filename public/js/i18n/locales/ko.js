@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "엔드포인트 확인",
   "label-diag-errors": "최근 오류",
   "label-diag-config": "네트워크 설정",
-  "label-diag-bridge": "네이티브 브리지",
+  "label-diag-bridge": "네이티브 브리지",,
+  "label-clean-filename": "파일명 정리",
+  "toast-clean-filename-on": "파일명 정리 켜짐",
+  "toast-clean-filename-off": "파일명 정리 꺼짐",
+  "label-skip-duplicate": "중복 URL 건너뛰기",
+  "toast-skip-duplicate-on": "중복 URL 건너뛰기 켜짐",
+  "toast-skip-duplicate-off": "중복 URL 건너뛰기 꺼짐",
+  "toast-duplicate-skipped": "이미 기록에 있음 (건너뜀)",
+  "label-notifications": "다운로드 알림",
+  "toast-notifications-on": "다운로드 알림 켜짐",
+  "toast-notifications-off": "다운로드 알림 꺼짐"
 };

@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "فحص نقاط الاتصال",
   "label-diag-errors": "الأخطاء الأخيرة",
   "label-diag-config": "إعدادات الشبكة",
-  "label-diag-bridge": "الجسر البرمجي",
+  "label-diag-bridge": "الجسر البرمجي",,
+  "label-clean-filename": "تنظيف اسم الملف",
+  "toast-clean-filename-on": "تم تفعيل تنظيف اسم الملف",
+  "toast-clean-filename-off": "تم إيقاف تنظيف اسم الملف",
+  "label-skip-duplicate": "تخطي الروابط المكررة",
+  "toast-skip-duplicate-on": "تم تفعيل تخطي الروابط المكررة",
+  "toast-skip-duplicate-off": "تم إيقاف تخطي الروابط المكررة",
+  "toast-duplicate-skipped": "تم تنزيله مسبقاً (تم التخطي)",
+  "label-notifications": "إشعارات التنزيل",
+  "toast-notifications-on": "تم تفعيل إشعارات التنزيل",
+  "toast-notifications-off": "تم إيقاف إشعارات التنزيل"
 };

@@ -258,6 +258,58 @@ export function initBehaviorSettings() {
     });
   }
 
+  // Clean Filename Toggle
+  const cleanFilenameToggle = document.getElementById("cleanFilenameToggle");
+  if (cleanFilenameToggle) {
+    cleanFilenameToggle.checked =
+      localStorage.getItem("mori_clean_filename") !== "false";
+    cleanFilenameToggle.addEventListener("change", (e) => {
+      localStorage.setItem("mori_clean_filename", e.target.checked);
+      const lang = translations[currentLang] || translations.en;
+      showToast(
+        e.target.checked
+          ? lang["toast-clean-filename-on"] || "Clean filename enabled"
+          : lang["toast-clean-filename-off"] || "Clean filename disabled",
+      );
+    });
+  }
+
+  // Skip Duplicate URL Toggle
+  const skipDuplicateToggle = document.getElementById("skipDuplicateToggle");
+  if (skipDuplicateToggle) {
+    skipDuplicateToggle.checked =
+      localStorage.getItem("mori_skip_duplicate") === "true";
+    skipDuplicateToggle.addEventListener("change", (e) => {
+      localStorage.setItem("mori_skip_duplicate", e.target.checked);
+      const lang = translations[currentLang] || translations.en;
+      showToast(
+        e.target.checked
+          ? lang["toast-skip-duplicate-on"] || "Skip duplicate URL enabled"
+          : lang["toast-skip-duplicate-off"] || "Skip duplicate URL disabled",
+      );
+    });
+  }
+
+  // Download Notifications Toggle
+  const notificationsToggle = document.getElementById("notificationsToggle");
+  if (notificationsToggle) {
+    if (!isNativePlatform) {
+      const notifItem = notificationsToggle.closest(".settings-item");
+      if (notifItem) notifItem.style.display = "none";
+    }
+    notificationsToggle.checked =
+      localStorage.getItem("mori_notifications") !== "false";
+    notificationsToggle.addEventListener("change", (e) => {
+      localStorage.setItem("mori_notifications", e.target.checked);
+      const lang = translations[currentLang] || translations.en;
+      showToast(
+        e.target.checked
+          ? lang["toast-notifications-on"] || "Download notifications enabled"
+          : lang["toast-notifications-off"] || "Download notifications disabled",
+      );
+    });
+  }
+
   // Auto-Update Check Toggle
   const autoUpdateToggle = document.getElementById("autoUpdateToggle");
   if (autoUpdateToggle) {

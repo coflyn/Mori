@@ -58,7 +58,21 @@ export function sanitizeTitle(title, type) {
       cleanTypeLabel.replace(/^\d+\.\s+/, "").trim() || cleanTypeLabel;
   }
 
+  const shouldClean =
+    typeof localStorage === "undefined" ||
+    localStorage.getItem("mori_clean_filename") !== "false";
+
+  if (!shouldClean) {
+    const raw = effectiveTitle
+      .replace(/[\\/:*?"<>|]/g, "")
+      .trim()
+      .replace(/\s+/g, " ")
+      .substring(0, 80);
+    return raw || "Mori_Media";
+  }
+
   let sanitized = effectiveTitle
+    .replace(/#\S+/g, "")
     .replace(/[\\/:*?"<>|#%&{}[\]@$^+=~`';,]/g, "")
     .replace(/[^\w\s\-.\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/gi, "")
     .trim()

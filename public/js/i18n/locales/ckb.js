@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "پشکنینی خاڵەکان",
   "label-diag-errors": "هەڵە نوێیەکان",
   "label-diag-config": "ڕێکخستنی تۆڕ",
-  "label-diag-bridge": "پردی نەیتیڤ",
+  "label-diag-bridge": "پردی نەیتیڤ",,
+  "label-clean-filename": "پاککردنەوەی ناوی فایل",
+  "toast-clean-filename-on": "پاککردنەوەی ناوی فایل چالاک کرا",
+  "toast-clean-filename-off": "پاککردنەوەی ناوی فایل ناچالاک کرا",
+  "label-skip-duplicate": "بازدانی URL دووبارە",
+  "toast-skip-duplicate-on": "بازدانی URL دووبارە چالاک کرا",
+  "toast-skip-duplicate-off": "بازدانی URL دووبارە ناچالاک کرا",
+  "toast-duplicate-skipped": "پێشتر داگیراوە (بازدرا)",
+  "label-notifications": "ئاگادارکردنەوەی داگرتن",
+  "toast-notifications-on": "ئاگادارکردنەوەی داگرتن چالاک کرا",
+  "toast-notifications-off": "ئاگادارکردنەوەی داگرتن ناچالاک کرا"
 };

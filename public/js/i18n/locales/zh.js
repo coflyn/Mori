@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "节点连通性检查",
   "label-diag-errors": "近期错误",
   "label-diag-config": "网络配置",
-  "label-diag-bridge": "原生桥接",
+  "label-diag-bridge": "原生桥接",,
+  "label-clean-filename": "清理文件名",
+  "toast-clean-filename-on": "已开启文件名清理",
+  "toast-clean-filename-off": "已关闭文件名清理",
+  "label-skip-duplicate": "跳过重复链接",
+  "toast-skip-duplicate-on": "已开启跳过重复链接",
+  "toast-skip-duplicate-off": "已关闭跳过重复链接",
+  "toast-duplicate-skipped": "已在历史记录中（已跳过）",
+  "label-notifications": "下载通知",
+  "toast-notifications-on": "已开启下载通知",
+  "toast-notifications-off": "已关闭下载通知"
 };

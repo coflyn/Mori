@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "Endpoint checks",
   "label-diag-errors": "Recent errors",
   "label-diag-config": "Network config",
-  "label-diag-bridge": "Native bridge",
+  "label-diag-bridge": "Native bridge",,
+  "label-clean-filename": "Clean Filename",
+  "toast-clean-filename-on": "Clean filename enabled",
+  "toast-clean-filename-off": "Clean filename disabled",
+  "label-skip-duplicate": "Skip Duplicate URL",
+  "toast-skip-duplicate-on": "Skip duplicate URL enabled",
+  "toast-skip-duplicate-off": "Skip duplicate URL disabled",
+  "toast-duplicate-skipped": "Already in History (skipped)",
+  "label-notifications": "Download Notifications",
+  "toast-notifications-on": "Download notifications enabled",
+  "toast-notifications-off": "Download notifications disabled"
 };

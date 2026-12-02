@@ -1158,7 +1158,10 @@ export function renderResult(result, originalUrl) {
             ).replace("${count}", total);
             showToast(completeMsg);
 
-            if (window.MoriMainBridge?.showCompleteNotification) {
+            if (
+              localStorage.getItem("mori_notifications") !== "false" &&
+              window.MoriMainBridge?.showCompleteNotification
+            ) {
               try {
                 window.MoriMainBridge.showCompleteNotification(
                   result.title || "Playlist",
@@ -1627,7 +1630,10 @@ export async function exportGalleryToPdf(
             }),
           );
 
-          if (window.MoriMainBridge?.showCompleteNotification) {
+          if (
+            localStorage.getItem("mori_notifications") !== "false" &&
+            window.MoriMainBridge?.showCompleteNotification
+          ) {
             try {
               window.MoriMainBridge.showCompleteNotification(
                 "PDF Gallery Complete ✓",
@@ -1686,7 +1692,10 @@ export async function exportGalleryToPdf(
         ": " +
         (err.message.includes("memory") ? "Out of memory" : err.message),
     );
-    if (window.MoriMainBridge?.showFailedNotification) {
+    if (
+      localStorage.getItem("mori_notifications") !== "false" &&
+      window.MoriMainBridge?.showFailedNotification
+    ) {
       try {
         window.MoriMainBridge.showFailedNotification("PDF Export", err.message);
       } catch (e) {}

@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "Проверка узлов",
   "label-diag-errors": "Недавние ошибки",
   "label-diag-config": "Настройки сети",
-  "label-diag-bridge": "Нативный мост",
+  "label-diag-bridge": "Нативный мост",,
+  "label-clean-filename": "Очищать имя файла",
+  "toast-clean-filename-on": "Очистка имени файла включена",
+  "toast-clean-filename-off": "Очистка имени файла выключена",
+  "label-skip-duplicate": "Пропускать дубликаты URL",
+  "toast-skip-duplicate-on": "Пропуск дубликатов URL включен",
+  "toast-skip-duplicate-off": "Пропуск дубликатов URL выключен",
+  "toast-duplicate-skipped": "Уже есть в истории (пропущено)",
+  "label-notifications": "Уведомления о загрузках",
+  "toast-notifications-on": "Уведомления о загрузках включены",
+  "toast-notifications-off": "Уведомления о загрузках выключены"
 };

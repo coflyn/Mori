@@ -84,6 +84,7 @@ export async function handlePostDownload({
 
   if (
     !window._moriPlaylistDownloading &&
+    localStorage.getItem("mori_notifications") !== "false" &&
     window.MoriMainBridge?.showCompleteNotification
   ) {
     try {

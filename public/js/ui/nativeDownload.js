@@ -80,6 +80,44 @@ export async function startNativeDownload(
     return { success: true, skipped: true };
   }
 
+  if (localStorage.getItem("mori_skip_duplicate") === "true") {
+    try {
+      const targetCheck = (sourceUrl || url).trim().replace(/\/+$/, "");
+      const hist = JSON.parse(localStorage.getItem("mori_history") || "[]");
+      const dup = Array.isArray(hist)
+        ? hist.find(
+            (h) =>
+              typeof h?.url === "string" &&
+              h.url.trim().replace(/\/+$/, "") === targetCheck,
+          )
+        : null;
+      if (dup) {
+        let existsOnDisk = !Filesystem;
+        const candidatePath =
+          dup.localPath ||
+          (Array.isArray(dup.localFiles) && dup.localFiles[0]?.path) ||
+          "";
+        if (Filesystem && candidatePath) {
+          const dirs = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+          for (const d of dirs) {
+            const st = await Filesystem.stat({
+              path: candidatePath,
+              directory: d,
+            }).catch(() => null);
+            if (st) {
+              existsOnDisk = true;
+              break;
+            }
+          }
+        }
+        if (existsOnDisk) {
+          showToast(t("toast-duplicate-skipped"));
+          return { success: true, skipped: true };
+        }
+      }
+    } catch (_) {}
+  }
+
   if (!Filesystem) {
     try {
       if (!url.startsWith("blob:") && !url.startsWith("data:")) {
@@ -544,6 +582,7 @@ export async function startNativeDownload(
     // Trigger System Tray Notification when download fails
     if (
       !window._moriPlaylistDownloading &&
+      localStorage.getItem("mori_notifications") !== "false" &&
       window.MoriMainBridge?.showFailedNotification
     ) {
       try {

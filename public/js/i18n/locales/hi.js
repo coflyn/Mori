@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "एंडपॉइंट जांच",
   "label-diag-errors": "हाल की त्रुटियां",
   "label-diag-config": "नेटवर्क कॉन्फ़िग",
-  "label-diag-bridge": "नेटिव ब्रिज",
+  "label-diag-bridge": "नेटिव ब्रिज",,
+  "label-clean-filename": "फ़ाइल नाम साफ़ करें",
+  "toast-clean-filename-on": "फ़ाइल नाम साफ़ करना सक्षम",
+  "toast-clean-filename-off": "फ़ाइल नाम साफ़ करना अक्षम",
+  "label-skip-duplicate": "डुप्लिकेट URL छोड़ें",
+  "toast-skip-duplicate-on": "डुप्लिकेट URL छोड़ना सक्षम",
+  "toast-skip-duplicate-off": "डुप्लिकेट URL छोड़ना अक्षम",
+  "toast-duplicate-skipped": "पहले से इतिहास में है (छोड़ा गया)",
+  "label-notifications": "डाउनलोड सूचनाएँ",
+  "toast-notifications-on": "डाउनलोड सूचनाएँ सक्षम",
+  "toast-notifications-off": "डाउनलोड सूचनाएँ अक्षम"
 };

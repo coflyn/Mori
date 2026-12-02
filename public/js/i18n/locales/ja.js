@@ -734,5 +734,15 @@
   "section-diagnostics-endpoints": "エンドポイント確認",
   "label-diag-errors": "最近のエラー",
   "label-diag-config": "ネットワーク設定",
-  "label-diag-bridge": "ネイティブブリッジ",
+  "label-diag-bridge": "ネイティブブリッジ",,
+  "label-clean-filename": "ファイル名を整理",
+  "toast-clean-filename-on": "ファイル名整理を有効にしました",
+  "toast-clean-filename-off": "ファイル名整理を無効にしました",
+  "label-skip-duplicate": "重複URLをスキップ",
+  "toast-skip-duplicate-on": "重複URLスキップを有効にしました",
+  "toast-skip-duplicate-off": "重複URLスキップを無効にしました",
+  "toast-duplicate-skipped": "履歴に存在するためスキップしました",
+  "label-notifications": "ダウンロード通知",
+  "toast-notifications-on": "ダウンロード通知を有効にしました",
+  "toast-notifications-off": "ダウンロード通知を無効にしました"
 };

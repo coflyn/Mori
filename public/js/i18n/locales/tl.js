@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "Pagsusuri ng endpoint",
   "label-diag-errors": "Mga kamakailang error",
   "label-diag-config": "Config ng network",
-  "label-diag-bridge": "Native bridge",
+  "label-diag-bridge": "Native bridge",,
+  "label-clean-filename": "Linisin ang Filename",
+  "toast-clean-filename-on": "Naka-on ang paglinis ng filename",
+  "toast-clean-filename-off": "Naka-off ang paglinis ng filename",
+  "label-skip-duplicate": "Laktawan ang Duplicate URL",
+  "toast-skip-duplicate-on": "Naka-on ang paglaktaw ng duplicate URL",
+  "toast-skip-duplicate-off": "Naka-off ang paglaktaw ng duplicate URL",
+  "toast-duplicate-skipped": "Nasa History na (nilaktawan)",
+  "label-notifications": "Mga Notification sa Download",
+  "toast-notifications-on": "Naka-on ang download notifications",
+  "toast-notifications-off": "Naka-off ang download notifications"
 };

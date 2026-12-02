@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "Comprobación de endpoints",
   "label-diag-errors": "Errores recientes",
   "label-diag-config": "Configuración de red",
-  "label-diag-bridge": "Puente nativo",
+  "label-diag-bridge": "Puente nativo",,
+  "label-clean-filename": "Limpiar nombre de archivo",
+  "toast-clean-filename-on": "Limpieza de nombre activada",
+  "toast-clean-filename-off": "Limpieza de nombre desactivada",
+  "label-skip-duplicate": "Omitir URL duplicada",
+  "toast-skip-duplicate-on": "Omitir URL duplicada activado",
+  "toast-skip-duplicate-off": "Omitir URL duplicada desactivado",
+  "toast-duplicate-skipped": "Ya descargado en Historial (omitido)",
+  "label-notifications": "Notificaciones de descarga",
+  "toast-notifications-on": "Notificaciones de descarga activadas",
+  "toast-notifications-off": "Notificaciones de descarga desactivadas"
 };

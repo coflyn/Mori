@@ -712,5 +712,15 @@ export default {
   "section-diagnostics-endpoints": "Cek endpoint",
   "label-diag-errors": "Error terbaru",
   "label-diag-config": "Konfigurasi jaringan",
-  "label-diag-bridge": "Bridge native",
+  "label-diag-bridge": "Bridge native",,
+  "label-clean-filename": "Bersihkan Nama File",
+  "toast-clean-filename-on": "Pembersihan nama file diaktifkan",
+  "toast-clean-filename-off": "Pembersihan nama file dinonaktifkan",
+  "label-skip-duplicate": "Lewati URL Duplikat",
+  "toast-skip-duplicate-on": "Lewati URL duplikat diaktifkan",
+  "toast-skip-duplicate-off": "Lewati URL duplikat dinonaktifkan",
+  "toast-duplicate-skipped": "Sudah pernah diunduh (dilewati)",
+  "label-notifications": "Notifikasi Unduhan",
+  "toast-notifications-on": "Notifikasi unduhan diaktifkan",
+  "toast-notifications-off": "Notifikasi unduhan dinonaktifkan"
 };
