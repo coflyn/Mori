@@ -7,24 +7,18 @@
 <p align="center"><strong>English</strong> · <a href="translations/README-zh-CN.md">简体中文</a> · <a href="translations/README-id.md">Bahasa Indonesia</a> · <a href="translations/README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v4.7.0-brown?style=flat-square" alt="Version">
-  <a href="https://github.com/coflyn/Mori/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/coflyn/Mori/test.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
-  <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://img.shields.io/npm/v/@coflyn/mori?style=flat-square&color=CB3837&logo=npm&logoColor=white" alt="NPM Version"></a>
-  <img src="https://img.shields.io/github/downloads/coflyn/Mori/total?style=flat-square&color=blue" alt="Downloads">
-  <img src="https://img.shields.io/github/stars/coflyn/Mori?style=flat-square&color=gold" alt="Stars">
-  <img src="https://img.shields.io/github/repo-size/coflyn/Mori?style=flat-square&color=purple" alt="Repo Size">
-  <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="License">
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20CLI-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform">
-  <a href="https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A"><img src="https://img.shields.io/badge/WhatsApp-Channel-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="WhatsApp Channel"></a>
+  <img src="https://shieldcn.dev/badge/Version-v4.7.0.svg" alt="Version">
+  <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
+  <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
+  <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
+  <img src="https://shieldcn.dev/github/license/coflyn/Mori.svg" alt="License">
+  <img src="https://shieldcn.dev/badge/Platform-Android%20%7C%20iOS%20%7C%20CLI.svg" alt="Platform">
+  <a href="https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A"><img src="https://shieldcn.dev/badge/WhatsApp-Channel.svg?icon=whatsapp" alt="WhatsApp Channel"></a>
 </p>
 
 <div align="center">
 
 Save videos, photos, and audio from 16 platforms with built-in media tools. No watermarks, accounts, or tracking. Everything runs locally on your device.
-
-<a href="https://sociabuzz.com/coflyn/tribe" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" />
-</a>
 
 </div>
 

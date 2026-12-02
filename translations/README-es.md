@@ -7,23 +7,18 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <a href="README-id.md">Bahasa Indonesia</a> · <strong>Español</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Versi%C3%B3n-v4.7.0-brown?style=flat-square" alt="Versión">
-  <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://img.shields.io/npm/v/@coflyn/mori?style=flat-square&color=CB3837&logo=npm&logoColor=white" alt="Versión de NPM"></a>
-  <img src="https://img.shields.io/github/downloads/coflyn/Mori/total?style=flat-square&color=blue" alt="Descargas">
-  <img src="https://img.shields.io/github/stars/coflyn/Mori?style=flat-square&color=gold" alt="Estrellas">
-  <img src="https://img.shields.io/github/repo-size/coflyn/Mori?style=flat-square&color=purple" alt="Tamaño del repositorio">
-  <img src="https://img.shields.io/badge/Licencia-GPL--3.0-blue?style=flat-square" alt="Licencia">
-  <img src="https://img.shields.io/badge/Plataforma-Android%20%7C%20iOS%20%7C%20CLI-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Plataforma">
-  <a href="https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A"><img src="https://img.shields.io/badge/WhatsApp-Canal-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="Canal de WhatsApp"></a>
+  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.7.0.svg" alt="Versión">
+  <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="Versión de NPM"></a>
+  <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Descargas">
+  <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Estrellas">
+  <img src="https://shieldcn.dev/github/license/coflyn/Mori.svg" alt="Licencia">
+  <img src="https://shieldcn.dev/badge/Plataforma-Android%20%7C%20iOS%20%7C%20CLI.svg" alt="Plataforma">
+  <a href="https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A"><img src="https://shieldcn.dev/badge/WhatsApp-Canal.svg?icon=whatsapp" alt="Canal de WhatsApp"></a>
 </p>
 
 <div align="center">
 
 Descarga vídeos, fotos y audio de 16 plataformas con herramientas multimedia integradas. Sin marcas de agua, cuentas ni rastreo. Todo se procesa localmente en tu dispositivo.
-
-<a href="https://sociabuzz.com/coflyn/tribe" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="60" />
-</a>
 
 </div>
 
