@@ -14,6 +14,8 @@ export function resolveExtension(type, url) {
   else if (/\.webp(\?|$)/i.test(urlLower) || typeStr.includes("webp"))
     ext = "webp";
   else if (/\.m4a(\?|$)/i.test(urlLower) || typeStr.includes("m4a")) ext = "m4a";
+  else if (urlLower.includes(".m3u8") && isAudio)
+    ext = /aac_|mp4a/i.test(urlLower) ? "m4a" : "mp3";
   else if (/\.mp3(\?|$)/i.test(urlLower) || typeStr.includes("mp3")) ext = "mp3";
   else if (
     /\.jpe?g(\?|$)/i.test(urlLower) ||
@@ -112,6 +114,8 @@ export function detectPlatform(sourceUrl, url) {
   if (src.includes("bandcamp") || src.includes("bandcamp.com"))
     return "Bandcamp";
   if (src.includes("reddit") || src.includes("redd.it")) return "Reddit";
+  if (src.includes("soundcloud")) return "SoundCloud";
+  if (src.includes("weibo")) return "Weibo";
   if (
     src.includes("terabox") ||
     src.includes("1024tera") ||

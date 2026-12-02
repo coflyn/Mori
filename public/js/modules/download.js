@@ -40,6 +40,8 @@ import {
   scrapePixiv,
   scrapeReddit,
   scrapeTeraBox,
+  scrapeSoundCloud,
+  scrapeWeibo,
 } from "../scrapers/index.js";
 import {
   decodeHtmlEntities,
@@ -1049,6 +1051,16 @@ downloadBtn.addEventListener("click", async () => {
       url.includes("tibibox")
     ) {
       data = await scrapeTeraBox(url);
+    } else if (
+      url.includes("soundcloud.com") ||
+      url.includes("on.soundcloud.com")
+    ) {
+      data = await scrapeSoundCloud(url);
+    } else if (
+      url.includes("weibo.com") ||
+      url.includes("weibo.cn")
+    ) {
+      data = await scrapeWeibo(url);
     } else {
       data = { status: false, message: "URL not supported yet." };
     }

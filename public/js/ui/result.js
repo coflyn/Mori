@@ -459,8 +459,15 @@ export function setupImageLoading(img, src, resultThumbnail) {
     }
 
     if (!img.dataset.retry) {
-      img.dataset.retry = "1";
       const originalSrc = img.src;
+      const isWeiboImg =
+        originalSrc.includes("sinaimg") || originalSrc.includes("weibo");
+      if (isWeiboImg && window.Capacitor?.isNativePlatform?.()) {
+        img.dataset.retry = "1";
+        img.onerror();
+        return;
+      }
+      img.dataset.retry = "1";
       img.src = `https://images.weserv.nl/?url=${encodeURIComponent(originalSrc)}&default=${encodeURIComponent(originalSrc)}`;
     } else if (
       img.dataset.retry === "1" &&
@@ -507,6 +514,8 @@ export function setupImageLoading(img, src, resultThumbnail) {
         targetUrl.includes("pixiv.re")
       )
         referer = "https://www.pixiv.net/";
+      if (targetUrl.includes("sinaimg") || targetUrl.includes("weibo"))
+        referer = "https://weibo.com/";
 
       if (CapacitorHttp) {
         CapacitorHttp.get({
@@ -519,7 +528,11 @@ export function setupImageLoading(img, src, resultThumbnail) {
           },
         })
           .then((res) => {
-            if (res.data) {
+            if (typeof res?.data === "string" && res.data) {
+              img.src = res.data.startsWith("data:")
+                ? res.data
+                : `data:image/jpeg;base64,${res.data}`;
+            } else if (res?.data instanceof Blob) {
               const reader = new FileReader();
               reader.onloadend = () => (img.src = reader.result);
               reader.readAsDataURL(res.data);
@@ -674,11 +687,11 @@ export function renderResult(result, originalUrl) {
   }
 
   const isSinglePreview =
-    /youtube\.com|youtu\.be|spotify\.com|music\.apple\.com|bandcamp\.com|bilibili\.com|bilibili\.tv|bilivideo|bili\.im/i.test(
+    /youtube\.com|youtu\.be|spotify\.com|music\.apple\.com|bandcamp\.com|soundcloud\.com|bilibili\.com|bilibili\.tv|bilivideo|bili\.im/i.test(
       urlInput.value,
     ) ||
     (result.title &&
-      /youtube|spotify|apple music|bandcamp|bilibili|bili\.im/i.test(
+      /youtube|spotify|apple music|bandcamp|soundcloud|bilibili|bili\.im/i.test(
         result.title.toLowerCase(),
       ));
 
@@ -711,23 +724,40 @@ export function renderResult(result, originalUrl) {
     img.referrerPolicy = "no-referrer";
     img.onerror = () => {
       if (!img.dataset.retry) {
-        img.dataset.retry = "1";
         const originalSrc = img.src;
+        if (
+          (originalSrc.includes("sinaimg") || originalSrc.includes("weibo")) &&
+          window.Capacitor?.isNativePlatform?.()
+        ) {
+          img.dataset.retry = "1";
+          img.onerror();
+          return;
+        }
+        img.dataset.retry = "1";
         img.src = `https://images.weserv.nl/?url=${encodeURIComponent(originalSrc)}&default=${encodeURIComponent(originalSrc)}`;
       } else if (
         img.dataset.retry === "1" &&
         window.Capacitor?.isNativePlatform?.()
       ) {
         img.dataset.retry = "2";
+        const targetUrl = img.src.includes("weserv.nl")
+          ? decodeURIComponent(img.src.split("url=")[1].split("&")[0])
+          : img.src;
+        const referer =
+          targetUrl.includes("sinaimg") || targetUrl.includes("weibo")
+            ? "https://weibo.com/"
+            : "https://www.instagram.com/";
         CapacitorHttp.get({
-          url: img.src.includes("weserv.nl")
-            ? decodeURIComponent(img.src.split("url=")[1].split("&")[0])
-            : img.src,
+          url: targetUrl,
           responseType: "blob",
-          headers: { Referer: "https://www.instagram.com/" },
+          headers: { Referer: referer },
         })
           .then((res) => {
-            if (res.data) {
+            if (typeof res?.data === "string" && res.data) {
+              img.src = res.data.startsWith("data:")
+                ? res.data
+                : `data:image/jpeg;base64,${res.data}`;
+            } else if (res?.data instanceof Blob) {
               const reader = new FileReader();
               reader.onloadend = () => (img.src = reader.result);
               reader.readAsDataURL(res.data);

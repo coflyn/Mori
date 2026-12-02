@@ -1116,6 +1116,9 @@ export function detectPlatform(rawUrl) {
     url.includes("tibibox")
   )
     return "terabox";
+  if (url.includes("soundcloud.com") || url.includes("on.soundcloud.com"))
+    return "soundcloud";
+  if (url.includes("weibo.com") || url.includes("weibo.cn")) return "weibo";
   // File hosts & Resolvers (Engine 2: Scrapr)
   if (url.includes("mediafire.com")) return "mediafire";
   if (url.includes("sfile.mobi") || url.includes("sfile.co")) return "sfile";
@@ -1482,6 +1485,14 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
     case "terabox":
       res = await scrapers.scrapeTeraBox(url);
       usedServer = "TeraBox";
+      break;
+    case "soundcloud":
+      res = await scrapers.scrapeSoundCloud(url);
+      usedServer = "SoundCloud";
+      break;
+    case "weibo":
+      res = await scrapers.scrapeWeibo(url);
+      usedServer = "Weibo";
       break;
     default:
       throw new Error(`Platform handler missing for ${platform}`);

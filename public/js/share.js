@@ -21,6 +21,8 @@ import {
   scrapePixiv,
   scrapeReddit,
   scrapeTeraBox,
+  scrapeSoundCloud,
+  scrapeWeibo,
 } from "./scrapers/index.js";
 import { cleanUrl } from "./utils/urlUtils.js";
 import { getUserAgent } from "./utils/index.js";
@@ -151,6 +153,9 @@ function detectPlatform(url) {
     url.includes("tibibox")
   )
     return "terabox";
+  if (url.includes("soundcloud.com") || url.includes("on.soundcloud.com"))
+    return "soundcloud";
+  if (url.includes("weibo.com") || url.includes("weibo.cn")) return "weibo";
   return "unknown";
 }
 
@@ -311,6 +316,10 @@ window.startAnalyze = async function () {
       data = await scrapeReddit(targetUrl);
     } else if (currentPlatform === "terabox") {
       data = await scrapeTeraBox(targetUrl);
+    } else if (currentPlatform === "soundcloud") {
+      data = await scrapeSoundCloud(targetUrl);
+    } else if (currentPlatform === "weibo") {
+      data = await scrapeWeibo(targetUrl);
     } else {
       data = {
         status: false,
@@ -783,6 +792,8 @@ function getFolderForPlatform(platform) {
     threads: "Threads",
     bandcamp: "Bandcamp",
     pixiv: "Pixiv",
+    soundcloud: "SoundCloud",
+    weibo: "Weibo",
   };
   const base = localStorage.getItem("mori_download_path") || "Mori";
   const sub = subfolders[platform] || "";

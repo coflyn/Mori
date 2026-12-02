@@ -30,6 +30,8 @@ const ENDPOINTS = [
   { key: "douyin", label: "Douyin", url: "https://www.iesdouyin.com/", mode: "no-cors" },
   { key: "pixiv", label: "Pixiv", url: "https://www.pixiv.net/", mode: "no-cors" },
   { key: "rednote", label: "RedNote", url: "https://www.xiaohongshu.com/", mode: "no-cors" },
+  { key: "soundcloud", label: "SoundCloud", url: "https://soundcloud.com/", mode: "no-cors" },
+  { key: "weibo", label: "Weibo", url: "https://m.weibo.cn/", mode: "no-cors" },
 ];
 
 function recordDiagError(source, err) {

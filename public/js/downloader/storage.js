@@ -30,6 +30,102 @@ export async function deleteSavedFile(savedFile, directoriesToTry) {
   }
 }
 
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function bytesToBase64(bytes) {
+  const CHUNK = 0x8000;
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+
+async function fetchHlsText(url, headers) {
+  if (CapacitorHttp) {
+    const res = await CapacitorHttp.get({
+      url,
+      responseType: "text",
+      headers,
+      connectTimeout: 20000,
+      readTimeout: 30000,
+    });
+    if (res && typeof res.data === "string") return res.data;
+  }
+  const resp = await fetch(url, { headers });
+  return await resp.text();
+}
+
+async function fetchHlsBytes(url, headers) {
+  if (CapacitorHttp) {
+    const res = await CapacitorHttp.get({
+      url,
+      responseType: "arraybuffer",
+      headers,
+      connectTimeout: 20000,
+      readTimeout: 30000,
+    });
+    if (res && typeof res.data === "string" && res.data) {
+      return base64ToBytes(res.data);
+    }
+  }
+  const resp = await fetch(url, { headers });
+  return new Uint8Array(await resp.arrayBuffer());
+}
+
+async function downloadHlsAudio(hlsUrl, headers, checkCancelled, onProgress) {
+  let playlistUrl = hlsUrl;
+  let text = await fetchHlsText(playlistUrl, headers);
+  const parsePlaylist = (body, base) => {
+    const urls = [];
+    const mapMatch = body.match(/#EXT-X-MAP:URI=["']([^"']+)["']/i);
+    if (mapMatch && mapMatch[1]) {
+      urls.push(new URL(mapMatch[1], base).href);
+    }
+    for (const rawLine of body.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      urls.push(new URL(line, base).href);
+    }
+    return urls;
+  };
+
+  let partUrls = parsePlaylist(text, playlistUrl);
+  if (partUrls.length > 0 && /\.m3u8(\?|$)/i.test(partUrls[0])) {
+    playlistUrl = partUrls[0];
+    text = await fetchHlsText(playlistUrl, headers);
+    partUrls = parsePlaylist(text, playlistUrl);
+  }
+  if (partUrls.length === 0) {
+    throw new Error("Empty HLS playlist.");
+  }
+
+  const chunks = [];
+  let totalLen = 0;
+  for (let i = 0; i < partUrls.length; i++) {
+    if (checkCancelled?.()) return null;
+    const bytes = await fetchHlsBytes(partUrls[i], headers);
+    chunks.push(bytes);
+    totalLen += bytes.length;
+    onProgress?.(Math.min(95, Math.round(((i + 1) / partUrls.length) * 95)));
+  }
+
+  const merged = new Uint8Array(totalLen);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.length;
+  }
+  return bytesToBase64(merged);
+}
+
 /**
  * Executes file download using Capacitor Filesystem or CapacitorHttp fallback
  */
@@ -41,6 +137,7 @@ export async function saveToStorage({
   downloadHeaders,
   directoriesToTry,
   checkCancelled,
+  onProgress,
   onSaving,
 }) {
   let savedFile = null;
@@ -57,7 +154,36 @@ export async function saveToStorage({
   // 1. Mobile / Capacitor Filesystem Download
   const tempFileName = `${fileName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tmp`;
 
-  if (!savedFile && Filesystem) {
+  const isHlsUrl = /\.m3u8(\?|$)/i.test(actualDownloadUrl);
+
+  if (!savedFile && Filesystem && isHlsUrl) {
+    for (const dir of directoriesToTry) {
+      if (savedFile) break;
+      try {
+        const b64 = await downloadHlsAudio(
+          actualDownloadUrl,
+          downloadHeaders,
+          checkCancelled,
+          onProgress,
+        );
+        if (!b64) {
+          return { savedFile: null, successfulDir, cancelled: true };
+        }
+        onSaving?.();
+        await Filesystem.writeFile({
+          path: fullPath + "/" + fileName,
+          data: b64,
+          directory: dir,
+        });
+        savedFile = { path: fullPath + "/" + fileName };
+        successfulDir = dir;
+      } catch (hlsErr) {
+        console.warn(`HLS download on ${dir} failed:`, hlsErr);
+      }
+    }
+  }
+
+  if (!savedFile && Filesystem && !isHlsUrl) {
     for (const dir of directoriesToTry) {
       if (savedFile) break;
       attempts = 0;

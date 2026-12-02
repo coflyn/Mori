@@ -148,3 +148,5 @@ export async function scrapeFacebook(...args) { return (await loadCoreScrapers()
 export async function scrapeBandcamp(...args) { return (await loadCoreScrapers()).scrapeBandcamp(...args); }
 export async function scrapeReddit(...args) { return (await loadCoreScrapers()).scrapeReddit(...args); }
 export async function scrapeTeraBox(...args) { return (await loadCoreScrapers()).scrapeTeraBox(...args); }
+export async function scrapeSoundCloud(...args) { return (await loadCoreScrapers()).scrapeSoundCloud(...args); }
+export async function scrapeWeibo(...args) { return (await loadCoreScrapers()).scrapeWeibo(...args); }

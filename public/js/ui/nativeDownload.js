@@ -168,6 +168,8 @@ export async function startNativeDownload(
       return "RedNote";
     if (src.includes("threads")) return "Threads";
     if (src.includes("reddit") || src.includes("redd.it")) return "Reddit";
+    if (src.includes("soundcloud")) return "SoundCloud";
+    if (src.includes("weibo")) return "Weibo";
     if (
       src.includes("terabox") ||
       src.includes("1024tera") ||
@@ -472,6 +474,7 @@ export async function startNativeDownload(
       downloadHeaders,
       directoriesToTry,
       checkCancelled,
+      onProgress: (pct) => updateProgress(pct),
       onSaving: () => {
         const savingText =
           translations[currentLang]?.["label-saving"] || "Saving...";
