@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "Membuka GitHub Issues...",
   "label-requestfeature": "Minta Fitur",
   "btn-request": "Kirim",
-  "request-feature-desc": "Pilih tujuan pengiriman saran fitur:"
+  "request-feature-desc": "Pilih tujuan pengiriman saran fitur:",
+  "section-color-palette": "Palet warna"
 };

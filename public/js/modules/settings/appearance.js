@@ -4,8 +4,28 @@ import { showToast } from "../../utils/index.js";
 import { currentLang, darkModeToggle } from "../core.js";
 import { syncSettingToNative } from "./nativeSync.js";
 
+function switchInstant(fn) {
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  fn();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      root.classList.remove("theme-switching");
+    });
+  });
+}
+
 export function applyColorAccent() {
+  const accent = localStorage.getItem("mori_accent") || "default";
+  if (accent === "default") {
+    document.documentElement.removeAttribute("data-accent");
+  } else {
+    document.documentElement.setAttribute("data-accent", accent);
+  }
   document.documentElement.style.removeProperty("--primary");
+  document.querySelectorAll(".palette-card[data-accent]").forEach((card) => {
+    card.classList.toggle("active", card.dataset.accent === accent);
+  });
 }
 
 export function applyFont() {
@@ -67,16 +87,28 @@ export function initAppearance() {
 
   darkModeToggle?.addEventListener("change", (e) => {
     const theme = e.target.checked ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("mori_theme", theme);
-    syncSettingToNative("mori_theme", theme);
-    applyColorAccent();
+    switchInstant(() => {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("mori_theme", theme);
+      syncSettingToNative("mori_theme", theme);
+      applyColorAccent();
+    });
     const lang = translations[currentLang] || translations.en;
     showToast(
       e.target.checked
         ? lang["toast-darkmode-on"] || "Dark mode enabled"
         : lang["toast-darkmode-off"] || "Light mode enabled",
     );
+  });
+
+  // 1b. Color palette cards initialization
+  document.querySelectorAll(".palette-card[data-accent]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const accent = card.dataset.accent || "default";
+      localStorage.setItem("mori_accent", accent);
+      syncSettingToNative("mori_accent", accent);
+      switchInstant(() => applyColorAccent());
+    });
   });
 
   // 2. Compact mode initialization

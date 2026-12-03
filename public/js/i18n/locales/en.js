@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "Opening GitHub Issues...",
   "label-requestfeature": "Request Feature",
   "btn-request": "Request",
-  "request-feature-desc": "Choose where you want to send your feature request:"
+  "request-feature-desc": "Choose where you want to send your feature request:",
+  "section-color-palette": "Color palette"
 };

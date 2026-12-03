@@ -39,7 +39,7 @@ function applyShareLanguage() {
   document.documentElement.lang = currentLang;
   document.documentElement.setAttribute(
     "dir",
-    currentLang === "ar" ? "rtl" : "ltr",
+    currentLang === "ar" || currentLang === "ckb" ? "rtl" : "ltr",
   );
 
   const fallback = translations.en || {};

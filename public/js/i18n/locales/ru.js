@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "Открытие GitHub Issues...",
   "label-requestfeature": "Предложить функцию",
   "btn-request": "Отправить",
-  "request-feature-desc": "Выберите, куда отправить предложение:"
+  "request-feature-desc": "Выберите, куда отправить предложение:",
+  "section-color-palette": "Цветовая палитра"
 };

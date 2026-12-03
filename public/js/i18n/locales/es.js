@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "Abriendo GitHub Issues...",
   "label-requestfeature": "Solicitar función",
   "btn-request": "Solicitar",
-  "request-feature-desc": "Elige dónde quieres enviar tu solicitud de función:"
+  "request-feature-desc": "Elige dónde quieres enviar tu solicitud de función:",
+  "section-color-palette": "Paleta de colores"
 };

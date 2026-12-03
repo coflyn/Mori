@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "正在打开 GitHub Issues...",
   "label-requestfeature": "功能建议",
   "btn-request": "提交",
-  "request-feature-desc": "选择要发送功能建议的方式："
+  "request-feature-desc": "选择要发送功能建议的方式：",
+  "section-color-palette": "调色板"
 };

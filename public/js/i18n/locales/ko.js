@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "GitHub Issues 여는 중...",
   "label-requestfeature": "기능 요청",
   "btn-request": "요청",
-  "request-feature-desc": "기능 요청을 보낼 곳을 선택하세요:"
+  "request-feature-desc": "기능 요청을 보낼 곳을 선택하세요:",
+  "section-color-palette": "색상 팔레트"
 };

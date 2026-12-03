@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "Binubuksan ang GitHub Issues...",
   "label-requestfeature": "Mag-request ng Feature",
   "btn-request": "Mag-request",
-  "request-feature-desc": "Piliin kung saan ipapadala ang feature request:"
+  "request-feature-desc": "Piliin kung saan ipapadala ang feature request:",
+  "section-color-palette": "Color palette"
 };

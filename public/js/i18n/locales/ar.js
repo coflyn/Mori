@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "جارٍ فتح GitHub Issues...",
   "label-requestfeature": "طلب ميزة",
   "btn-request": "طلب",
-  "request-feature-desc": "اختر مكان إرسال طلب الميزة:"
+  "request-feature-desc": "اختر مكان إرسال طلب الميزة:",
+  "section-color-palette": "لوحة الألوان"
 };

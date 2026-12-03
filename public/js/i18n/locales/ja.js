@@ -753,5 +753,6 @@
   "label-opening-github": "GitHub Issues を開いています...",
   "label-requestfeature": "機能リクエスト",
   "btn-request": "送信",
-  "request-feature-desc": "機能リクエストの送信先を選択してください："
+  "request-feature-desc": "機能リクエストの送信先を選択してください：",
+  "section-color-palette": "カラーパレット"
 };

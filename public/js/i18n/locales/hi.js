@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "GitHub Issues खुल रहा है...",
   "label-requestfeature": "फ़ीचर अनुरोध",
   "btn-request": "अनुरोध",
-  "request-feature-desc": "चुनें कि आप फ़ीचर अनुरोध कहाँ भेजना चाहते हैं:"
+  "request-feature-desc": "चुनें कि आप फ़ीचर अनुरोध कहाँ भेजना चाहते हैं:",
+  "section-color-palette": "रंग पैलेट"
 };

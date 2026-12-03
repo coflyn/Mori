@@ -731,5 +731,6 @@ export default {
   "label-opening-github": "کردنەوەی GitHub Issues...",
   "label-requestfeature": "داواکردنی تایبەتمەندی",
   "btn-request": "داواکردن",
-  "request-feature-desc": "هەڵبژێرە دەتەوێت داواکاری تایبەتمەندی بۆ کوێ بنێریت:"
+  "request-feature-desc": "هەڵبژێرە دەتەوێت داواکاری تایبەتمەندی بۆ کوێ بنێریت:",
+  "section-color-palette": "تەختەی ڕەنگ"
 };
