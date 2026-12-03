@@ -1,6 +1,6 @@
  export default {
   "about-text":
-    "Moriは高速で多機能なメディアダウンローダーです。coflynによって愛を込めて作られました。",
+    "Mori は 18 以上のプラットフォーム（TikTok、Instagram、YouTube、SoundCloud、Weibo など）に対応した高速なローカルメディアダウンローダーです。coflyn 制作。<br><br>注意：30分以上の長時間動画（YouTubeやBilibiliなど）は端末メモリや単一リクエストの制限により非常に遅くなるか失敗する場合があります。",
   "anim-fast": "速い",
   "anim-normal": "普通",
   "anim-off": "オフ",
@@ -101,13 +101,13 @@
   "glass-off": "オフ (単色)",
   "glass-subtle": "控えめ",
   "guide-step-1":
-    "TikTok、Instagram、YouTube、Twitter/X、Douyinなど16以上の対応サイトからリンクをコピーします。",
+    "TikTok、Instagram、YouTube、SoundCloud、Weiboなど18以上のプラットフォームからリンクをコピーします。",
   "guide-step-2":
-    "「貼り付け」（またはその隣のバッチボタン）をタップしてリンクを解析し、画質またはフォーマットを選択します。",
+    "入力欄にリンクを貼り付け（または内側のバッチアイコンをタップ）、右下のボタンで解析・画質選択します。",
   "guide-step-3":
-    "「ダウンロード」をタップしてデバイスに直接保存します（プログレス表示付き）。",
+    "左下メニューからギャラリー・ツール・ダウンロードバブル、上部アイコンから設定や履歴を開けます。",
   "guide-step-4":
-    "「履歴」タブでオフライン再生したり、生体認証ロックで保護することができます。",
+    "履歴でオフライン再生やアプリロックができ、設定 → 診断でサーバー状態を確認できます。",
   "guide-title": "ユーザーガイド",
   "guide-wa-action": "チャンネルに参加 →",
   "guide-wa-channel": "最新情報やサポートについては、公式WhatsAppチャンネルにご参加ください。",
@@ -115,10 +115,11 @@
   "history-empty": "履歴はまだありません。",
   "history-unlimited": "無制限",
   "howtouse-steps": [
-    "サポートされているプラットフォームからリンクをコピーします。",
-    "Moriに戻り、貼り付けボタンをタップします。",
-    "分析が完了するまで待ちます。",
-    "ダウンロードをタップして保存します。",
+    "18以上の対応プラットフォームからメディアリンクをコピーします。",
+    "ホームの入力欄に貼り付け（または内側のバッチアイコンをタップ）、右下のボタンで解析します。",
+    "形式を選んでダウンロードをタップ。左下メニュー → ダウンロードバブルで進捗を確認できます。",
+    "履歴でオフライン再生したり、設定 → 診断でサーバーステータスを確認できます。",
+    "注意：30分以上の長い動画（YouTube、Bilibiliなど）は端末のメモリ制限で非常に遅い、または失敗する場合があります。"
   ],
   "label-about": "Moriについて",
   "label-anim-speed": "アニメーション速度",
@@ -734,7 +735,8 @@
   "section-diagnostics-endpoints": "エンドポイント確認",
   "label-diag-errors": "最近のエラー",
   "label-diag-config": "ネットワーク設定",
-  "label-diag-bridge": "ネイティブブリッジ",,
+  "label-diag-bridge": "ネイティブブリッジ",
+  "guide-warning-long": "注意：30分以上の長時間動画（YouTubeやBilibiliなど）は、メモリや通信制限により非常に遅くなったり失敗する場合があります。",
   "label-clean-filename": "ファイル名を整理",
   "toast-clean-filename-on": "ファイル名整理を有効にしました",
   "toast-clean-filename-off": "ファイル名整理を無効にしました",
@@ -744,5 +746,12 @@
   "toast-duplicate-skipped": "履歴に存在するためスキップしました",
   "label-notifications": "ダウンロード通知",
   "toast-notifications-on": "ダウンロード通知を有効にしました",
-  "toast-notifications-off": "ダウンロード通知を無効にしました"
+  "toast-notifications-off": "ダウンロード通知を無効にしました",
+  "report-bug-desc": "バグ報告の送信先を選択してください：",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "GitHub Issues を開いています...",
+  "label-requestfeature": "機能リクエスト",
+  "btn-request": "送信",
+  "request-feature-desc": "機能リクエストの送信先を選択してください："
 };

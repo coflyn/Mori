@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Mori adalah pengunduh media yang cepat dan serbaguna. Dibuat dengan cinta oleh coflyn.",
+  "about-text": "Mori adalah pengunduh media lokal yang cepat dan mendukung 18+ platform (TikTok, Instagram, YouTube, SoundCloud, Weibo, dll.) lengkap dengan History offline, Gallery, dan Tools. Dibuat oleh coflyn.<br><br>Catatan: Video berdurasi panjang (30+ menit, seperti YouTube atau Bilibili) bisa sangat lambat atau gagal/tidak sanggup diunduh karena keterbatasan memori perangkat & HTTP single-request.",
   "anim-fast": "Cepat",
   "anim-normal": "Normal",
   "anim-off": "Mati",
@@ -94,10 +94,10 @@ export default {
   "glass-deep": "Pekat (Frosted)",
   "glass-off": "Mati (Solid)",
   "glass-subtle": "Halus",
-  "guide-step-1": "Salin link media dari TikTok, Instagram, YouTube, Twitter/X, Douyin & 16+ platform.",
-  "guide-step-2": "Ketuk \"Tempel\" (atau tombol Batch di sebelahnya) untuk menganalisis link dan pilih kualitas.",
-  "guide-step-3": "Ketuk \"Unduh\" untuk menyimpan file langsung ke memori HP dengan pantauan progress.",
-  "guide-step-4": "Buka media tersimpan di Riwayat untuk pemutaran offline atau amankan dengan Kunci Biometrik.",
+  "guide-step-1": "Salin link media dari TikTok, Instagram, YouTube, SoundCloud, Weibo & 18+ platform.",
+  "guide-step-2": "Tempel link ke kotak Media link (atau ikon Batch di dalamnya), lalu ketuk tombol kanan bawah untuk analisis & pilih kualitas.",
+  "guide-step-3": "Gunakan menu kiri bawah untuk Gallery, Tools, atau Downloads Bubble, dan ikon atas untuk buka Settings atau History.",
+  "guide-step-4": "Putar media tersimpan secara offline di History, lindungi dengan Kunci Aplikasi, dan cek status server di Settings → Diagnostics.",
   "guide-title": "Panduan pengguna",
   "guide-wa-action": "Gabung Saluran →",
   "guide-wa-channel": "Gabung ke Saluran WhatsApp resmi kami untuk pembaruan & bantuan komunitas.",
@@ -105,10 +105,11 @@ export default {
   "history-empty": "Belum ada riwayat unduhan.",
   "history-unlimited": "Tanpa Batas",
   "howtouse-steps": [
-    "Salin tautan dari platform yang didukung.",
-    "Kembali ke Mori dan tekan tombol Tempel.",
-    "Tunggu hingga analisis selesai.",
-    "Tekan Unduh untuk menyimpan."
+    "Salin link media dari salah satu dari 18+ platform yang didukung.",
+    "Tempel link ke kotak Media link di Home (atau ikon Batch di dalamnya), lalu ketuk tombol kanan bawah untuk analisis.",
+    "Pilih format yang diinginkan lalu ketuk Unduh. Pantau unduhan aktif dari menu kiri bawah → Downloads Bubble.",
+    "Putar file tersimpan secara offline di History, atau buka Settings → Diagnostics untuk mengecek status server.",
+    "Peringatan: Video berdurasi panjang (30+ menit, seperti YouTube atau Bilibili) bisa sangat lama atau gagal karena batas memori perangkat."
   ],
   "label-about": "Tentang Mori",
   "label-anim-speed": "Kecepatan Animasi",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "Cek endpoint",
   "label-diag-errors": "Error terbaru",
   "label-diag-config": "Konfigurasi jaringan",
-  "label-diag-bridge": "Bridge native",,
+  "label-diag-bridge": "Bridge native",
+  "guide-warning-long": "Peringatan: Video berdurasi panjang (30+ menit, seperti YouTube atau Bilibili) bisa sangat lama atau gagal/tidak sanggup diunduh karena batas memori & koneksi.",
   "label-clean-filename": "Bersihkan Nama File",
   "toast-clean-filename-on": "Pembersihan nama file diaktifkan",
   "toast-clean-filename-off": "Pembersihan nama file dinonaktifkan",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "Sudah pernah diunduh (dilewati)",
   "label-notifications": "Notifikasi Unduhan",
   "toast-notifications-on": "Notifikasi unduhan diaktifkan",
-  "toast-notifications-off": "Notifikasi unduhan dinonaktifkan"
+  "toast-notifications-off": "Notifikasi unduhan dinonaktifkan",
+  "report-bug-desc": "Pilih tujuan pengiriman laporan bug:",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "Membuka GitHub Issues...",
+  "label-requestfeature": "Minta Fitur",
+  "btn-request": "Kirim",
+  "request-feature-desc": "Pilih tujuan pengiriman saran fitur:"
 };

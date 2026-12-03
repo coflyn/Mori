@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Mori is a fast and versatile media downloader. Built with love by coflyn.",
+  "about-text": "Mori is a fast, local-first media downloader supporting 18+ platforms (TikTok, Instagram, YouTube, SoundCloud, Weibo, etc.) with offline History, Gallery, and Tools. Built by coflyn.<br><br>Note: Long videos (30+ minutes, e.g. YouTube or Bilibili) may download very slowly or fail due to mobile memory and single-request limits.",
   "anim-fast": "Fast",
   "anim-normal": "Normal",
   "anim-off": "Off",
@@ -94,10 +94,10 @@ export default {
   "glass-deep": "Deep Frosted",
   "glass-off": "Off (Solid)",
   "glass-subtle": "Subtle",
-  "guide-step-1": "Copy any media link from TikTok, Instagram, YouTube, Twitter/X, Douyin & 16+ platforms.",
-  "guide-step-2": "Tap \"Paste\" (or the Batch button beside it) to analyze the link and select your preferred quality.",
-  "guide-step-3": "Tap \"Download\" to save files directly to device storage with live progress tracking.",
-  "guide-step-4": "Access saved media in History for offline playback or secure with Biometric Lock.",
+  "guide-step-1": "Copy any media link from TikTok, Instagram, YouTube, SoundCloud, Weibo & 18+ platforms.",
+  "guide-step-2": "Paste the link into the Media link box (or tap the Batch icon inside it), then tap the bottom-right button to analyze and choose a quality.",
+  "guide-step-3": "Use the bottom-left menu for Gallery, Tools, or Downloads Bubble, and tap the top icons to open Settings or History.",
+  "guide-step-4": "Play saved media offline in History, protect with App Lock, and check connection or server health in Settings → Diagnostics.",
   "guide-title": "User guide",
   "guide-wa-action": "Join Channel →",
   "guide-wa-channel": "Join our official WhatsApp Channel for updates & community support.",
@@ -105,10 +105,11 @@ export default {
   "history-empty": "No history yet.",
   "history-unlimited": "Unlimited",
   "howtouse-steps": [
-    "Copy a link from any supported platform.",
-    "Return to Mori and tap the Paste button.",
-    "Wait for the analysis to finish.",
-    "Tap Download to save."
+    "Copy a media link from any of the 18+ supported platforms.",
+    "Paste it into the Media link box on Home (or tap the Batch icon inside it), then tap the bottom-right button to analyze.",
+    "Select your preferred format and tap Download. Track active tasks from the bottom-left menu → Downloads Bubble.",
+    "Play saved files offline in History, or open Settings → Diagnostics to check server status.",
+    "Note: Long videos (30+ minutes, e.g. YouTube or Bilibili) may be very slow or fail due to device memory and request limits."
   ],
   "label-about": "About Mori",
   "label-anim-speed": "Animation Speed",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "Endpoint checks",
   "label-diag-errors": "Recent errors",
   "label-diag-config": "Network config",
-  "label-diag-bridge": "Native bridge",,
+  "label-diag-bridge": "Native bridge",
+  "guide-warning-long": "Long videos (30+ minutes, e.g. YouTube or Bilibili) may download very slowly or fail due to mobile memory and single-request limits.",
   "label-clean-filename": "Clean Filename",
   "toast-clean-filename-on": "Clean filename enabled",
   "toast-clean-filename-off": "Clean filename disabled",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "Already in History (skipped)",
   "label-notifications": "Download Notifications",
   "toast-notifications-on": "Download notifications enabled",
-  "toast-notifications-off": "Download notifications disabled"
+  "toast-notifications-off": "Download notifications disabled",
+  "report-bug-desc": "Choose where you want to send your bug report:",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "Opening GitHub Issues...",
+  "label-requestfeature": "Request Feature",
+  "btn-request": "Request",
+  "request-feature-desc": "Choose where you want to send your feature request:"
 };

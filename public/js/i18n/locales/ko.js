@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Mori는 빠르고 다재다능한 미디어 다운로더입니다. coflyn이 사랑으로 만들었습니다.",
+  "about-text": "Mori는 18개 이상의 플랫폼(TikTok, Instagram, YouTube, SoundCloud, Weibo 등)을 지원하는 빠른 로컬 미디어 다운로더입니다. coflyn 제작.<br><br>주의: 30분 이상 긴 영상(YouTube, Bilibili 등)은 기기 메모리 및 요청 제한으로 매우 느리거나 실패할 수 있습니다.",
   "anim-fast": "빠르게",
   "anim-normal": "보통",
   "anim-off": "끄기",
@@ -92,10 +92,10 @@ export default {
   "glass-deep": "진한 프로스트",
   "glass-off": "끄기 (솔리드)",
   "glass-subtle": "은은하게",
-  "guide-step-1": "TikTok, Instagram, YouTube, Twitter/X, Douyin 등 16개 이상의 플랫폼에서 미디어 링크를 복사합니다.",
-  "guide-step-2": "'붙여넣기' (또는 옆의 일괄 버튼)를 누르거나 자동 붙여넣기를 사용하여 링크를 분석하고 품질을 선택합니다.",
-  "guide-step-3": "'다운로드'를 눌러 실시간 진행 상황과 함께 기기 저장소에 직접 파일을 저장합니다.",
-  "guide-step-4": "기록 탭에서 저장된 미디어를 재생하거나 생체 잠금으로 보호할 수 있습니다.",
+  "guide-step-1": "TikTok, Instagram, YouTube, SoundCloud, Weibo 등 18개 이상 플랫폼에서 미디어 링크를 복사하세요.",
+  "guide-step-2": "링크 입력창에 붙여넣고(또는 내부 일괄 버튼) 오른쪽 아래 버튼을 눌러 분석 후 화질을 선택하세요.",
+  "guide-step-3": "왼쪽 아래 메뉴로 갤러리, 도구, 다운로드 버블을 열고 상단 아이콘으로 설정과 기록에 접근하세요.",
+  "guide-step-4": "기록에서 오프라인 재생 및 앱 잠금을 사용하고 설정 → 진단에서 서버 상태를 확인하세요.",
   "guide-title": "사용 설명서",
   "guide-wa-action": "채널 참여 →",
   "guide-wa-channel": "공식 WhatsApp 채널에 참여하여 업데이트와 지원을 받으세요.",
@@ -103,10 +103,11 @@ export default {
   "history-empty": "다운로드 기록이 없습니다.",
   "history-unlimited": "제한 없음",
   "howtouse-steps": [
-    "지원되는 플랫폼에서 링크를 복사합니다.",
-    "Mori로 돌아가서 붙여넣기 버튼을 누릅니다.",
-    "분석이 완료될 때까지 기다립니다.",
-    "다운로드를 눌러 저장합니다."
+    "지원되는 18개 이상 플랫폼에서 미디어 링크를 복사하세요.",
+    "홈 입력창에 붙여넣고(또는 내부 일괄 버튼) 오른쪽 아래 버튼을 눌러 분석하세요.",
+    "원하는 형식을 선택해 다운로드하세요. 왼쪽 아래 메뉴 → 다운로드 버블에서 진행 상태를 볼 수 있습니다.",
+    "기록에서 오프라인 재생하거나 설정 → 진단에서 서버 상태를 확인하세요.",
+    "주의: 30분 이상의 긴 영상(YouTube, Bilibili 등)은 기기 메모리 제한으로 매우 느리거나 실패할 수 있습니다."
   ],
   "label-about": "Mori 정보",
   "label-anim-speed": "애니메이션 속도",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "엔드포인트 확인",
   "label-diag-errors": "최근 오류",
   "label-diag-config": "네트워크 설정",
-  "label-diag-bridge": "네이티브 브리지",,
+  "label-diag-bridge": "네이티브 브리지",
+  "guide-warning-long": "주의: 30분 이상 긴 영상(YouTube, Bilibili 등)은 기기 메모리 및 요청 제한으로 매우 느리거나 다운로드에 실패할 수 있습니다.",
   "label-clean-filename": "파일명 정리",
   "toast-clean-filename-on": "파일명 정리 켜짐",
   "toast-clean-filename-off": "파일명 정리 꺼짐",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "이미 기록에 있음 (건너뜀)",
   "label-notifications": "다운로드 알림",
   "toast-notifications-on": "다운로드 알림 켜짐",
-  "toast-notifications-off": "다운로드 알림 꺼짐"
+  "toast-notifications-off": "다운로드 알림 꺼짐",
+  "report-bug-desc": "버그 리포트를 보낼 곳을 선택하세요:",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "GitHub Issues 여는 중...",
+  "label-requestfeature": "기능 요청",
+  "btn-request": "요청",
+  "request-feature-desc": "기능 요청을 보낼 곳을 선택하세요:"
 };

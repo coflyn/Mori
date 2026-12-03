@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Mori 是一款快速且多功能的媒体下载器。由 coflyn 用心制作。",
+  "about-text": "Mori 是一款快速且本地优先的媒体下载器，支持 18+ 平台（TikTok、Instagram、YouTube、SoundCloud、微博等），自带离线历史、相册与工具。由 coflyn 开发。<br><br>提示：30 分钟以上的长视频（如 YouTube 或 Bilibili）因设备内存和单次请求限制，下载可能很慢或失败。",
   "anim-fast": "快速",
   "anim-normal": "正常",
   "anim-off": "关闭",
@@ -94,10 +94,10 @@ export default {
   "glass-deep": "磨砂毛玻璃",
   "glass-off": "关闭 (纯色)",
   "glass-subtle": "微弱",
-  "guide-step-1": "从 TikTok、Instagram、YouTube、Twitter/X、抖音等 16+ 平台复制媒体链接。",
-  "guide-step-2": "点击“粘贴”（或旁边的批量按钮）解析链接并选择清晰度。",
-  "guide-step-3": "点击“下载”直接保存文件到设备存储，并实时追踪进度。",
-  "guide-step-4": "在“历史”中访问已保存的媒体进行离线播放，或使用生物识别锁保护隐私。",
+  "guide-step-1": "从 TikTok、Instagram、YouTube、SoundCloud、微博等 18+ 平台复制媒体链接。",
+  "guide-step-2": "将链接粘贴到输入框（或点击其中的批量图标），然后点击右下角按钮解析并选择画质。",
+  "guide-step-3": "左下角菜单可打开相册、工具或下载气泡，顶部图标可进入设置或历史记录。",
+  "guide-step-4": "在历史记录中离线播放媒体、开启应用锁，并在设置 → 诊断中检查连接与服务器状态。",
   "guide-title": "用户指南",
   "guide-wa-action": "加入频道 →",
   "guide-wa-channel": "加入我们的官方 WhatsApp 频道获取更新与支持。",
@@ -105,10 +105,11 @@ export default {
   "history-empty": "暂无历史记录。",
   "history-unlimited": "无限制",
   "howtouse-steps": [
-    "从任何支持的平台复制链接。",
-    "返回 Mori 并点击粘贴按钮。",
-    "等待分析完成。",
-    "点击下载以保存。"
+    "从任意 18+ 支持的平台复制媒体链接。",
+    "在首页粘贴到输入框（或点击其中的批量图标），再点击右下角按钮进行解析。",
+    "选择格式并点击下载。可通过左下角菜单 → 下载气泡查看实时进度。",
+    "在历史记录中离线播放文件，或在设置 → 诊断中检查服务器状态。",
+    "提示：超过 30 分钟的长视频（如 YouTube 或 Bilibili）可能下载极慢或因设备内存限制而失败。"
   ],
   "label-about": "关于 Mori",
   "label-anim-speed": "动画速度",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "节点连通性检查",
   "label-diag-errors": "近期错误",
   "label-diag-config": "网络配置",
-  "label-diag-bridge": "原生桥接",,
+  "label-diag-bridge": "原生桥接",
+  "guide-warning-long": "提示：超过 30 分钟的长视频（如 YouTube 或 Bilibili）因设备内存和单请求限制，下载可能非常慢甚至失败。",
   "label-clean-filename": "清理文件名",
   "toast-clean-filename-on": "已开启文件名清理",
   "toast-clean-filename-off": "已关闭文件名清理",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "已在历史记录中（已跳过）",
   "label-notifications": "下载通知",
   "toast-notifications-on": "已开启下载通知",
-  "toast-notifications-off": "已关闭下载通知"
+  "toast-notifications-off": "已关闭下载通知",
+  "report-bug-desc": "选择要发送错误报告的方式：",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "正在打开 GitHub Issues...",
+  "label-requestfeature": "功能建议",
+  "btn-request": "提交",
+  "request-feature-desc": "选择要发送功能建议的方式："
 };

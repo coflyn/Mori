@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Ang Mori ay isang mabilis at versatile na media downloader. Ginawa nang may pagmamahal ni coflyn.",
+  "about-text": "Ang Mori ay isang mabilis na local media downloader para sa 18+ na platform (TikTok, Instagram, YouTube, SoundCloud, Weibo, atbp.) na may offline History, Gallery, at Tools. Gawa ni coflyn.<br><br>Paalala: Ang mahahabang video (30+ minuto gaya ng YouTube o Bilibili) ay maaaring napakabagal o mabigo dahil sa limitasyon ng memory at request.",
   "anim-fast": "Mabilis",
   "anim-normal": "Normal",
   "anim-off": "Naka-off",
@@ -92,10 +92,10 @@ export default {
   "glass-deep": "Makapal",
   "glass-off": "Naka-off (Solid)",
   "glass-subtle": "Banayad",
-  "guide-step-1": "Kopyahin ang anumang link ng media mula sa TikTok, Instagram, YouTube, Twitter/X, Douyin at 16+ pang platform.",
-  "guide-step-2": "Pindutin ang \"I-paste\" (o ang Batch button sa tabi nito) upang suriin ang link at piliin ang nais na kalidad.",
-  "guide-step-3": "Pindutin ang \"I-download\" upang direktang i-save ang mga file sa device storage na may live progress tracking.",
-  "guide-step-4": "I-access ang na-save na media sa Kasaysayan para sa offline playback o protektahan gamit ang Biometric Lock.",
+  "guide-step-1": "Kopyahin ang link mula sa TikTok, Instagram, YouTube, SoundCloud, Weibo at 18+ na platform.",
+  "guide-step-2": "I-paste sa link box (o pindutin ang Batch icon sa loob), tapos pindutin ang button sa ibaba-kanan para mag-analyze at pumili ng quality.",
+  "guide-step-3": "Gamitin ang menu sa ibaba-kaliwa para sa Gallery, Tools, o Downloads Bubble, at ang mga icon sa itaas para sa Settings o History.",
+  "guide-step-4": "I-play nang offline sa History, lagyan ng App Lock, at i-check ang mga server sa Settings → Diagnostics.",
   "guide-title": "Gabay ng Gumagamit",
   "guide-wa-action": "Sumali sa Channel →",
   "guide-wa-channel": "Sumali sa aming opisyal na WhatsApp Channel para sa mga update at suporta.",
@@ -103,10 +103,11 @@ export default {
   "history-empty": "Wala pang kasaysayan ng pag-download.",
   "history-unlimited": "Walang Limitasyon",
   "howtouse-steps": [
-    "Kopyahin ang link mula sa anumang suportadong platform.",
-    "Bumalik sa Mori at pindutin ang Paste button.",
-    "Hintaying matapos ang pagsusuri ng link.",
-    "Pindutin ang Download upang i-save ang media."
+    "Kopyahin ang link mula sa alinman sa 18+ suportadong platform.",
+    "I-paste sa link box sa Home (o pindutin ang Batch icon sa loob), tapos pindutin ang button sa ibaba-kanan para mag-analyze.",
+    "Piliin ang format at pindutin ang Download. Subaybayan sa menu sa ibaba-kaliwa → Downloads Bubble.",
+    "I-play offline sa History o buksan ang Settings → Diagnostics para tingnan ang status ng server.",
+    "Paalala: Ang mahahabang video (30+ minuto gaya ng YouTube o Bilibili) ay maaaring bumagal nang husto o mabigo dahil sa limitasyon ng memory."
   ],
   "label-about": "Tungkol sa Mori",
   "label-anim-speed": "Bilis ng Animasyon",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "Pagsusuri ng endpoint",
   "label-diag-errors": "Mga kamakailang error",
   "label-diag-config": "Config ng network",
-  "label-diag-bridge": "Native bridge",,
+  "label-diag-bridge": "Native bridge",
+  "guide-warning-long": "Paalala: Ang mahahabang video (30+ minuto gaya ng YouTube o Bilibili) ay maaaring napakabagal o mabigo dahil sa limitasyon ng memory at koneksyon.",
   "label-clean-filename": "Linisin ang Filename",
   "toast-clean-filename-on": "Naka-on ang paglinis ng filename",
   "toast-clean-filename-off": "Naka-off ang paglinis ng filename",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "Nasa History na (nilaktawan)",
   "label-notifications": "Mga Notification sa Download",
   "toast-notifications-on": "Naka-on ang download notifications",
-  "toast-notifications-off": "Naka-off ang download notifications"
+  "toast-notifications-off": "Naka-off ang download notifications",
+  "report-bug-desc": "Piliin kung saan ipapadala ang bug report:",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "Binubuksan ang GitHub Issues...",
+  "label-requestfeature": "Mag-request ng Feature",
+  "btn-request": "Mag-request",
+  "request-feature-desc": "Piliin kung saan ipapadala ang feature request:"
 };

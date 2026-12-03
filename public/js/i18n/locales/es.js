@@ -1,5 +1,5 @@
 export default {
-  "about-text": "Mori es un descargador multimedia rápido y versátil. Hecho con cariño por coflyn.",
+  "about-text": "Mori es un descargador multimedia local compatible con 18+ plataformas (TikTok, Instagram, YouTube, SoundCloud, Weibo, etc.) con Historial sin conexión, Galería y Herramientas. Hecho por coflyn.<br><br>Nota: los videos largos (30+ min, ej. YouTube o Bilibili) pueden ser muy lentos o fallar por límites de memoria y conexión.",
   "anim-fast": "Rápida",
   "anim-normal": "Normal",
   "anim-off": "Sin animación",
@@ -94,10 +94,10 @@ export default {
   "glass-deep": "Esmerilado intenso",
   "glass-off": "Desactivado (sólido)",
   "glass-subtle": "Sutil",
-  "guide-step-1": "Copia cualquier enlace multimedia de TikTok, Instagram, YouTube, Twitter/X, Douyin y más de 16 plataformas.",
-  "guide-step-2": "Toca \"Pegar\" (o el botón de lote que hay al lado) para analizar el enlace y elegir la calidad que prefieras.",
-  "guide-step-3": "Toca \"Descargar\" para guardar los archivos directamente en el almacenamiento del dispositivo y seguir el progreso en tiempo real.",
-  "guide-step-4": "Accede a los archivos guardados en Historial para reproducirlos sin conexión o protégelos con el bloqueo biométrico.",
+  "guide-step-1": "Copia cualquier enlace de TikTok, Instagram, YouTube, SoundCloud, Weibo y más de 18 plataformas.",
+  "guide-step-2": "Pega el enlace en el campo Media link (o toca el icono de lote dentro) y pulsa el botón inferior derecho para analizar y elegir calidad.",
+  "guide-step-3": "Usa el menú inferior izquierdo para Galería, Herramientas o Burbuja de descargas, y los iconos superiores para Ajustes e Historial.",
+  "guide-step-4": "Reproduce descargas sin conexión en Historial, protégelas con bloqueo y revisa servidores en Ajustes → Diagnóstico.",
   "guide-title": "Guía de uso",
   "guide-wa-action": "Unirse al canal →",
   "guide-wa-channel": "Únete a nuestro canal oficial de WhatsApp para recibir novedades y ayuda de la comunidad.",
@@ -105,10 +105,11 @@ export default {
   "history-empty": "Aún no hay historial.",
   "history-unlimited": "Ilimitado",
   "howtouse-steps": [
-    "Copia un enlace de cualquier plataforma compatible.",
-    "Vuelve a Mori y toca el botón Pegar.",
-    "Espera a que termine el análisis.",
-    "Toca Descargar para guardar."
+    "Copia un enlace multimedia de cualquiera de las 18+ plataformas compatibles.",
+    "Pégalo en el campo Media link en Inicio (o toca el icono de lote dentro) y pulsa el botón inferior derecho para analizar.",
+    "Elige el formato y toca Descargar. Sigue el progreso desde el menú inferior izquierdo → Burbuja de descargas.",
+    "Reproduce descargas sin conexión en Historial o revisa el estado del servidor en Ajustes → Diagnóstico.",
+    "Aviso: los videos largos (30+ minutos, ej. YouTube o Bilibili) pueden tardar mucho o fallar por límites de memoria del dispositivo."
   ],
   "label-about": "Acerca de Mori",
   "label-anim-speed": "Velocidad de animación",
@@ -712,7 +713,8 @@ export default {
   "section-diagnostics-endpoints": "Comprobación de endpoints",
   "label-diag-errors": "Errores recientes",
   "label-diag-config": "Configuración de red",
-  "label-diag-bridge": "Puente nativo",,
+  "label-diag-bridge": "Puente nativo",
+  "guide-warning-long": "Aviso: los videos largos (30+ min, ej. YouTube o Bilibili) pueden tardar mucho o fallar por límites de memoria y conexión del dispositivo.",
   "label-clean-filename": "Limpiar nombre de archivo",
   "toast-clean-filename-on": "Limpieza de nombre activada",
   "toast-clean-filename-off": "Limpieza de nombre desactivada",
@@ -722,5 +724,12 @@ export default {
   "toast-duplicate-skipped": "Ya descargado en Historial (omitido)",
   "label-notifications": "Notificaciones de descarga",
   "toast-notifications-on": "Notificaciones de descarga activadas",
-  "toast-notifications-off": "Notificaciones de descarga desactivadas"
+  "toast-notifications-off": "Notificaciones de descarga desactivadas",
+  "report-bug-desc": "Elige dónde quieres enviar tu reporte de error:",
+  "btn-whatsapp": "WhatsApp",
+  "btn-github-issue": "GitHub Issue",
+  "label-opening-github": "Abriendo GitHub Issues...",
+  "label-requestfeature": "Solicitar función",
+  "btn-request": "Solicitar",
+  "request-feature-desc": "Elige dónde quieres enviar tu solicitud de función:"
 };

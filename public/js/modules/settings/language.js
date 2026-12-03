@@ -499,22 +499,79 @@ export function initLanguageAndNavigation() {
     });
   }
 
-  // 4. Report Bug Button
-  reportBugBtn?.addEventListener("click", () => {
-    const deviceInfo = `Model: ${navigator.userAgent}\nPlatform: ${platformVal?.textContent || "Unknown"}\nVersion: ${APP_VERSION}`;
-    const text = encodeURIComponent(
-      `Hi coflyn, I found a bug in Mori App:\n\n[BUG DESCRIPTION HERE]\n\n---\nDevice Info:\n${deviceInfo}`,
-    );
-    const whatsappUrl = `whatsapp://send?phone=6285194858996&text=${text}`;
-    const whatsappWebUrl = `https://wa.me/6285194858996?text=${text}`;
+  // 4. Report Bug & Request Feature (WhatsApp or GitHub Issue)
+  const openFeedbackDialog = ({ title, desc, ghTitle, ghBody, waText }) => {
     const lang = translations[currentLang] || translations.en;
-    showToast(lang["label-opening-wa"] || "Opening WhatsApp...");
-    if (window.Capacitor?.isNativePlatform?.()) {
-      openExternalUrl(whatsappUrl);
-    } else {
-      openExternalUrl(whatsappWebUrl);
+    const confirmOverlay = document.getElementById("confirmOverlay");
+    const okConfirmBtn = document.getElementById("okConfirmBtn");
+    const cancelConfirmBtn = document.getElementById("cancelConfirmBtn");
+
+    showConfirm(
+      title,
+      desc,
+      () => {
+        const ghUrl = `https://github.com/coflyn/Mori/issues/new?title=${encodeURIComponent(ghTitle)}&body=${encodeURIComponent(ghBody)}`;
+        showToast(lang["label-opening-github"] || "Opening GitHub Issues...");
+        openExternalUrl(ghUrl);
+      },
+      () => {
+        const text = encodeURIComponent(waText);
+        const whatsappUrl = `whatsapp://send?phone=6285194858996&text=${text}`;
+        const whatsappWebUrl = `https://wa.me/6285194858996?text=${text}`;
+        showToast(lang["label-opening-wa"] || "Opening WhatsApp...");
+        if (window.Capacitor?.isNativePlatform?.()) {
+          openExternalUrl(whatsappUrl);
+        } else {
+          openExternalUrl(whatsappWebUrl);
+        }
+      },
+    );
+
+    if (okConfirmBtn) {
+      okConfirmBtn.textContent = lang["btn-github-issue"] || "GitHub Issue";
+      okConfirmBtn.classList.add("neutral-btn");
     }
+    if (cancelConfirmBtn) {
+      cancelConfirmBtn.textContent = lang["btn-whatsapp"] || "WhatsApp";
+      cancelConfirmBtn.classList.add("neutral-btn");
+    }
+    if (confirmOverlay) {
+      confirmOverlay._onDismissOutside = () => {
+        confirmOverlay.classList.add("hidden");
+        confirmOverlay.style.display = "none";
+        confirmOverlay._onDismissOutside = null;
+      };
+    }
+  };
+
+  reportBugBtn?.addEventListener("click", () => {
+    const lang = translations[currentLang] || translations.en;
+    const deviceInfo = `Model: ${navigator.userAgent}\nPlatform: ${platformVal?.textContent || "Unknown"}\nVersion: ${APP_VERSION}`;
+    openFeedbackDialog({
+      title: lang["label-reportbug"] || "Report a Bug",
+      desc:
+        lang["report-bug-desc"] ||
+        "Choose where you want to send your bug report:",
+      ghTitle: "[Bug]: ",
+      ghBody: `### Bug Description\n\n[Describe the issue here]\n\n### Device Info\n\`\`\`\n${deviceInfo}\n\`\`\``,
+      waText: `Hi coflyn, I found a bug in Mori App:\n\n[BUG DESCRIPTION HERE]\n\n---\nDevice Info:\n${deviceInfo}`,
+    });
   });
+
+  document
+    .getElementById("requestFeatureBtn")
+    ?.addEventListener("click", () => {
+      const lang = translations[currentLang] || translations.en;
+      openFeedbackDialog({
+        title: lang["label-requestfeature"] || "Request Feature",
+        desc:
+          lang["request-feature-desc"] ||
+          "Choose where you want to send your feature request:",
+        ghTitle: "[Feature]: ",
+        ghBody: `### Feature Request\n\n[Describe the feature or platform you want to add]\n\n### Version\n${APP_VERSION} (${platformVal?.textContent || "Unknown"})`,
+        waText: `Hi coflyn, I would like to request a feature for Mori App (${APP_VERSION}):\n\n[FEATURE IDEA HERE]`,
+      });
+    });
 
   // 5. WhatsApp Channel Button
   const waChannelAboutBtn = document.getElementById("waChannelAboutBtn");
