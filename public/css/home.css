@@ -424,9 +424,9 @@ input[type="text"]:focus {
 
 .result-title-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   margin-bottom: 20px;
 }
 
@@ -434,6 +434,7 @@ input[type="text"]:focus {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0;
+  line-height: 1.35;
   letter-spacing: 1px;
   overflow-wrap: break-word;
   word-break: break-word;
@@ -442,6 +443,7 @@ input[type="text"]:focus {
 
 .result-title-row input.title-edit-input {
   width: 100%;
+  height: 34px;
   box-sizing: border-box;
   font-size: 1rem;
   font-weight: 600;
@@ -450,7 +452,8 @@ input[type="text"]:focus {
   background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 6px);
-  padding: 6px 10px;
+  padding: 0 10px;
+  line-height: 32px;
   outline: none;
   min-width: 0;
   letter-spacing: 1px;
@@ -461,18 +464,20 @@ input[type="text"]:focus {
 }
 
 .copy-caption-btn {
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
   background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-m, 6px);
   color: var(--text-main);
-  padding: 6px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-top: -3px;
 }
 
 .copy-caption-btn:hover {

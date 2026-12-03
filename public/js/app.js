@@ -87,7 +87,8 @@ if (batchToggleBtn) {
       downloadBtn.textContent = lang["btn-analyze-batch"] || "Analyze batch";
       const isEmpty = batchUrlInput ? batchUrlInput.value === "" : true;
       clearBtn.classList.toggle("hidden", isEmpty);
-      pasteBtn.classList.toggle("hidden", !isEmpty);
+      pasteBtn.classList.remove("hidden");
+      pasteBtn.classList.toggle("compact-fab", !isEmpty);
     } else {
       batchToggleBtn.classList.remove("active");
       inputWrapper?.classList.remove("batch-active");
@@ -96,7 +97,8 @@ if (batchToggleBtn) {
       downloadBtn.textContent = lang["btn-analyze"] || "Analyze";
       const isEmpty = urlInput.value === "";
       clearBtn.classList.toggle("hidden", isEmpty);
-      pasteBtn.classList.toggle("hidden", !isEmpty);
+      pasteBtn.classList.remove("hidden");
+      pasteBtn.classList.toggle("compact-fab", !isEmpty);
     }
   });
 }
@@ -221,6 +223,11 @@ async function switchPage(pageId) {
     } else {
       setGalleryUnlocked(true);
     }
+  }
+
+  if (pageId === "history") {
+    document.body?.classList.remove("has-unread-history");
+    localStorage.setItem("mori_unread_history", "false");
   }
 
   if (pageId === "history" && !isHistoryUnlocked) {

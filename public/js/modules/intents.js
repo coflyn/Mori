@@ -68,6 +68,7 @@ export async function handlePasteFromClipboard(isSilent = false) {
           } else if (!existing.includes(trimmed)) {
             batchUrlInput.value = existing + "\n" + trimmed;
           }
+          batchUrlInput.dispatchEvent(new Event("input"));
           triggerHaptic("light");
           return;
         } else {
@@ -111,7 +112,8 @@ urlInput.addEventListener("input", () => {
   if (!isBatchMode) {
     const isEmpty = urlInput.value === "";
     clearBtn.classList.toggle("hidden", isEmpty);
-    pasteBtn.classList.toggle("hidden", !isEmpty);
+    pasteBtn.classList.remove("hidden");
+    pasteBtn.classList.toggle("compact-fab", !isEmpty);
   }
 });
 
@@ -137,7 +139,8 @@ batchUrlInput?.addEventListener("input", () => {
   if (isBatchMode) {
     const isEmpty = batchUrlInput.value === "";
     clearBtn.classList.toggle("hidden", isEmpty);
-    pasteBtn.classList.toggle("hidden", !isEmpty);
+    pasteBtn.classList.remove("hidden");
+    pasteBtn.classList.toggle("compact-fab", !isEmpty);
   }
 });
 
@@ -148,7 +151,7 @@ clearBtn.addEventListener("click", () => {
     urlInput.value = "";
   }
   clearBtn.classList.add("hidden");
-  pasteBtn.classList.remove("hidden");
+  pasteBtn.classList.remove("hidden", "compact-fab");
   if (isBatchMode && batchUrlInput) {
     batchUrlInput.focus();
   } else {

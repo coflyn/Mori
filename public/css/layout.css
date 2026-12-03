@@ -241,12 +241,23 @@ header.mori-header h1 {
   padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
 }
 
-#pasteBtn:not(.hidden) ~ #downloadBtn:not(.is-cancelling) {
+#pasteBtn:not(.compact-fab) ~ #downloadBtn:not(.is-cancelling) {
   display: none !important;
+}
+
+.mori-fab-tonal.compact-fab {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-m);
+}
+
+.mori-fab-tonal.compact-fab svg {
+  width: 18px;
+  height: 18px;
 }
 
 .mori-fab-tonal {
@@ -397,6 +408,24 @@ body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after {
   border-radius: 50%;
   background-color: #ef4444;
   border: 1.5px solid var(--surface);
+  pointer-events: none;
+}
+
+/* Unread history red dot on top bar History icon */
+.mori-top-bar button[data-i18n-aria="nav-history"] {
+  position: relative;
+}
+
+body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  border: 1.5px solid var(--bg-color);
   pointer-events: none;
 }
 

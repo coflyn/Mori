@@ -23,7 +23,7 @@ export function autoClearInputBox() {
       batchUrlInput.dispatchEvent(new Event("input"));
     }
     if (clearBtn) clearBtn.classList.add("hidden");
-    if (pasteBtn) pasteBtn.classList.remove("hidden");
+    if (pasteBtn) pasteBtn.classList.remove("hidden", "compact-fab");
   }
 }
 

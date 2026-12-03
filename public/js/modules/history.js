@@ -401,8 +401,16 @@ export function toggleFavorite(url) {
 window.toggleMoriFavorite = toggleFavorite;
 
 // Global Event for File Saved (Syncing UI and History)
+if (localStorage.getItem("mori_unread_history") === "true") {
+  document.body?.classList.add("has-unread-history");
+}
+
 window.addEventListener("mori_file_saved", async (e) => {
   if (localStorage.getItem("mori_incognito") === "true") return;
+  if (document.body?.dataset?.page !== "history") {
+    document.body?.classList.add("has-unread-history");
+    localStorage.setItem("mori_unread_history", "true");
+  }
   const { url, path, uri } = e.detail;
   const target = cleanUrl(url);
   let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
