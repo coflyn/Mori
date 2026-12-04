@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.8.0] - 2026-12-05
+
+### Added
+
+- **Redesigned Home**: left-aligned header with quick Settings (top left) and History (top right) buttons, a loading spinner next to the Mori title, an outlined "Media link" input, and a bottom-left menu with a dropup for Gallery, Tools, and the Downloads bubble (red dot while downloads are active).
+- **Split Paste / Analyze FAB**: a single 52px Paste button when the input is empty; once a link is entered, Paste shrinks to a 40px compact button above the Analyze button.
+- **Rename Title**: pencil button next to Copy Caption turns the title into an inline input (Enter/blur or ✓ to save, Esc to cancel). The new title is used for filenames (single, Download All, PDF), copy caption, and History, with a confirmation toast (#36).
+- **SoundCloud & Weibo Support** (18 platforms total):
+  - SoundCloud: direct scraper with `on.soundcloud.com` shortlink resolving, dynamic `client_id` extraction, `api-v2.soundcloud.com/resolve`, progressive MP3 first, then HLS audio merged into `.m4a` with per-segment progress.
+  - Weibo: direct scraper via `m.weibo.cn` (with `$render_data` fallback) for MP4 videos and multi-photo posts including retweets, plus Weibo TV (`/tv/show/<oid>`) through `h5.video.weibo.com` without login.
+- **8 Color Palettes** (Material You style) in Settings → Appearance: default, mint, olive, rose, ocean, lavender, amber, and slate, each with light and dark previews.
+- **Diagnostics Page** in Settings: platform/version/viewport summary, connection, storage and history count, active network config, native bridge status, health check for 22 endpoints (GitHub OTA plus all 16 scrapers with S1/S2), the 10 latest errors, and a Copy diagnostics report (JSON) button.
+- **History Multi-Select**: checkboxes in Edit mode with a sticky Delete (N) button to remove several items in one confirmation, alongside single delete.
+- **Batch Modal Selection**: per-item checkboxes before Download all (N) and a Retry failed button that re-analyzes only failed links.
+- **Unread History Dot**: red dot on the History icon when a new download is saved, cleared when History is opened.
+- **Lock Scope** for Privacy Lock: lock Gallery & History, Gallery only, or History only.
+- **Download Settings**: Clean Filename, Skip Duplicate URL, and Download Notifications toggles, plus Concurrent Downloads 10 and 20 at once.
+- **Android Download Notification**: progress bar, size and speed info, silent updates, tap to open Mori, and a Cancel action that also clears the bubble and progress UI.
+- **Request Feature** link in About & Help; Report a Bug and Request Feature can be sent through GitHub Issues or WhatsApp.
+- Buy Me a Coffee link in About & Help and `.github/FUNDING.yml` (Buy Me a Coffee & SociaBuzz).
+
+### Changed
+
+- History, Settings, Tools, and Gallery open as full-screen pages with a Back button. Settings slides in from the left (back button on the right, →), History from the right, and Tools/Gallery from the bottom.
+- Settings menu now has 8 items: Storage & Download were split into **Downloads** and **Storage**, and Diagnostics was added. Settings lists are grouped with section dividers, and Hide Progress Bar moved to Downloads.
+- Warmer, softer dark mode palette (warm charcoal) with a new `--card-border` token, so structural borders no longer form bright white boxes in dark mode.
+- Analyze skeleton now matches the real result card.
+- User Guide, Choose Server, confirm dialogs, Batch modal, History buttons, Gallery toolbar, Download Bubble, update popup, and `share.html` restyled with the Home design tokens.
+- Sentence case across the UI: removed 47 `text-transform` rules and converted ALL-CAPS strings in 5 locales.
+- User Guide, How to Use, and About Mori updated for the new Home layout in all 11 languages, with a warning about long (30+ minute) videos.
+- Instagram: Server 1 tries direct embed extraction before falling back, `k_exp` token expiry is validated, more URL variants are detected (`instagr.am`, `ddinstagram.com`), and the SaveVid/SnapSave label is renamed to FastDL.
+- Bandcamp extracts `data-tralbum` directly from `*.bandcamp.com` before falling back to bandcampdownloader.app.
+- Scrollbars are hidden globally while scrolling still works.
+- README badges moved to shieldcn.dev.
+
+### Removed
+
+- Show Gallery Tab and Show Tools Tab toggles in Settings.
+- 26 unused i18n keys across all 11 locales.
+
+### Fixed
+
+- Fixed History video/audio still playing after closing the modal with the Back button, and blocked page swipes while a modal or the gallery viewer is open.
+- Fixed History cards being clipped by WebKit during fast scrolling.
+- Fixed duplicate History items (same URL) not being selectable or deletable individually.
+- Fixed TikTokIO downloads hanging (dedicated headers without `Range`, plus connect/read timeouts with fallback).
+- Fixed confirm dialogs appearing behind the Gallery viewer.
+- Fixed RTL layout (Arabic & Kurdish) for the new Home, share sheet, and controls.
+- Fixed lag when switching dark mode or palettes.
+- Fixed Live Background particles resetting when the keyboard opens.
+- Fixed Weibo image previews on native (no weserv proxy, Weibo Referer, base64 responses).
+- Fixed Video Path and Music Path backgrounds overriding Settings lists with glass effects enabled.
+- Fixed dropup icons staying highlighted after returning to Home, and the download bubble now fills to 100% before showing Saved (✓).
+
+---
+
 ## [4.7.0] - 2026-11-29
 
 ### Added
