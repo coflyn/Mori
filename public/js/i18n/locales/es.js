@@ -54,6 +54,8 @@ export default {
   "concurrent-2": "2 a la vez",
   "concurrent-3": "3 a la vez",
   "concurrent-5": "5 a la vez",
+  "concurrent-10": "10 a la vez",
+  "concurrent-20": "20 a la vez",
   "confirm-msg-default": "¿Seguro que quieres continuar?",
   "confirm-reset-settings": "¿Restablecer todos los ajustes a sus valores predeterminados? No se borrarán tu historial ni los archivos descargados.",
   "confirm-title-default": "Confirmar acción",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "Solicitar función",
   "btn-request": "Solicitar",
   "request-feature-desc": "Elige dónde quieres enviar tu solicitud de función:",
-  "section-color-palette": "Paleta de colores"
+  "section-color-palette": "Paleta de colores",
+  "label-lock-scope": "Alcance del bloqueo",
+  "lock-scope-both": "Galería e Historial",
+  "lock-scope-gallery": "Solo Galería",
+  "lock-scope-history": "Solo Historial"
 };

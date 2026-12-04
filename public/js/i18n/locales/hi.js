@@ -53,6 +53,8 @@ export default {
   "concurrent-2": "2 एक साथ",
   "concurrent-3": "3 एक साथ",
   "concurrent-5": "5 एक साथ",
+  "concurrent-10": "10 एक साथ",
+  "concurrent-20": "20 एक साथ",
   "confirm-msg-default": "क्या आप वाकई आगे बढ़ना चाहते हैं?",
   "confirm-reset-settings": "सभी सेटिंग्स को उनके डिफ़ॉल्ट पर रीसेट करें? इससे आपका इतिहास या डाउनलोड फ़ाइलें नहीं हटेंगी।",
   "confirm-title-default": "कार्रवाई की पुष्टि करें",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "फ़ीचर अनुरोध",
   "btn-request": "अनुरोध",
   "request-feature-desc": "चुनें कि आप फ़ीचर अनुरोध कहाँ भेजना चाहते हैं:",
-  "section-color-palette": "रंग पैलेट"
+  "section-color-palette": "रंग पैलेट",
+  "label-lock-scope": "लॉक दायरा",
+  "lock-scope-both": "गैलरी और इतिहास",
+  "lock-scope-gallery": "केवल गैलरी",
+  "lock-scope-history": "केवल इतिहास"
 };

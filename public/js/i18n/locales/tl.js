@@ -53,6 +53,8 @@ export default {
   "concurrent-2": "2 nang sabay",
   "concurrent-3": "3 nang sabay",
   "concurrent-5": "5 nang sabay",
+  "concurrent-10": "10 nang sabay",
+  "concurrent-20": "20 nang sabay",
   "confirm-msg-default": "Sigurado ka bang nais mong magpatuloy?",
   "confirm-reset-settings": "Ibalik ang lahat ng setting sa default? Hindi mabubura ang iyong kasaysayan o mga na-download na file.",
   "confirm-title-default": "Kumpirmahin ang Aksyon",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "Mag-request ng Feature",
   "btn-request": "Mag-request",
   "request-feature-desc": "Piliin kung saan ipapadala ang feature request:",
-  "section-color-palette": "Color palette"
+  "section-color-palette": "Color palette",
+  "label-lock-scope": "Saklaw ng Lock",
+  "lock-scope-both": "Gallery at History",
+  "lock-scope-gallery": "Gallery Lang",
+  "lock-scope-history": "History Lang"
 };

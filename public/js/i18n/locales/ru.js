@@ -53,6 +53,8 @@ export default {
   "concurrent-2": "2 одновременно",
   "concurrent-3": "3 одновременно",
   "concurrent-5": "5 одновременно",
+  "concurrent-10": "10 одновременно",
+  "concurrent-20": "20 одновременно",
   "confirm-msg-default": "Вы уверены, что хотите продолжить?",
   "confirm-reset-settings": "Сбросить все настройки на значения по умолчанию? История и файлы не будут удалены.",
   "confirm-title-default": "Подтверждение действия",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "Предложить функцию",
   "btn-request": "Отправить",
   "request-feature-desc": "Выберите, куда отправить предложение:",
-  "section-color-palette": "Цветовая палитра"
+  "section-color-palette": "Цветовая палитра",
+  "label-lock-scope": "Область блокировки",
+  "lock-scope-both": "Галерея и История",
+  "lock-scope-gallery": "Только Галерея",
+  "lock-scope-history": "Только История"
 };

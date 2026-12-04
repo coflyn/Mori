@@ -10,6 +10,7 @@ import {
 } from "./utils/index.js";
 
 import { setUIState, renderHistory, updateSliderUI } from "./ui.js";
+import { hideModal, hideConfirm } from "./modules/modals.js";
 import { initAuthListeners, verifyLock } from "./modules/authManager.js";
 import {
   autoClearOldHistory,
@@ -211,9 +212,15 @@ const pages = ["home", "gallery", "tools", "history", "settings"];
 async function switchPage(pageId) {
   const isPrivacyOn = localStorage.getItem("mori_privacy_lock") === "true";
   const lockType = localStorage.getItem("mori_lock_type") || "none";
+  const lockScope = localStorage.getItem("mori_lock_scope") || "both";
+  const isLockReady = isPrivacyOn && lockType !== "none";
+  const lockGallery =
+    isLockReady && (lockScope === "both" || lockScope === "gallery");
+  const lockHistory =
+    isLockReady && (lockScope === "both" || lockScope === "history");
 
   if (pageId === "gallery" && !isGalleryUnlocked) {
-    if (isPrivacyOn && lockType !== "none") {
+    if (lockGallery) {
       const verified = await verifyLock("label-biometric-reason", currentLang);
       if (verified) {
         setGalleryUnlocked(true);
@@ -231,7 +238,7 @@ async function switchPage(pageId) {
   }
 
   if (pageId === "history" && !isHistoryUnlocked) {
-    if (isPrivacyOn && lockType !== "none") {
+    if (lockHistory) {
       const verified = await verifyLock("label-biometric-reason", currentLang);
       if (verified) {
         setHistoryUnlocked(true);
@@ -395,6 +402,7 @@ document.addEventListener(
 
     const target = e.target;
     if (
+      document.querySelector(".modal-overlay:not(.hidden), .gallery-viewer") ||
       target.closest("#slidesWrapper") ||
       target.closest(".slider-container") ||
       target.closest(".media-slide") ||
@@ -464,7 +472,18 @@ if (
 
     const openModal = document.querySelector(".modal-overlay:not(.hidden)");
     if (openModal) {
-      openModal.classList.add("hidden");
+      if (openModal.id === "modalOverlay") {
+        hideModal();
+      } else if (openModal.id === "confirmOverlay") {
+        if (typeof openModal._onDismissOutside === "function") {
+          openModal._onDismissOutside();
+        } else {
+          hideConfirm();
+        }
+      } else {
+        stopAllMedia(openModal);
+        openModal.classList.add("hidden");
+      }
       return;
     }
 

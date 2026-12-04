@@ -55,6 +55,8 @@
   "concurrent-2": "2同時",
   "concurrent-3": "3同時",
   "concurrent-5": "5同時",
+  "concurrent-10": "10同時",
+  "concurrent-20": "20同時",
   "confirm-msg-default": "続行してもよろしいですか？",
   "confirm-reset-settings":
     "すべての設定をデフォルトに戻しますか？履歴とダウンロードファイルは削除されません。",
@@ -754,5 +756,9 @@
   "label-requestfeature": "機能リクエスト",
   "btn-request": "送信",
   "request-feature-desc": "機能リクエストの送信先を選択してください：",
-  "section-color-palette": "カラーパレット"
+  "section-color-palette": "カラーパレット",
+  "label-lock-scope": "ロック対象",
+  "lock-scope-both": "ギャラリーと履歴",
+  "lock-scope-gallery": "ギャラリーのみ",
+  "lock-scope-history": "履歴のみ"
 };

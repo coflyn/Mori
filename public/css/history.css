@@ -13,16 +13,6 @@
   user-select: none !important;
 }
 
-.history-item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px;
-  background-color: var(--surface);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
-}
-
 .history-header {
   display: flex;
   justify-content: space-between;
@@ -135,25 +125,35 @@
 }
 
 .delete-selected-btn {
-  padding: 7px 12px;
-  font-size: 0.8rem;
-  font-weight: 500;
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 40px), 460px);
+  z-index: 110;
+  padding: 13px 18px;
+  font-size: 0.9rem;
+  font-weight: 600;
   border-radius: var(--radius-l);
   cursor: pointer;
   transition: var(--transition);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.28);
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 .delete-selected-btn:hover,
 .delete-selected-btn:active {
-  background: #ef4444;
+  background: #dc2626;
   color: #fff;
-  border-color: transparent;
+}
+
+#historyPage:has(#deleteSelectedHistoryBtn:not(.hidden)) .history-list {
+  padding-bottom: 76px;
 }
 
 .clear-all-btn {
@@ -205,9 +205,8 @@
   border: 1px solid var(--card-border);
   border-radius: var(--radius-xl);
   cursor: pointer;
-  transition: var(--transition);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   position: relative;
-  margin-bottom: 12px;
 }
 
 .history-item.is-favorite {

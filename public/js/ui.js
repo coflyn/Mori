@@ -368,7 +368,7 @@ export function renderHistory(onItemClick, onDeleteClick) {
                 renderBatch();
               }
             },
-            { rootMargin: "300px" },
+            { rootMargin: "800px" },
           );
           historyObserver.observe(sentinel);
         }

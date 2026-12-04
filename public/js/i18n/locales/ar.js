@@ -53,6 +53,8 @@ export default {
   "concurrent-2": "2 في نفس الوقت",
   "concurrent-3": "3 في نفس الوقت",
   "concurrent-5": "5 في نفس الوقت",
+  "concurrent-10": "10 في نفس الوقت",
+  "concurrent-20": "20 في نفس الوقت",
   "confirm-msg-default": "هل أنت متأكد من رغبتك في المتابعة؟",
   "confirm-reset-settings": "هل تريد إعادة ضبط جميع الإعدادات للافتراضي؟ لن يؤدي ذلك إلى حذف السجل أو الملفات المحملة.",
   "confirm-title-default": "تأكيد الإجراء",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "طلب ميزة",
   "btn-request": "طلب",
   "request-feature-desc": "اختر مكان إرسال طلب الميزة:",
-  "section-color-palette": "لوحة الألوان"
+  "section-color-palette": "لوحة الألوان",
+  "label-lock-scope": "نطاق القفل",
+  "lock-scope-both": "المعرض والسجل",
+  "lock-scope-gallery": "المعرض فقط",
+  "lock-scope-history": "السجل فقط"
 };

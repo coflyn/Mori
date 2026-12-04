@@ -379,7 +379,6 @@ body.glass-subtle .settings-menu-item,
 body.glass-subtle .custom-toast,
 body.glass-subtle .media-card,
 body.glass-subtle .result-card,
-body.glass-subtle .history-item,
 body.glass-subtle .bg-anim-card,
 body.glass-subtle .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.92) !important;
@@ -409,7 +408,6 @@ body.glass-deep .settings-menu-item,
 body.glass-deep .custom-toast,
 body.glass-deep .media-card,
 body.glass-deep .result-card,
-body.glass-deep .history-item,
 body.glass-deep .bg-anim-card,
 body.glass-deep .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.84) !important;
@@ -440,7 +438,6 @@ body.glass-deep .settings-item {
 [data-theme="dark"] body.glass-deep .custom-toast,
 [data-theme="dark"] body.glass-deep .media-card,
 [data-theme="dark"] body.glass-deep .result-card,
-[data-theme="dark"] body.glass-deep .history-item,
 [data-theme="dark"] body.glass-deep .bg-anim-card,
 [data-theme="dark"] body.glass-deep .back-btn-settings {
   background: rgba(var(--surface-rgb), 0.84) !important;

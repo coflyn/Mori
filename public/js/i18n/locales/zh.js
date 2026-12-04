@@ -54,6 +54,8 @@ export default {
   "concurrent-2": "2个同时",
   "concurrent-3": "3个同时",
   "concurrent-5": "5个同时",
+  "concurrent-10": "10个同时",
+  "concurrent-20": "20个同时",
   "confirm-msg-default": "您确定要继续吗？",
   "confirm-reset-settings": "将所有设置重置为默认值？这不会删除您的历史记录或下载的文件。",
   "confirm-title-default": "确认操作",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "功能建议",
   "btn-request": "提交",
   "request-feature-desc": "选择要发送功能建议的方式：",
-  "section-color-palette": "调色板"
+  "section-color-palette": "调色板",
+  "label-lock-scope": "锁定范围",
+  "lock-scope-both": "相册与历史",
+  "lock-scope-gallery": "仅相册",
+  "lock-scope-history": "仅历史"
 };

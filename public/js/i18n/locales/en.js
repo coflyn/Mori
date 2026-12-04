@@ -54,6 +54,8 @@ export default {
   "concurrent-2": "2 at once",
   "concurrent-3": "3 at once",
   "concurrent-5": "5 at once",
+  "concurrent-10": "10 at once",
+  "concurrent-20": "20 at once",
   "confirm-msg-default": "Are you sure you want to proceed?",
   "confirm-reset-settings": "Reset all settings to their defaults? This will not delete your history or downloaded files.",
   "confirm-title-default": "Confirm Action",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "Request Feature",
   "btn-request": "Request",
   "request-feature-desc": "Choose where you want to send your feature request:",
-  "section-color-palette": "Color palette"
+  "section-color-palette": "Color palette",
+  "label-lock-scope": "Lock Scope",
+  "lock-scope-both": "Gallery & History",
+  "lock-scope-gallery": "Gallery Only",
+  "lock-scope-history": "History Only"
 };

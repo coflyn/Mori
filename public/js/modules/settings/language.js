@@ -60,9 +60,11 @@ export function setupCustomSelect(selectId, storageKey, textId, menuId) {
                             ? "3"
                             : storageKey === "mori_batch_format"
                               ? "video"
-                              : storageKey === "mori_lang"
-                                ? currentLang
-                                : "default";
+                              : storageKey === "mori_lock_scope"
+                                ? "both"
+                                : storageKey === "mori_lang"
+                                  ? currentLang
+                                  : "default";
   const currentVal = localStorage.getItem(storageKey) || defaultFallback;
 
   // Update display on load
@@ -232,6 +234,12 @@ export function updateCustomSelectsUI() {
   const lockTypeText = document.getElementById("lockTypeText");
   if (lockTypeText)
     lockTypeText.textContent = lang[`lock-type-${currentLock}`] || currentLock;
+
+  const currentLockScope = localStorage.getItem("mori_lock_scope") || "both";
+  const lockScopeText = document.getElementById("lockScopeText");
+  if (lockScopeText)
+    lockScopeText.textContent =
+      lang[`lock-scope-${currentLockScope}`] || currentLockScope;
 
   const currentBatchPhoto =
     localStorage.getItem("mori_batch_photo_mode") || "all";
@@ -421,6 +429,7 @@ export function initLanguageAndNavigation() {
   setupCustomSelect("cornerSelect", "mori_ui_corner", "cornerText", "cornerMenu");
   setupCustomSelect("soundPackSelect", "mori_sound_pack", "soundPackText", "soundPackMenu");
   setupCustomSelect("concurrentSelect", "mori_concurrent", "concurrentText", "concurrentMenu");
+  setupCustomSelect("lockScopeSelect", "mori_lock_scope", "lockScopeText", "lockScopeMenu");
   setupCustomSelect("overwriteSelect", "mori_overwrite", "overwriteText", "overwriteMenu");
   setupCustomSelect("maxRetrySelect", "mori_max_retry", "maxRetryText", "maxRetryMenu");
   setupCustomSelect("dohSelect", "mori_doh", "dohText", "dohMenu");

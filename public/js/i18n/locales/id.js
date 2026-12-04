@@ -54,6 +54,8 @@ export default {
   "concurrent-2": "2 sekaligus",
   "concurrent-3": "3 sekaligus",
   "concurrent-5": "5 sekaligus",
+  "concurrent-10": "10 sekaligus",
+  "concurrent-20": "20 sekaligus",
   "confirm-msg-default": "Apakah Anda yakin ingin melanjutkan?",
   "confirm-reset-settings": "Reset semua pengaturan ke default? History dan file unduhan tidak akan terhapus.",
   "confirm-title-default": "Konfirmasi Tindakan",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "Minta Fitur",
   "btn-request": "Kirim",
   "request-feature-desc": "Pilih tujuan pengiriman saran fitur:",
-  "section-color-palette": "Palet warna"
+  "section-color-palette": "Palet warna",
+  "label-lock-scope": "Target Kunci",
+  "lock-scope-both": "Gallery & History",
+  "lock-scope-gallery": "Gallery Saja",
+  "lock-scope-history": "History Saja"
 };

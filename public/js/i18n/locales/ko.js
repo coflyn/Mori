@@ -53,6 +53,8 @@ export default {
   "concurrent-2": "2개 동시",
   "concurrent-3": "3개 동시",
   "concurrent-5": "5개 동시",
+  "concurrent-10": "10개 동시",
+  "concurrent-20": "20개 동시",
   "confirm-msg-default": "계속 진행하시겠습니까?",
   "confirm-reset-settings": "모든 설정을 기본값으로 되돌릴까요? 히스토리와 다운로드된 파일은 삭제되지 않습니다.",
   "confirm-title-default": "작업 확인",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "기능 요청",
   "btn-request": "요청",
   "request-feature-desc": "기능 요청을 보낼 곳을 선택하세요:",
-  "section-color-palette": "색상 팔레트"
+  "section-color-palette": "색상 팔레트",
+  "label-lock-scope": "잠금 범위",
+  "lock-scope-both": "갤러리 및 기록",
+  "lock-scope-gallery": "갤러리만",
+  "lock-scope-history": "기록만"
 };

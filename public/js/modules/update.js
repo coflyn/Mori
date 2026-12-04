@@ -60,7 +60,7 @@ function formatChangelog(raw, latest, publishedAt, lang = {}) {
   const lines = (raw || "").replace(/\r\n/g, "\n").split("\n");
   let items = [];
   for (const rawLine of lines) {
-    if (/^\s{2,}/.test(rawLine)) continue;
+    const isSub = /^\s{2,}[-*+]\s+/.test(rawLine);
     const line = rawLine.trim();
     if (!line || /^#{1,6}\s+/.test(line) || /^[-*_]{3,}$/.test(line)) continue;
     const isBullet = /^[-*+]\s+/.test(line) || /^\d+\.\s+/.test(line);
@@ -77,32 +77,32 @@ function formatChangelog(raw, latest, publishedAt, lang = {}) {
         .trim()
         .replace(/^[:\-–—]\s*/, "")
         .replace(/[`]/g, "");
-      items.push({ title: `${title}:`, desc });
+      items.push({ title: `${title}:`, desc, isSub });
     } else {
       const cleaned = text.replace(/[*_`#]/g, "").trim();
       if (cleaned.length > 0) {
-        items.push({ title: cleaned, desc: "" });
+        items.push({ title: cleaned, desc: "", isSub });
       }
     }
-    if (items.length >= 8) break;
   }
 
   if (items.length === 0) {
     items.push({
       title: lang["label-update-available"] || "New update available",
       desc: "",
+      isSub: false,
     });
   }
 
   const itemsHtml = items
     .map(
       (item) => `
-      <li style="display:flex;align-items:flex-start;gap:9px;line-height:1.4;font-size:0.84rem;text-align:left;">
-        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#d9778a;margin-top:6px;flex-shrink:0;"></span>
+      <li style="display:flex;align-items:flex-start;gap:9px;line-height:1.45;font-size:0.84rem;text-align:start;${item.isSub ? "padding-inline-start:14px;opacity:0.9;" : ""}">
+        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--primary);margin-top:6px;flex-shrink:0;"></span>
         <div style="flex:1;word-break:break-word;">
-          <strong style="color:var(--text-main, #1a1917);font-weight:700;">${item.title}</strong>${
+          <strong style="color:var(--text-main);font-weight:600;">${item.title}</strong>${
             item.desc
-              ? ` <span style="color:var(--text-muted, #666);">${item.desc}</span>`
+              ? ` <span style="color:var(--text-secondary);">${item.desc}</span>`
               : ""
           }
         </div>
@@ -111,16 +111,16 @@ function formatChangelog(raw, latest, publishedAt, lang = {}) {
     .join("");
 
   return `
-    <div style="margin:10px 0 14px 0;padding:14px 16px;background:var(--bg-card, rgba(0,0,0,0.03));border:1px solid var(--border-color, rgba(0,0,0,0.08));border-radius:14px;text-align:left;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="margin:10px 0 14px 0;padding:14px 16px;background:var(--surface);border:1px solid var(--border-color);border-radius:var(--radius-l);text-align:start;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="display:inline-flex;align-items:center;gap:8px;">
-          <span style="font-size:1.15rem;font-weight:800;font-family:var(--font-serif, inherit);color:var(--text-main, #1a1917);letter-spacing:-0.2px;">v${latest}</span>
-          <span style="background:#1a1917;color:#fff;font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:0.5px;text-transform:uppercase;line-height:1.4;">${badgeText}</span>
+          <span style="font-size:1.1rem;font-weight:700;color:var(--text-main);letter-spacing:-0.2px;">v${latest}</span>
+          <span style="background:var(--primary-container);color:var(--on-primary-container);font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:var(--radius-m);line-height:1.4;">${badgeText}</span>
         </div>
-        ${dateStr ? `<span style="font-size:0.8rem;color:var(--text-muted, #888);font-weight:500;">${dateStr}</span>` : ""}
+        ${dateStr ? `<span style="font-size:0.8rem;color:var(--text-secondary);font-weight:500;">${dateStr}</span>` : ""}
       </div>
-      <div style="height:1px;background:var(--border-color, rgba(0,0,0,0.08));margin:10px 0 12px 0;"></div>
-      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;max-height:170px;overflow-y:auto;">
+      <div style="height:1px;background:var(--border-color);margin:10px 0 12px 0;"></div>
+      <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:45vh;overflow-y:auto;">
         ${itemsHtml}
       </ul>
     </div>
@@ -267,10 +267,10 @@ function showUpdateModal(data, latest, isManual = false) {
     <div style="text-align:center;padding:2px 0;">
       ${changelogHtml}
       <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
-        <button id="inAppUpdateBtn" class="primary-btn" style="width:100%;padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer;border:none;background:var(--primary);color:#fff;">
+        <button id="inAppUpdateBtn" class="primary-btn" style="width:100%;padding:12px 16px;border-radius:var(--radius-l);font-weight:600;cursor:pointer;border:none;background:var(--primary);color:var(--on-primary);">
           ${btnLabel}
         </button>
-        <span id="manualRepoLink" style="font-size:0.8rem;color:var(--text-muted, #888);text-decoration:underline;cursor:pointer;">
+        <span id="manualRepoLink" style="font-size:0.82rem;color:var(--text-secondary);text-decoration:underline;cursor:pointer;">
           ${openGithubLabel}
         </span>
       </div>

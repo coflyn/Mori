@@ -54,6 +54,8 @@ export default {
   "concurrent-2": "٢ لە یەک کاتدا",
   "concurrent-3": "٣ لە یەک کاتدا",
   "concurrent-5": "٥ لە یەک کاتدا",
+  "concurrent-10": "٥ لە یەک کاتدا",
+  "concurrent-20": "٥ لە یەک کاتدا",
   "confirm-msg-default": "دڵنیایت دەتەوێت بەردەوام بیت؟",
   "confirm-reset-settings": "هەموو ڕێکخستنەکان بگەڕێندرێنەوە بۆ باری بنەڕەت؟ ئەمە مێژوو یان فایلە دابەزێنراوەکانت ناسڕێتەوە.",
   "confirm-title-default": "پشتڕاستکردنەوەی کردار",
@@ -732,5 +734,9 @@ export default {
   "label-requestfeature": "داواکردنی تایبەتمەندی",
   "btn-request": "داواکردن",
   "request-feature-desc": "هەڵبژێرە دەتەوێت داواکاری تایبەتمەندی بۆ کوێ بنێریت:",
-  "section-color-palette": "تەختەی ڕەنگ"
+  "section-color-palette": "تەختەی ڕەنگ",
+  "label-lock-scope": "سنووری قفڵ",
+  "lock-scope-both": "گەلەری و مێژوو",
+  "lock-scope-gallery": "تەنها گەلەری",
+  "lock-scope-history": "تەنها مێژوو"
 };
