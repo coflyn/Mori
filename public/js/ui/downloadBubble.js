@@ -55,6 +55,9 @@ class DownloadBubbleManager {
     window.addEventListener("mori_language_changed", () => {
       this.refreshTranslations();
     });
+    window.addEventListener("mori_download_cancelled", () => {
+      this.cancelAll();
+    });
   }
 
   refreshTranslations() {
@@ -329,6 +332,17 @@ class DownloadBubbleManager {
     setTimeout(() => {
       this.removeItem(id);
     }, 1200);
+  }
+
+  cancelAll() {
+    for (const [id, dl] of Array.from(this.activeDownloads.entries())) {
+      if (typeof dl.onCancel === "function") {
+        try {
+          dl.onCancel();
+        } catch (_) {}
+      }
+      this.removeItem(id);
+    }
   }
 
   removeItem(id) {

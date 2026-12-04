@@ -214,6 +214,11 @@
   transition: opacity 0.3s;
 }
 
+#confirmOverlay,
+#infoOverlay {
+  z-index: 2100;
+}
+
 .modal-content {
   background-color: var(--bg-color);
   width: 100%;

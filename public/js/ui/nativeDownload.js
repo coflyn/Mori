@@ -240,6 +240,14 @@ export async function startNativeDownload(
   let progressListener = null;
   let progressUrl = url;
 
+  const onGlobalCancel = () => {
+    itemCancelled = true;
+    handleCancelCleanup(btn, originalContent, progressContainer);
+  };
+  window.addEventListener("mori_download_cancelled", onGlobalCancel, {
+    once: true,
+  });
+
   downloadBubble.addDownload({
     id: dlId,
     title: effectiveTitle,
@@ -251,8 +259,8 @@ export async function startNativeDownload(
   });
 
   let currentProgressVal = 0;
+  let lastNotifUpdate = 0;
   const updateProgress = (pct, statusText, badgeText = null) => {
-    if (hideProgress) return;
     if (typeof pct === "number" && !isNaN(pct)) {
       const maxCap = pct >= 100 ? 100 : 99;
       const targetPct = Math.min(
@@ -261,6 +269,31 @@ export async function startNativeDownload(
       );
       currentProgressVal = targetPct;
     }
+
+    if (
+      window.MoriMainBridge?.updateDownloadProgress &&
+      !window._moriDownloadCancelled &&
+      !itemCancelled
+    ) {
+      const now = Date.now();
+      if (currentProgressVal >= 100 || now - lastNotifUpdate >= 600) {
+        lastNotifUpdate = now;
+        try {
+          const activeCount = window._moriActiveDownloadsCount || 1;
+          const notifTitle =
+            activeCount > 1
+              ? `${effectiveTitle} (${activeCount})`
+              : effectiveTitle;
+          window.MoriMainBridge.updateDownloadProgress(
+            notifTitle,
+            currentProgressVal > 0 ? currentProgressVal : -1,
+            statusText || `${currentProgressVal}%`,
+          );
+        } catch (_) {}
+      }
+    }
+
+    if (hideProgress) return;
     if (progressBar) progressBar.style.width = `${currentProgressVal}%`;
     downloadBubble.updateProgress(
       dlId,
@@ -320,6 +353,7 @@ export async function startNativeDownload(
 
     const onRealProgress = (progress) => {
       if (!progress) return;
+      if (window._moriDownloadCancelled || itemCancelled) return;
       if (progress.url && progress.url !== progressUrl) return;
       const bytes = Number(progress.bytes ?? progress.bytesWritten ?? 0);
       const contentLength = Number(progress.contentLength ?? 0);
@@ -641,5 +675,6 @@ export async function startNativeDownload(
         await progressListener.remove?.();
       } catch (_) {}
     }
+    window.removeEventListener("mori_download_cancelled", onGlobalCancel);
   }
 }
