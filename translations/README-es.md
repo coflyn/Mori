@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <a href="README-id.md">Bahasa Indonesia</a> · <strong>Español</strong></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.7.0.svg" alt="Versión">
+  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.8.0.svg" alt="Versión">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="Versión de NPM"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Descargas">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Estrellas">
@@ -18,23 +18,35 @@
 
 <div align="center">
 
-Descarga vídeos, fotos y audio de 16 plataformas con herramientas multimedia integradas. Sin marcas de agua, cuentas ni rastreo. Todo se procesa localmente en tu dispositivo.
+Descarga vídeos, fotos y audio de 18 plataformas con herramientas multimedia integradas. Sin marcas de agua, cuentas ni rastreo. Todo se procesa localmente en tu dispositivo.
 
 </div>
 
 ## Capturas de pantalla
 
 <p align="center">
-  <img src="../assets/1.webp" width="24%">
-  <img src="../assets/2.webp" width="24%">
-  <img src="../assets/3.webp" width="24%">
-  <img src="../assets/4.webp" width="24%">
+  <img src="../assets/preview-1.webp" width="49%" alt="Mori preview 1">
+  <img src="../assets/preview-2.webp" width="49%" alt="Mori preview 2">
 </p>
 <p align="center">
-  <img src="../assets/5.webp" width="24%">
-  <img src="../assets/6.webp" width="24%">
-  <img src="../assets/7.webp" width="24%">
-  <img src="../assets/8.webp" width="24%">
+  <img src="../assets/preview-3.webp" width="49%" alt="Mori preview 3">
+  <img src="../assets/preview-4.webp" width="49%" alt="Mori preview 4">
+</p>
+<p align="center">
+  <img src="../assets/preview-5.webp" width="49%" alt="Mori preview 5">
+  <img src="../assets/preview-6.webp" width="49%" alt="Mori preview 6">
+</p>
+<p align="center">
+  <img src="../assets/preview-7.webp" width="49%" alt="Mori preview 7">
+  <img src="../assets/preview-8.webp" width="49%" alt="Mori preview 8">
+</p>
+<p align="center">
+  <img src="../assets/preview-9.webp" width="49%" alt="Mori preview 9">
+  <img src="../assets/preview-10.webp" width="49%" alt="Mori preview 10">
+</p>
+<p align="center">
+  <img src="../assets/preview-11.webp" width="49%" alt="Mori preview 11">
+  <img src="../assets/preview-12.webp" width="49%" alt="Mori preview 12">
 </p>
 
 ---
@@ -59,7 +71,7 @@ Descarga vídeos, fotos y audio de 16 plataformas con herramientas multimedia in
 Descarga contenido multimedia en tres pasos:
 
 1. Copia el enlace de un vídeo, foto o música desde cualquier aplicación compatible.
-2. Abre Mori. La aplicación detecta el portapapeles automáticamente. En Android, también puedes presionar Compartir en cualquier publicación y elegir Mori.
+2. Abre Mori. La aplicación detecta el portapapeles automáticamente, o toca el botón Pegar (abajo a la derecha) y luego Analizar. En Android, también puedes presionar Compartir en cualquier publicación y elegir Mori.
 3. Selecciona la calidad o formato y presiona Descargar. Los archivos se guardan directamente en tu galería o carpeta de música.
 
 ## Descarga e instalación
@@ -116,32 +128,37 @@ Características del CLI:
 
 ## Características
 
-- Descarga vídeos, fotos y audios sin marcas de agua de 16 plataformas (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Reddit, TeraBox).
+- Descarga vídeos, fotos y audios sin marcas de agua de 18 plataformas (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, SoundCloud, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Weibo, Reddit, TeraBox).
 - Reconocimiento de enlaces de discos en la nube chinos (Quark, UC, Baidu, Xunlei, 115, 123, Lanzou, Aliyun, etc.), conservando el enlace y código de extracción (Mori no descarga estos servidores directamente aún).
-- Herramientas multimedia integradas: navegador con captura de transmisiones, extractor de audio sin conexión, conversor de imágenes, compresor de PDF, verificador de nombres de usuario y buscador de escenas de anime.
+- Pantalla de inicio sencilla: pega un enlace, revisa el resultado, cambia el título ahí mismo y descarga. Galería, Herramientas y el gestor de descargas están a un toque desde el menú inferior izquierdo.
+- Herramientas multimedia integradas: compresor de vídeo, conversor de FPS, extractor de audio sin conexión, conversor de imágenes, compresor de PDF, imágenes a PDF, PDF a imágenes, navegador con captura de transmisiones, resolvedor de enlaces, verificador de nombres de usuario y buscador de escenas de anime.
 - Actualizaciones directas de la APK desde la aplicación a través de GitHub Releases con registro de cambios traducido.
 - Plantillas de nombres de archivo personalizables con `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}` y `{title}`, con contadores secuenciales independientes por plataforma.
 - Progreso de descarga en tiempo real con contador de bytes, velocidad de transferencia, detección de cortes y estado de escritura en disco.
 - Indexación automática en MediaStore para que los archivos aparezcan al instante en la galería y reproductores del sistema.
 - Carpeta de descarga configurable, con soporte para tarjetas SD externas.
 - Descarga de álbumes completos y listas de reproducción para Spotify, Apple Music y YouTube.
-- Descargas paralelas de hasta 5 procesos simultáneos para álbumes y carruseles.
+- Descargas paralelas de hasta 20 procesos simultáneos para álbumes y carruseles.
 - Burbuja flotante de descarga con anillo de progreso general, lista de tareas y controles de cancelación.
-- Integración con el menú Compartir de Android para descargar sin necesidad de abrir la aplicación principal.
-- Descargador por lotes para procesar múltiples enlaces en cola.
+- Integración con el menú Compartir de Android (Quick Save) para descargar sin necesidad de abrir la aplicación principal.
+- Notificaciones de descarga en Android con progreso, velocidad y botón Cancelar.
+- Descargador por lotes para procesar múltiples enlaces en cola, elegir qué resultados descargar y reintentar solo los enlaces fallidos.
 - Reproductor multimedia integrado con barra de reproducción, avance con doble toque y control de audio.
 - Galería multimedia interna para ver y filtrar vídeos, música, fotos y archivos PDF guardados.
 - Conversión de carruseles de fotos a documentos PDF para lectura sin conexión.
-- Bloqueo opcional por PIN o biometría para el historial y los ajustes.
+- Bloqueo opcional por PIN o biometría con alcance configurable (Galería e Historial, solo Galería o solo Historial).
+- Historial con favoritos, estadísticas de descarga, indicador de nuevos elementos y borrado múltiple.
+- Temas claro y oscuro con 8 paletas de color (default, mint, olive, rose, ocean, lavender, amber, slate).
+- Página de diagnóstico con comprobación del estado de todos los extractores y un informe copiable.
 - Descargas en segundo plano con soporte de bloqueo de suspensión (wake-lock).
-- Disponible en 10 idiomas (inglés, indonesio, japonés, coreano, chino simplificado, árabe con diseño RTL, ruso, tagalo, hindi y español).
+- Disponible en 11 idiomas (inglés, indonesio, japonés, coreano, chino simplificado, árabe y kurdo con diseño RTL, ruso, tagalo, hindi y español).
 - Funciona 100% en el dispositivo, sin cuentas, anuncios ni recopilación de datos.
 
 ---
 
 ## Herramientas integradas
 
-La pestaña Herramientas ofrece utilidades locales que se ejecutan directamente en tu dispositivo:
+La página Herramientas (menú inferior izquierdo) ofrece utilidades locales que se ejecutan directamente en tu dispositivo:
 
 | Herramienta | Tipo | Descripción |
 | :--- | :--- | :--- |
@@ -153,7 +170,9 @@ La pestaña Herramientas ofrece utilidades locales que se ejecutan directamente 
 | Verificador de nombres de usuario | Consulta | Comprueba la disponibilidad de un alias en más de 20 redes sociales de forma simultánea. |
 | Buscador de escenas de anime | Consulta | Búsqueda inversa de capturas de anime a través de trace.moe para identificar título, número de episodio y minuto exacto. |
 | Consulta de perfiles de TikTok | Consulta | Muestra información pública, estadísticas, cantidad de seguidores y foto de perfil. |
-| Resolvedor de enlaces acortados | Resolvedor de URL | Extrae el enlace final a partir de acortadores y pasarelas de publicidad compatibles. |
+| Imágenes a PDF | Utilidad local | Combina varias imágenes JPG, PNG o WebP en un solo PDF con ajustes Fit y A4. |
+| PDF a imágenes | Utilidad local | Convierte las páginas de un PDF en imágenes JPG o PNG de alta resolución. |
+| Resolvedor de enlaces | Resolvedor de URL | Lleva enlaces de Safelinku, Move2Link, Boost.ink, `.ink` y otros acortadores directamente a su destino. |
 | Conversor de FPS de vídeo | Utilidad local | Convierte y remuestrea la tasa de fotogramas (15, 24, 30, 60 FPS) mediante MediaRecorder acelerado por hardware. |
 
 ---
@@ -162,20 +181,22 @@ La pestaña Herramientas ofrece utilidades locales que se ejecutan directamente 
 
 | Plataforma | Dominios y formatos compatibles | Funciones | Motor de extracción / Proveedor |
 | :--- | :--- | :--- | :--- |
-| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`) | Reels / Historias / Fotos | InDown (`indown.net`) y SnapSave (`snapsave.app`) |
+| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`) | Reels / Historias / Fotos | Extractor directo de Embed, InDown (`indown.net`) y FastDL (`fastdl.to`) |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Vídeo (sin marca de agua) / Fotos deslizables | TikDownloader (`tikdownloader.io`) y TikTokIO (`tiktokio.com`) |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Listas / Álbumes / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) y Ytmp3.gl (`ytmp3.gl`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | Vídeo en alta definición / GIFs | TwitterVideoDownloader (`twittervideodownloader.com`) y SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Listas / Álbumes / MP3 | SpotiDown (`spotidown.app`) y SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Álbum / Lista de reproducción / Pista MP3 | AplMate (`aplmate.com`) |
+| <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`, `on.soundcloud.com` | Canción / MP3 / Audio HLS | API directa de SoundCloud (`api-v2.soundcloud.com`, `client_id` dinámico) |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`, `pin.it` | Vídeos / Imágenes en alta definición | Extractor directo de `pinimg.com` y PinDown (`pindown.io`) |
 | <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Vídeo en alta definición | SnapSave (`snapsave.app`) |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> RedNote | `xiaohongshu.com`, `xhslink.com`, `xhslink.cn`, `rednote.com` | Fotos y vídeos en alta definición | Extractor directo de SSR `__INITIAL_STATE__` |
+| <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> Weibo | `weibo.com`, `weibo.cn`, `m.weibo.cn`, `/tv/show/` | Vídeo / Varias fotos | API directa de `m.weibo.cn` y Weibo TV (`h5.video.weibo.com`) |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | Vídeo / Carrusel de fotos | Threadster (`threadster.app`) |
 | <img src="https://cdn.simpleicons.org/bilibili/00A1D6" width="16" /> Bilibili | `bilibili.com`, `b23.tv`, `bili.im`, `bilibili.tv` | Vídeo / Audio (DASH 1080p) | API web directa de Bilibili (`api.bilibili.com` y `api.bilibili.tv`) y resolvedor Wbi |
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net` (`artworks`) | Galería / Conversión de Ugoira a MP4 | API AJAX directa de Pixiv y conversor Ugoira Zip a MP4 |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> Douyin | `douyin.com`, `v.douyin.com` | Vídeo (sin marca de agua) / Fotos | API directa de `iesdouyin.com` y resolvedor SSR multimarcador |
-| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Canción / Álbum / MP3 | BandcampDownloader (`bandcampdownloader.app`) |
+| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Canción / Álbum / MP3 | Extractor directo de `data-tralbum` y BandcampDownloader (`bandcampdownloader.app`) |
 | <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | Vídeo en alta definición con audio / Fotos | RapidSave (`rapidsave.com`) |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`, `teraboxapp.com`, `1024tera.com`, `teraboxlink` | Archivo directo / Transmisión (m3u8) | Sechno (`sechno.com`) |
 
@@ -192,7 +213,7 @@ Para configurar el entorno de desarrollo, contribuir con traducciones o compilar
 
 ## Arquitectura del motor de extracción
 
-Los extractores están empaquetados en `public/js/scrapers/bundle.js` mediante esbuild como un IIFE que incluye las 16 plataformas compatibles.
+Los extractores están empaquetados en `public/js/scrapers/bundle.js` mediante esbuild como un IIFE que incluye las 18 plataformas compatibles.
 
 - El código compilado se distribuye con cada actualización de la aplicación a través de GitHub Releases.
 - La interfaz, la capa de puente y los controladores de extracción son de código abierto bajo la licencia GPL-3.0.

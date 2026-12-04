@@ -7,7 +7,7 @@
 <p align="center"><strong>English</strong> · <a href="translations/README-zh-CN.md">简体中文</a> · <a href="translations/README-id.md">Bahasa Indonesia</a> · <a href="translations/README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.7.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.8.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -18,23 +18,35 @@
 
 <div align="center">
 
-Save videos, photos, and audio from 16 platforms with built-in media tools. No watermarks, accounts, or tracking. Everything runs locally on your device.
+Save videos, photos, and audio from 18 platforms with built-in media tools. No watermarks, accounts, or tracking. Everything runs locally on your device.
 
 </div>
 
 ## Screenshots
 
 <p align="center">
-  <img src="assets/1.webp" width="24%">
-  <img src="assets/2.webp" width="24%">
-  <img src="assets/3.webp" width="24%">
-  <img src="assets/4.webp" width="24%">
+  <img src="assets/preview-1.webp" width="49%" alt="Mori preview 1">
+  <img src="assets/preview-2.webp" width="49%" alt="Mori preview 2">
 </p>
 <p align="center">
-  <img src="assets/5.webp" width="24%">
-  <img src="assets/6.webp" width="24%">
-  <img src="assets/7.webp" width="24%">
-  <img src="assets/8.webp" width="24%">
+  <img src="assets/preview-3.webp" width="49%" alt="Mori preview 3">
+  <img src="assets/preview-4.webp" width="49%" alt="Mori preview 4">
+</p>
+<p align="center">
+  <img src="assets/preview-5.webp" width="49%" alt="Mori preview 5">
+  <img src="assets/preview-6.webp" width="49%" alt="Mori preview 6">
+</p>
+<p align="center">
+  <img src="assets/preview-7.webp" width="49%" alt="Mori preview 7">
+  <img src="assets/preview-8.webp" width="49%" alt="Mori preview 8">
+</p>
+<p align="center">
+  <img src="assets/preview-9.webp" width="49%" alt="Mori preview 9">
+  <img src="assets/preview-10.webp" width="49%" alt="Mori preview 10">
+</p>
+<p align="center">
+  <img src="assets/preview-11.webp" width="49%" alt="Mori preview 11">
+  <img src="assets/preview-12.webp" width="49%" alt="Mori preview 12">
 </p>
 
 ---
@@ -59,7 +71,7 @@ Save videos, photos, and audio from 16 platforms with built-in media tools. No w
 Download media in three steps:
 
 1. Copy a video, photo, or music link from any supported app.
-2. Open Mori. The app reads the clipboard automatically. On Android, you can also tap Share on any post and select Mori.
+2. Open Mori. The app reads the clipboard automatically, or tap the Paste button (bottom right) and then Analyze. On Android, you can also tap Share on any post and select Mori.
 3. Choose your quality or format and tap Download. Files save directly to your gallery or music folder.
 
 ## Download and installation
@@ -116,23 +128,28 @@ CLI features:
 
 ## Features
 
-- Downloads watermark-free videos, photos, and audio from 16 platforms (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Reddit, TeraBox).
+- Downloads watermark-free videos, photos, and audio from 18 platforms (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, SoundCloud, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Weibo, Reddit, TeraBox).
 - Pasted Chinese cloud-drive captions (Quark, UC, Baidu, Xunlei, 115, 123, Lanzou, Aliyun, and similar) keep the link and extraction code. Mori does not download those drives yet.
-- Built-in media tools including a browser stream sniffer, offline audio extractor, image converter, PDF compressor, username availability checker, and anime scene search.
+- Clean Home screen: paste a link, preview the result, rename the title inline, and download, with Gallery, Tools, and the download manager one tap away from the bottom menu.
+- Built-in media tools including a video compressor, FPS converter, offline audio extractor, image converter, PDF compressor, Images to PDF, PDF to Images, browser stream sniffer, link resolver, username availability checker, and anime scene search.
 - In-app APK updates directly through GitHub Releases with localized changelogs.
 - Customizable filename templates using `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}`, and `{title}`, with persistent sequential counters per platform.
 - Real-time download progress with byte counters, transfer speed, stall detection, and storage write status.
 - Automatic MediaStore indexing so new files show up immediately in device gallery and music apps.
 - Custom download folders, including support for external SD cards.
 - Full album and playlist downloads for Spotify, Apple Music, and YouTube.
-- Parallel downloads with up to 5 concurrent workers for albums and photo carousels.
+- Parallel downloads with up to 20 concurrent workers for albums and photo carousels.
 - Floating download bubble with an aggregated progress ring, task drawer, and cancellation controls.
-- Android Share menu integration to download media without opening the main app.
-- Batch downloader to queue multiple links at once.
+- Android Share menu integration (Quick Save) to download media without opening the main app.
+- Android download notifications with progress, speed, and a Cancel action.
+- Batch downloader to queue multiple links at once, pick which results to download, and retry only failed links.
 - Built-in media player with timeline scrubbing, double-tap seek, and audio controls.
 - Local media gallery to browse and filter saved videos, music, photos, and PDFs.
 - Photo carousel to PDF export for offline reading.
-- Optional PIN and biometric lock for history and settings.
+- Optional PIN and biometric lock with a selectable scope (Gallery & History, Gallery only, or History only).
+- History with favorites, download statistics, an unread indicator, and multi-select delete.
+- Light and dark themes with 8 color palettes (default, mint, olive, rose, ocean, lavender, amber, slate).
+- Diagnostics page with endpoint health checks for every scraper and a copyable report.
 - Background downloads with wake-lock support.
 - Available in 11 languages (English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic & Kurdish with RTL layout, Russian, Tagalog, Hindi, Spanish).
 - Runs entirely on-device with no accounts, ads, or tracking.
@@ -141,7 +158,7 @@ CLI features:
 
 ## Built-in tools suite
 
-The Tools tab provides client-side utilities that run locally on your device:
+The Tools page (bottom-left menu) provides client-side utilities that run locally on your device:
 
 | Tool | Type | Description |
 | :--- | :--- | :--- |
@@ -153,7 +170,9 @@ The Tools tab provides client-side utilities that run locally on your device:
 | Username Checker | Lookup | Checks username availability across 20+ social platforms simultaneously. |
 | Anime Scene Search | Lookup | Reverse searches anime screenshots using trace.moe to find anime titles, episode numbers, and timestamps. |
 | TikTok Profile Lookup | Lookup | Displays public profile information, stats, follower counts, and avatars. |
-| Shortlink Resolver | URL Resolver | Resolves target URLs from supported ad gateways and shorteners. |
+| Images to PDF | Offline Utility | Combines multiple JPG, PNG, or WebP images into a single PDF with Fit and A4 presets. |
+| PDF to Images | Offline Utility | Renders PDF pages into high-resolution JPG or PNG images. |
+| Link Resolver | URL Resolver | Resolves Safelinku, Move2Link, Boost.ink, `.ink`, and other shortlinks directly to the target destination. |
 | Video FPS Converter | Offline Utility | Converts and resamples video frame rate (15, 24, 30, 60 FPS) with hardware-accelerated MediaRecorder encoding. |
 
 ---
@@ -162,20 +181,22 @@ The Tools tab provides client-side utilities that run locally on your device:
 
 | Platform | Supported Domains / Formats | Features | Scraper Engine / Provider |
 | :--- | :--- | :--- | :--- |
-| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`) | Reels / Stories / Photos | InDown (`indown.net`) & SnapSave (`snapsave.app`) |
+| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`), `instagr.am`, `ddinstagram.com` | Reels / Stories / Photos | Direct Embed Extractor, InDown (`indown.net`) & FastDL (`fastdl.to`) |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (No WM) / Slide Photos | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`) |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Playlist / Album / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) & Ytmp3.gl (`ytmp3.gl`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | HD Video / GIFs | TwitterVideoDownloader (`twittervideodownloader.com`) & SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Playlist / Album / MP3 | SpotiDown (`spotidown.app`) & SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Album / Playlist / MP3 Track | AplMate (`aplmate.com`) |
+| <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`, `on.soundcloud.com` | Track / MP3 / HLS Audio | Direct SoundCloud API (`api-v2.soundcloud.com`, dynamic `client_id`) |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`, `pin.it` | Video / HD Images | Direct `pinimg.com` Parser & PinDown (`pindown.io`) |
 | <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / HD Video | SnapSave (`snapsave.app`) |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> RedNote | `xiaohongshu.com`, `xhslink.com`, `xhslink.cn`, `rednote.com` | HD Photos / Videos | Direct `__INITIAL_STATE__` SSR Extractor |
+| <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> Weibo | `weibo.com`, `weibo.cn`, `m.weibo.cn`, `/tv/show/` | Video / Multi-Photo | Direct `m.weibo.cn` API & Weibo TV (`h5.video.weibo.com`) |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | Video / Photo Carousel | Threadster (`threadster.app`) |
 | <img src="https://cdn.simpleicons.org/bilibili/00A1D6" width="16" /> Bilibili | `bilibili.com`, `b23.tv`, `bili.im`, `bilibili.tv` | Video / Audio (DASH 1080p) | Direct Bilibili Web API (`api.bilibili.com` & `api.bilibili.tv`) & Wbi Resolver |
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net` (`artworks`) | Gallery / Ugoira to MP4 | Direct Pixiv AJAX API & Ugoira Zip-to-MP4 Converter |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> Douyin | `douyin.com`, `v.douyin.com` | Video (No WM) / Photos | Direct `iesdouyin.com` API & Multi-Marker SSR Resolver |
-| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Track / Album / MP3 | BandcampDownloader (`bandcampdownloader.app`) |
+| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Track / Album / MP3 | Direct `data-tralbum` Extractor & BandcampDownloader (`bandcampdownloader.app`) |
 | <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | HD Video (Audio) / Photos | RapidSave (`rapidsave.com`) |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`, `teraboxapp.com`, `1024tera.com`, `teraboxlink` | Direct File / Stream (m3u8) | Sechno (`sechno.com`) |
 
@@ -215,7 +236,7 @@ Mori/
 ├── ios/                        # Capacitor iOS Xcode workspace
 │   └── App/                    # iOS Xcode project, Info.plist, and CocoaPods
 ├── cli/                        # Standalone Universal Media Downloader CLI (Node.js)
-├── src-scrapers/               # Modular ES scraper engine source files (16 platforms)
+├── src-scrapers/               # Modular ES scraper engine source files (18 platforms)
 ├── scripts/                    # Build & compilation tooling
 │   └── compile-scrapers.mjs    # esbuild compilation script for scrapers bundle & checksum manifest
 ├── landing/                    # Standalone promotional landing page & cross-platform download portal
@@ -275,7 +296,7 @@ Mori/
 │   │   │   │   └── index.js           # Tools router
 │   │   │   └── update.js       # GitHub release checker & in-app APK updater
 │   │   ├── scrapers/           # Scraper runtime loader & HTTP helper
-│   │   │   ├── bundle.js       # Bundled scraper core (esbuild IIFE, 16 platforms)
+│   │   │   ├── bundle.js       # Bundled scraper core (esbuild IIFE, 18 platforms)
 │   │   │   ├── httpHelper.js   # HTTP engine with native bridge fallback
 │   │   │   └── index.js        # Scraper bundle loader
 │   │   ├── ui/                 # UI presentation layer
@@ -315,7 +336,7 @@ Mori/
 
 ## Scraper architecture
 
-Scrapers are bundled into `public/js/scrapers/bundle.js` using esbuild as an IIFE containing all 16 platform engines.
+Scrapers are bundled into `public/js/scrapers/bundle.js` using esbuild as an IIFE containing all 18 platform engines.
 
 - Bundled scrapers ship with regular app updates through GitHub Releases.
 - The UI, bridge layer, and scraper wrappers are open source under GPL-3.0.

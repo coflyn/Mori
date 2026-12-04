@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong> · <a href="README-id.md">Bahasa Indonesia</a> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.7.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.8.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -18,23 +18,35 @@
 
 <div align="center">
 
-从 16 个平台保存视频、图片和音频，并自带媒体工具。无水印、无需账号、无追踪。全部在你的设备本地运行。
+从 18 个平台保存视频、图片和音频，并自带媒体工具。无水印、无需账号、无追踪。全部在你的设备本地运行。
 
 </div>
 
 ## 截图
 
 <p align="center">
-  <img src="../assets/1.webp" width="24%">
-  <img src="../assets/2.webp" width="24%">
-  <img src="../assets/3.webp" width="24%">
-  <img src="../assets/4.webp" width="24%">
+  <img src="../assets/preview-1.webp" width="49%" alt="Mori preview 1">
+  <img src="../assets/preview-2.webp" width="49%" alt="Mori preview 2">
 </p>
 <p align="center">
-  <img src="../assets/5.webp" width="24%">
-  <img src="../assets/6.webp" width="24%">
-  <img src="../assets/7.webp" width="24%">
-  <img src="../assets/8.webp" width="24%">
+  <img src="../assets/preview-3.webp" width="49%" alt="Mori preview 3">
+  <img src="../assets/preview-4.webp" width="49%" alt="Mori preview 4">
+</p>
+<p align="center">
+  <img src="../assets/preview-5.webp" width="49%" alt="Mori preview 5">
+  <img src="../assets/preview-6.webp" width="49%" alt="Mori preview 6">
+</p>
+<p align="center">
+  <img src="../assets/preview-7.webp" width="49%" alt="Mori preview 7">
+  <img src="../assets/preview-8.webp" width="49%" alt="Mori preview 8">
+</p>
+<p align="center">
+  <img src="../assets/preview-9.webp" width="49%" alt="Mori preview 9">
+  <img src="../assets/preview-10.webp" width="49%" alt="Mori preview 10">
+</p>
+<p align="center">
+  <img src="../assets/preview-11.webp" width="49%" alt="Mori preview 11">
+  <img src="../assets/preview-12.webp" width="49%" alt="Mori preview 12">
 </p>
 
 ---
@@ -59,7 +71,7 @@
 三步保存媒体：
 
 1. 从任意支持的应用复制视频、图片或音乐链接。
-2. 打开 Mori。应用会自动读取剪贴板。在 Android 上，也可以在帖子里点分享，然后选择 Mori。
+2. 打开 Mori。应用会自动读取剪贴板，也可以点右下角的“粘贴”按钮再点“解析”。在 Android 上，也可以在帖子里点分享，然后选择 Mori。
 3. 选择清晰度或格式，点下载。文件会直接保存到相册或音乐文件夹。
 
 ## 下载与安装
@@ -117,32 +129,37 @@ CLI 功能：
 
 ## 功能
 
-- 从 16 个平台下载无水印视频、图片和音频（TikTok、Instagram、YouTube、Twitter/X、Spotify、Apple Music、Pinterest、Facebook、Threads、Bandcamp、Pixiv、Bilibili、抖音、小红书、Reddit、TeraBox）。
+- 从 18 个平台下载无水印视频、图片和音频（TikTok、Instagram、YouTube、Twitter/X、Spotify、Apple Music、SoundCloud、Pinterest、Facebook、Threads、Bandcamp、Pixiv、Bilibili、抖音、小红书、微博、Reddit、TeraBox）。
 - 粘贴夸克、UC、百度、迅雷、115、123、蓝奏、阿里云盘等中文分享文案时，会抽出链接并保留提取码。这些网盘暂时还不能直接下载。
-- 内置媒体工具：浏览器流嗅探、离线音频提取、图片转换、PDF 压缩、用户名可用性检查、动画场景搜索。
+- 简洁的首页：粘贴链接、预览结果、直接改标题，然后下载；图库、工具和下载管理都在左下角菜单里，一点即达。
+- 内置媒体工具：视频压缩、帧率转换、离线音频提取、图片转换、PDF 压缩、图片转 PDF、PDF 转图片、浏览器流嗅探、链接解析、用户名可用性检查、动画场景搜索。
 - 应用内通过 GitHub Releases 直接更新 APK，更新日志随界面语言显示。
 - 自定义文件名模板，可用 `{platform}`、`{date}`、`{time}`、`{quality}`、`{num}`、`{title}`，每个平台单独记住连续编号。
 - 实时下载进度：字节计数、传输速度、卡住检测、存储写入状态。
 - 自动写入 MediaStore，新文件会立刻出现在系统相册和音乐应用里。
 - 自定义下载目录，包括外置 SD 卡。
 - 支持 Spotify、Apple Music、YouTube 的整张专辑和播放列表。
-- 相册和图集最多 5 路并行下载。
+- 相册和图集最多 20 路并行下载。
 - 悬浮下载气泡：总进度环、任务抽屉、取消控制。
-- Android 分享菜单集成，不用打开主界面也能下载。
-- 批量下载，一次排队多个链接。
+- Android 分享菜单集成（Quick Save），不用打开主界面也能下载。
+- Android 下载通知，显示进度和速度，并可直接取消。
+- 批量下载，一次排队多个链接，可勾选要下载的结果，并只重试失败的链接。
 - 内置播放器：时间轴拖动、双击快进、音频控制。
 - 本地媒体库，可浏览和筛选已保存的视频、音乐、图片和 PDF。
 - 图片轮播可导出为 PDF，方便离线阅读。
-- 可选 PIN 和生物识别锁，保护历史记录和设置。
+- 可选 PIN 和生物识别锁，可选择锁定范围（图库和历史、仅图库或仅历史）。
+- 历史记录支持收藏、下载统计、新记录提示和多选删除。
+- 浅色和深色主题，8 种配色（default、mint、olive、rose、ocean、lavender、amber、slate）。
+- 诊断页面：检查所有解析接口的状态，并可复制诊断报告。
 - 后台下载，并支持保持唤醒。
-- 10 种语言（英语、印尼语、日语、韩语、简体中文、带 RTL 的阿拉伯语、俄语、他加禄语、印地语、西班牙语）。
+- 11 种语言（英语、印尼语、日语、韩语、简体中文、带 RTL 的阿拉伯语和库尔德语、俄语、他加禄语、印地语、西班牙语）。
 - 全程在设备上运行，无账号、无广告、无追踪。
 
 ---
 
 ## 内置工具
 
-工具页提供在本机运行的实用功能：
+工具页（左下角菜单）提供在本机运行的实用功能：
 
 | 工具 | 类型 | 说明 |
 | :--- | :--- | :--- |
@@ -154,7 +171,9 @@ CLI 功能：
 | 用户名检查 | 查询 | 同时检查 20 多个社交平台的用户名是否可用。 |
 | 动画场景搜索 | 查询 | 用 trace.moe 反查动画截图，得到作品名、集数和时间点。 |
 | TikTok 资料查询 | 查询 | 显示公开资料、统计、粉丝数和头像。 |
-| 短链解析 | 链接解析 | 从支持的广告跳转页和短链中解析出目标网址。 |
+| 图片转 PDF | 离线工具 | 把多张 JPG、PNG 或 WebP 图片合成一个 PDF，提供 Fit 和 A4 预设。 |
+| PDF 转图片 | 离线工具 | 把 PDF 页面渲染成高分辨率 JPG 或 PNG 图片。 |
+| 链接解析 | 链接解析 | 把 Safelinku、Move2Link、Boost.ink、`.ink` 等短链直接解析到目标网址。 |
 | 视频帧率转换 | 离线工具 | 转换并重新采样视频帧率（15、24、30、60 FPS），支持硬件加速编码。 |
 
 ---
@@ -163,20 +182,22 @@ CLI 功能：
 
 | 平台 | 域名 / 格式 | 能力 | 解析引擎 |
 | :--- | :--- | :--- | :--- |
-| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com`（`/p/`、`/reel/`、`/stories/`） | Reels / Stories / 图片 | InDown（`indown.net`）与 SnapSave（`snapsave.app`） |
+| <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com`（`/p/`、`/reel/`、`/stories/`） | Reels / Stories / 图片 | 直接 Embed 提取、InDown（`indown.net`）与 FastDL（`fastdl.to`） |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`、`vt.tiktok.com` | 无水印视频 / 图集 | TikDownloader（`tikdownloader.io`）与 TikTokIO（`tiktokio.com`） |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`、`youtu.be`、`music.youtube.com` | 播放列表 / 专辑 / MP4 / MP3 | Ytmp3.gg（`media.ytmp3.gg`）与 Ytmp3.gl（`ytmp3.gl`） |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`、`x.com` | 高清视频 / GIF | TwitterVideoDownloader（`twittervideodownloader.com`）与 SaveTWT（`savetwt.com`） |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com`（`track`、`album`、`playlist`、`/s/`） | 播放列表 / 专辑 / MP3 | SpotiDown（`spotidown.app`）与 SoundLoaders（`spotimate.app`） |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | 专辑 / 播放列表 / MP3 | AplMate（`aplmate.com`） |
+| <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`、`on.soundcloud.com` | 单曲 / MP3 / HLS 音频 | 直接调用 SoundCloud API（`api-v2.soundcloud.com`，动态 `client_id`） |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`、`pin.it` | 视频 / 高清图片 | 直接解析 `pinimg.com` 与 PinDown（`pindown.io`） |
 | <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`、`fb.watch` | Reels / 高清视频 | SnapSave（`snapsave.app`） |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> 小红书 | `xiaohongshu.com`、`xhslink.com`、`xhslink.cn`、`rednote.com` | 高清图片 / 视频 | 直接提取 `__INITIAL_STATE__` |
+| <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> 微博 | `weibo.com`、`weibo.cn`、`m.weibo.cn`、`/tv/show/` | 视频 / 多图 | 直接调用 `m.weibo.cn` API 与微博视频（`h5.video.weibo.com`） |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | 视频 / 图片轮播 | Threadster（`threadster.app`） |
 | <img src="https://cdn.simpleicons.org/bilibili/00A1D6" width="16" /> 哔哩哔哩 | `bilibili.com`、`b23.tv`、`bili.im`、`bilibili.tv` | 视频 / 音频（DASH 1080p） | Bilibili Web API 与 Wbi |
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net`（`artworks`） | 画廊 / Ugoira 转 MP4 | Pixiv AJAX API 与 Ugoira 压缩包转 MP4 |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> 抖音 | `douyin.com`、`v.douyin.com` | 无水印视频 / 图片 | `iesdouyin.com` API 与页面数据解析 |
-| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | 单曲 / 专辑 / MP3 | BandcampDownloader（`bandcampdownloader.app`） |
+| <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | 单曲 / 专辑 / MP3 | 直接提取 `data-tralbum` 与 BandcampDownloader（`bandcampdownloader.app`） |
 | <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`、`redd.it` | 带声音的高清视频 / 图片 | RapidSave（`rapidsave.com`） |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`、`teraboxapp.com`、`1024tera.com`、`teraboxlink` | 直链 / 流（m3u8） | Sechno（`sechno.com`） |
 
@@ -196,7 +217,7 @@ CLI 功能：
 
 ## 解析器架构
 
-解析器用 esbuild 打成 IIFE，输出到 `public/js/scrapers/bundle.js`，包含全部 16 个平台引擎。
+解析器用 esbuild 打成 IIFE，输出到 `public/js/scrapers/bundle.js`，包含全部 18 个平台引擎。
 
 - 打包后的解析器随 GitHub Releases 的常规更新一起发布。
 - 界面、桥接层和解析器封装以 GPL-3.0 开源。
