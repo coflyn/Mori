@@ -21,8 +21,8 @@ body:
     id: version
     attributes:
       label: Mori Version & OS
-      description: e.g. v4.7.0, Android 14, iOS 17, or OS for CLI (macOS, Linux, Windows)
-      placeholder: v4.7.0
+      description: e.g. v4.8.0, Android 14, iOS 17, or OS for CLI (macOS, Linux, Windows)
+      placeholder: v4.8.0
     validations:
       required: true
   - type: input
