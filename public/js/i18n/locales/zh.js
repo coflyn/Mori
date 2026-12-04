@@ -398,7 +398,7 @@ export default {
   "server-1": "服务器 1 (主)",
   "server-2": "服务器 2 (备)",
   "server-ask": "总是询问",
-  "server-desc-instagram": "服务器 1: InDown (多画质 MP4 / 照片)\n服务器 2: SaveVid (极速 MP4 / 快拍 / 视频)",
+  "server-desc-instagram": "服务器 1: InDown (多画质 MP4 / 照片)\n服务器 2: FastDL (极速 MP4 / 快拍 / 视频)",
   "server-desc-spotify": "服务器 1: SpotiDown (播放列表与单曲)\n服务器 2: SoundLoaders (播放列表与单曲)",
   "server-desc-tiktok": "服务器 1: TikTokIO (高清无水印 · MP3 · 图集幻灯)\n服务器 2: TikDownloader (1080p 超清 · MP3 · 图集幻灯)",
   "server-desc-twitter": "服务器 1: TVD (全高清 1080p · 720p · 多分辨率)\n服务器 2: SaveTWT (高清 MP4 · 多分辨率)",

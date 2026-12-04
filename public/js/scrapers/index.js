@@ -69,19 +69,19 @@ async function loadCoreScrapers() {
 }
 
 export async function scrapeTikTok(...args) { return (await loadCoreScrapers()).scrapeTikTok(...args); }
-export function setTikTokSource(...args) { loadCoreScrapers().then((m) => m.setTikTokSource(...args)); }
+export function setTikTokSource(...args) { return loadCoreScrapers().then((m) => m.setTikTokSource(...args)); }
 
 export async function scrapeYouTube(...args) { return (await loadCoreScrapers()).scrapeYouTube(...args); }
-export function setYouTubeSource(...args) { loadCoreScrapers().then((m) => m.setYouTubeSource(...args)); }
+export function setYouTubeSource(...args) { return loadCoreScrapers().then((m) => m.setYouTubeSource(...args)); }
 
 export async function scrapeInstagram(...args) { return (await loadCoreScrapers()).scrapeInstagram(...args); }
-export function setInstagramSource(...args) { loadCoreScrapers().then((m) => m.setInstagramSource(...args)); }
+export function setInstagramSource(...args) { return loadCoreScrapers().then((m) => m.setInstagramSource(...args)); }
 
 export async function scrapeTwitter(...args) { return (await loadCoreScrapers()).scrapeTwitter(...args); }
-export function setTwitterSource(...args) { loadCoreScrapers().then((m) => m.setTwitterSource(...args)); }
+export function setTwitterSource(...args) { return loadCoreScrapers().then((m) => m.setTwitterSource(...args)); }
 
 export async function scrapeSpotify(...args) { return (await loadCoreScrapers()).scrapeSpotify(...args); }
-export function setSpotifySource(...args) { loadCoreScrapers().then((m) => m.setSpotifySource(...args)); }
+export function setSpotifySource(...args) { return loadCoreScrapers().then((m) => m.setSpotifySource(...args)); }
 
 export async function scrapeBilibili(...args) { return (await loadCoreScrapers()).scrapeBilibili(...args); }
 export async function scrapePixiv(...args) { return (await loadCoreScrapers()).scrapePixiv(...args); }

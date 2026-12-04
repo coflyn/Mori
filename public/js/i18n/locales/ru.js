@@ -394,7 +394,7 @@ export default {
   "server-1": "Сервер 1 (Основной)",
   "server-2": "Сервер 2 (Резервный)",
   "server-ask": "Всегда спрашивать",
-  "server-desc-instagram": "Сервер 1: InDown (MP4 разного качества / Фото)\nСервер 2: SaveVid (Быстрый MP4 / Истории / Reels)",
+  "server-desc-instagram": "Сервер 1: InDown (MP4 разного качества / Фото)\nСервер 2: FastDL (Быстрый MP4 / Истории / Reels)",
   "server-desc-spotify": "Сервер 1: SpotiDown (Плейлисты и треки)\nСервер 2: SoundLoaders (Плейлисты и треки)",
   "server-desc-tiktok": "Сервер 1: TikTokIO (HD видео · MP3 · Фотослайды)\nСервер 2: TikDownloader (1080p Full HD · MP3 · Фотослайды)",
   "server-desc-twitter": "Сервер 1: TVD (Full HD 1080p · 720p · Мульти-качество)\nСервер 2: SaveTWT (HD MP4 · Мульти-качество)",

@@ -152,16 +152,21 @@ export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHe
     downloadHeaders["Referer"] = "https://aplmate.com/";
   }
 
+  const isTikTokIO = actualDownloadUrl.includes("tiktokio.com");
   const isTikTok =
-    actualDownloadUrl.includes("tiktokcdn.com") ||
-    actualDownloadUrl.includes("tiktok.com") ||
-    actualDownloadUrl.includes("byteoversea.com") ||
-    actualDownloadUrl.includes("ibyteimg.com") ||
-    actualDownloadUrl.includes("/video/tos/") ||
-    (sourceUrl && sourceUrl.includes("tiktok")) ||
-    (url && url.includes("tiktok"));
+    !isTikTokIO &&
+    (actualDownloadUrl.includes("tiktokcdn.com") ||
+      actualDownloadUrl.includes("tiktok.com") ||
+      actualDownloadUrl.includes("byteoversea.com") ||
+      actualDownloadUrl.includes("ibyteimg.com") ||
+      actualDownloadUrl.includes("/video/tos/") ||
+      (sourceUrl && sourceUrl.includes("tiktok")) ||
+      (url && url.includes("tiktok")));
 
-  if (isTikTok) {
+  if (isTikTokIO) {
+    downloadHeaders["Referer"] = "https://tiktokio.com/";
+    downloadHeaders["Origin"] = "https://tiktokio.com";
+  } else if (isTikTok) {
     const referer =
       sourceUrl && sourceUrl.includes("tiktok.com")
         ? sourceUrl

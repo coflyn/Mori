@@ -394,7 +394,7 @@ export default {
   "server-1": "सर्वर 1 (प्राथमिक)",
   "server-2": "सर्वर 2 (बैकअप)",
   "server-ask": "हमेशा पूछें",
-  "server-desc-instagram": "सर्वर 1: InDown (मल्टी क्वालिटी MP4 / तस्वीरें)\nसर्वर 2: SaveVid (तेज़ MP4 / स्टोरी / रील्स)",
+  "server-desc-instagram": "सर्वर 1: InDown (मल्टी क्वालिटी MP4 / तस्वीरें)\nसर्वर 2: FastDL (तेज़ MP4 / स्टोरी / रील्स)",
   "server-desc-spotify": "सर्वर 1: SpotiDown (प्लेलिस्ट और एकल ट्रैक)\nसर्वर 2: SoundLoaders (प्लेलिस्ट और एकल ट्रैक)",
   "server-desc-tiktok": "सर्वर 1: TikTokIO (HD वीडियो · MP3 · फ़ोटो स्लाइड)\nसर्वर 2: TikDownloader (1080p Full HD · MP3 · फ़ोटो स्लाइड)",
   "server-desc-twitter": "सर्वर 1: TVD (फ़ुल HD 1080p · 720p · मल्टी-रिज़ॉल्यूशन)\nसर्वर 2: SaveTWT (HD MP4 · मल्टी-रिज़ॉल्यूशन)",

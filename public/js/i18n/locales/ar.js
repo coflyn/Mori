@@ -394,7 +394,7 @@ export default {
   "server-1": "الخادم 1 (الأساسي)",
   "server-2": "الخادم 2 (الاحتياطي)",
   "server-ask": "السؤال دائمًا",
-  "server-desc-instagram": "الخادم 1: InDown (فيديو MP4 متعدد الجودات / صور)\nالخادم 2: SaveVid (سريع MP4 / قصة / ريلز)",
+  "server-desc-instagram": "الخادم 1: InDown (فيديو MP4 متعدد الجودات / صور)\nالخادم 2: FastDL (سريع MP4 / قصة / ريلز)",
   "server-desc-spotify": "الخادم 1: SpotiDown (قوائم التشغيل والمسارات)\nالخادم 2: SoundLoaders (قوائم التشغيل والمسارات)",
   "server-desc-tiktok": "الخادم 1: TikTokIO (فيديو HD · صوت MP3 · عرض شرائح الصور)\nالخادم 2: TikDownloader (فيديو 1080p Full HD · صوت MP3 · عرض شرائح الصور)",
   "server-desc-twitter": "الخادم 1: TVD (فيديو Full HD 1080p · 720p)\nالخادم 2: SaveTWT (فيديو HD MP4 · دقات متعددة)",

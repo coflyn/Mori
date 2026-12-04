@@ -398,7 +398,7 @@ export default {
   "server-1": "Server 1 (Utama)",
   "server-2": "Server 2 (Cadangan)",
   "server-ask": "Selalu Tanya",
-  "server-desc-instagram": "Server 1: InDown (Multi Kualitas MP4 / Foto)\nServer 2: SaveVid (Cepat MP4 / Story / Reel)",
+  "server-desc-instagram": "Server 1: InDown (Multi Kualitas MP4 / Foto)\nServer 2: FastDL (Cepat MP4 / Story / Reel)",
   "server-desc-spotify": "Server 1: SpotiDown (Playlist & Lagu Tunggal)\nServer 2: SoundLoaders (Playlist & Lagu Tunggal)",
   "server-desc-tiktok": "Server 1: TikTokIO (Video HD · MP3 · Slide Foto)\nServer 2: TikDownloader (Full HD 1080p · MP3 · Slide Foto)",
   "server-desc-twitter": "Server 1: TVD (Full HD 1080p · 720p · Multi-Res)\nServer 2: SaveTWT (HD MP4 · Multi-Res)",

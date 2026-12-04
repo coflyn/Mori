@@ -208,6 +208,8 @@ export async function saveToStorage({
             directory: dir,
             progress: true,
             headers: downloadHeaders,
+            connectTimeout: 20000,
+            readTimeout: 30000,
           };
           if (isBypassSsl) dlOpts.disableSSLValidation = true;
           if (isForceIpv4) dlOpts.ipv4Only = true;

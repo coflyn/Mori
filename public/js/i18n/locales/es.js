@@ -398,7 +398,7 @@ export default {
   "server-1": "Servidor 1 (principal)",
   "server-2": "Servidor 2 (alternativo)",
   "server-ask": "Preguntar siempre",
-  "server-desc-instagram": "Servidor 1: InDown (MP4 en varias calidades / Fotos)\nServidor 2: SaveVid (MP4 rápido / Historias / Reels)",
+  "server-desc-instagram": "Servidor 1: InDown (MP4 en varias calidades / Fotos)\nServidor 2: FastDL (MP4 rápido / Historias / Reels)",
   "server-desc-spotify": "Servidor 1: SpotiDown (listas y canciones sueltas)\nServidor 2: SoundLoaders (listas y canciones sueltas)",
   "server-desc-tiktok": "Servidor 1: TikTokIO (vídeo HD · MP3 · presentación de fotos)\nServidor 2: TikDownloader (Full HD 1080p · MP3 · presentación de fotos)",
   "server-desc-twitter": "Servidor 1: TVD (Full HD 1080p · 720p · varias resoluciones)\nServidor 2: SaveTWT (MP4 HD · varias resoluciones)",

@@ -413,7 +413,7 @@
   "server-2": "サーバー 2 (バックアップ)",
   "server-ask": "毎回確認",
   "server-desc-instagram":
-    "サーバー 1: InDown (マルチ画質 MP4 / 写真)\nサーバー 2: SaveVid (高速 MP4 / ストーリー / リール)",
+    "サーバー 1: InDown (マルチ画質 MP4 / 写真)\nサーバー 2: FastDL (高速 MP4 / ストーリー / リール)",
   "server-desc-spotify":
     "サーバー 1: SpotiDown (プレイリスト＆単曲)\nサーバー 2: SoundLoaders (プレイリスト＆単曲)",
   "server-desc-tiktok":

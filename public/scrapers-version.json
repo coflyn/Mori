@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 8,
-  "updatedAt": 1795908631140,
+  "scraperVersion": 9,
+  "updatedAt": 1796350412078,
   "minAppVersion": "4.3.0",
-  "sourceHash": "b8c75e4b6ef5eef175cdad76b304f1fef5b82ca2072a8983bf4a90e2831eda17",
-  "changelog": "Fix TikTokIO API endpoint, Facebook download link parsing, and YouTube Server 2 API key"
+  "sourceHash": "649f217d8a0bdb4458adbf893a42269cd4a83d11c78bf419b4107eb95ce50600",
+  "changelog": "Fix TikTokIO download headers/timeout, add Weibo TV handling, prioritize InDown/Direct Embed before FastDL on Instagram, and add direct Bandcamp extraction"
 }

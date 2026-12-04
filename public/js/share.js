@@ -87,7 +87,7 @@ const SERVERS = {
     {
       id: "savevid",
       name: "Server 2",
-      sub: "SnapSave (Reels, Posts & Photos)",
+      sub: "FastDL (Reels, Posts & Photos)",
     },
   ],
   youtube: [

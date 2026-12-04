@@ -367,7 +367,7 @@ export default {
   "server-1": "سێرڤەری ١ (سەرەکی)",
   "server-2": "سێرڤەری ٢ (یەدەگ)",
   "server-ask": "هەمیشە بپرسە",
-  "server-desc-instagram": "سێرڤەری ١: InDown (MP4 فرە کوالێتی / وێنە)\nسێرڤەری ٢: SaveVid (MP4 خێرا / ستۆری / ڕیل)",
+  "server-desc-instagram": "سێرڤەری ١: InDown (MP4 فرە کوالێتی / وێنە)\nسێرڤەری ٢: FastDL (MP4 خێرا / ستۆری / ڕیل)",
   "server-desc-spotify": "سێرڤەری ١: SpotiDown (پلەیلیست و تراكی تاک)\nسێرڤەری ٢: SoundLoaders (پلەیلیست و تراكی تاک)",
   "server-desc-tiktok": "سێرڤەری ١: TikTokIO (ڤیدیۆی HD · MP3 · سلایدشۆی وێنە)\nسێرڤەری ٢: TikDownloader (Full HD 1080p · MP3 · سلایدشۆی وێنە)",
   "server-desc-twitter": "سێرڤەری ١: TVD (Full HD 1080p · 720p · فرە ڕیزۆڵوشن)\nسێرڤەری ٢: SaveTWT (HD MP4 · فرە ڕیزۆڵوشن)",

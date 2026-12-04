@@ -835,10 +835,14 @@ downloadBtn.addEventListener("click", async () => {
         setTikTokSource(chosen);
         data = await scrapeTikTok(url);
       }
-    } else if (url.includes("instagram.com")) {
-      if (preferServer === "server1") setInstagramSource("indown");
-      else if (preferServer === "server2") setInstagramSource("savevid");
-      else setInstagramSource(null);
+    } else if (
+      url.includes("instagram.com") ||
+      url.includes("instagr.am") ||
+      url.includes("ddinstagram.com")
+    ) {
+      if (preferServer === "server1") await setInstagramSource("indown");
+      else if (preferServer === "server2") await setInstagramSource("savevid");
+      else await setInstagramSource(null);
       data = await scrapeInstagram(url);
       if (data && data.requireSource) {
         confirmTitle.textContent =
@@ -871,7 +875,7 @@ downloadBtn.addEventListener("click", async () => {
             resolve("savevid");
           };
         });
-        setInstagramSource(chosen);
+        await setInstagramSource(chosen);
         data = await scrapeInstagram(url);
       }
     } else if (url.includes("youtube.com") || url.includes("youtu.be")) {

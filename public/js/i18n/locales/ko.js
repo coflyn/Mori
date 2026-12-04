@@ -394,7 +394,7 @@ export default {
   "server-1": "서버 1 (기본)",
   "server-2": "서버 2 (백업)",
   "server-ask": "항상 확인",
-  "server-desc-instagram": "서버 1: InDown (다양한 화질 MP4 / 사진)\n서버 2: SaveVid (빠른 MP4 / 스토리 / 릴스)",
+  "server-desc-instagram": "서버 1: InDown (다양한 화질 MP4 / 사진)\n서버 2: FastDL (빠른 MP4 / 스토리 / 릴스)",
   "server-desc-spotify": "서버 1: SpotiDown (플레이리스트 & 단일 트랙)\n서버 2: SoundLoaders (플레이리스트 & 단일 트랙)",
   "server-desc-tiktok": "서버 1: TikTokIO (HD 비디오 · MP3 · 사진 슬라이드)\n서버 2: TikDownloader (1080p 풀HD · MP3 · 사진 슬라이드)",
   "server-desc-twitter": "서버 1: TVD (Full HD 1080p · 720p · 멀티 해상도)\n서버 2: SaveTWT (HD MP4 · 멀티 해상도)",
