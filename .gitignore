@@ -43,7 +43,10 @@ npm-debug.log*
 .project
 .classpath
 
-# Private Core Scrapers Source & Build Tools
-src-scrapers/
-scripts/
+# Private native code
 android/app/src/main/cpp/
+# Private audit notes (contains unpatched security details)
+AUDIT.md
+
+# Private agent guide
+AGENTS.md

@@ -24,3 +24,6 @@ jobs:
 
       - name: Run test suite
         run: npm test
+
+      - name: Verify scraper bundle matches source
+        run: npm run check:scrapers
