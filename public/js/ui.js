@@ -134,7 +134,10 @@ function createHistoryCard(
 
   if (!thumbSrc) thumbSrc = defaultPlaceholder;
 
-  const fallbackUrl = item.thumbnail || defaultPlaceholder;
+  // Only trust image-like schemes for the fallback; scraped thumbnails are untrusted input.
+  const fallbackUrl = /^(https?:|data:image\/|capacitor:)/i.test(item.thumbnail || "")
+    ? item.thumbnail
+    : defaultPlaceholder;
 
   const itemKey = String(item.id ?? item.url);
   const isSelected = isEditingHistory && selectedHistoryUrls.has(itemKey);
@@ -143,7 +146,7 @@ function createHistoryCard(
   card.innerHTML = `
     ${isEditingHistory ? `<span class="hist-select-check ${isSelected ? "checked" : ""}"></span>` : ""}
     <div class="history-thumb-container">
-        <img src="${escapeHtml(thumbSrc)}" alt="" class="hist-img" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${escapeHtml(fallbackUrl)}';">
+        <img src="${escapeHtml(thumbSrc)}" alt="" class="hist-img" referrerpolicy="no-referrer">
         ${item.localFiles && item.localFiles.length > 1 ? `<div class="multi-indicator">${item.localFiles.length}</div>` : ""}
         ${isDownloading ? `<div class="hist-downloading-overlay"><div class="hist-dl-spinner"></div></div>` : ""}
     </div>
@@ -161,6 +164,16 @@ function createHistoryCard(
           </button>`
     }
   `;
+
+  // Set the fallback in JS, never as an inline onerror attribute: HTML entities are
+  // decoded before inline JS runs, so escaping cannot stop a crafted URL from breaking out.
+  const histImg = card.querySelector(".hist-img");
+  if (histImg) {
+    histImg.onerror = () => {
+      histImg.onerror = null;
+      histImg.src = fallbackUrl;
+    };
+  }
 
   const favBtn = card.querySelector(".hist-fav-btn");
   if (favBtn) {

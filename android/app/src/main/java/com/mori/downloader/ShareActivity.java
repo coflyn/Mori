@@ -150,7 +150,8 @@ public class ShareActivity extends AppCompatActivity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setAllowFileAccessFromFileURLs(true);
-        settings.setAllowUniversalAccessFromFileURLs(true);
+        // No cross-origin access from file:// pages; network goes through MoriShareBridge.
+        settings.setAllowUniversalAccessFromFileURLs(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
 
@@ -168,7 +169,10 @@ public class ShareActivity extends AppCompatActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return false;
+                // The JS bridges are exposed to whatever page this WebView shows,
+                // so never let it navigate away from the bundled share page.
+                String target = request.getUrl().toString();
+                return !target.startsWith("file:///android_asset/public/");
             }
         });
 

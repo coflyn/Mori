@@ -1,4 +1,5 @@
 import fs from "fs";
+import crypto from "crypto";
 import os from "os";
 import path from "path";
 import { exec, execSync } from "child_process";
@@ -436,6 +437,7 @@ export function resetMori() {
     HISTORY_PATH,
     OTA_BUNDLE_PATH,
     OTA_META_PATH,
+    `${OTA_BUNDLE_PATH}.sig`,
     SCRAPR_BUNDLE_PATH,
     SCRAPR_META_PATH,
   ];
@@ -450,6 +452,62 @@ export function resetMori() {
 
 export const OTA_VERSION_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/scrapers-version.json`;
 export const OTA_BUNDLE_URL = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/js/scrapers/bundle.js`;
+const OTA_SIG_PATH = `${OTA_BUNDLE_PATH}.sig`;
+
+// Remote bundles are only run if signed with the maintainer's Ed25519 key.
+// The public key ships inside this npm package, so a push to GitHub alone cannot change it.
+const BUNDLE_PUBLIC_KEY_PATH = path.join(__dirname, "bundle-signing-key.pub.pem");
+
+export function isBundleSignatureValid(code, sigB64) {
+  try {
+    if (!code || !sigB64) return false;
+    const publicKey = crypto.createPublicKey(fs.readFileSync(BUNDLE_PUBLIC_KEY_PATH, "utf8"));
+    return crypto.verify(null, Buffer.from(code, "utf8"), publicKey, Buffer.from(String(sigB64).trim(), "base64"));
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Downloads bundle.js and bundle.js.sig from the same base URL and returns the code
+ * only if the signature is valid. Throws otherwise, so nothing unsigned is ever saved.
+ */
+async function fetchSignedBundle(bundleUrl, timeoutMs, userAgent) {
+  const opts = (ms) => ({
+    signal: AbortSignal.timeout(ms),
+    headers: { "User-Agent": userAgent, "Cache-Control": "no-cache" },
+  });
+  const [bundleRes, sigRes] = await Promise.all([
+    fetch(bundleUrl, opts(timeoutMs)),
+    fetch(`${bundleUrl}.sig`, opts(10000)),
+  ]);
+  if (!bundleRes.ok) throw new Error(`Failed to download Mori bundle (HTTP ${bundleRes.status})`);
+  if (!sigRes.ok) throw new Error("This Mori Engine version is not signed. Refusing to install it.");
+  const bundleText = await bundleRes.text();
+  const sig = (await sigRes.text()).trim();
+  if (!bundleText || bundleText.length < 5000) throw new Error("Invalid Mori bundle payload received.");
+  if (!isBundleSignatureValid(bundleText, sig)) {
+    throw new Error("Mori Engine signature check failed. Refusing to install it.");
+  }
+  return { bundleText, sig };
+}
+
+function writeVerifiedBundle(bundleText, sig) {
+  if (!fs.existsSync(OTA_DIR)) fs.mkdirSync(OTA_DIR, { recursive: true });
+  fs.writeFileSync(OTA_BUNDLE_PATH, bundleText, "utf8");
+  fs.writeFileSync(OTA_SIG_PATH, sig + "\n", "utf8");
+}
+
+function isInstalledBundleSigned() {
+  try {
+    return isBundleSignatureValid(
+      fs.readFileSync(OTA_BUNDLE_PATH, "utf8"),
+      fs.readFileSync(OTA_SIG_PATH, "utf8"),
+    );
+  } catch (_) {
+    return false;
+  }
+}
 
 export function isMoriInstalled() {
   return fs.existsSync(OTA_BUNDLE_PATH);
@@ -492,21 +550,8 @@ export async function downloadMoriEngine(onProgress) {
   const meta = await metaRes.json();
 
   if (onProgress) onProgress("Downloading Mori Engine bundle (~80 KB)...");
-  const bundleRes = await fetch(OTA_BUNDLE_URL, {
-    signal: AbortSignal.timeout(30000),
-    headers: { "User-Agent": "Mori-CLI", "Cache-Control": "no-cache" },
-  });
-  if (!bundleRes.ok) throw new Error(`Failed to download Mori bundle (HTTP ${bundleRes.status})`);
-  const bundleText = await bundleRes.text();
-  if (!bundleText || bundleText.length < 5000) {
-    throw new Error("Invalid Mori bundle payload received.");
-  }
-
-  if (!fs.existsSync(OTA_DIR)) {
-    fs.mkdirSync(OTA_DIR, { recursive: true });
-  }
-
-  fs.writeFileSync(OTA_BUNDLE_PATH, bundleText, "utf8");
+  const { bundleText, sig } = await fetchSignedBundle(OTA_BUNDLE_URL, 30000, "Mori-CLI");
+  writeVerifiedBundle(bundleText, sig);
   fs.writeFileSync(
     OTA_META_PATH,
     JSON.stringify(
@@ -600,6 +645,9 @@ export function uninstallMoriEngine() {
   if (fs.existsSync(OTA_META_PATH)) {
     try { fs.unlinkSync(OTA_META_PATH); } catch (_) {}
   }
+  if (fs.existsSync(OTA_SIG_PATH)) {
+    try { fs.unlinkSync(OTA_SIG_PATH); } catch (_) {}
+  }
   cachedMoriScrapers = null;
   return true;
 }
@@ -645,25 +693,14 @@ export async function downloadMoriEngineByCommit(commitSha, onProgress) {
   const bundleUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${commitSha}/public/js/scrapers/bundle.js`;
   const metaUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${commitSha}/public/scrapers-version.json`;
 
-  const [bundleRes, metaRes] = await Promise.all([
-    fetch(bundleUrl, {
-      signal: AbortSignal.timeout(30000),
-      headers: { "User-Agent": "Mori-CLI", "Cache-Control": "no-cache" },
-    }),
+  // Commits from before bundle signing have no .sig and are refused.
+  const [{ bundleText, sig }, metaRes] = await Promise.all([
+    fetchSignedBundle(bundleUrl, 30000, "Mori-CLI"),
     fetch(metaUrl, {
       signal: AbortSignal.timeout(15000),
       headers: { "User-Agent": "Mori-CLI", "Cache-Control": "no-cache" },
     }).catch(() => null),
   ]);
-
-  if (!bundleRes.ok) {
-    throw new Error(`Failed to fetch bundle at commit ${shortSha}: HTTP ${bundleRes.status}`);
-  }
-
-  const bundleText = await bundleRes.text();
-  if (!bundleText || bundleText.length < 5000) {
-    throw new Error("Downloaded bundle is empty or invalid.");
-  }
 
   let meta = { scraperVersion: shortSha };
   if (metaRes && metaRes.ok) {
@@ -672,11 +709,7 @@ export async function downloadMoriEngineByCommit(commitSha, onProgress) {
     } catch (_) {}
   }
 
-  if (!fs.existsSync(OTA_DIR)) {
-    fs.mkdirSync(OTA_DIR, { recursive: true });
-  }
-
-  fs.writeFileSync(OTA_BUNDLE_PATH, bundleText, "utf8");
+  writeVerifiedBundle(bundleText, sig);
   fs.writeFileSync(
     OTA_META_PATH,
     JSON.stringify(
@@ -785,25 +818,20 @@ export async function checkForOtaUpdate(force = false) {
 
     const remoteMeta = await metaRes.json();
     const currentVer = getActiveScraperVersion();
+    const needsResign = !isInstalledBundleSigned();
 
-    if (remoteMeta.scraperVersion && remoteMeta.scraperVersion > currentVer) {
-      const bundleRes = await fetch(OTA_BUNDLE_URL, {
-        signal: AbortSignal.timeout(15000),
-        headers: { "User-Agent": "Mori-CLI-OTA", "Cache-Control": "no-cache" },
-      });
-      if (!bundleRes.ok)
-        return { updated: false, reason: "Bundle download error" };
-
-      const bundleText = await bundleRes.text();
-      if (!bundleText || bundleText.length < 5000) {
-        return { updated: false, reason: "Invalid bundle payload" };
+    if (
+      remoteMeta.scraperVersion &&
+      (needsResign || remoteMeta.scraperVersion > currentVer)
+    ) {
+      let signed;
+      try {
+        signed = await fetchSignedBundle(OTA_BUNDLE_URL, 15000, "Mori-CLI-OTA");
+      } catch (e) {
+        return { updated: false, reason: e.message };
       }
-
-      if (!fs.existsSync(OTA_DIR)) {
-        fs.mkdirSync(OTA_DIR, { recursive: true });
-      }
-
-      fs.writeFileSync(OTA_BUNDLE_PATH, bundleText, "utf8");
+      const { bundleText, sig } = signed;
+      writeVerifiedBundle(bundleText, sig);
       fs.writeFileSync(
         OTA_META_PATH,
         JSON.stringify(
@@ -909,8 +937,10 @@ export function loadScraperEngine() {
   const localBundlePath = path.join(__dirname, "bundle.js");
   const rootBundlePath = path.join(ROOT_DIR, "public/js/scrapers/bundle.js");
 
-  // Priority 1: ~/.mori/scrapers-bundle.js
-  if (fs.existsSync(OTA_BUNDLE_PATH)) {
+  // Priority 1: ~/.mori/scrapers-bundle.js (only if its signature checks out)
+  const hasCachedBundle = fs.existsSync(OTA_BUNDLE_PATH);
+  const cachedBundleSigned = hasCachedBundle && isInstalledBundleSigned();
+  if (cachedBundleSigned) {
     try {
       const patchCode = fs.readFileSync(OTA_BUNDLE_PATH, "utf8");
       (0, eval)(patchCode);
@@ -944,6 +974,11 @@ export function loadScraperEngine() {
     } catch (_) {}
   }
 
+  if (hasCachedBundle && !cachedBundleSigned) {
+    throw new Error(
+      "Installed Mori Engine is not signed (installed by an older CLI). Run /update or /engine to reinstall it.",
+    );
+  }
   throw new Error("Mori Engine not installed. Use /engine to install.");
 }
 

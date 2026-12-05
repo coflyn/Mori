@@ -409,10 +409,12 @@ function renderDownloadList(result) {
     btn.innerHTML = `
       <div style="text-align: left; flex: 1; min-width: 0; padding-right: 12px;">
         <div style="font-weight:600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${optionLabel} ${idx + 1}</div>
-        <div class="dl-type" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${label}</div>
+        <div class="dl-type" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
       </div>
       <div class="dl-badge" style="flex-shrink: 0;">${downloadBadgeText}</div>
     `;
+    // label comes from scraper output (dl.type / dl.quality): never parse it as HTML
+    btn.querySelector(".dl-type").textContent = label;
 
     btn.onclick = () => triggerDownload(dl, result.title || "Mori_Media", idx);
     downloadList.appendChild(btn);

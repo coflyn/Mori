@@ -1493,7 +1493,6 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
-        handleIntent(getIntent());
         requestNotificationPermission();
     }
 
@@ -1526,27 +1525,6 @@ public class MainActivity extends BridgeActivity {
                         "window.dispatchEvent(new CustomEvent('mori_app_resumed'));", null);
                 }
             }, 300);
-        }
-    }
-
-    private void handleIntent(Intent intent) {
-        String action = intent.getAction();
-        String type = intent.getType();
-
-        if (Intent.ACTION_SEND.equals(action) && type != null) {
-            if ("text/plain".equals(type)) {
-                String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
-                if (sharedText != null) {
-                    final String escapedText = sharedText.replace("'", "\\'").replace("\"", "\\\"").replace("\n", " ");
-                    getBridge().getWebView().postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            getBridge().getWebView().evaluateJavascript("window.moriShareText = '" + escapedText + "';", null);
-                            getBridge().triggerWindowJSEvent("moriShareIntent", "{ \"text\": \"" + escapedText + "\" }");
-                        }
-                    }, 1000);
-                }
-            }
         }
     }
 }

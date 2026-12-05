@@ -1,7 +1,7 @@
 // intents.js — clipboard paste, share intent, app url open, app state
 import { translations, t } from "../i18n/index.js";
 import { cleanUrl } from "../utils/urlUtils.js";
-import { normalizeLooseUrl, parseShareText } from "../utils/shareLink.js";
+import { normalizeLooseUrl } from "../utils/shareLink.js";
 import {
   Clipboard,
   App,
@@ -169,68 +169,6 @@ closeResult?.addEventListener("click", () => {
   if (supportedSection) supportedSection.classList.remove("hidden");
   updateGreeting();
 });
-
-// Function to process shared text
-function processSharedText(text) {
-  if (!text) return;
-  setIntentPending(false);
-  setLastHandledLinkTime(Date.now());
-  const share = parseShareText(text);
-  const finalUrl = share?.url || normalizeLooseUrl(text) || text;
-
-  urlInput.value = finalUrl;
-  urlInput.dispatchEvent(new Event("input"));
-
-  // Highlight the input
-  urlInput.focus();
-  if (share) {
-    const code = share.password
-      ? t("toast-share-code", { code: share.password })
-      : "";
-    showToast(
-      t("toast-share-kept", {
-        platform: t(`share-platform-${share.platform}`),
-        code,
-      }),
-    );
-    return;
-  }
-
-  showToast(translations[currentLang]["toast-pasted-share"]);
-
-  // Auto-download after a short delay
-  setTimeout(() => {
-    if (urlInput.value === finalUrl) {
-      downloadBtn.click();
-    }
-  }, 800);
-}
-
-// Handle Shared Intent from Native Android
-window.addEventListener("moriShareIntent", (e) => {
-  try {
-    let data = e.detail;
-    if (typeof data === "string") {
-      try {
-        data = JSON.parse(data);
-      } catch (e) {
-        data = { text: data };
-      }
-    }
-    const text = data?.text || data;
-    if (typeof text === "string") processSharedText(text);
-  } catch (err) {
-    console.error("Share Intent Error:", err);
-  }
-});
-
-// Startup check for shared text (fallback for cold starts)
-setTimeout(() => {
-  if (window.moriShareText) {
-    processSharedText(window.moriShareText);
-    window.moriShareText = null; // Clear it
-  }
-}, 1500);
 
 if (App && typeof App.addListener === "function") {
   App.addListener("appUrlOpen", (data) => {

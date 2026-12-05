@@ -2,6 +2,20 @@ import * as esbuild from "esbuild";
 import fs from "fs";
 import path from "path";
 import crypto from "crypto";
+import os from "os";
+
+// Ed25519 key pair for the bundle signature checked by the CLI before it runs an OTA bundle.
+// The private key never enters the repo; the public key ships with the CLI package.
+const PUBLIC_KEY_PATH = path.resolve("cli/bundle-signing-key.pub.pem");
+const PRIVATE_KEY_PATH =
+  process.env.MORI_SIGNING_KEY || path.join(os.homedir(), ".mori-signing", "bundle-ed25519.pem");
+
+function signatureIsValid(code, sigPath) {
+  if (!fs.existsSync(sigPath)) return false;
+  const publicKey = crypto.createPublicKey(fs.readFileSync(PUBLIC_KEY_PATH, "utf8"));
+  const sig = Buffer.from(fs.readFileSync(sigPath, "utf8").trim(), "base64");
+  return crypto.verify(null, Buffer.from(code, "utf8"), publicKey, sig);
+}
 
 async function buildScrapers() {
   console.log("[Mori] Compiling scrapers...");
@@ -37,6 +51,7 @@ async function buildScrapers() {
 
   const bundledCode = result.outputFiles[0].text;
   const outPath = path.resolve("public/js/scrapers/bundle.js");
+  const sigPath = `${outPath}.sig`;
 
   // --check: verify the committed bundle was built from the current source, write nothing
   if (process.argv.includes("--check")) {
@@ -46,10 +61,30 @@ async function buildScrapers() {
       process.exit(1);
     }
     console.log("[Mori] bundle.js matches src-scrapers/ ✓");
+    if (!signatureIsValid(committed, sigPath)) {
+      console.error("[Mori] bundle.js.sig is missing or invalid. Run: npm run compile:scrapers (needs the signing key)");
+      process.exit(1);
+    }
+    console.log("[Mori] bundle.js.sig is valid ✓");
     return;
   }
   fs.writeFileSync(outPath, bundledCode, "utf8");
   console.log(`[Mori] Bundle written → ${outPath} (${(bundledCode.length / 1024).toFixed(2)} KB)`);
+
+  if (fs.existsSync(PRIVATE_KEY_PATH)) {
+    const privateKey = crypto.createPrivateKey(fs.readFileSync(PRIVATE_KEY_PATH, "utf8"));
+    const sig = crypto.sign(null, Buffer.from(bundledCode, "utf8"), privateKey).toString("base64");
+    fs.writeFileSync(sigPath, sig + "\n", "utf8");
+    if (!signatureIsValid(bundledCode, sigPath)) {
+      throw new Error("Signing key does not match cli/bundle-signing-key.pub.pem");
+    }
+    console.log(`[Mori] Signature written → ${sigPath}`);
+  } else {
+    console.warn(
+      `[Mori] ⚠ No signing key at ${PRIVATE_KEY_PATH}. bundle.js.sig was NOT updated; ` +
+        "CI and the CLI will reject this bundle until it is signed by the maintainer.",
+    );
+  }
 
   // Update public/scrapers-version.json
   const versionPath = path.resolve("public/scrapers-version.json");
