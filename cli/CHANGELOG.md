@@ -5,6 +5,15 @@ All notable changes to the Mori CLI (`@coflyn/mori`) will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-06
+
+### Security
+- **Signed Mori Core engine updates**: The CLI now checks an Ed25519 signature (`bundle.js.sig`) before it installs, updates, rolls back or loads the Mori Core scraper engine. A bundle with a missing or invalid signature is refused and never run. The public key ships inside this package (`bundle-signing-key.pub.pem`), so a change on GitHub alone cannot alter what the CLI accepts.
+
+### Changed
+- An engine installed by an older CLI version has no signature. It is reinstalled automatically on the next update check, or manually with `/update` or `/engine`.
+- `/rollback` can only restore engine versions that are signed. Versions published before 1.3.0 are refused.
+
 ## [1.2.2] - 2026-11-17
 
 ### Fixed
