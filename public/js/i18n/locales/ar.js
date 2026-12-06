@@ -143,6 +143,7 @@ export default {
   "toast-tools-autoclean-off": "تم تعطيل التنظيف التلقائي للأدوات",
   "label-community": "المجتمع",
   "label-compact-mode": "الوضع المضغوط",
+  "label-classic-nav": "شريط التنقل الكلاسيكي",
   "label-concurrent-downloads": "التحميل المتزامن",
   "label-content": "المحتوى",
   "label-darkmode": "الوضع الداكن",

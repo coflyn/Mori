@@ -157,6 +157,7 @@
   "toast-tools-autoclean-off": "ツールキャッシュ自動削除を無効にしました",
   "label-community": "コミュニティ",
   "label-compact-mode": "コンパクトモード",
+  "label-classic-nav": "クラシックナビゲーションバー",
   "label-concurrent-downloads": "同時ダウンロード数",
   "label-custom-directory": "保存先ディレクトリ",
   "label-content": "コンテンツ",

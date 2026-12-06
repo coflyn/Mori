@@ -143,6 +143,7 @@ export default {
   "toast-tools-autoclean-off": "टूल्स स्वतः सफ़ाई अक्षम की गई",
   "label-community": "समुदाय",
   "label-compact-mode": "कॉम्पैक्ट मोड",
+  "label-classic-nav": "क्लासिक नेविगेशन बार",
   "label-concurrent-downloads": "समवर्ती डाउनलोड",
   "label-content": "सामग्री",
   "label-darkmode": "डार्क मोड",

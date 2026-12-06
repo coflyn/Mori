@@ -133,6 +133,18 @@ export function initAppearance() {
     });
   }
 
+  // 2b. Classic bottom navbar instead of the dropup menu
+  const classicNavToggle = document.getElementById("classicNavToggle");
+  const isClassicNav = localStorage.getItem("mori_classic_nav") === "true";
+  document.body.classList.toggle("nav-classic", isClassicNav);
+  if (classicNavToggle) {
+    classicNavToggle.checked = isClassicNav;
+    classicNavToggle.addEventListener("change", (e) => {
+      localStorage.setItem("mori_classic_nav", e.target.checked);
+      document.body.classList.toggle("nav-classic", e.target.checked);
+    });
+  }
+
   // 3. Apply active visual presets
   applyColorAccent();
   applyFont();

@@ -146,6 +146,7 @@ export default {
   "toast-tools-autoclean-off": "Limpieza automática de herramientas desactivada",
   "label-community": "Comunidad",
   "label-compact-mode": "Modo compacto",
+  "label-classic-nav": "Barra de navegación clásica",
   "label-concurrent-downloads": "Descargas simultáneas",
   "label-custom-directory": "Carpeta de destino",
   "label-content": "Contenido",

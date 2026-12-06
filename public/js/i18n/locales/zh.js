@@ -146,6 +146,7 @@ export default {
   "toast-tools-autoclean-off": "已停用工具缓存自动清理",
   "label-community": "社区",
   "label-compact-mode": "紧凑模式",
+  "label-classic-nav": "经典导航栏",
   "label-concurrent-downloads": "并发下载",
   "label-custom-directory": "目标目录",
   "label-content": "内容",

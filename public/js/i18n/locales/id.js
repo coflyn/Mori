@@ -146,6 +146,7 @@ export default {
   "toast-tools-autoclean-off": "Pembersihan cache tools otomatis nonaktif",
   "label-community": "Komunitas",
   "label-compact-mode": "Mode Ringkas",
+  "label-classic-nav": "Navbar Klasik",
   "label-concurrent-downloads": "Download Bersamaan",
   "label-custom-directory": "Direktori Tujuan",
   "label-content": "Konten",

@@ -143,6 +143,7 @@ export default {
   "toast-tools-autoclean-off": "도구 캐시 자동 정리 꺼짐",
   "label-community": "커뮤니티",
   "label-compact-mode": "컴팩트 모드",
+  "label-classic-nav": "클래식 내비게이션 바",
   "label-concurrent-downloads": "동시 다운로드",
   "label-content": "콘텐츠",
   "label-darkmode": "다크 모드",

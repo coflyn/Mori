@@ -146,6 +146,7 @@ export default {
   "toast-tools-autoclean-off": "پاککردنەوەی خۆکاری ئامرازەکان ناچالاک کرا",
   "label-community": "کۆمەڵگا",
   "label-compact-mode": "شێوازی چڕ",
+  "label-classic-nav": "شریتی گەڕانی کلاسیک",
   "label-concurrent-downloads": "دابەزاندنە هاوکاتەکان",
   "label-custom-directory": "فۆڵدەری مەبەست",
   "label-content": "ناوەڕۆک",

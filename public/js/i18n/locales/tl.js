@@ -143,6 +143,7 @@ export default {
   "toast-tools-autoclean-off": "Naka-disable ang auto-clean ng tools",
   "label-community": "Komunidad",
   "label-compact-mode": "Compact Mode",
+  "label-classic-nav": "Klasikong Navigation Bar",
   "label-concurrent-downloads": "Sabay-sabay na Pag-download",
   "label-content": "Nilalaman",
   "label-darkmode": "Madilim na Tema (Dark Mode)",

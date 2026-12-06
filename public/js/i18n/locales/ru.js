@@ -143,6 +143,7 @@ export default {
   "toast-tools-autoclean-off": "Автоочистка кэша инструментов отключена",
   "label-community": "Сообщество",
   "label-compact-mode": "Компактный режим",
+  "label-classic-nav": "Классическая панель навигации",
   "label-concurrent-downloads": "Параллельные загрузки",
   "label-content": "Контент",
   "label-darkmode": "Темная тема",

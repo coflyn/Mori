@@ -489,3 +489,65 @@ body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::afte
   text-transform: none !important;
   letter-spacing: 0 !important;
 }
+
+/* Classic navigation (Settings > Appearance): bottom navbar instead of the dropup menu */
+body.nav-classic .bottom-nav {
+  display: flex !important;
+}
+
+body.nav-classic .mori-left-nav,
+body.nav-classic .mori-top-bar {
+  display: none !important;
+}
+
+body.nav-classic .app-container {
+  padding-bottom: calc(160px + env(safe-area-inset-bottom));
+}
+
+body.nav-classic[data-page]:not([data-page="home"]) .app-container {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+body.nav-classic .mori-fab-actions,
+body.nav-classic .delete-selected-btn {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
+body.nav-classic .download-bubble-container {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  pointer-events: auto !important;
+}
+
+body.nav-classic .download-bubble-btn {
+  display: flex !important;
+}
+
+body.nav-classic .nav-item[data-page="history"] {
+  position: relative;
+}
+
+body.nav-classic.has-unread-history .nav-item[data-page="history"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 6px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #ef4444;
+  border: 1.5px solid var(--bg-color);
+  pointer-events: none;
+}
+
+body.nav-classic .mori-page-back {
+  display: none !important;
+}
+
+body.nav-classic #settingsPage.page-content:not(.hidden),
+body.nav-classic #historyPage.page-content:not(.hidden) {
+  animation: moriPageIn 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
+
+body.nav-classic #homePage:not(.hidden) > * {
+  animation: moriPageIn 0.16s cubic-bezier(0.2, 0, 0, 1);
+}
