@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Env var (CI secret) or ~/.gradle/gradle.properties; never stored in the repo
+def releaseKeystorePassword = System.getenv('MORI_KEYSTORE_PASSWORD') ?: findProperty('MORI_KEYSTORE_PASSWORD')
+def hasReleaseKeystore = file('release.keystore').exists()
+
 android {
     namespace = "com.mori.downloader"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -33,14 +37,11 @@ android {
     }
     signingConfigs {
         release {
-            def keystoreFile = file('release.keystore')
-            // Password comes from the environment (GitHub secret in CI), never from the repo
-            def keystorePassword = System.getenv('MORI_KEYSTORE_PASSWORD')
-            if (keystoreFile.exists() && keystorePassword) {
-                storeFile keystoreFile
-                storePassword keystorePassword
+            if (hasReleaseKeystore && releaseKeystorePassword) {
+                storeFile file('release.keystore')
+                storePassword releaseKeystorePassword
                 keyAlias 'mori'
-                keyPassword keystorePassword
+                keyPassword releaseKeystorePassword
             }
         }
     }
@@ -49,7 +50,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (file('release.keystore').exists() && System.getenv('MORI_KEYSTORE_PASSWORD')) {
+            if (hasReleaseKeystore && releaseKeystorePassword) {
                 signingConfig signingConfigs.release
             }
         }
@@ -89,4 +90,12 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Stop a release build that would come out unsigned (Android rejects it as "package invalid")
+gradle.taskGraph.whenReady { graph ->
+    def buildsRelease = graph.allTasks.any { it.project == project && it.name.toLowerCase().contains('release') }
+    if (buildsRelease && hasReleaseKeystore && !releaseKeystorePassword) {
+        throw new GradleException("MORI_KEYSTORE_PASSWORD is not set. Export it, or add it to ~/.gradle/gradle.properties.")
+    }
 }
