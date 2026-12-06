@@ -2,7 +2,9 @@ import fs from "fs";
 import crypto from "crypto";
 import os from "os";
 import path from "path";
-import { exec, execSync } from "child_process";
+import { exec, execSync, execFileSync } from "child_process";
+import { pipeline } from "stream/promises";
+import { Readable, Transform } from "stream";
 import { fileURLToPath } from "url";
 import { createRequire } from "module";
 import { DOMParser } from "linkedom";
@@ -524,6 +526,15 @@ export function isScraprInstalled() {
   return fs.existsSync(SCRAPR_BUNDLE_PATH);
 }
 
+// A rollback pins the engine; only an explicit /update (force) replaces it
+function isPinned(metaPath) {
+  try {
+    return JSON.parse(fs.readFileSync(metaPath, "utf8")).pinned === true;
+  } catch (_) {
+    return false;
+  }
+}
+
 export function getActiveScraperVersion() {
   if (fs.existsSync(OTA_META_PATH)) {
     try {
@@ -670,10 +681,11 @@ export function uninstallScraprEngine() {
   return true;
 }
 
+// Lists commits that changed the signature, i.e. only versions /rollback can install
 export async function fetchMoriEngineHistory() {
   try {
     const res = await fetch(
-      `https://api.github.com/repos/${GITHUB_REPO}/commits?path=public/js/scrapers/bundle.js&per_page=15`,
+      `https://api.github.com/repos/${GITHUB_REPO}/commits?path=public/js/scrapers/bundle.js.sig&per_page=15`,
       {
         signal: AbortSignal.timeout(10000),
         headers: { "User-Agent": "Mori-CLI" },
@@ -726,6 +738,7 @@ export async function downloadMoriEngineByCommit(commitSha, onProgress) {
         sourceHash: meta.sourceHash || "",
         changelog: meta.changelog || "",
         commitSha: shortSha,
+        pinned: true,
       },
       null,
       2,
@@ -760,7 +773,6 @@ export async function downloadScraprEngineVersion(targetVersion, onProgress) {
     `https://unpkg.com/@coflyn/scrapr@${targetVersion}/bundle.cjs`,
     `https://cdn.jsdelivr.net/npm/@coflyn/scrapr@${targetVersion}/bundle.cjs`,
     `https://raw.githubusercontent.com/coflyn/scrapr/v${targetVersion}/bundle.cjs`,
-    `https://raw.githubusercontent.com/coflyn/scrapr/main/bundle.cjs`,
   ];
 
   for (const u of urls) {
@@ -774,13 +786,6 @@ export async function downloadScraprEngineVersion(targetVersion, onProgress) {
         if (bundleText && bundleText.length > 50000) break;
       }
     } catch (_) {}
-  }
-
-  if (!bundleText || bundleText.length < 50000) {
-    const localDevScrapr = path.resolve(__dirname, "../../../scrapr/bundle.cjs");
-    if (fs.existsSync(localDevScrapr)) {
-      bundleText = fs.readFileSync(localDevScrapr, "utf8");
-    }
   }
 
   if (!bundleText || bundleText.length < 50000) {
@@ -798,6 +803,7 @@ export async function downloadScraprEngineVersion(targetVersion, onProgress) {
       {
         version: targetVersion,
         updatedAt: Date.now(),
+        pinned: true,
       },
       null,
       2,
@@ -816,6 +822,9 @@ export async function checkForOtaUpdate(force = false) {
   if (!isMoriInstalled()) {
     return { updated: false, notInstalled: true };
   }
+  if (!force && isPinned(OTA_META_PATH) && isInstalledBundleSigned()) {
+    return { updated: false, pinned: true, currentVersion: getActiveScraperVersion() };
+  }
   try {
     const metaRes = await fetch(OTA_VERSION_URL, {
       signal: AbortSignal.timeout(force ? 8000 : 2500),
@@ -827,9 +836,12 @@ export async function checkForOtaUpdate(force = false) {
     const currentVer = getActiveScraperVersion();
     const needsResign = !isInstalledBundleSigned();
 
+    const currentNum = Number(currentVer);
     if (
       remoteMeta.scraperVersion &&
-      (needsResign || remoteMeta.scraperVersion > currentVer)
+      (needsResign ||
+        !Number.isFinite(currentNum) ||
+        Number(remoteMeta.scraperVersion) > currentNum)
     ) {
       let signed;
       try {
@@ -877,6 +889,9 @@ export async function checkForOtaUpdate(force = false) {
 export async function checkForScraprOtaUpdate(force = false) {
   if (!isScraprInstalled()) {
     return { updated: false, notInstalled: true };
+  }
+  if (!force && isPinned(SCRAPR_META_PATH)) {
+    return { updated: false, pinned: true, currentVersion: getActiveScraprVersion() };
   }
   try {
     const metaRes = await fetch(SCRAPR_VERSION_URL, {
@@ -2314,7 +2329,8 @@ export async function resolveUrl(url, onStatus) {
         headers: mobiHeaders,
       });
 
-      while (convData && convData.redirect > 0 && convData.redirectURL) {
+      let hops = 0;
+      while (convData && convData.redirect > 0 && convData.redirectURL && hops++ < 5) {
         convData = await scraperFetch({
           url: `${convData.redirectURL}&v=${ytId}&f=${format}&_=${Math.random()}`,
           headers: mobiHeaders,
@@ -2369,6 +2385,17 @@ export function sanitizeFilename(title, ext = "mp4", suffix = "") {
 }
 
 // 8. Stream Downloader with Progress Reporting
+// Writes to "<file>.part" and renames on success, so a failed or interrupted download never leaves a broken file
+const activePartFiles = new Set();
+function removeActivePartFiles() {
+  for (const part of activePartFiles) fs.rmSync(part, { force: true });
+}
+process.on("exit", removeActivePartFiles);
+process.on("SIGINT", () => {
+  removeActivePartFiles();
+  process.exit(130);
+});
+
 export async function downloadMediaFile(
   downloadUrl,
   outputPath,
@@ -2397,51 +2424,52 @@ export async function downloadMediaFile(
       "Received HTML webpage instead of a direct media stream. Please select a Direct MP4 stream.",
     );
   }
+  if (!res.body) throw new Error("Download returned an empty response");
 
   const totalBytes = parseInt(res.headers.get("content-length") || "0", 10);
-  const fileStream = fs.createWriteStream(outputPath);
-
+  const isEncoded = Boolean(res.headers.get("content-encoding"));
   let downloadedBytes = 0;
-  let startTime = Date.now();
+  const startTime = Date.now();
   let lastReport = 0;
 
-  if (res.body?.getReader) {
-    const reader = res.body.getReader();
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      downloadedBytes += value.length;
-      fileStream.write(Buffer.from(value));
+  const report = (force) => {
+    const now = Date.now();
+    if (!onProgress || (!force && now - lastReport <= 150)) return;
+    lastReport = now;
+    const elapsedSec = (now - startTime) / 1000 || 0.001;
+    onProgress({
+      downloadedBytes,
+      totalBytes,
+      percent: totalBytes > 0 ? Math.min(100, (downloadedBytes / totalBytes) * 100) : 0,
+      speedBps: downloadedBytes / elapsedSec,
+    });
+  };
 
-      const now = Date.now();
-      if (now - lastReport > 150 || downloadedBytes === totalBytes) {
-        lastReport = now;
-        const elapsedSec = (now - startTime) / 1000 || 0.001;
-        const speedBps = downloadedBytes / elapsedSec;
-        if (onProgress) {
-          onProgress({
-            downloadedBytes,
-            totalBytes,
-            percent: totalBytes > 0 ? (downloadedBytes / totalBytes) * 100 : 0,
-            speedBps,
-          });
-        }
-      }
+  const partPath = `${outputPath}.part`;
+  activePartFiles.add(partPath);
+  try {
+    await pipeline(
+      Readable.fromWeb(res.body),
+      new Transform({
+        transform(chunk, _enc, done) {
+          downloadedBytes += chunk.length;
+          report(false);
+          done(null, chunk);
+        },
+      }),
+      fs.createWriteStream(partPath),
+    );
+    if (totalBytes > 0 && !isEncoded && downloadedBytes < totalBytes) {
+      throw new Error(`Download incomplete: got ${downloadedBytes} of ${totalBytes} bytes`);
     }
-    fileStream.end();
-  } else {
-    const buffer = Buffer.from(await res.arrayBuffer());
-    fs.writeFileSync(outputPath, buffer);
-    if (onProgress) {
-      onProgress({
-        downloadedBytes: buffer.length,
-        totalBytes: buffer.length,
-        percent: 100,
-        speedBps: buffer.length,
-      });
-    }
+    fs.renameSync(partPath, outputPath);
+  } catch (err) {
+    fs.rmSync(partPath, { force: true });
+    throw err;
+  } finally {
+    activePartFiles.delete(partPath);
   }
-
+  report(true);
   return outputPath;
 }
 
@@ -2539,58 +2567,37 @@ export async function pingNetwork(host = "1.1.1.1") {
 
 // 10. Native Zero-Dependency Multi-Image PDF 1.4 Builder
 
-export function ensureJpegBuffer(buf) {
-  if (!buf || buf.length < 4) return buf;
-  // If already JPEG
-  if (buf[0] === 0xff && buf[1] === 0xd8) {
-    return buf;
-  }
-  // Convert via sips on macOS if available
-  if (process.platform === "darwin") {
-    try {
-      const tmpIn = path.join(
-        os.tmpdir(),
-        `mori_convert_${Date.now()}_${Math.random().toString(36).slice(2)}.tmp`,
-      );
-      const tmpOut = `${tmpIn}.jpg`;
-      fs.writeFileSync(tmpIn, buf);
-      execSync(
-        `sips -s format jpeg "${tmpIn}" --out "${tmpOut}" >/dev/null 2>&1`,
-      );
-      if (fs.existsSync(tmpOut)) {
-        const outBuf = fs.readFileSync(tmpOut);
-        try {
-          fs.unlinkSync(tmpIn);
-        } catch (_) {}
-        try {
-          fs.unlinkSync(tmpOut);
-        } catch (_) {}
-        return outBuf;
-      }
-    } catch (_) {}
-  }
-  // Fallback: try ffmpeg if installed
-  try {
-    const tmpIn = path.join(
-      os.tmpdir(),
-      `mori_convert_${Date.now()}_${Math.random().toString(36).slice(2)}.tmp`,
-    );
-    const tmpOut = `${tmpIn}.jpg`;
-    fs.writeFileSync(tmpIn, buf);
-    execSync(`ffmpeg -y -i "${tmpIn}" "${tmpOut}" >/dev/null 2>&1`);
-    if (fs.existsSync(tmpOut)) {
-      const outBuf = fs.readFileSync(tmpOut);
-      try {
-        fs.unlinkSync(tmpIn);
-      } catch (_) {}
-      try {
-        fs.unlinkSync(tmpOut);
-      } catch (_) {}
-      return outBuf;
-    }
-  } catch (_) {}
+const isJpeg = (buf) => Boolean(buf && buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8);
 
-  return buf;
+// Returns a JPEG buffer, or null when no converter (sips/ffmpeg) could convert it
+export function ensureJpegBuffer(buf) {
+  if (isJpeg(buf)) return buf;
+  if (!buf || buf.length < 4) return null;
+  const tmpIn = path.join(
+    os.tmpdir(),
+    `mori_convert_${Date.now()}_${Math.random().toString(36).slice(2)}.tmp`,
+  );
+  const tmpOut = `${tmpIn}.jpg`;
+  const converters = [
+    ...(process.platform === "darwin"
+      ? [["sips", ["-s", "format", "jpeg", tmpIn, "--out", tmpOut]]]
+      : []),
+    ["ffmpeg", ["-y", "-loglevel", "error", "-i", tmpIn, tmpOut]],
+  ];
+  try {
+    fs.writeFileSync(tmpIn, buf);
+    for (const [cmd, args] of converters) {
+      try {
+        execFileSync(cmd, args, { stdio: "ignore" });
+        const out = fs.readFileSync(tmpOut);
+        if (isJpeg(out)) return out;
+      } catch (_) {}
+    }
+    return null;
+  } finally {
+    fs.rmSync(tmpIn, { force: true });
+    fs.rmSync(tmpOut, { force: true });
+  }
 }
 
 export function getImageDimensions(buf) {
@@ -2714,10 +2721,19 @@ export function compileImagesToPdf(imageBuffers, outputPath) {
   const images = [];
   for (const rawBuf of imageBuffers) {
     const jpegBuf = ensureJpegBuffer(rawBuf);
+    if (!jpegBuf) continue;
     const { width, height } = getImageDimensions(jpegBuf);
     images.push({ buffer: jpegBuf, width, height });
   }
+  if (images.length === 0) {
+    throw new Error("No image could be converted to JPEG for the PDF (install ffmpeg)");
+  }
   const pdfBuffer = generateImagesPdf(images);
   fs.writeFileSync(outputPath, pdfBuffer);
-  return { outputPath, bytes: pdfBuffer.length, pages: images.length };
+  return {
+    outputPath,
+    bytes: pdfBuffer.length,
+    pages: images.length,
+    skipped: imageBuffers.length - images.length,
+  };
 }

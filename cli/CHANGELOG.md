@@ -5,6 +5,16 @@ All notable changes to the Mori CLI (`@coflyn/mori`) will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.1] - 2026-12-06
+
+### Fixed
+- **No more broken files after a failed download**: Downloads are written to a `.part` file and renamed only when complete. A dropped connection, a full disk or Ctrl+C no longer leaves a cut-off file under the final name, and the CLI no longer crashes on a write error.
+- **Carousels with long captions**: Numbered photos (`_1`, `_2`, ...) keep their number after the title is shortened, so they are no longer saved over each other. Parallel downloads never get the same file name.
+- **`/rollback` now sticks**: A rolled-back engine is pinned and the background update check leaves it alone. Run `/update` to return to the latest version. Scrapr rollback no longer installs the latest bundle under an older version label. The Mori Core list only shows signed versions, since unsigned ones are refused anyway.
+- **PDF albums on Windows and Linux**: Image conversion no longer depends on a Unix shell. Images that cannot be converted are skipped and reported instead of producing a broken PDF.
+- **Exit code**: The CLI now exits with code 1 when a download from the command line fails, so scripts can detect it.
+- A redirect loop from the YouTube converter is capped at 5 hops.
+
 ## [1.3.0] - 2026-12-06
 
 ### Security

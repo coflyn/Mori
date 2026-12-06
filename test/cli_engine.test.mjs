@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { sanitizeFilename, getNonCollidingPath } from "../cli/engine.js";
+import http from "node:http";
+import { sanitizeFilename, getNonCollidingPath, downloadMediaFile } from "../cli/engine.js";
 
 // Numbered items keep their number even when the title is cut to length
 // (regression: "_1".."_5" were cut off, so a long-caption carousel wrote 5 photos to one file)
@@ -29,6 +30,35 @@ import { sanitizeFilename, getNonCollidingPath } from "../cli/engine.js";
     assert.equal(path.basename(getNonCollidingPath(dir, "new.mp4")), "new.mp4");
     assert.equal(path.basename(getNonCollidingPath(dir, "new.mp4")), "new_1.mp4");
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+// A download that breaks off midway leaves no file; a full one is saved complete
+{
+  const body = Buffer.alloc(1000, 7);
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "video/mp4", "Content-Length": body.length });
+    if (req.url === "/cut") {
+      res.write(body.subarray(0, 400));
+      setTimeout(() => res.destroy(), 20);
+    } else {
+      res.end(body);
+    }
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mori-cli-dl-"));
+  try {
+    const okPath = path.join(dir, "ok.mp4");
+    await downloadMediaFile(`${base}/ok`, okPath);
+    assert.equal(fs.readFileSync(okPath).length, 1000);
+
+    const cutPath = path.join(dir, "cut.mp4");
+    await assert.rejects(downloadMediaFile(`${base}/cut`, cutPath));
+    assert.deepEqual(fs.readdirSync(dir), ["ok.mp4"]);
+  } finally {
+    server.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }

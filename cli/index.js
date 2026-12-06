@@ -768,7 +768,7 @@ async function handleScrapeAndDownload(targetUrl, options) {
     p.log.success(
       `${pc.bold("✔ Playlist completed:")} [${successCount}/${itemsToDownload.length}] tracks saved to ${pc.dim(outputDir)}`,
     );
-    return true;
+    return successCount === itemsToDownload.length;
   }
 
   const photoDownloads = downloads.filter(
@@ -877,14 +877,13 @@ async function handleScrapeAndDownload(targetUrl, options) {
       }
 
       if (choice === "audio_only") {
-        await processDownloadItem({
+        return await processDownloadItem({
           item: audioDownloads[0],
           meta: media,
           outputDir,
           index: 0,
           total: 1,
         });
-        return true;
       }
 
       if (choice === "all_plus_audio") {
@@ -994,10 +993,18 @@ async function handleScrapeAndDownload(targetUrl, options) {
       const rawPdfName = sanitizeFilename(media.title || "Photo_Album", "pdf");
       const outPdfPath = getNonCollidingPath(outputDir, rawPdfName);
 
-      const { bytes, pages } = compileImagesToPdf(buffers, outPdfPath);
+      let pdf;
+      try {
+        pdf = compileImagesToPdf(buffers, outPdfPath);
+      } catch (err) {
+        s.stop(pc.bold(`✕ ${err.message}`));
+        return false;
+      }
+      const { bytes, pages, skipped } = pdf;
       s.stop(
         pc.bold("✔ PDF Album Created:") +
-          ` ${path.basename(outPdfPath)} (${pages} pages, ${formatBytes(bytes)})`,
+          ` ${path.basename(outPdfPath)} (${pages} pages, ${formatBytes(bytes)})` +
+          (skipped ? pc.yellow(` • ${skipped} image(s) skipped, install ffmpeg to include them`) : ""),
       );
 
       addToHistory({
@@ -1081,8 +1088,9 @@ async function handleScrapeAndDownload(targetUrl, options) {
         ` Saved to ${pc.dim(outputDir)} (${formatBytes(totalBytes)})`,
     );
 
+    let audioOk = true;
     if (downloadAudioAlso && audioDownloads.length > 0) {
-      await processDownloadItem({
+      audioOk = await processDownloadItem({
         item: audioDownloads[0],
         meta: media,
         outputDir,
@@ -1091,7 +1099,7 @@ async function handleScrapeAndDownload(targetUrl, options) {
       });
     }
 
-    return true;
+    return successCount === total && audioOk;
   } else {
     if (options.audio) {
       const audioItem =
@@ -1106,25 +1114,23 @@ async function handleScrapeAndDownload(targetUrl, options) {
         `${pc.bold("● Audio Stream:")} ${pc.white(audioItem.type || "MP3")}`,
       );
 
-      await processDownloadItem({
+      return await processDownloadItem({
         item: audioItem,
         meta: media,
         outputDir,
         index: 0,
         total: 1,
       });
-      return true;
     }
 
     if (options.yes) {
-      await processDownloadItem({
+      return await processDownloadItem({
         item: downloads[0],
         meta: media,
         outputDir,
         index: 0,
         total: 1,
       });
-      return true;
     }
 
     let selectedItem = downloads[0];
@@ -1166,7 +1172,7 @@ async function handleScrapeAndDownload(targetUrl, options) {
       return true;
     }
 
-    await processDownloadItem({
+    return await processDownloadItem({
       item: selectedItem,
       meta: media,
       outputDir,
@@ -1560,7 +1566,7 @@ async function handleRollbackMori() {
   s.stop(pc.dim("History fetched."));
 
   if (history.length === 0) {
-    p.log.warn("Could not fetch Mori Core commit history from GitHub.");
+    p.log.warn("No signed Mori Core versions found (or GitHub is unreachable).");
     return false;
   }
 
@@ -1585,7 +1591,7 @@ async function handleRollbackMori() {
     const res = await downloadMoriEngineByCommit(commitChoice, (msg) => {
       dlSpin.message(pc.dim(msg));
     });
-    dlSpin.stop(pc.bold(`✔ Mori Core Engine installed (v${res.version}).`));
+    dlSpin.stop(pc.bold(`✔ Mori Core Engine installed (v${res.version}). Pinned; run /update to return to latest.`));
     return true;
   } catch (err) {
     dlSpin.stop(pc.bold(`✕ Installation failed: ${err.message}`));
@@ -1624,7 +1630,7 @@ async function handleRollbackScrapr() {
     const res = await downloadScraprEngineVersion(verChoice, (msg) => {
       dlSpin.message(pc.dim(msg));
     });
-    dlSpin.stop(pc.bold(`✔ Scrapr Engine v${res.version} installed.`));
+    dlSpin.stop(pc.bold(`✔ Scrapr Engine v${res.version} installed. Pinned; run /update to return to latest.`));
     return true;
   } catch (err) {
     dlSpin.stop(pc.bold(`✕ Installation failed: ${err.message}`));
@@ -1817,10 +1823,11 @@ async function main() {
     }
 
     lastUrl = targetUrl;
-    await handleScrapeAndDownload(targetUrl, {
+    const ok = await handleScrapeAndDownload(targetUrl, {
       ...values,
       output: currentOutputDir,
     });
+    if (!ok) process.exitCode = 1;
     const newVer = await cliUpdatePromise;
     if (newVer) {
       p.log.message(
