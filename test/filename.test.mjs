@@ -5,6 +5,9 @@ import {
   extractQuality,
   getNextPlatformCounter,
   FILENAME_PRESETS,
+  sanitizeTitle,
+  resolveUniqueFileName,
+  releaseFileName,
 } from "../public/js/downloader/filename.js";
 
 // Mock localStorage
@@ -146,5 +149,39 @@ assert.equal(
   generateFileName("My Video", "mp4", "", "", ""),
   `My Video_${expectedDate}.mp4`,
 );
+
+// Title sanitizing keeps non-Latin scripts (regression: they used to collapse to "Mori_Media")
+assert.equal(sanitizeTitle("Привет мир", "MP4"), "Привет мир");
+assert.equal(sanitizeTitle("مرحبا بالعالم", "MP4"), "مرحبا بالعالم");
+assert.equal(sanitizeTitle("नमस्ते दुनिया", "MP4"), "नमस्ते दुनिया");
+assert.equal(sanitizeTitle("สวัสดีชาวโลก", "MP4"), "สวัสดีชาวโลก");
+assert.equal(sanitizeTitle("Café déjà vu", "MP4"), "Café déjà vu");
+assert.equal(sanitizeTitle("日本語 タイトル 한국어", "MP4"), "日本語 タイトル 한국어");
+assert.equal(sanitizeTitle("Lagu: Galau? <2026> #fyp", "MP4"), "Lagu Galau 2026");
+assert.equal(sanitizeTitle("#fyp #viral", "MP4"), "Mori_Media");
+assert.equal(sanitizeTitle("emoji 😀 test", "MP4"), "emoji test");
+
+// Parallel downloads with the same name must each get their own file (regression: all got "_1")
+{
+  const disk = new Set(["Mori/TikTok/Mori_Media.mp4"]);
+  const Filesystem = {
+    stat: ({ path }) =>
+      new Promise((res, rej) =>
+        setTimeout(() => (disk.has(path) ? res({}) : rej(new Error("nf"))), Math.random() * 10),
+      ),
+  };
+  const runs = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      resolveUniqueFileName("Mori/TikTok", "Mori_Media.mp4", "mp4", ["EXTERNAL_STORAGE", "DOCUMENTS"], Filesystem, null),
+    ),
+  );
+  const names = runs.map((r) => r.fileName);
+  assert.equal(new Set(names).size, 5, `duplicate names: ${names.join(", ")}`);
+  assert.ok(!names.includes("Mori_Media.mp4"));
+  runs.forEach((r) => releaseFileName(r.reservedKey));
+  const again = await resolveUniqueFileName("Mori/TikTok", "Mori_Media.mp4", "mp4", ["EXTERNAL_STORAGE"], Filesystem, null);
+  assert.equal(again.fileName, "Mori_Media_1.mp4");
+  releaseFileName(again.reservedKey);
+}
 
 console.log("All filename format tests passed!");

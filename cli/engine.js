@@ -259,17 +259,24 @@ export function decodeHtmlEntities(str) {
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
 }
 
-export function getNonCollidingPath(dir, filename) {
-  let fullPath = path.join(dir, filename);
-  if (!fs.existsSync(fullPath)) return fullPath;
+// Paths already handed out in this process. Parallel workers ask for a path before any of
+// them has created its file, so the disk check alone would give them all the same path.
+const reservedPaths = new Set();
 
-  const ext = path.extname(filename);
-  const name = path.basename(filename, ext);
-  let count = 1;
-  while (fs.existsSync(path.join(dir, `${name}_${count}${ext}`))) {
-    count++;
+export function getNonCollidingPath(dir, filename) {
+  const taken = (p) => reservedPaths.has(p) || fs.existsSync(p);
+  let fullPath = path.join(dir, filename);
+  if (taken(fullPath)) {
+    const ext = path.extname(filename);
+    const name = path.basename(filename, ext);
+    let count = 1;
+    while (taken(path.join(dir, `${name}_${count}${ext}`))) {
+      count++;
+    }
+    fullPath = path.join(dir, `${name}_${count}${ext}`);
   }
-  return path.join(dir, `${name}_${count}${ext}`);
+  reservedPaths.add(fullPath);
+  return fullPath;
 }
 
 export function extractUrls(text) {
@@ -2348,7 +2355,8 @@ export async function resolveUrl(url, onStatus) {
 }
 
 // 7. Filename Sanitizer
-export function sanitizeFilename(title, ext = "mp4") {
+// suffix (e.g. "_3") is added after the title is cut to length, so numbered items stay distinct.
+export function sanitizeFilename(title, ext = "mp4", suffix = "") {
   const decoded = decodeHtmlEntities(title || "Mori_Download");
   const safe = decoded
     .replace(/[\\/:*?"<>|#%&{}\[\]@$^+=~`';,]/g, "")
@@ -2357,7 +2365,7 @@ export function sanitizeFilename(title, ext = "mp4") {
     .trim()
     .substring(0, 75);
   const cleanExt = ext.replace(/^\./, "");
-  return `${safe || "Media"}.${cleanExt}`;
+  return `${safe || "Media"}${suffix}.${cleanExt}`;
 }
 
 // 8. Stream Downloader with Progress Reporting

@@ -74,7 +74,9 @@ export function sanitizeTitle(title, type) {
   let sanitized = effectiveTitle
     .replace(/#\S+/g, "")
     .replace(/[\\/:*?"<>|#%&{}[\]@$^+=~`';,]/g, "")
-    .replace(/[^\w\s\-.\u4e00-\u9fa5\u3040-\u30ff\uac00-\ud7af]/gi, "")
+    // Keep letters, combining marks and digits of every script (Latin accents, Cyrillic,
+    // Arabic, Devanagari, Thai, CJK...), not just ASCII + CJK.
+    .replace(/[^\p{L}\p{M}\p{N}\s\-._]/gu, "")
     .trim()
     .replace(/\s+/g, " ")
     .substring(0, 60);
@@ -239,6 +241,15 @@ export function detectPlatformFolder(sourceUrl, url) {
   return p === "Media" ? "Other" : p;
 }
 
+// Names handed to downloads that have not finished yet. Parallel workers check the disk
+// before any of them has written a file, so without this they all pick the same name and
+// overwrite each other. Check + add happen with no await in between, so they cannot race.
+const inFlightNames = new Set();
+
+export function releaseFileName(reservedKey) {
+  if (reservedKey) inFlightNames.delete(reservedKey);
+}
+
 export async function resolveUniqueFileName(
   fullPath,
   fileName,
@@ -249,53 +260,53 @@ export async function resolveUniqueFileName(
 ) {
   const overwriteMode = localStorage.getItem("mori_overwrite") || "rename";
 
-  try {
-    let checkExist = null;
+  const existsOnDisk = async (name) => {
     for (const dir of directoriesToTry) {
-      checkExist = await Filesystem.stat({
-        path: fullPath + "/" + fileName,
+      const hit = await Filesystem.stat({
+        path: fullPath + "/" + name,
         directory: dir,
       }).catch(() => null);
-      if (checkExist) break;
+      if (hit) return true;
+    }
+    return false;
+  };
+  const keyFor = (name) => fullPath + "/" + name;
+  // Call right after an await: the in-flight check and the reservation run back to back.
+  const tryReserve = (name, onDisk) => {
+    const key = keyFor(name);
+    if (onDisk || inFlightNames.has(key)) return null;
+    inFlightNames.add(key);
+    return { skipped: false, fileName: name, reservedKey: key };
+  };
+
+  try {
+    if (overwriteMode === "overwrite") {
+      // Overwrite: keep same filename
+      return { skipped: false, fileName };
     }
 
-    if (checkExist) {
-      if (overwriteMode === "skip") {
-        if (btn) {
-          const b = btn.querySelector(".dl-badge");
-          if (b) b.textContent = t("status-saved");
-        }
-        return {
-          skipped: true,
-          fileName,
-          path: fullPath + "/" + fileName,
-        };
-      } else if (overwriteMode === "overwrite") {
-        // Overwrite: keep same filename
-        return { skipped: false, fileName };
-      } else {
-        // rename (default): append _1, _2, etc.
-        const dotIdx = fileName.lastIndexOf(".");
-        const baseName =
-          dotIdx !== -1 ? fileName.substring(0, dotIdx) : fileName;
-        let counter = 1;
-        let newFileName = `${baseName}_${counter}.${ext.toLowerCase()}`;
-        while (true) {
-          let exist = null;
-          for (const dir of directoriesToTry) {
-            exist = await Filesystem.stat({
-              path: fullPath + "/" + newFileName,
-              directory: dir,
-            }).catch(() => null);
-            if (exist) break;
-          }
-          if (!exist) {
-            return { skipped: false, fileName: newFileName };
-          }
-          counter++;
-          newFileName = `${baseName}_${counter}.${ext.toLowerCase()}`;
-        }
+    const first = tryReserve(fileName, await existsOnDisk(fileName));
+    if (first) return first;
+
+    if (overwriteMode === "skip") {
+      if (btn) {
+        const b = btn.querySelector(".dl-badge");
+        if (b) b.textContent = t("status-saved");
       }
+      return {
+        skipped: true,
+        fileName,
+        path: fullPath + "/" + fileName,
+      };
+    }
+
+    // rename (default): append _1, _2, etc.
+    const dotIdx = fileName.lastIndexOf(".");
+    const baseName = dotIdx !== -1 ? fileName.substring(0, dotIdx) : fileName;
+    for (let counter = 1; ; counter++) {
+      const candidate = `${baseName}_${counter}.${ext.toLowerCase()}`;
+      const reserved = tryReserve(candidate, await existsOnDisk(candidate));
+      if (reserved) return reserved;
     }
   } catch (_) {}
 

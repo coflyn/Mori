@@ -14,6 +14,7 @@ import {
   generateFileName,
   detectPlatformFolder,
   resolveUniqueFileName,
+  releaseFileName,
 } from "../downloader/filename.js";
 import { cleanDownloadUrl, buildDownloadHeaders } from "../downloader/headers.js";
 import { needsAsyncResolving, resolveDownloadUrl } from "../downloader/resolver.js";
@@ -50,7 +51,18 @@ function formatBytes(bytes) {
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-export async function startNativeDownload(
+export async function startNativeDownload(...args) {
+  // Holds the filename this download reserved, so it is freed however the download ends.
+  const reservation = { key: null };
+  try {
+    return await runNativeDownload(reservation, ...args);
+  } finally {
+    releaseFileName(reservation.key);
+  }
+}
+
+async function runNativeDownload(
+  reservation,
   url,
   type,
   title,
@@ -502,6 +514,7 @@ export async function startNativeDownload(
         };
       }
       fileName = uniqueRes.fileName;
+      reservation.key = uniqueRes.reservedKey || null;
     }
 
     const checkCancelled = () =>

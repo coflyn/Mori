@@ -674,7 +674,12 @@ export async function autoClearOldHistory() {
   const now = Date.now();
 
   const filtered = history.filter((item) => {
-    return item.favorite || now - (item.timestamp || 0) < cutoffTime;
+    if (item.favorite) return true;
+    const time =
+      item.timestamp || (item.date ? new Date(item.date).getTime() : 0);
+    // Unknown age (no timestamp/date): keep it rather than guess
+    if (!time || isNaN(time)) return true;
+    return now - time < cutoffTime;
   });
 
   if (filtered.length !== history.length) {

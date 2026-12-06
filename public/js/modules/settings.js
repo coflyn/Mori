@@ -18,7 +18,6 @@ import {
   customPath,
   customMusicPath,
   updateDlStatsDisplay,
-  checkAutoClearDays,
   getFolderSize,
   updateStorageInfo,
   clearCacheSilently,
@@ -50,7 +49,6 @@ export {
   updateCustomSelectsUI,
   updateLanguageUI,
   updateGreeting,
-  checkAutoClearDays,
   getFolderSize,
   updateStorageInfo,
   switchLanguage,
@@ -65,7 +63,6 @@ initLanguageAndNavigation();
 initDiagnostics();
 
 // Initial lifecycle checks and UI synchronizations
-checkAutoClearDays();
 updateLanguageUI();
 updateStorageInfo();
 syncAllSettingsToNative();

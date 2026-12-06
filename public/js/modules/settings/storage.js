@@ -9,7 +9,7 @@ import {
 import { translations } from "../../i18n/index.js";
 import { showConfirm } from "../modals.js";
 import { renderHistory } from "../../ui.js";
-import { onHistoryItemClick, onHistoryDeleteClick, safeSetHistory } from "../history.js";
+import { onHistoryItemClick, onHistoryDeleteClick } from "../history.js";
 import { invalidateGalleryCache } from "../gallery.js";
 import { clearToolsTempCache } from "../tools/index.js";
 import {
@@ -58,24 +58,6 @@ export function updateDlStatsDisplay() {
   const count = Math.max(storedCount, history.length);
   if (el) el.textContent = count.toLocaleString();
   if (historyEl) historyEl.textContent = history.length.toLocaleString();
-}
-
-export function checkAutoClearDays() {
-  const daysVal = localStorage.getItem("mori_auto_clear_days") || "off";
-  if (daysVal === "off") return;
-  const days = parseInt(daysVal, 10);
-  if (isNaN(days) || days <= 0) return;
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-  const initialCount = history.length;
-  const filtered = history.filter((item) => {
-    const time =
-      item.timestamp || (item.date ? new Date(item.date).getTime() : 0);
-    return time === 0 || time >= cutoff;
-  });
-  if (filtered.length !== initialCount) {
-    safeSetHistory(filtered);
-  }
 }
 
 export async function getFolderSize(path, directory) {

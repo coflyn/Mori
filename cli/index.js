@@ -431,10 +431,8 @@ async function processDownloadItem({ item, meta, outputDir, index, total }) {
     ? path.basename(rawFilename, path.extname(rawFilename))
     : trackTitle || meta.title || "Media";
 
-  if (total > 1 && !trackTitle) {
-    baseTitle = `${baseTitle}_${index + 1}`;
-  }
-  const filename = sanitizeFilename(baseTitle, ext);
+  const numberSuffix = total > 1 && !trackTitle ? `_${index + 1}` : "";
+  const filename = sanitizeFilename(baseTitle, ext, numberSuffix);
   const destPath = getNonCollidingPath(outputDir, filename);
 
   const spin = p.spinner();
@@ -1040,11 +1038,8 @@ async function handleScrapeAndDownload(targetUrl, options) {
         item.type?.toLowerCase().includes("audio")
           ? "mp3"
           : "jpg";
-      let baseTitle = media.title || "Photo";
-      if (total > 1) {
-        baseTitle = `${baseTitle}_${i + 1}`;
-      }
-      const filename = sanitizeFilename(baseTitle, ext);
+      const baseTitle = media.title || "Photo";
+      const filename = sanitizeFilename(baseTitle, ext, total > 1 ? `_${i + 1}` : "");
       const destPath = getNonCollidingPath(outputDir, filename);
 
       try {
