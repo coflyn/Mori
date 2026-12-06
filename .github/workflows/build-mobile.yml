@@ -51,7 +51,13 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
 
       - name: Build Android Release APK
+        env:
+          MORI_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          if [ -z "$MORI_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secret KEYSTORE_PASSWORD is missing!"
+            exit 1
+          fi
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease

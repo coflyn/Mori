@@ -34,11 +34,13 @@ android {
     signingConfigs {
         release {
             def keystoreFile = file('release.keystore')
-            if (keystoreFile.exists()) {
+            // Password comes from the environment (GitHub secret in CI), never from the repo
+            def keystorePassword = System.getenv('MORI_KEYSTORE_PASSWORD')
+            if (keystoreFile.exists() && keystorePassword) {
                 storeFile keystoreFile
-                storePassword 'android123'
+                storePassword keystorePassword
                 keyAlias 'mori'
-                keyPassword 'android123'
+                keyPassword keystorePassword
             }
         }
     }
@@ -47,7 +49,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (file('release.keystore').exists()) {
+            if (file('release.keystore').exists() && System.getenv('MORI_KEYSTORE_PASSWORD')) {
                 signingConfig signingConfigs.release
             }
         }
