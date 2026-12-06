@@ -201,6 +201,16 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class MoriMainBridge {
+        // Hides Recents thumbnail without blocking screenshots
+        @JavascriptInterface
+        public void setRecentsHidden(boolean hidden) {
+            runOnUiThread(() -> {
+                if (android.os.Build.VERSION.SDK_INT >= 33) {
+                    setRecentsScreenshotEnabled(!hidden);
+                }
+            });
+        }
+
         @JavascriptInterface
         public String getEngineSecurityKey(String challenge) {
             try {

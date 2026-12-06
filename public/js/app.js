@@ -209,18 +209,35 @@ window.addEventListener("mori_download_cancelled", refreshHistoryIfVisible);
 
 const pages = ["home", "gallery", "tools", "history", "settings"];
 
-async function switchPage(pageId) {
+// Leave a locked page when the app goes to background
+window.addEventListener("mori_auto_locked", () => {
+  if (!getLockedPages().includes(document.body.dataset.page)) return;
+  const galleryViewer = document.querySelector(".gallery-viewer");
+  if (galleryViewer) {
+    if (typeof galleryViewer._close === "function") galleryViewer._close();
+    else galleryViewer.remove();
+  }
+  const confirmOverlay = document.getElementById("confirmOverlay");
+  if (confirmOverlay && !confirmOverlay.classList.contains("hidden")) hideConfirm();
+  switchPage("home");
+});
+
+function getLockedPages() {
   const isPrivacyOn = localStorage.getItem("mori_privacy_lock") === "true";
   const lockType = localStorage.getItem("mori_lock_type") || "none";
+  if (!isPrivacyOn || lockType === "none") return [];
   const lockScope = localStorage.getItem("mori_lock_scope") || "both";
-  const isLockReady = isPrivacyOn && lockType !== "none";
-  const lockGallery =
-    isLockReady && (lockScope === "both" || lockScope === "gallery");
-  const lockHistory =
-    isLockReady && (lockScope === "both" || lockScope === "history");
+  const locked = ["settings"];
+  if (lockScope === "both" || lockScope === "gallery") locked.push("gallery");
+  if (lockScope === "both" || lockScope === "history") locked.push("history");
+  return locked;
+}
+
+async function switchPage(pageId) {
+  const lockedPages = getLockedPages();
 
   if (pageId === "gallery" && !isGalleryUnlocked) {
-    if (lockGallery) {
+    if (lockedPages.includes("gallery")) {
       const verified = await verifyLock("label-biometric-reason", currentLang);
       if (verified) {
         setGalleryUnlocked(true);
@@ -238,7 +255,7 @@ async function switchPage(pageId) {
   }
 
   if (pageId === "history" && !isHistoryUnlocked) {
-    if (lockHistory) {
+    if (lockedPages.includes("history")) {
       const verified = await verifyLock("label-biometric-reason", currentLang);
       if (verified) {
         setHistoryUnlocked(true);
@@ -251,7 +268,7 @@ async function switchPage(pageId) {
   }
 
   if (pageId === "settings" && !isSettingsUnlocked) {
-    if (isPrivacyOn && lockType !== "none") {
+    if (lockedPages.includes("settings")) {
       const verified = await verifyLock("label-biometric-reason", currentLang);
       if (verified) {
         setSettingsUnlocked(true);
@@ -480,6 +497,8 @@ if (
         } else {
           hideConfirm();
         }
+      } else if (typeof openModal._close === "function") {
+        openModal._close();
       } else {
         stopAllMedia(openModal);
         openModal.classList.add("hidden");

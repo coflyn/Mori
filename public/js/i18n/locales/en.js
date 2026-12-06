@@ -509,6 +509,8 @@ export default {
   "toast-pdf-downloaded": "PDF Downloaded",
   "toast-press-back-exit": "Press back again to exit",
   "toast-privacy-off": "Privacy Lock disabled",
+  "toast-pin-locked": "Too many wrong PINs. Try again in ${seconds}s",
+  "toast-biometric-unavailable": "Biometric unavailable. Set a PIN to keep the lock.",
   "toast-privacy-on": "Privacy Lock enabled",
   "toast-reset-settings": "Settings reset to default",
   "toast-saved": "Saved:",

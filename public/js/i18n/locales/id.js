@@ -509,6 +509,8 @@ export default {
   "toast-pdf-downloaded": "PDF Berhasil Diunduh",
   "toast-press-back-exit": "Tekan sekali lagi untuk keluar",
   "toast-privacy-off": "Kunci Privasi dinonaktifkan",
+  "toast-pin-locked": "Terlalu banyak PIN salah. Coba lagi dalam ${seconds} detik",
+  "toast-biometric-unavailable": "Biometrik tidak tersedia. Atur PIN agar kunci tetap aktif.",
   "toast-privacy-on": "Kunci Privasi diaktifkan",
   "toast-reset-settings": "Pengaturan direset ke default",
   "toast-saved": "Tersimpan:",

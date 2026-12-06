@@ -1,5 +1,6 @@
 import { translations } from "../i18n/index.js";
 import { showToast } from "../utils/index.js";
+import { pinLockRemainingMs, recordPinFailure, clearPinFailures } from "../utils/pinLockout.js";
 import {
   isHistoryUnlocked,
   isSettingsUnlocked,
@@ -28,30 +29,48 @@ export async function hashPin(pin) {
   return "fnv_" + h.toString(16);
 }
 
+// null = no biometric and no phone lock available
 export async function verifyBiometric(
   reasonLabel = "label-biometric-reason",
   currentLang = "en",
 ) {
+  const { NativeBiometric } = window.Capacitor?.Plugins || {};
+  let available = false;
   try {
-    const { NativeBiometric } = window.Capacitor?.Plugins || {};
-    if (NativeBiometric) {
-      const res = await NativeBiometric.isAvailable();
-      if (res.isAvailable) {
-        await NativeBiometric.verifyIdentity({
-          reason:
-            translations[currentLang][reasonLabel] || "Authentication required",
-          title: "Mori Privacy Lock",
-          subtitle: "",
-          description: "",
-        });
-        return true;
-      }
-    }
+    available =
+      !!NativeBiometric &&
+      (await NativeBiometric.isAvailable({ useFallback: true })).isAvailable;
+  } catch (err) {
+    console.error("Biometric availability check failed:", err);
+  }
+  if (!available) return null;
+
+  try {
+    await NativeBiometric.verifyIdentity({
+      reason:
+        translations[currentLang]?.[reasonLabel] || "Authentication required",
+      title: "Mori Privacy Lock",
+      subtitle: "",
+      description: "",
+      useFallback: true,
+    });
+    return true;
   } catch (err) {
     console.error("Biometric verification failed:", err);
     return false;
   }
-  return false;
+}
+
+// Hide Recents thumbnail while locked (Android 13+)
+export function syncRecentsPrivacy() {
+  const isLockOn =
+    localStorage.getItem("mori_privacy_lock") === "true" &&
+    (localStorage.getItem("mori_lock_type") || "none") !== "none";
+  try {
+    window.MoriMainBridge?.setRecentsHidden?.(isLockOn);
+  } catch (err) {
+    console.error("setRecentsHidden failed:", err);
+  }
 }
 
 export function showPinModal(mode = "verify", currentLang = "en") {
@@ -68,7 +87,11 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       return;
     }
 
+    // Close a stale modal so its listeners cannot save a PIN
+    pinOverlay._close?.();
+
     const dots = pinDots.querySelectorAll(".pin-dot");
+    let closed = false;
     let currentInput = "";
     let firstPin = "";
     let step = mode === "setup" ? "first" : "verify";
@@ -101,25 +124,48 @@ export function showPinModal(mode = "verify", currentLang = "en") {
     };
 
     const closePinModal = (result) => {
+      if (closed) return;
+      closed = true;
       cleanup();
+      pinOverlay._close = null;
       pinOverlay.classList.add("hidden");
       pinOverlay.style.display = "none";
       resolve(result);
     };
 
+    const showLockedToast = (waitMs) => {
+      const langDict = translations[currentLang] || translations["en"];
+      const template =
+        langDict["toast-pin-locked"] ||
+        "Too many wrong PINs. Try again in ${seconds}s";
+      showToast(template.replace("${seconds}", Math.ceil(waitMs / 1000)));
+    };
+
     const processPin = async () => {
+      if (closed) return;
       const savedPin = localStorage.getItem("mori_pin");
       const langDict = translations[currentLang] || translations["en"];
 
       if (step === "verify") {
+        const waitMs = pinLockRemainingMs();
+        if (waitMs > 0) {
+          showLockedToast(waitMs);
+          currentInput = "";
+          updateDots();
+          return;
+        }
         const hashedInput = await hashPin(currentInput);
+        if (closed) return;
         if (currentInput === savedPin || hashedInput === savedPin) {
           if (savedPin === currentInput) {
             localStorage.setItem("mori_pin", hashedInput);
           }
+          clearPinFailures();
           closePinModal(true);
         } else {
-          showToast(langDict["toast-pin-incorrect"] || "Incorrect PIN!");
+          const lockMs = recordPinFailure();
+          if (lockMs > 0) showLockedToast(lockMs);
+          else showToast(langDict["toast-pin-incorrect"] || "Incorrect PIN!");
           currentInput = "";
           updateDots();
         }
@@ -132,6 +178,7 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       } else if (step === "confirm") {
         if (currentInput === firstPin) {
           const hashed = await hashPin(currentInput);
+          if (closed) return;
           localStorage.setItem("mori_pin", hashed);
           localStorage.setItem("mori_privacy_lock", "true");
           localStorage.setItem("mori_lock_type", "pin");
@@ -201,10 +248,15 @@ export function showPinModal(mode = "verify", currentLang = "en") {
     pinCancelBtn?.addEventListener("click", handleCancel);
     window.addEventListener("keydown", handleKeyDown);
 
+    pinOverlay._close = () => closePinModal(false);
+
     updateTitle();
     updateDots();
     pinOverlay.classList.remove("hidden");
     pinOverlay.style.display = "flex";
+    if (step === "verify" && pinLockRemainingMs() > 0) {
+      showLockedToast(pinLockRemainingMs());
+    }
   });
 }
 
@@ -220,7 +272,18 @@ export async function verifyLock(
     }
     return await showPinModal("verify", currentLang);
   } else if (lockType === "biometric") {
-    return await verifyBiometric(reasonLabel, currentLang);
+    const result = await verifyBiometric(reasonLabel, currentLang);
+    if (result !== null) return result;
+    // No biometric: use Mori PIN, else let the owner in instead of locking forever
+    if (localStorage.getItem("mori_pin")) {
+      return await showPinModal("verify", currentLang);
+    }
+    const langDict = translations[currentLang] || translations["en"];
+    showToast(
+      langDict["toast-biometric-unavailable"] ||
+        "Biometric unavailable. Set a PIN to keep the lock.",
+    );
+    return true;
   }
   return true;
 }
@@ -283,6 +346,7 @@ export function initAuthListeners(currentLang = "en") {
         setSettingsUnlocked(true);
       }
 
+      syncRecentsPrivacy();
       const lang = translations[currentLang];
       showToast(
         isChecked ? lang["toast-privacy-on"] : lang["toast-privacy-off"],
@@ -366,6 +430,7 @@ export function initAuthListeners(currentLang = "en") {
           setSettingsUnlocked(true);
         }
 
+        syncRecentsPrivacy();
         const lang = translations[currentLang];
         showToast(
           type === "none"
@@ -376,11 +441,14 @@ export function initAuthListeners(currentLang = "en") {
     });
   }
 
+  syncRecentsPrivacy();
+
   const handleAutoLock = () => {
     if (localStorage.getItem("mori_privacy_lock") === "true") {
       setGalleryUnlocked(false);
       setHistoryUnlocked(false);
       setSettingsUnlocked(false);
+      window.dispatchEvent(new CustomEvent("mori_auto_locked"));
     }
   };
 
