@@ -14,9 +14,24 @@ import androidx.core.app.NotificationCompat;
 
 public class DownloadForegroundService extends Service {
     public static final String ACTION_CANCEL = "com.mori.downloader.ACTION_CANCEL_DOWNLOAD";
+    public static final String ACTION_RELEASE = "com.mori.downloader.ACTION_RELEASE_DOWNLOAD";
+    public static final String EXTRA_OWNER = "owner";
+    public static final String OWNER_SHARE = "share";
     private static final String CHANNEL_ID = "mori_download_channel";
     private static final int NOTIFICATION_ID = 1001;
     private PowerManager.WakeLock wakeLock;
+    // Main app and each Quick Save job hold the service; it stops when none is left
+    private boolean mainActive = false;
+    private int shareJobs = 0;
+
+    public static void release(Context ctx, String owner) {
+        try {
+            Intent i = new Intent(ctx.getApplicationContext(), DownloadForegroundService.class);
+            i.setAction(ACTION_RELEASE);
+            i.putExtra(EXTRA_OWNER, owner);
+            ctx.getApplicationContext().startService(i);
+        } catch (Exception ignored) {}
+    }
 
     @Override
     public void onCreate() {
@@ -35,12 +50,27 @@ public class DownloadForegroundService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && ACTION_CANCEL.equals(intent.getAction())) {
+        String action = intent != null ? intent.getAction() : null;
+        boolean isShare = intent != null && OWNER_SHARE.equals(intent.getStringExtra(EXTRA_OWNER));
+        if (ACTION_CANCEL.equals(action)) {
             MainActivity.triggerCancelFromNotification();
+            ShareActivity.cancelActiveDownloads();
+            mainActive = false;
+            shareJobs = 0;
             stopForeground(true);
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (ACTION_RELEASE.equals(action)) {
+            if (isShare) shareJobs = Math.max(0, shareJobs - 1);
+            else mainActive = false;
+            if (!mainActive && shareJobs == 0 && stopSelfResult(startId)) {
+                stopForeground(true);
+            }
+            return START_NOT_STICKY;
+        }
+        if (isShare) shareJobs++;
+        else mainActive = true;
 
         String title = intent != null && intent.hasExtra("title")
                 ? intent.getStringExtra("title")

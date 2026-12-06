@@ -5,6 +5,7 @@ import {
   Filesystem,
   cleanUrl,
   triggerHaptic,
+  showToast,
 } from "../utils/index.js";
 import {
   showModal,
@@ -75,6 +76,28 @@ export function sanitizeHistoryStorage() {
   }
 }
 sanitizeHistoryStorage();
+
+// Under quota pressure, older non-favorites drop remote download links (they expire) but keep saved-file ones
+function compactOldDownloads(items) {
+  return items.map((item, idx) => {
+    if (idx < 20 || item.favorite || !Array.isArray(item.downloads)) return item;
+    return {
+      ...item,
+      downloads: item.downloads.filter(
+        (d) => d && (d.localUrl || d.localSrc || d.localPath || d.path || d.uri),
+      ),
+    };
+  });
+}
+
+function notifyHistoryTrimmed(before, after) {
+  const removed = before - after;
+  if (removed <= 0) return;
+  const template =
+    translations[currentLang]?.["toast-history-trimmed"] ||
+    "Storage full: removed ${count} oldest history entries";
+  showToast(template.replace("${count}", removed));
+}
 
 export function safeSetHistory(history) {
   if (!Array.isArray(history)) return false;
@@ -166,7 +189,14 @@ export function safeSetHistory(history) {
         }
         return copy;
       });
-      localStorage.setItem("mori_history", JSON.stringify(pruned));
+      try {
+        localStorage.setItem("mori_history", JSON.stringify(pruned));
+      } catch (_) {
+        localStorage.setItem(
+          "mori_history",
+          JSON.stringify(compactOldDownloads(pruned)),
+        );
+      }
       return true;
     } catch (e2) {
       console.warn(
@@ -174,7 +204,7 @@ export function safeSetHistory(history) {
         e2,
       );
       try {
-        const stripped = history.map((item) => {
+        const stripped = compactOldDownloads(history).map((item) => {
           const copy = { ...item };
           if (
             typeof copy.thumbnail === "string" &&
@@ -209,6 +239,7 @@ export function safeSetHistory(history) {
           ...nonFavs.slice(0, Math.max(10, 50 - favs.length)),
         ];
         localStorage.setItem("mori_history", JSON.stringify(consolidated));
+        notifyHistoryTrimmed(history.length, consolidated.length);
         return true;
       } catch (e3) {
         console.error(
@@ -236,6 +267,7 @@ export function safeSetHistory(history) {
             "mori_history",
             JSON.stringify(favsOnly.slice(0, 30)),
           );
+          notifyHistoryTrimmed(history.length, Math.min(favsOnly.length, 30));
           return true;
         } catch (_) {
           return false;

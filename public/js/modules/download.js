@@ -14,7 +14,6 @@ import {
   stopAllMedia,
 } from "../utils/index.js";
 import { startNativeDownload, renderResult, escapeHtml } from "../ui.js";
-import { cancelCurrentDownload } from "../ui/nativeDownload.js";
 import { showConfirm, hideConfirm } from "./modals.js";
 import { saveToHistory, safeSetHistory } from "./history.js";
 import { extractBatchUrls, analyzeUrlSilent } from "./batchManager.js";
@@ -347,8 +346,13 @@ downloadBtn.addEventListener("click", async () => {
           }
           cancelDlBtn.onclick = () => {
             batchDownloadCancelled = true;
-            cancelCurrentDownload();
           };
+          const batchCancelToken = {
+            get cancelled() {
+              return batchDownloadCancelled;
+            },
+          };
+          window._moriDownloadCancelled = false;
 
           // Helper to download a single batch item
           async function downloadBatchItem(item, idx) {
@@ -373,8 +377,10 @@ downloadBtn.addEventListener("click", async () => {
             }
 
             let itemFailed = false;
-            const batchDl = async (...args) => {
-              const res = await startNativeDownload(...args);
+            const batchDl = async (url, type, title, btn, src, reset) => {
+              const res = await startNativeDownload(url, type, title, btn, src, reset, {
+                cancelToken: batchCancelToken,
+              });
               if (!res?.success) itemFailed = true;
             };
 
@@ -781,7 +787,6 @@ downloadBtn.addEventListener("click", async () => {
   const originalOnClick = downloadBtn._analyzeClickHandler;
   const cancelAnalyzeHandler = () => {
     analyzeCancelled = true;
-    cancelCurrentDownload();
     downloadBtn.classList.remove("is-cancelling");
     downloadBtn.disabled = false;
     downloadBtn.textContent =

@@ -511,6 +511,7 @@ export default {
   "toast-privacy-off": "Privacy Lock disabled",
   "toast-pin-locked": "Too many wrong PINs. Try again in ${seconds}s",
   "toast-biometric-unavailable": "Biometric unavailable. Set a PIN to keep the lock.",
+  "toast-history-trimmed": "Storage full: removed ${count} oldest history entries",
   "toast-privacy-on": "Privacy Lock enabled",
   "toast-reset-settings": "Settings reset to default",
   "toast-saved": "Saved:",

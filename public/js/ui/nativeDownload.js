@@ -172,8 +172,10 @@ async function runNativeDownload(
   if (resetCancelFlag) {
     window._moriDownloadCancelled = false;
   }
-  // If batch already cancelled, bail immediately
-  if (window._moriDownloadCancelled) {
+  // meta.cancelToken lets a batch/playlist cancel only its own downloads
+  const isCancelled = () =>
+    Boolean(window._moriDownloadCancelled || meta?.cancelToken?.cancelled);
+  if (isCancelled()) {
     return { success: false, error: "Cancelled" };
   }
 
@@ -284,7 +286,7 @@ async function runNativeDownload(
 
     if (
       window.MoriMainBridge?.updateDownloadProgress &&
-      !window._moriDownloadCancelled &&
+      !isCancelled() &&
       !itemCancelled
     ) {
       const now = Date.now();
@@ -365,7 +367,7 @@ async function runNativeDownload(
 
     const onRealProgress = (progress) => {
       if (!progress) return;
-      if (window._moriDownloadCancelled || itemCancelled) return;
+      if (isCancelled() || itemCancelled) return;
       if (progress.url && progress.url !== progressUrl) return;
       const bytes = Number(progress.bytes ?? progress.bytesWritten ?? 0);
       const contentLength = Number(progress.contentLength ?? 0);
@@ -517,8 +519,7 @@ async function runNativeDownload(
       reservation.key = uniqueRes.reservedKey || null;
     }
 
-    const checkCancelled = () =>
-      Boolean(window._moriDownloadCancelled || itemCancelled);
+    const checkCancelled = () => isCancelled() || itemCancelled;
 
     if (checkCancelled()) {
       downloadBubble.cancelDownload(dlId);

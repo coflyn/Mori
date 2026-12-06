@@ -966,12 +966,16 @@ export function renderResult(result, originalUrl) {
 
       let isDownloadingAll = false;
       let playlistCancelled = false;
+      const playlistCancelToken = {
+        get cancelled() {
+          return playlistCancelled;
+        },
+      };
 
       allBtn.addEventListener("click", async () => {
         // If downloading, act as CANCEL
         if (isDownloadingAll) {
           playlistCancelled = true;
-          window._moriDownloadCancelled = true;
           return;
         }
 
@@ -1067,7 +1071,7 @@ export function renderResult(result, originalUrl) {
                     targetBtn,
                     result.sourceUrl || originalUrl,
                     false, // don't reset cancel flag between tracks
-                    { headers: item.headers },
+                    { headers: item.headers, cancelToken: playlistCancelToken },
                   );
                 } catch (err) {
                   console.error("Download track error:", err);
@@ -1204,7 +1208,6 @@ export function renderResult(result, originalUrl) {
           }
         }
         playlistCancelled = false;
-        window._moriDownloadCancelled = false;
       });
 
       downloadList.appendChild(allBtn);

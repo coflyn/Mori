@@ -32,6 +32,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Iterator;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -40,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import okhttp3.Call;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
 import okhttp3.Headers;
@@ -92,6 +95,12 @@ public class ShareActivity extends AppCompatActivity {
             return cookies != null ? new ArrayList<>(cookies) : new ArrayList<>();
         }
     };
+
+    private static final Set<Call> activeDownloads = ConcurrentHashMap.newKeySet();
+
+    static void cancelActiveDownloads() {
+        for (Call call : activeDownloads) call.cancel();
+    }
 
     private static final OkHttpClient sharedClient = new OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
@@ -438,6 +447,7 @@ public class ShareActivity extends AppCompatActivity {
                 try {
                     Intent sIntent = new Intent(ShareActivity.this, DownloadForegroundService.class);
                     sIntent.putExtra("title", title != null ? title : getString(R.string.notif_downloading));
+                    sIntent.putExtra(DownloadForegroundService.EXTRA_OWNER, DownloadForegroundService.OWNER_SHARE);
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                         startForegroundService(sIntent);
                     } else {
@@ -448,6 +458,7 @@ public class ShareActivity extends AppCompatActivity {
                 }
 
                 File tempFile = null;
+                Call call = null;
                 try {
                     OkHttpClient client = sharedClient;
 
@@ -465,10 +476,13 @@ public class ShareActivity extends AppCompatActivity {
                     }
 
                     Request req = new Request.Builder().url(url).headers(hb.build()).build();
-                    Response res = client.newCall(req).execute();
+                    call = client.newCall(req);
+                    activeDownloads.add(call);
+                    Response res = call.execute();
 
                     if (!res.isSuccessful() || res.body() == null) {
                         final String errMsg = "HTTP " + res.code();
+                        res.close();
                         mainHandler.post(() -> {
                             showDownloadFailedNotification(title, errMsg);
                             webView.evaluateJavascript(
@@ -677,9 +691,6 @@ public class ShareActivity extends AppCompatActivity {
                     });
 
                 } catch (Exception e) {
-                    if (tempFile != null && tempFile.exists()) {
-                        tempFile.delete();
-                    }
                     Log.e(TAG, "downloadFile error: " + e.getMessage());
                     mainHandler.post(() -> {
                         showDownloadFailedNotification(title, e.getMessage());
@@ -688,10 +699,9 @@ public class ShareActivity extends AppCompatActivity {
                             esc(filename) + "', '" + esc(e.getMessage()) + "')", null);
                     });
                 } finally {
-                    try {
-                        Intent sIntent = new Intent(ShareActivity.this, DownloadForegroundService.class);
-                        stopService(sIntent);
-                    } catch (Exception ignored) {}
+                    if (call != null) activeDownloads.remove(call);
+                    if (tempFile != null && tempFile.exists()) tempFile.delete();
+                    DownloadForegroundService.release(ShareActivity.this, DownloadForegroundService.OWNER_SHARE);
                 }
             });
         }

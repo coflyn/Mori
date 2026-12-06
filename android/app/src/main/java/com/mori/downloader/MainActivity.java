@@ -496,12 +496,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public void stopDownloadService() {
-            try {
-                Intent intent = new Intent(MainActivity.this, DownloadForegroundService.class);
-                stopService(intent);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            DownloadForegroundService.release(MainActivity.this, "main");
         }
 
         @JavascriptInterface
