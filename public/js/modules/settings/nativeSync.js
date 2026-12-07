@@ -24,6 +24,7 @@ export function syncAllSettingsToNative() {
     "mori_font",
     "mori_prefer_server",
     "mori_download_path",
+    "mori_music_path",
     "mori_auto_folder",
     "mori_filename",
     "mori_filename_custom",

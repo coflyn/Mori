@@ -121,7 +121,7 @@ public class ShareActivity extends AppCompatActivity {
             if (text != null) {
                 // Extract first URL from text
                 java.util.regex.Matcher m = java.util.regex.Pattern
-                        .compile("https?://[^\\s]+")
+                        .compile("https?://[\\x21-\\x7E]+")
                         .matcher(text);
                 sharedUrl = m.find() ? m.group() : text.trim();
             }
@@ -211,30 +211,23 @@ public class ShareActivity extends AppCompatActivity {
         String font = prefs.getString("mori_font", "display");
         String preferServer = prefs.getString("mori_prefer_server", "ask");
         String downloadPath = prefs.getString("mori_download_path", "Mori");
+        String musicPath = prefs.getString("mori_music_path", "");
         String autoFolder = prefs.getString("mori_auto_folder", "true");
         String filenameTemplate = prefs.getString("mori_filename", "title");
         String filenameCustom = prefs.getString("mori_filename_custom", "");
 
-        String escapedUrl = sharedUrl
-                .replace("\\", "\\\\")
-                .replace("'", "\\'")
-                .replace("\n", " ")
-                .replace("\r", "");
-        String escapedCustom = filenameCustom
-                .replace("\\", "\\\\")
-                .replace("'", "\\'")
-                .replace("\n", " ")
-                .replace("\r", "");
-        String js = "window.__MORI_SHARE_URL = '" + escapedUrl + "';" +
+        // JSON-quote every value so quotes or backslashes in a setting cannot break the script
+        String js = "window.__MORI_SHARE_URL = " + JSONObject.quote(sharedUrl) + ";" +
                 "try { " +
-                "  localStorage.setItem('mori_lang', '" + lang + "');" +
-                "  localStorage.setItem('mori_theme', '" + theme + "');" +
-                "  localStorage.setItem('mori_font', '" + font + "');" +
-                "  localStorage.setItem('mori_prefer_server', '" + preferServer + "');" +
-                "  localStorage.setItem('mori_download_path', '" + downloadPath + "');" +
-                "  localStorage.setItem('mori_auto_folder', '" + autoFolder + "');" +
-                "  localStorage.setItem('mori_filename', '" + filenameTemplate + "');" +
-                "  localStorage.setItem('mori_filename_custom', '" + escapedCustom + "');" +
+                "  localStorage.setItem('mori_lang', " + JSONObject.quote(lang) + ");" +
+                "  localStorage.setItem('mori_theme', " + JSONObject.quote(theme) + ");" +
+                "  localStorage.setItem('mori_font', " + JSONObject.quote(font) + ");" +
+                "  localStorage.setItem('mori_prefer_server', " + JSONObject.quote(preferServer) + ");" +
+                "  localStorage.setItem('mori_download_path', " + JSONObject.quote(downloadPath) + ");" +
+                "  localStorage.setItem('mori_music_path', " + JSONObject.quote(musicPath) + ");" +
+                "  localStorage.setItem('mori_auto_folder', " + JSONObject.quote(autoFolder) + ");" +
+                "  localStorage.setItem('mori_filename', " + JSONObject.quote(filenameTemplate) + ");" +
+                "  localStorage.setItem('mori_filename_custom', " + JSONObject.quote(filenameCustom) + ");" +
                 "} catch(e) {};" +
                 "if (typeof window.onMoriConfigReady === 'function') window.onMoriConfigReady();";
         webView.evaluateJavascript(js, null);
@@ -275,6 +268,11 @@ public class ShareActivity extends AppCompatActivity {
     }
 
     public class MoriShareBridge {
+        @JavascriptInterface
+        public boolean hasAllFilesPermission() {
+            return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
+        }
+
         @JavascriptInterface
         public String getEngineSecurityKey(String challenge) {
             try {
@@ -357,7 +355,9 @@ public class ShareActivity extends AppCompatActivity {
                     Iterator<String> keys = hdrsIn.keys();
                     while (keys.hasNext()) {
                         String k = keys.next();
-                        hb.add(k, hdrsIn.getString(k));
+                        try {
+                            hb.set(k, hdrsIn.optString(k, ""));
+                        } catch (Exception ignored) {}
                     }
                 }
 
@@ -470,7 +470,9 @@ public class ShareActivity extends AppCompatActivity {
                             Iterator<String> keys = hdrs.keys();
                             while (keys.hasNext()) {
                                 String k = keys.next();
-                                hb.set(k, hdrs.getString(k));
+                                try {
+                                    hb.set(k, hdrs.optString(k, ""));
+                                } catch (Exception ignored) {}
                             }
                         } catch (Exception ignored) {}
                     }

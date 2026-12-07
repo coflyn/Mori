@@ -41,7 +41,7 @@ public class DownloadForegroundService extends Service {
             PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (powerManager != null) {
                 wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Mori::DownloadWakeLock");
-                wakeLock.acquire(60 * 60 * 1000L); // 1 hour safety timeout
+                wakeLock.setReferenceCounted(false);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -53,12 +53,7 @@ public class DownloadForegroundService extends Service {
         String action = intent != null ? intent.getAction() : null;
         boolean isShare = intent != null && OWNER_SHARE.equals(intent.getStringExtra(EXTRA_OWNER));
         if (ACTION_CANCEL.equals(action)) {
-            MainActivity.triggerCancelFromNotification();
-            ShareActivity.cancelActiveDownloads();
-            mainActive = false;
-            shareJobs = 0;
-            stopForeground(true);
-            stopSelf();
+            stopDownloadsAndSelf();
             return START_NOT_STICKY;
         }
         if (ACTION_RELEASE.equals(action)) {
@@ -71,6 +66,7 @@ public class DownloadForegroundService extends Service {
         }
         if (isShare) shareJobs++;
         else mainActive = true;
+        if (wakeLock != null) wakeLock.acquire(60 * 60 * 1000L);
 
         String title = intent != null && intent.hasExtra("title")
                 ? intent.getStringExtra("title")
@@ -105,7 +101,12 @@ public class DownloadForegroundService extends Service {
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(android.R.string.cancel), cancelPendingIntent)
                 .build();
 
-        startForeground(NOTIFICATION_ID, notification);
+        try {
+            startForeground(NOTIFICATION_ID, notification);
+        } catch (Exception e) {
+            stopDownloadsAndSelf();
+            return START_NOT_STICKY;
+        }
 
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) {
@@ -113,6 +114,21 @@ public class DownloadForegroundService extends Service {
         }
 
         return START_NOT_STICKY;
+    }
+
+    private void stopDownloadsAndSelf() {
+        MainActivity.triggerCancelFromNotification();
+        ShareActivity.cancelActiveDownloads();
+        mainActive = false;
+        shareJobs = 0;
+        stopForeground(true);
+        stopSelf();
+    }
+
+    // Android 15+ limits dataSync to 6h/day: stop cleanly here (and when startForeground is refused)
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        stopDownloadsAndSelf();
     }
 
     @Override

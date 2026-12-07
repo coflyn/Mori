@@ -25,7 +25,8 @@ import {
   scrapeWeibo,
 } from "./scrapers/index.js";
 import { cleanUrl } from "./utils/urlUtils.js";
-import { getUserAgent } from "./utils/index.js";
+import { getUserAgent, normalizePathInput } from "./utils/index.js";
+import { detectPlatformFolder } from "./downloader/filename.js";
 import { translations, getInitialLanguage, t } from "./i18n/index.js";
 import { safeSetHistory } from "./modules/history.js";
 import { generateFileName, sanitizeTitle } from "./downloader/filename.js";
@@ -433,7 +434,7 @@ async function triggerDownload(dlItem, title, idx) {
   }
 
   const filename = generateFilename(title, dlItem.type, idx);
-  const folder = getFolderForPlatform(currentPlatform);
+  const folder = getShareFolder(/mp3|audio|128k|48k|m4a|wav|flac/i.test(dlItem.type || ""));
 
   let finalUrl = dlItem.url;
 
@@ -778,29 +779,23 @@ async function triggerDownload(dlItem, title, idx) {
   }
 }
 
-function getFolderForPlatform(platform) {
-  const subfolders = {
-    tiktok: "TikTok",
-    instagram: "Instagram",
-    youtube: "YouTube",
-    twitter: "Twitter",
-    spotify: "Spotify",
-    pinterest: "Pinterest",
-    applemusic: "AppleMusic",
-    facebook: "Facebook",
-    rednote: "RedNote",
-    douyin: "Douyin",
-    bilibili: "Bilibili",
-    threads: "Threads",
-    bandcamp: "Bandcamp",
-    pixiv: "Pixiv",
-    soundcloud: "SoundCloud",
-    weibo: "Weibo",
-  };
-  const base = localStorage.getItem("mori_download_path") || "Mori";
-  const sub = subfolders[platform] || "";
-  const autoFolder = localStorage.getItem("mori_auto_folder") !== "false";
-  return autoFolder && sub ? `${base}/${sub}` : base;
+// Same folder rules as the app (ui/nativeDownload.js), so Quick Save files land in the same place
+function getShareFolder(isAudio) {
+  const defaultFolder = isAudio ? "Download/Mori/Music" : "Download/Mori";
+  let folder =
+    (localStorage.getItem(isAudio ? "mori_music_path" : "mori_download_path") || "").trim() ||
+    defaultFolder;
+  if (folder === "Mori") folder = "Download/Mori";
+  else if (folder === "Mori/Music") folder = "Download/Mori/Music";
+  folder = normalizePathInput(folder) || defaultFolder;
+
+  const hasAllFiles = window.MoriShareBridge?.hasAllFilesPermission?.() ?? true;
+  if (!hasAllFiles && !folder.toLowerCase().startsWith("download")) folder = defaultFolder;
+
+  if (localStorage.getItem("mori_auto_folder") !== "false") {
+    folder += `/${detectPlatformFolder(targetUrl, targetUrl)}`;
+  }
+  return folder;
 }
 
 function generateFilename(title, type, index) {

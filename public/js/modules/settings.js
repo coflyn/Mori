@@ -66,3 +66,7 @@ initDiagnostics();
 updateLanguageUI();
 updateStorageInfo();
 syncAllSettingsToNative();
+// Quick Save reads native prefs, so push setting changes whenever the app leaves the screen
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) syncAllSettingsToNative();
+});
