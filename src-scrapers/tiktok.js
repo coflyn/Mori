@@ -21,6 +21,80 @@ export function setTikTokSource(src) {
   _ttSource = src;
 }
 
+let _tikwmMissUrl = null;
+
+async function resolveTikTokPath(cleanUrl) {
+  if (/\/(video|photo)\//.test(cleanUrl)) return cleanUrl;
+  try {
+    const res = await scraperFetch(
+      { url: cleanUrl, method: "HEAD", rawResponse: true },
+      "TikTokResolve",
+    );
+    return (
+      res?.headers?.location || res?.headers?.Location || res?.url || cleanUrl
+    );
+  } catch (_) {
+    return cleanUrl;
+  }
+}
+
+// Photo posts (incl. live photos) go straight to tikwm; null means "use the normal servers".
+async function tryTikwmPhotoPost(cleanUrl, sourceUrl) {
+  if (_tikwmMissUrl === cleanUrl) return null;
+  const resolved = await resolveTikTokPath(cleanUrl);
+  if (resolved.includes("/video/")) {
+    _tikwmMissUrl = cleanUrl;
+    return null;
+  }
+  try {
+    const res = await scraperFetch(
+      {
+        url: "https://www.tikwm.com/api/",
+        method: "POST",
+        headers: {
+          "User-Agent": CHROME_UA,
+          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        },
+        data: `url=${encodeURIComponent(cleanUrl)}&hd=1`,
+      },
+      "TikWM",
+    );
+    const json = typeof res === "string" ? JSON.parse(res) : res;
+    const d = json?.code === 0 ? json.data : null;
+    const lives = Array.isArray(d?.live_images) ? d.live_images : [];
+    const images = Array.isArray(d?.images) ? d.images : [];
+    if (!lives.some(Boolean) && !images.length) {
+      _tikwmMissUrl = cleanUrl;
+      return null;
+    }
+    const downloads = [];
+    const count = Math.max(lives.length, images.length);
+    for (let i = 0; i < count; i++) {
+      if (lives[i])
+        downloads.push({
+          type: "MP4",
+          url: lives[i],
+          isMirror: false,
+          isLive: true,
+        });
+      else if (images[i])
+        downloads.push({ type: "PHOTO", url: images[i], isMirror: false });
+    }
+    const music = d.music_info?.play || d.music;
+    if (music) downloads.push({ type: "MP3", url: music, isMirror: false });
+    _ttSource = null;
+    return createScraperResult(true, {
+      title: d.title || "TikTok Photo",
+      author: d.author?.unique_id || "TikTok User",
+      thumbnail: images[0] || d.cover || "",
+      downloads,
+      sourceUrl,
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
 export async function scrapeTikTok(url) {
   let currentStatus = null;
   try {
@@ -72,6 +146,9 @@ export async function scrapeTikTok(url) {
     if (!regexTiktokUrl.test(cleanUrl)) {
       throw new Error("Must be a valid tiktok url.");
     }
+
+    const photoPost = await tryTikwmPhotoPost(cleanUrl, url);
+    if (photoPost) return photoPost;
 
     if (!_ttSource) return { requireSource: true };
 

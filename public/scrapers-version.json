@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 9,
-  "updatedAt": 1796350412078,
+  "scraperVersion": 10,
+  "updatedAt": 1796624283919,
   "minAppVersion": "4.3.0",
-  "sourceHash": "649f217d8a0bdb4458adbf893a42269cd4a83d11c78bf419b4107eb95ce50600",
-  "changelog": "Fix TikTokIO download headers/timeout, add Weibo TV handling, prioritize InDown/Direct Embed before FastDL on Instagram, and add direct Bandcamp extraction"
+  "sourceHash": "8dc3dbffff280f64b4033656b9efc187212011d829cb03d4d2f681844584dbb5",
+  "changelog": "TikTok photo posts (incl. live photos) now load straight from TikWM, without the server choice; live photos come as MP4s"
 }

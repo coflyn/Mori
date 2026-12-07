@@ -661,7 +661,9 @@ export function renderResult(result, originalUrl) {
   const isTikTokVideo =
     (/tiktok\.com/i.test(urlInput.value) ||
       (result.title && /tiktok/i.test(result.title.toLowerCase()))) &&
-    !sliderItems.some((dl) => dl.type === "IMAGE" || dl.type === "PHOTO");
+    !sliderItems.some(
+      (dl) => dl.type === "IMAGE" || dl.type === "PHOTO" || dl.isLive,
+    );
 
   if (isDouyin) {
     const hasPhoto = sliderItems.some((dl) => {
