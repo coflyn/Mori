@@ -1,1692 +1,417 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mori · Save anything from anywhere</title>
-    <meta
-      name="description"
-      content="Mori is a free, private downloader for videos, photos, and music from 16 platforms. No ads, no accounts. Runs entirely on your device."
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#1a1814" />
-    <meta name="application-name" content="Mori" />
-    <meta name="apple-mobile-web-app-title" content="Mori" />
-
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://getmori.vercel.app/" />
-
-    <!-- Open Graph / Facebook / WhatsApp / Discord -->
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://getmori.vercel.app/" />
-    <meta property="og:site_name" content="Mori" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Mori · Save anything from anywhere" />
-    <meta
-      property="og:description"
-      content="Free media downloader for TikTok, Instagram, YouTube, Spotify, and 12 more. No watermarks. No accounts. No tracking."
-    />
-    <meta
-      property="og:image"
-      content="https://getmori.vercel.app/assets/icon.png"
-    />
-    <meta property="og:image:alt" content="Mori · Media Downloader" />
-
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Mori · Save anything from anywhere" />
-    <meta
-      name="twitter:description"
-      content="Free, private downloader for videos, photos, and music from 16 platforms. No ads, no accounts. Runs entirely on your device."
-    />
-    <meta
-      name="twitter:image"
-      content="https://getmori.vercel.app/assets/icon.png"
-    />
-    <meta name="twitter:image:alt" content="Mori Logo" />
-
-    <!-- Favicons & Icons -->
-    <link rel="icon" href="assets/logo.png" type="image/png" />
-    <link
-      rel="apple-touch-icon"
-      href="https://getmori.vercel.app/assets/icon.png"
-    />
-
-    <!-- Google Fonts & Preconnect -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=DM+Serif+Display:ital@0;1&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Stylesheet -->
-    <link rel="stylesheet" href="css/style.css" />
-
-    <!-- Structured Data (Schema.org JSON-LD) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "WebSite",
-            "@id": "https://getmori.vercel.app/#website",
-            "url": "https://getmori.vercel.app/",
-            "name": "Mori",
-            "description": "Free, private downloader for videos, photos, and music from 16 platforms.",
-            "inLanguage": "en-US"
-          },
-          {
-            "@type": "SoftwareApplication",
-            "@id": "https://getmori.vercel.app/#software",
-            "name": "Mori",
-            "operatingSystem": "Android, iOS, Windows, macOS, Linux",
-            "applicationCategory": "MultimediaApplication",
-            "offers": {
-              "@type": "Offer",
-              "price": "0",
-              "priceCurrency": "USD"
-            },
-            "downloadUrl": "https://github.com/coflyn/Mori/releases",
-            "softwareVersion": "4.8.0",
-            "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-            "author": {
-              "@type": "Person",
-              "name": "coflyn",
-              "url": "https://github.com/coflyn"
-            },
-            "description": "Mori is a free, private downloader for videos, photos, and music from 16 platforms. No ads, no accounts. Runs entirely on your device."
-          },
-          {
-            "@type": "FAQPage",
-            "@id": "https://getmori.vercel.app/#faq",
-            "mainEntity": [
-              {
-                "@type": "Question",
-                "name": "Is Mori really free? What is the catch?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "There is no catch. Mori is free, open source (GPL-3.0), and runs entirely on your device. No ads, no analytics, no subscription."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Does it keep working when a platform updates and breaks scrapers?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Mori includes built-in server mirrors and dual-engine fallback. If an upstream platform changes its layout, backup scrapers take over automatically until a patch is released on GitHub."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Where do downloaded files go?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Files go to standard system folders (Movies/Mori, Music/Mori, Pictures/Mori) by default. You can pick any custom folder, including SD cards, from Settings."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "How do I install on iOS?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Mori for iOS ships as a .ipa file and requires sideloading via AltStore or TrollStore. It is not available on the App Store."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "Can I build it from source?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "Yes. Full build instructions are in CONTRIBUTING.md on GitHub. The mobile app is built with Vanilla JS and Capacitor, with a companion Node.js CLI for desktop."
-                }
-              },
-              {
-                "@type": "Question",
-                "name": "What if a platform or website owner wants their service removed?",
-                "acceptedAnswer": {
-                  "@type": "Answer",
-                  "text": "If you represent a platform or website and would like your service removed, modified, or have concerns regarding scraping, please open an issue on the Mori GitHub repository. Requests are reviewed and handled promptly."
-                }
-              }
-            ]
-          }
-        ]
-      }
-    </script>
-
-    <!-- Vercel Web Analytics -->
-    <script>
-      window.va =
-        window.va ||
-        function () {
-          (window.vaq = window.vaq || []).push(arguments);
-        };
-    </script>
-    <script defer src="/_vercel/insights/script.js"></script>
-  </head>
-  <body>
-    <canvas id="petals-canvas" aria-hidden="true"></canvas>
-
-    <nav id="main-nav" role="navigation" aria-label="Main navigation">
-      <a href="#top" class="nav-logo" aria-label="Mori home">
-        <img src="assets/logo.png" alt="Mori logo" width="36" height="36" />
-        <span>Mori</span>
-      </a>
-      <ul class="nav-links" role="list">
-        <li><a href="#how-it-works">How it works</a></li>
-        <li><a href="#platforms">Platforms</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
-        <li><a href="#changelog">Changelog</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-      <div class="nav-actions">
-        <a
-          href="https://github.com/coflyn/Mori"
-          class="btn-gh-stars"
-          target="_blank"
-          rel="noopener"
-          aria-label="Mori on GitHub"
-        >
-          <svg
-            class="gh-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
-            />
-          </svg>
-          <span class="gh-label">Star</span>
-          <span
-            class="gh-count js-github-stars"
-            hidden
-            aria-hidden="true"
-          ></span>
-        </a>
-        <a
-          href="https://github.com/coflyn/Mori/releases"
-          class="btn btn-primary nav-cta"
-          target="_blank"
-          rel="noopener"
-          >Download</a
-        >
-      </div>
-      <button
-        class="nav-hamburger"
-        id="nav-hamburger"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
-        <span></span><span></span><span></span>
-      </button>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="pill" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mori: free media downloader for Android, iOS and desktop</title>
+<meta name="description" content="Save videos, photos and music from TikTok, Instagram, YouTube and 15 more platforms. Open source, with no ads and no account.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://getmori.vercel.app/">
+<meta property="og:title" content="Mori: free media downloader for Android, iOS and desktop">
+<meta property="og:description" content="Save videos, photos and music from 18 platforms. Open source, with no ads and no account.">
+<meta property="og:image" content="https://getmori.vercel.app/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mori: free media downloader for Android, iOS and desktop">
+<meta name="twitter:description" content="Save videos, photos and music from 18 platforms. Open source, with no ads and no account.">
+<meta name="twitter:image" content="https://getmori.vercel.app/share.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="theme-color" content="#f7f7f4">
+<link rel="canonical" href="https://getmori.vercel.app/">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f7f4; --p-surface: #f2f1ed; --p-ink: #26251e; --p-muted: #776859;
+  --p-accent: #26251e; --p-accent-ink: #f7f7f4; --p-action: #26251e; --p-action-ink: #f7f7f4;
+  --p-inv-bg: #26251e; --p-inv-surface: #32312a; --p-inv-ink: #f7f7f4; --p-inv-muted: #a0a09b;
+  --p-inv-accent: #f7f7f4; --p-inv-accent-ink: #26251e; --p-inv-action: #f7f7f4; --p-inv-action-ink: #26251e;
+  --font-display: "Host Grotesk", system-ui, sans-serif;
+  --font-text: "Host Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<style>
+  /* Mori logo, traced from assets/icon.png */
+  .nav__logo svg, .footer .nav__logo svg { width: 20px; height: auto; flex: none; }
+  html { scroll-behavior: smooth; } /* the kit sets auto; its reduced-motion rule still turns this off */
+  .close__word { line-height: 1.02; } /* the kit's .86 clips the face's ascenders */
+  /* a phone drawn around a screen capture of the app */
+  .device { aspect-ratio: 390 / 844; border: 8px solid var(--p-ink); border-radius: 32px; background: var(--p-ink); overflow: hidden; }
+  .device img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 24px; }
+  .hero--film .hero__media { background: #e9e0d2; } /* the film's own ground, so the frame never flashes black before the poster */
+  @media (max-width: 639px) { .hero--film .hero__media > video { object-position: 84% 50%; } }
+  #app .frame { margin-top: var(--s-7); }
+  #app .frame__img > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0% 0%; }
+  #features .panel { --p-h: 336px; background: var(--ground-surface); }
+  #features .at-rise.device { width: 260px; --ax: calc(50% - 130px); --ay: 40px; }
+  /* the CLI card matches the terminal in the hero film: dark, with the CLI's own colours */
+  .term-dark { --u-bg: #1d1c18; --u-fill: #1d1c18; --u-border: rgba(0, 0, 0, 0.35); --u-line: rgba(255, 255, 255, 0.07); --u-ink: #e9e4d8; --u-text-2: #d6d0c2; --u-muted: #8b8576; --u-accent: #7fc98a; --ui-mono: var(--font-mono); width: 100%; box-shadow: 0 24px 60px rgba(38, 37, 30, 0.22); }
+  .term-dark .ui-term__title { flex: 1; margin-right: 52px; text-align: center; color: var(--u-muted); font-weight: 400; }
+  .term-dark .ui-dots i:nth-child(1) { background: #ec6a5e; } .term-dark .ui-dots i:nth-child(2) { background: #f4bf4f; } .term-dark .ui-dots i:nth-child(3) { background: #61c554; }
+  .term-dark .ui-term__tick { stroke: #7fc98a; }
+  .term-dark b { color: var(--u-ink); font-weight: 600; }
+  @media (max-width: 639px) { #features .panel:has(.term-dark) { --p-h: 330px; } }
+  @media (max-width: 1023px) { .term-dark .ui-term__track { font-size: 10px; } .term-dark .ui-term__ln { padding: 0 12px; gap: 8px; } }
+  .term-ok { color: #7fc98a; } .term-dim { color: var(--u-muted); } .term-bar { color: #6b665a; }
+  @media (min-width: 640px) and (max-width: 1023px) { #features .panel { --p-h: 440px; } }
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 1100px) { #features .panel { --p-h: 600px; } }
+  @media (max-width: 639px) { #features .panel { --p-h: 150px; } #features .at-rise.device { width: 200px; left: calc(50% - 100px); right: auto; } }
+  #platforms .ic-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--s-7); }
+  #platforms .ic-cell { min-height: 128px; }
+  #platforms .ic-cell__name { margin-top: auto; }
+  #platforms .ic-cell > .ic { width: 40px; height: 40px; object-fit: contain; object-position: left center; }
+  .ic-type.ic-type--rednote { background: #ff2442; }
+  .ic-type--rednote > img { width: 80%; height: auto; filter: brightness(0) invert(1); }
+  @media (min-width: 1024px) and (max-height: 860px) {
+    #platforms .section-head p { display: none; }
+    #platforms .ic-grid { margin-top: var(--s-5); }
+    #platforms .ic-cell { min-height: 0; gap: 10px; padding: 16px 20px; }
+  }
+  @media (max-width: 1023px) {
+    #platforms .ic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #platforms .ic-cell { min-height: 0; grid-template-columns: 40px minmax(0, 1fr); align-items: center; padding: 16px; }
+    #platforms .ic-cell__name { margin-top: 0; }
+  }
+  @media (max-width: 639px) {
+    #platforms .section-head p { display: none; }
+    #platforms .ic-cell { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 6px; padding: 12px; }
+    #platforms .ic-cell > .ic { --ic-s: 28px; width: 28px; height: 28px; justify-self: start; object-fit: contain; }
+    #platforms .ic-cell__name { font-size: var(--t-small); }
+    #platforms .ic-cell__meta { display: none; }
+    #platforms .ic-type { width: 28px; height: 28px; font-size: 11px; }
+  }
+  .ic-type { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; background: var(--p-ink); color: var(--p-bg); font: 500 13px/1 var(--font-text); }
+  .compare { margin-top: var(--s-7); }
+  .compare__row { align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); }
+  .compare__row > * { padding-block: var(--s-3); }
+  .compare__head { font-weight: 500; border-bottom: 0; }
+  .compare__row > [role="rowheader"] { color: var(--muted); }
+  @media (min-width: 640px) and (max-width: 1023px) { .compare__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .compare__row > * { grid-column: auto; } }
+  @media (max-width: 639px) {
+    #compare .section-head p { display: none; }
+    .compare { margin-top: var(--s-5); }
+    .compare__row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 0; padding-block: var(--s-2); min-height: 0; }
+    .compare__row > * { padding-block: 0; grid-column: auto; }
+    .compare__row > [role="rowheader"], .compare__head > :first-child { grid-column: 1 / -1; font-size: var(--t-small); }
+    .compare__head > :first-child { display: none; }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) { #download .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } #download .card { grid-column: auto; padding: var(--s-5); } }
+  #faq .faq__more > .faq > :first-child { padding-top: var(--s-5); }
+  @media (min-width: 640px) { #faq .wrap { gap: 0; } }
+  #download .card { gap: var(--s-4); }
+  #download .card > .ic { align-self: flex-start; }
+  #download .card > p:has(code) { margin-top: auto; }
+  #download code { font-family: var(--font-mono); font-size: var(--t-small); }
+</style>
+</head>
+<body>
+<header class="nav nav--split">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#platforms">Platforms</a></div>
+      <div class="nav__item"><a class="nav__link" href="#features">Features</a></div>
+      <div class="nav__item"><a class="nav__link" href="#compare">Compare</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
+    <a class="nav__logo" href="#top"><svg viewBox="200 130 680 800" aria-hidden="true"><g fill="currentColor"><polygon points="268,362 520,524 268,712"/><polygon points="521,357 811,167 811,365 535,540 521,530"/><polygon points="522,550 540,540 780,692 780,900 522,733"/></g></svg>Mori</a>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/coflyn/Mori">GitHub</a>
+      <a class="btn btn--primary" href="#download">Download Mori</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-    <div
-      class="mobile-menu"
-      id="mobile-menu"
-      role="dialog"
-      aria-label="Mobile navigation"
-      aria-hidden="true"
-    >
-      <button
-        class="mobile-menu-close"
-        id="mobile-menu-close"
-        aria-label="Close menu"
-      >
-        &#x2715;
-      </button>
-      <ul role="list">
-        <li><a href="#how-it-works" class="mobile-link">How it works</a></li>
-        <li><a href="#platforms" class="mobile-link">Platforms</a></li>
-        <li><a href="#screenshots" class="mobile-link">Screenshots</a></li>
-        <li><a href="#changelog" class="mobile-link">Changelog</a></li>
-        <li><a href="#faq" class="mobile-link">FAQ</a></li>
-      </ul>
-      <div class="mobile-actions">
-        <a
-          href="https://github.com/coflyn/Mori"
-          class="btn-gh-stars mobile-gh-stars"
-          target="_blank"
-          rel="noopener"
-        >
-          <svg
-            class="gh-icon"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
-            />
-          </svg>
-          <span>Star on GitHub</span>
-          <span
-            class="gh-count js-github-stars"
-            hidden
-            aria-hidden="true"
-          ></span>
-        </a>
-        <a
-          href="https://github.com/coflyn/Mori/releases"
-          class="btn btn-primary"
-          target="_blank"
-          rel="noopener"
-          >Download free</a
-        >
+<main id="top">
+  <section class="hero hero--film" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text hero__in">
+      <div class="hero__media hero__fill">
+        <picture><source media="(max-width: 639px)" srcset="assets/film/poster-phone.jpg" width="510" height="1080"><img src="assets/film/poster.jpg" alt="Mori on a phone with a TikTok video ready to save as 1080p video, 720p video or MP3 audio" style="--ly-pos: 50% 50%; --ly-pos-phone: 84% 50%" width="1920" height="1080" fetchpriority="high"></picture>
+        <video src="assets/film/mori-film.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+        <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.currentScript.previousElementSibling; v.removeAttribute("autoplay"); v.pause(); }</script>
+        <div class="hero__over">
+          <div>
+            <h1 id="hero-h">Media downloader for Android and iOS</h1>
+            <p class="hero__lead">Paste a link from TikTok, Instagram, YouTube or 15 other platforms. Mori saves the video, photo or audio to your phone.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="#download">Download Mori</a><a class="btn btn--secondary" href="#platforms">See the 18 platforms</a></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="app" aria-labelledby="app-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="app-h" class="span-5">The app, from link to saved file</h2>
+        <div class="span-6 start-7 stack-4">
+          <p>Paste a link on Home and pick a quality. Finished files open in Gallery, History lists every download, and Settings holds your save folders.</p>
+          <a class="link" href="#features">See the download options</a>
+        </div>
+      </div>
+      <div class="frame frame--photo fill">
+        <picture class="frame__img"><source media="(max-width: 639px)" srcset="assets/screens/app-row-phone.jpg" width="700" height="1100"><img loading="lazy" decoding="async" src="assets/screens/app-row.jpg" alt="Four Mori screens: Home with a video ready to save, Gallery, History and Settings" width="2560" height="1100"></picture>
       </div>
     </div>
-    <div class="mobile-overlay" id="mobile-overlay" aria-hidden="true"></div>
+  </section>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-heading">
-        <div class="hero-content">
-          <h1 id="hero-heading">Save anything.<br />From anywhere.</h1>
-          <p class="hero-sub">
-            Videos, photos, and music from 16 platforms. No watermarks. No
-            accounts. No tracking. Everything stays on your device.
-          </p>
-          <div class="hero-actions">
-            <a
-              href="https://github.com/coflyn/Mori/releases"
-              class="btn btn-primary btn-large"
-              id="hero-download-btn"
-              target="_blank"
-              rel="noopener"
-              >Download free</a
-            >
-            <a href="#how-it-works" class="btn btn-ghost btn-large"
-              >See how it works</a
-            >
-          </div>
-          <p class="hero-platforms-hint" id="hero-platforms-hint">
-            <span>Android &middot; iOS &middot; CLI (macOS, Linux, Windows)</span>
-            <span class="hero-hint-sep" aria-hidden="true">&bull;</span>
-            <a href="#download" class="hero-all-platforms"
-              >All formats &darr;</a
-            >
-          </p>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="phone-frame">
-            <img
-              src="assets/ss2.jpeg"
-              alt="Mori app home screen with 16 supported platforms"
-              class="phone-screen"
-            />
-          </div>
-        </div>
-      </section>
-
-      <!-- WHY MORI (COMPARISON) -->
-      <section class="section-compare" aria-labelledby="compare-heading">
-        <div class="container">
-          <header class="section-header">
-            <h2 id="compare-heading">How Mori compares</h2>
-            <p>
-              No redirects, pop-up ads, or middleman servers.
-            </p>
-          </header>
-
-          <div class="compare-grid">
-            <div class="compare-card compare-card--bad">
-              <span class="compare-badge compare-badge--bad"
-                >Typical web downloaders</span
-              >
-              <ul class="compare-list" role="list">
-                <li>
-                  Pop-up ads and deceptive download buttons
-                </li>
-                <li>Routes your traffic through slow, ad-injected servers</li>
-                <li>Can log download history and track IP addresses</li>
-                <li>
-                  Frequent downtime when ad-supported proxy servers get blocked
-                </li>
-              </ul>
-            </div>
-            <div class="compare-card compare-card--good">
-              <span class="compare-badge compare-badge--good">Mori</span>
-              <ul class="compare-list" role="list">
-                <li>Ad-free, zero tracking, open source under GPL-3.0</li>
-                <li>Runs directly on your device with native download speeds</li>
-                <li>
-                  Background downloads with screen off, full playlists, and batch queue
-                </li>
-                <li>Dual-engine architecture with backup server mirrors</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="how-it-works"
-        class="section-how"
-        aria-labelledby="how-heading"
-      >
-        <div class="container">
-          <header class="section-header">
-            <h2 id="how-heading">How it works</h2>
-            <p>No setup or accounts required. Copy a link and Mori extracts the media.</p>
-          </header>
-          <ol class="steps" role="list">
-            <li class="step">
-              <div class="step-num" aria-hidden="true">1</div>
-              <div class="step-body">
-                <h3>Copy the link</h3>
-                <p>
-                  Copy any video, photo, or music URL from TikTok, Instagram,
-                  YouTube, Spotify, Reddit, TeraBox, or any of the 16 supported platforms.
-                </p>
-              </div>
-            </li>
-            <li class="step">
-              <div class="step-num" aria-hidden="true">2</div>
-              <div class="step-body">
-                <h3>Open Mori</h3>
-                <p>
-                  Mori reads the link from your clipboard on launch. On Android,
-                  you can also share directly to Mori from any app share menu.
-                </p>
-              </div>
-            </li>
-            <li class="step">
-              <div class="step-num" aria-hidden="true">3</div>
-              <div class="step-body">
-                <h3>Save to storage</h3>
-                <p>
-                  Choose HD video, MP3 audio, or full photo galleries. Files go
-                  straight to your device storage once fully downloaded.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="section-features" aria-labelledby="features-heading">
-        <div class="container">
-          <h2 id="features-heading" class="sr-only">Features</h2>
-          <div class="features-grid">
-            <div class="feature-lead">
-              <h3>Media download features</h3>
-              <p>
-                Download full playlists, multi-image galleries, and video streams.
-                Files are kept in temporary storage while downloading and only moved to
-                your gallery once 100% complete.
-              </p>
-              <ul class="feature-checklist" role="list">
-                <li>
-                  <span class="check-icon" aria-hidden="true">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Full playlists and albums in one tap</span>
-                </li>
-                <li>
-                  <span class="check-icon" aria-hidden="true">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Background downloads with screen off</span>
-                </li>
-                <li>
-                  <span class="check-icon" aria-hidden="true">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Anti-corrupt atomic file protection</span>
-                </li>
-                <li>
-                  <span class="check-icon" aria-hidden="true">
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    >
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </span>
-                  <span>Multi-link batch queue management</span>
-                </li>
-              </ul>
-            </div>
-            <div class="feature-cards">
-              <div class="feature-card">
-                <div class="feature-icon" aria-hidden="true">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                </div>
-                <h4>100% Private</h4>
-                <p>
-                  No analytics, no ads, no accounts. Zero external server
-                  hosting.
-                </p>
-              </div>
-              <div class="feature-card">
-                <div class="feature-icon" aria-hidden="true">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path
-                      d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"
-                    />
-                    <line x1="4" y1="22" x2="4" y2="15" />
-                  </svg>
-                </div>
-                <h4>No Watermarks</h4>
-                <p>
-                  Clean files and original high-definition media without
-                  branding.
-                </p>
-              </div>
-              <div class="feature-card">
-                <div class="feature-icon" aria-hidden="true">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="7 10 12 15 17 10" />
-                    <line x1="12" y1="15" x2="12" y2="3" />
-                  </svg>
-                </div>
-                <h4>Background Downloads</h4>
-                <p>
-                  Download queues and large playlists continue running with your screen turned off.
-                </p>
-              </div>
-              <div class="feature-card">
-                <div class="feature-icon" aria-hidden="true">
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="2" y="3" width="20" height="14" rx="2" />
-                    <path d="M8 21h8M12 17v4" />
-                  </svg>
-                </div>
-                <h4>9 Languages</h4>
-                <p>
-                  Built-in localization: EN, ID, JA, KO, ZH, AR (RTL), RU, TL,
-                  HI.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="platforms"
-        class="section-platforms"
-        aria-labelledby="platforms-heading"
-      >
-        <div class="container">
-          <header class="section-header">
-            <h2 id="platforms-heading">16 platforms. One app.</h2>
-            <p>
-              Supported natively on Android and iOS. For desktop and terminal users, the companion CLI extends support to 27 platforms including cloud drives, file hosts, anime, and manga.
-            </p>
-          </header>
-          <div class="platforms-grid" role="list">
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/tiktok/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>TikTok</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/instagram/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Instagram</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/youtube/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>YouTube</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/x/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Twitter / X</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/spotify/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Spotify</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/applemusic/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Apple Music</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/pinterest/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Pinterest</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/facebook/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Facebook</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/threads/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Threads</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/bilibili/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Bilibili</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/pixiv/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Pixiv</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/tiktok/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Douyin</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/xiaohongshu/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>RedNote</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/bandcamp/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Bandcamp</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <img
-                src="https://cdn.simpleicons.org/reddit/1A1A1A"
-                alt=""
-                width="24"
-                height="24"
-                aria-hidden="true"
-              /><span>Reddit</span>
-            </div>
-            <div class="platform-item" role="listitem">
-              <svg
-                role="img"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                fill="#1A1A1A"
-                aria-hidden="true"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M7.6 2.5h8.8c1.3 0 2.4.7 3 1.8l3 5.3c.6 1 .6 2.2.1 3.2l-2.2 7c-.5 1.5-1.9 2.5-3.5 2.5H7.2c-1.6 0-3-1-3.5-2.5L1.5 12.8c-.5-1-.5-2.2.1-3.2l3-5.3c.6-1.1 1.7-1.8 3-1.8zm-.8 7.3h2.6v5.8c0 .9.7 1.6 1.6 1.6h2c.9 0 1.6-.7 1.6-1.6V9.8h2.6c.5 0 .8-.5.6-.9l-1.8-3.3c-.3-.5-.8-.8-1.4-.8H9.2c-.6 0-1.1.3-1.4.8L6.2 8.9c-.2.4.1.9.6.9z"
-                />
-              </svg><span>TeraBox</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="screenshots"
-        class="section-screenshots"
-        aria-labelledby="screenshots-heading"
-      >
-        <div class="container">
-          <header class="section-header">
-            <h2 id="screenshots-heading">App interface</h2>
-            <p>Simple interface focused on fast downloading without visual clutter.</p>
-          </header>
-
-          <div
-            class="focus-carousel"
-            id="focus-carousel"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label="App screenshots gallery"
-          >
-            <div class="carousel-viewport">
-              <button
-                class="carousel-nav-btn carousel-nav-btn--prev"
-                id="carousel-prev"
-                type="button"
-                aria-label="Previous screenshot"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="15 18 9 12 15 6" />
-                </svg>
-              </button>
-
-              <div
-                class="carousel-track"
-                id="carousel-track"
-                tabindex="0"
-                aria-live="polite"
-              >
-                <div
-                  class="carousel-slide"
-                  data-index="0"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="1 of 15: Home & 16+ Platforms"
-                  data-title="Home & 16+ Platforms"
-                  data-desc="Clean link input with automatic clipboard detection and quick access to 16+ platforms."
-                >
-                  <img
-                    src="assets/ss2.jpeg"
-                    alt="Mori home screen with link input and 16 platform shortcuts"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="1"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="2 of 15: Instant Media Preview"
-                  data-title="Instant Media Preview"
-                  data-desc="Instant card preview with title, media thumbnail, and direct format download options."
-                >
-                  <img
-                    src="assets/ss8.jpeg"
-                    alt="Mori media preview card with download action after analyze"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="2"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="3 of 15: Floating Download Bubble"
-                  data-title="Floating Download Bubble"
-                  data-desc="Persistent monochrome dropup manager with real-time progress tracking for up to 5 concurrent tasks."
-                >
-                  <img
-                    src="assets/ss9.jpeg"
-                    alt="Mori floating download bubble dropup with active task progress"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="3"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="4 of 15: Batch Downloader"
-                  data-title="Batch Downloader"
-                  data-desc="Paste multiple media URLs line-by-line to queue and analyze items in a single tap."
-                >
-                  <img
-                    src="assets/ss3.jpeg"
-                    alt="Mori multi-link batch downloader screen"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="4"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="5 of 15: Download History & Stats"
-                  data-title="Download History & Stats"
-                  data-desc="Track your recent downloads, lifetime statistics, and bookmark favorite media for offline access."
-                >
-                  <img
-                    src="assets/ss4.jpeg"
-                    alt="Mori download history list and statistics"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="5"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="6 of 15: Offline Media Player"
-                  data-title="Offline Media Player"
-                  data-desc="Built-in offline player with exact local storage path inspection and one-tap re-download."
-                >
-                  <img
-                    src="assets/ss7.jpeg"
-                    alt="Mori offline downloaded media detail sheet with storage path"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="6"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="7 of 15: Onboarding User Guide"
-                  data-title="Onboarding User Guide"
-                  data-desc="Step-by-step introduction covering multi-platform link capture, batch downloads, and privacy controls."
-                >
-                  <img
-                    src="assets/ss1.jpeg"
-                    alt="Mori user guide onboarding dialog"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="7"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="8 of 15: Dynamic Live Background"
-                  data-title="Dynamic Live Background"
-                  data-desc="Interactive background themes with 8 customizable particle shapes, brightness, and motion speed."
-                >
-                  <img
-                    src="assets/ss6.jpeg"
-                    alt="Mori live background configuration with shapes, brightness, and speed"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="8"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="9 of 15: Settings Hub"
-                  data-title="Settings Hub"
-                  data-desc="Organized categories for general privacy, look & feel, storage paths, networking, and system preferences."
-                >
-                  <img
-                    src="assets/ss5.jpeg"
-                    alt="Mori app configuration and settings root menu"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="9"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="10 of 15: General & Privacy Settings"
-                  data-title="General & Privacy Settings"
-                  data-desc="9 localized languages, Biometric Privacy Lock, incognito mode, and clipboard auto-paste."
-                >
-                  <img
-                    src="assets/ss10.jpeg"
-                    alt="Mori general and privacy settings screen"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="10"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="11 of 15: Look & Feel Customizer"
-                  data-title="Look & Feel Customizer"
-                  data-desc="Customize app typography, text scaling, animation speeds, glassmorphism, and border radius."
-                >
-                  <img
-                    src="assets/ss11.jpeg"
-                    alt="Mori look and feel customization settings"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="11"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="12 of 15: Storage & Concurrency"
-                  data-title="Storage & Concurrency"
-                  data-desc="Configure dedicated video and music folders, auto-rename rules, and up to 5 concurrent downloads."
-                >
-                  <img
-                    src="assets/ss12.jpeg"
-                    alt="Mori storage paths and download queue settings"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="12"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="13 of 15: Network & DoH Config"
-                  data-title="Network & DoH Config"
-                  data-desc="Fine-tune network performance with custom User-Agents, DNS over HTTPS, and Wi-Fi only restrictions."
-                >
-                  <img
-                    src="assets/ss13.jpeg"
-                    alt="Mori network, DNS over HTTPS, and connection settings"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="13"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="14 of 15: History Retention & Cache"
-                  data-title="History Retention & Cache"
-                  data-desc="Control history retention limits, auto-clear memory caches, and toggle automatic media looping."
-                >
-                  <img
-                    src="assets/ss14.jpeg"
-                    alt="Mori advanced cache and history retention settings"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-
-                <div
-                  class="carousel-slide"
-                  data-index="14"
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label="15 of 15: About & Settings"
-                  data-title="About & Settings"
-                  data-desc="Check app versioning, view open source licenses, and access documentation."
-                >
-                  <img
-                    src="assets/ss15.jpeg"
-                    alt="Mori about and settings screen"
-                    loading="lazy"
-                    draggable="false"
-                  />
-                </div>
-              </div>
-
-              <button
-                class="carousel-nav-btn carousel-nav-btn--next"
-                id="carousel-next"
-                type="button"
-                aria-label="Next screenshot"
-              >
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="9 18 15 12 9 6" />
-                </svg>
-              </button>
-            </div>
-
-            <div class="carousel-meta">
-              <div
-                class="carousel-caption"
-                id="carousel-caption"
-                aria-live="polite"
-              >
-                <span class="carousel-badge" id="carousel-badge">01 / 15</span>
-                <h3 class="carousel-title" id="carousel-title">
-                  Home & 16+ Platforms
-                </h3>
-                <p class="carousel-desc" id="carousel-desc">
-                  Clean link input with automatic clipboard detection and
-                  quick access to 16+ platforms.
-                </p>
-              </div>
-
-              <div
-                class="carousel-dots"
-                id="carousel-dots"
-                role="tablist"
-                aria-label="Screenshots pagination"
-              ></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="download"
-        class="section-download"
-        aria-labelledby="download-heading"
-      >
-        <div class="container">
-          <h2 id="download-heading">Download Mori</h2>
-          <p class="download-sub">
-            Free and open source under GPL-3.0. No strings attached.
-          </p>
-          <div class="download-grid">
-            <a
-              href="https://github.com/coflyn/Mori/releases"
-              class="download-card"
-              target="_blank"
-              rel="noopener"
-              aria-label="Download Mori for Android"
-              data-dl-card="android"
-            >
-              <div class="dl-icon-box" aria-hidden="true">
-                <svg class="dl-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path
-                    d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v6c0 .83.67 1.5 1.5 1.5S5 16.33 5 15.5v-6C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v6c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5zm-4.97-4.84l1.3-1.3c.2-.2.2-.51 0-.71-.2-.2-.51-.2-.71 0l-1.48 1.48C13.85 2.23 12.95 2 12 2c-.96 0-1.86.23-2.66.63L7.85 1.15c-.2-.2-.51-.2-.71 0-.2.2-.2.51 0 .71l1.31 1.31C6.97 4.26 6 6.01 6 8h12c0-1.99-.97-3.75-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"
-                  />
-                </svg>
-              </div>
-              <div class="dl-info">
-                <div class="dl-header">
-                  <span class="dl-platform">Android</span>
-                  <span class="dl-badge">APK</span>
-                </div>
-                <span class="dl-file" data-dl-file="android"
-                  >Mori v4.8.0.apk</span
-                >
-              </div>
-              <div class="dl-arrow" aria-hidden="true">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </a>
-
-            <a
-              href="https://github.com/coflyn/Mori/releases"
-              class="download-card"
-              target="_blank"
-              rel="noopener"
-              aria-label="Download Mori for iOS (sideload)"
-              data-dl-card="ios"
-            >
-              <div class="dl-icon-box" aria-hidden="true">
-                <svg class="dl-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path
-                    d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
-                  />
-                </svg>
-              </div>
-              <div class="dl-info">
-                <div class="dl-header">
-                  <span class="dl-platform">iOS</span>
-                  <span class="dl-badge">Sideload</span>
-                </div>
-                <span class="dl-file" data-dl-file="ios"
-                  >Mori v4.8.0.ipa (AltStore / TrollStore)</span
-                >
-              </div>
-              <div class="dl-arrow" aria-hidden="true">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </a>
-
-            <a
-              href="https://www.npmjs.com/package/@coflyn/mori"
-              class="download-card"
-              target="_blank"
-              rel="noopener"
-              aria-label="Run Mori CLI on Desktop via npm"
-              data-dl-card="cli"
-            >
-              <div class="dl-icon-box" aria-hidden="true">
-                <svg class="dl-icon" viewBox="0 0 24 24" fill="currentColor">
-                  <path
-                    d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10zm-12-3h4v1H8v-1zm0-3l3-2.5L8 9v2.5z"
-                  />
-                </svg>
-              </div>
-              <div class="dl-info">
-                <div class="dl-header">
-                  <span class="dl-platform">CLI (Desktop & Server)</span>
-                  <span class="dl-badge">NPM</span>
-                </div>
-                <span class="dl-file" data-dl-file="cli"
-                  >npx @coflyn/mori</span
-                >
-              </div>
-              <div class="dl-arrow" aria-hidden="true">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="M12 5l7 7-7 7" />
-                </svg>
-              </div>
-            </a>
-          </div>
-          <p class="download-note">
-            Need help? Read the
-            <a
-              href="https://github.com/coflyn/Mori/blob/main/GUIDE.md"
-              target="_blank"
-              rel="noopener"
-              >Installation Guide</a
-            >.
-          </p>
-        </div>
-      </section>
-
-      <section
-        id="changelog"
-        class="section-changelog"
-        aria-labelledby="changelog-heading"
-      >
-        <div class="container">
-          <div class="section-header">
-            <h2 id="changelog-heading">Recent Updates</h2>
-            <p>
-              Continuous improvements and engine patches. Full history
-              documented.
-            </p>
-          </div>
-
-          <div class="changelog-timeline" id="changelog-timeline">
-            <div class="changelog-loading">
-              <span class="changelog-loading-spinner" aria-hidden="true"></span>
-              <span>Loading latest updates from GitHub...</span>
-            </div>
-          </div>
-
-          <div class="changelog-footer">
-            <a
-              href="https://github.com/coflyn/Mori/blob/main/CHANGELOG.md"
-              class="changelog-link"
-              target="_blank"
-              rel="noopener"
-            >
-              <span>View complete changelog on GitHub</span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="M12 5l7 7-7 7" />
-              </svg>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section id="faq" class="section-faq" aria-labelledby="faq-heading">
-        <div class="container container--narrow">
-          <h2 id="faq-heading">Questions</h2>
-          <dl class="faq-list">
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-1"
-                  id="faq-btn-1"
-                >
-                  Is Mori really free? What is the catch?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-1"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-1"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    There is no catch. Mori is free, open source (GPL-3.0), and
-                    runs entirely on your device. No ads, no analytics, no
-                    subscription. If you want to support development, there is a
-                    <a
-                      href="https://sociabuzz.com/coflyn/tribe"
-                      target="_blank"
-                      rel="noopener"
-                      >donation link</a
-                    >.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-2"
-                  id="faq-btn-2"
-                >
-                  Does it keep working when a platform updates and breaks
-                  scrapers?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-2"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-2"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    Yes. Mori includes built-in server mirrors and dual-engine
-                    fallback. If an upstream platform changes its layout, backup
-                    scrapers take over automatically until a patch is released on
-                    GitHub.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-3"
-                  id="faq-btn-3"
-                >
-                  Where do downloaded files go?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-3"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-3"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    Files go to standard system folders (Movies/Mori,
-                    Music/Mori, Pictures/Mori) by default. You can pick any
-                    custom folder, including SD cards, from Settings. Files only
-                    appear in your gallery once the download is 100% complete.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-4"
-                  id="faq-btn-4"
-                >
-                  How do I install on iOS?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-4"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-4"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    Mori for iOS ships as a .ipa file and requires sideloading
-                    via AltStore or TrollStore. It is not available on the App
-                    Store. The
-                    <a
-                      href="https://github.com/coflyn/Mori/blob/main/GUIDE.md"
-                      target="_blank"
-                      rel="noopener"
-                      >Installation Guide</a
-                    >
-                    covers the full process step by step.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-5"
-                  id="faq-btn-5"
-                >
-                  Can I build it from source?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-5"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-5"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    Yes. Full build instructions for all platforms are in
-                    <a
-                      href="https://github.com/coflyn/Mori/blob/main/CONTRIBUTING.md"
-                      target="_blank"
-                      rel="noopener"
-                      >CONTRIBUTING.md</a
-                    >. The mobile app is built with Vanilla JS and Capacitor,
-                    with a companion Node.js CLI for desktop.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-cli"
-                  id="faq-btn-cli"
-                >
-                  Is there a desktop or command-line version?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-cli"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-cli"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    Yes. You can run Mori directly in your terminal using
-                    <code>npx @coflyn/mori</code> on macOS, Linux, or Windows without installing anything permanently.
-                    The CLI supports all 16 mobile platforms plus 11 additional file hosts, resolvers, and comic/anime downloads.
-                  </p>
-                </div>
-              </dd>
-            </div>
-            <div class="faq-item">
-              <dt>
-                <button
-                  class="faq-question"
-                  aria-expanded="false"
-                  aria-controls="faq-6"
-                  id="faq-btn-6"
-                >
-                  What if a platform or website owner wants their service
-                  removed?<svg
-                    class="faq-chevron"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </dt>
-              <dd
-                id="faq-6"
-                class="faq-answer"
-                role="region"
-                aria-labelledby="faq-btn-6"
-              >
-                <div class="faq-answer-inner">
-                  <p>
-                    If you represent a platform or website and would like your
-                    service removed, modified, or have concerns regarding
-                    scraping, please open an issue on our
-                    <a
-                      href="https://github.com/coflyn/Mori/issues"
-                      target="_blank"
-                      rel="noopener"
-                      >GitHub Issues</a
-                    >. Requests are reviewed and handled promptly.
-                  </p>
-                </div>
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <section class="section-support" aria-labelledby="support-heading">
-        <div class="container container--narrow">
-          <h2 id="support-heading">Keep it free</h2>
-          <p>
-            Mori is built and maintained by one developer. If it saves you time,
-            a small tip helps keep the scrapers running.
-          </p>
-          <a
-            href="https://sociabuzz.com/coflyn/tribe"
-            class="btn btn-primary btn-large"
-            target="_blank"
-            rel="noopener"
-            >Support on Sociabuzz</a
-          >
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer" role="contentinfo">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <a href="#top" class="footer-logo" aria-label="Mori home">
-            <img src="assets/logo.png" alt="Mori" width="28" height="28" />
-            <span>Mori</span>
-          </a>
-          <p class="footer-tagline">
-            Save anything from anywhere &middot; Free &amp; private
-          </p>
-        </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a
-            href="https://github.com/coflyn/Mori"
-            target="_blank"
-            rel="noopener"
-            >GitHub</a
-          >
-          <a
-            href="https://github.com/coflyn/Mori/releases"
-            target="_blank"
-            rel="noopener"
-            >Releases</a
-          >
-          <a
-            href="https://github.com/coflyn/Mori/blob/main/GUIDE.md"
-            target="_blank"
-            rel="noopener"
-            >Guide</a
-          >
-          <a
-            href="https://github.com/coflyn/Mori/blob/main/CONTRIBUTING.md"
-            target="_blank"
-            rel="noopener"
-            >Contributing</a
-          >
-          <a
-            href="https://github.com/coflyn/Mori/blob/main/CHANGELOG.md"
-            target="_blank"
-            rel="noopener"
-            >Changelog</a
-          >
-        </nav>
+  <section class="section" id="platforms" aria-labelledby="platforms-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="platforms-h">Saves from 18 platforms. <span class="muted">The desktop CLI covers 27.</span></h2>
+        <p>Every platform has a backup server. When a site changes and the first one fails, Mori tries the second.</p>
       </div>
-    </footer>
+      <div class="ic-grid ic-grid--mosaic">
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/tiktok.svg" alt="" width="35" height="40"><div><div class="ic-cell__name">TikTok</div><div class="ic-cell__meta">Video, photos</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/instagram.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Instagram</div><div class="ic-cell__meta">Reels, stories</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40 ic-land" src="assets/icons/youtube.svg" alt="" width="40" height="28"><div><div class="ic-cell__name">YouTube</div><div class="ic-cell__meta">Video, playlists</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40 ic-ink" src="assets/icons/x.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">X</div><div class="ic-cell__meta">Video, GIFs</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/spotify.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Spotify</div><div class="ic-cell__meta">Albums, MP3</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/applemusic.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Apple Music</div><div class="ic-cell__meta">Albums, MP3</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/soundcloud.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">SoundCloud</div><div class="ic-cell__meta">Tracks, MP3</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/pinterest.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Pinterest</div><div class="ic-cell__meta">Video, images</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/facebook.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Facebook</div><div class="ic-cell__meta">Reels, video</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40 ic-ink" src="assets/icons/threads.svg" alt="" width="35" height="40"><div><div class="ic-cell__name">Threads</div><div class="ic-cell__meta">Video, photos</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/bilibili.svg" alt="" width="40" height="36"><div><div class="ic-cell__name">Bilibili</div><div class="ic-cell__meta">Video, audio</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/pixiv.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Pixiv</div><div class="ic-cell__meta">Galleries</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/tiktok.svg" alt="" width="35" height="40"><div><div class="ic-cell__name">Douyin</div><div class="ic-cell__meta">Video, photos</div></div></div>
+        <div class="ic-cell"><span class="ic-type ic-type--rednote" aria-hidden="true"><img loading="lazy" decoding="async" src="assets/icons/xiaohongshu.svg" alt="" width="32" height="12"></span><div><div class="ic-cell__name">RedNote</div><div class="ic-cell__meta">Photos, video</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/sinaweibo.svg" alt="" width="40" height="33"><div><div class="ic-cell__name">Weibo</div><div class="ic-cell__meta">Video, photos</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40 ic-land" src="assets/icons/bandcamp.svg" alt="" width="40" height="23"><div><div class="ic-cell__name">Bandcamp</div><div class="ic-cell__meta">Albums, MP3</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/reddit.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">Reddit</div><div class="ic-cell__meta">Video, photos</div></div></div>
+        <div class="ic-cell"><img loading="lazy" decoding="async" class="ic ic-40 ic-ink" src="assets/icons/terabox.svg" alt="" width="40" height="40"><div><div class="ic-cell__name">TeraBox</div><div class="ic-cell__meta">Shared files</div></div></div>
+      </div>
+    </div>
+  </section>
 
-    <!-- Floating Mobile Quick-Download Button -->
-    <aside class="floating-dl" id="floating-dl" aria-hidden="true">
-      <a
-        href="https://github.com/coflyn/Mori/releases"
-        class="btn-floating-dl"
-        id="floating-dl-btn"
-        target="_blank"
-        rel="noopener"
-        aria-label="Download Mori"
-      >
-        <svg
-          class="floating-dl-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="7 10 12 15 17 10" />
-          <line x1="12" y1="15" x2="12" y2="3" />
-        </svg>
-        <span id="floating-dl-text">Download</span>
-      </a>
-    </aside>
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">What Mori does after you paste</h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Quick Save opens from any share menu</h3>
+            <p>Share a post to Mori on Android and Quick Save opens over the app you are in, with the formats ready to pick.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise device"><img loading="lazy" decoding="async" src="assets/screens/sheet.jpg" srcset="assets/screens/sheet-390.jpg 390w, assets/screens/sheet-520.jpg 520w, assets/screens/sheet.jpg 780w" sizes="(max-width: 639px) 184px, 244px" alt="Mori Quick Save over another app, offering HD video, video and MP3 audio" width="780" height="1688"></div></div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>The download queue takes whole playlists</h3>
+            <p>Paste a playlist, an album or many links at once. The queue keeps going on Android with the screen off.</p>
+            <div class="panel"><div class="stage stage--fade-b"><div class="at-rise device"><img loading="lazy" decoding="async" src="assets/screens/queuetop.jpg" srcset="assets/screens/queuetop-390.jpg 390w, assets/screens/queuetop-520.jpg 520w, assets/screens/queuetop.jpg 780w" sizes="(max-width: 639px) 184px, 244px" alt="The Mori download queue with one file saved and two in progress" width="780" height="1688"></div></div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Mori Tools compress and convert files</h3>
+          <p>Shrink a video, pull the audio out of it, or turn photos into one PDF, all on your phone.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise device"><img loading="lazy" decoding="async" src="assets/screens/tools.jpg" srcset="assets/screens/tools-390.jpg 390w, assets/screens/tools-520.jpg 520w, assets/screens/tools.jpg 780w" sizes="(max-width: 639px) 184px, 244px" alt="The Mori Tools screen: video compressor, video to audio, FPS converter, image converter and PDF tools" width="780" height="1688"></div></div></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>The Mori CLI runs on macOS, Linux and Windows</h3>
+          <p>It takes the same links in a terminal and saves to <code>~/Downloads/Mori</code>.</p>
+          <div class="panel">
+            <div class="stage"><div class="at-center" style="--w: 470px" data-ui-loop>
+              <div class="ui ui-panel ui-term term-dark" data-ui="terminal-run" role="img" aria-label="The Mori CLI saving a three-track playlist as MP3 to ~/Downloads/Mori">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">mori — zsh</span>
+                  <span class="ui-spacer"></span>
+                </div>
+                <div class="ui-term__screen" data-term-screen>
+                  <div class="ui-term__track" data-term-track>
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd term-ok">~</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>mori youtu.be/PL4x -y -a</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-ok">◇</span><span class="term-dim">Link analyzed.</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-bar">│</span><span><b>● Playlist Queue:</b> Downloading 3 track(s)...</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span>[1/3] Night drive</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-bar">│</span><span><b>● Saved:</b> Night drive.mp3</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span>[2/3] Harbour lights</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-bar">│</span><span><b>● Saved:</b> Harbour lights.mp3</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span>[3/3] Slow waves</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-bar">│</span><span><b>● Saved:</b> Slow waves.mp3</span></div>
+                    <div class="ui-term__ln" data-term-out data-term-done><span class="term-ok">◆</span><span><b class="term-ok">✔ Playlist completed:</b> [3/3] tracks saved to</span></div>
+                    <div class="ui-term__ln" data-term-out><span class="term-bar">│</span><span class="term-dim">~/Downloads/Mori</span></div>
+                    <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd term-ok">~</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-    <script src="js/main.js"></script>
-  </body>
+  <section class="section ground-surface" id="compare" aria-labelledby="compare-h" data-moment="iris-opens" data-moment-opts='{"from": "base"}'>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="compare-h">Mori and the download websites</h2>
+        <p>Most free downloaders are websites paid for by ads. Here is what changes when the download runs in an app on your phone.</p>
+      </div>
+      <div class="compare" role="table" aria-label="Mori compared with download websites">
+        <div class="grid compare__row compare__head" role="row"><span class="span-4" role="columnheader">What you get</span><span class="span-4 start-5" role="columnheader">Download websites</span><span class="span-4 start-9" role="columnheader">Mori</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">Ads</span><span class="span-4 start-5" role="cell">Pop-ups and fake download buttons</span><span class="span-4 start-9" role="cell">None</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">Tracking</span><span class="span-4 start-5" role="cell">Can log your IP and what you save</span><span class="span-4 start-9" role="cell">No analytics and no account</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">A source changes its site</span><span class="span-4 start-5" role="cell">Down until someone fixes it</span><span class="span-4 start-9" role="cell">Switches to a backup server</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">Playlists</span><span class="span-4 start-5" role="cell">One link at a time</span><span class="span-4 start-9" role="cell">Whole playlists and a batch queue</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">Long downloads</span><span class="span-4 start-5" role="cell">The browser tab has to stay open</span><span class="span-4 start-9" role="cell">Keep going with the screen off on Android</span></div>
+        <div class="grid compare__row" role="row"><span class="span-4" role="rowheader">Price</span><span class="span-4 start-5" role="cell">Free, paid for by ads</span><span class="span-4 start-9" role="cell">Free and open source under GPL-3.0</span></div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section g2m" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Questions about Mori</h2>
+          <p class="muted">Something missing here? Ask on GitHub.</p>
+          <a class="link" href="https://github.com/coflyn/Mori/issues">Open a GitHub issue</a>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Is Mori really free?</h3><p>Yes. Mori is open source under GPL-3.0, with no ads, no analytics and no subscription.</p></div>
+          <div class="faq__item"><h3>What does Mori do when a platform changes its site?</h3><p>Mori tries the platform’s backup server. Fixes for the main one ship as updates on GitHub.</p></div>
+          <div class="faq__item"><h3>Where does Mori save my files?</h3><p>To Movies/Mori, Music/Mori and Pictures/Mori. You can pick another folder, an SD card included, in Settings.</p></div>
+        </div>
+      </div>
+      <div class="grid faq__more">
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>How do I install Mori on an iPhone?</h3><p>Download the IPA and sideload it with AltStore or TrollStore.</p></div>
+          <div class="faq__item"><h3>Can I build Mori from source?</h3><p>Yes. CONTRIBUTING.md on GitHub has the steps. The app is JavaScript with Capacitor; the CLI runs on Node.js.</p></div>
+          <div class="faq__item"><h3>Can a platform owner ask to be removed from Mori?</h3><p>Open an issue on the Mori GitHub repository and the request will be reviewed.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="download" aria-labelledby="download-h" style="--hm: 2">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="download-h">Download Mori 4.8.0. <span class="muted">Every build is free.</span></h2>
+        <p>Builds come from the GitHub releases page. The CLI installs from npm and runs on Node.js.</p>
+      </div>
+      <div class="grid fill">
+        <article class="card span-4">
+          <img loading="lazy" decoding="async" class="ic ic-40 ic-land" src="assets/icons/android.svg" alt="" width="40" height="23">
+          <h3>Mori for Android</h3>
+          <p>An APK for Android 7.0 and newer. Quick Save and background downloads work here.</p>
+          <p><code>Mori v4.8.0.apk</code></p>
+          <a class="btn btn--secondary" href="https://github.com/coflyn/Mori/releases">Get the APK</a>
+        </article>
+        <article class="card span-4">
+          <img loading="lazy" decoding="async" class="ic ic-40 ic-ink" src="assets/icons/apple.svg" alt="" width="33" height="40">
+          <h3>Mori for iPhone and iPad</h3>
+          <p>Mori is not on the App Store. Install the IPA with AltStore or TrollStore.</p>
+          <p><code>Mori v4.8.0.ipa</code></p>
+          <a class="btn btn--secondary" href="https://github.com/coflyn/Mori/releases">Get the IPA</a>
+        </article>
+        <article class="card span-4">
+          <img loading="lazy" decoding="async" class="ic ic-40" src="assets/icons/npm.svg" alt="" width="40" height="40">
+          <h3>Mori CLI for desktop</h3>
+          <p>For macOS, Linux and Windows, with 27 platforms. Run it once with npx or install it globally.</p>
+          <p><code>npx @coflyn/mori</code></p>
+          <a class="btn btn--secondary" href="https://www.npmjs.com/package/@coflyn/mori">See the npm package</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement g2m" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Download Mori for your phone or desktop</h2><p class="t-lead">Version 4.8.0, for Android, iOS and the command line.</p></div>
+        <a class="btn btn--primary" href="#download">Download Mori<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Mori</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">Free, open-source media downloader for Android, iOS and the command line.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Mori</h3><ul><li><a href="#platforms">Platforms</a></li><li><a href="#features">Features</a></li><li><a href="#compare">Compare</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Get it</h3><ul><li><a href="#download">Android</a></li><li><a href="#download">iPhone</a></li><li><a href="#download">Desktop CLI</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="https://github.com/coflyn/Mori">Source code</a></li><li><a href="https://github.com/coflyn/Mori/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/coflyn/Mori/blob/main/GUIDE.md">Install guide</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="#faq">Questions</a></li><li><a href="https://github.com/coflyn/Mori/issues">Report a bug</a></li><li><a href="https://sociabuzz.com/coflyn/tribe">Support the developer</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 coflyn &nbsp; <a href="https://github.com/coflyn/Mori/blob/main/LICENSE">GPL-3.0 licence</a> &nbsp; Product names and logos are trademarks of their owners</span>
+        <div class="socials"></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://getmori.vercel.app/#website",
+      "url": "https://getmori.vercel.app/",
+      "name": "Mori",
+      "description": "Free, open-source media downloader for 18 platforms.",
+      "inLanguage": "en-US"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://getmori.vercel.app/#software",
+      "name": "Mori",
+      "operatingSystem": "Android, iOS, Windows, macOS, Linux",
+      "applicationCategory": "MultimediaApplication",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "downloadUrl": "https://github.com/coflyn/Mori/releases",
+      "softwareVersion": "4.8.0",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "author": { "@type": "Person", "name": "coflyn", "url": "https://github.com/coflyn" },
+      "description": "Save videos, photos and music from TikTok, Instagram, YouTube and 15 more platforms. Open source, with no ads and no account."
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://getmori.vercel.app/#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Mori really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Mori is open source under GPL-3.0, with no ads, no analytics and no subscription." } },
+        { "@type": "Question", "name": "What does Mori do when a platform changes its site?", "acceptedAnswer": { "@type": "Answer", "text": "Mori tries the platform’s backup server. Fixes for the main one ship as updates on GitHub." } },
+        { "@type": "Question", "name": "Where does Mori save my files?", "acceptedAnswer": { "@type": "Answer", "text": "To Movies/Mori, Music/Mori and Pictures/Mori. You can pick another folder, an SD card included, in Settings." } },
+        { "@type": "Question", "name": "How do I install Mori on an iPhone?", "acceptedAnswer": { "@type": "Answer", "text": "Download the IPA and sideload it with AltStore or TrollStore." } },
+        { "@type": "Question", "name": "Can I build Mori from source?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. CONTRIBUTING.md on GitHub has the steps. The app is JavaScript with Capacitor; the CLI runs on Node.js." } },
+        { "@type": "Question", "name": "Can a platform owner ask to be removed from Mori?", "acceptedAnswer": { "@type": "Answer", "text": "Open an issue on the Mori GitHub repository and the request will be reviewed." } }
+      ]
+    }
+  ]
+}
+</script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
 </html>
