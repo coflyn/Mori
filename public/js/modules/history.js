@@ -2,6 +2,7 @@
 import { translations, t } from "../i18n/index.js";
 import {
   getVideoThumbnail,
+  getNativeVideoThumbnail,
   Filesystem,
   cleanUrl,
   triggerHaptic,
@@ -545,11 +546,7 @@ window.addEventListener("mori_file_saved", async (e) => {
       let localThumbnail = null;
       // 1. Android Native Bridge
       if (window.MoriMainBridge?.getVideoThumbnail) {
-        try {
-          localThumbnail = window.MoriMainBridge.getVideoThumbnail(
-            path || fileUri,
-          );
-        } catch (_) {}
+        localThumbnail = await getNativeVideoThumbnail(path || fileUri);
       }
 
       // 2. iOS Capacitor Native Bridge (AVAssetImageGenerator via MoriSecurity)
@@ -868,7 +865,7 @@ export function refreshAllVideoThumbnails() {
         try {
           let freshThumb = null;
           if (window.MoriMainBridge?.getVideoThumbnail) {
-            freshThumb = window.MoriMainBridge.getVideoThumbnail(videoPath);
+            freshThumb = await getNativeVideoThumbnail(videoPath);
           } else {
             const secPlugin = window.Capacitor?.Plugins?.MoriSecurity || window.MoriSecurity;
             if (secPlugin?.getVideoThumbnail) {

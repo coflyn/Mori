@@ -143,6 +143,7 @@ export async function scraperFetch(options, serverName = "Server") {
       method,
       headers,
       responseType: options.responseType,
+      timeout: getRequestTimeout(),
     };
     if (options.data !== undefined)
       bridgeOpts.data =
@@ -156,6 +157,7 @@ export async function scraperFetch(options, serverName = "Server") {
       if (!window.__moriNativeCallbacks) window.__moriNativeCallbacks = {};
       const timeoutMs = getRequestTimeout();
       const timer = setTimeout(() => {
+        nativeBridge.cancelHttpRequest?.(reqId);
         delete window.__moriNativeCallbacks[reqId];
         if (window.__moriShareCallbacks)
           delete window.__moriShareCallbacks[reqId];
@@ -195,6 +197,7 @@ export async function scraperFetch(options, serverName = "Server") {
       method,
       headers,
       responseType: options.responseType,
+      timeout: getRequestTimeout(),
     };
     if (options.data !== undefined)
       bridgeOpts.data =

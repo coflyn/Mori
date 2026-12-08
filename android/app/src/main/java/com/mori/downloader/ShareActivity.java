@@ -1,19 +1,14 @@
 package com.mori.downloader;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.MediaStore;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -23,78 +18,30 @@ import android.webkit.WebViewClient;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.NotificationCompat;
 
 import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
-import java.io.ByteArrayOutputStream;
-import java.util.Iterator;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 
 import okhttp3.Call;
-import okhttp3.Cookie;
-import okhttp3.CookieJar;
-import okhttp3.Headers;
-import okhttp3.HttpUrl;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
 import okhttp3.Request;
-import okhttp3.RequestBody;
 import okhttp3.Response;
 
 public class ShareActivity extends AppCompatActivity {
 
-    static {
-        try {
-            System.loadLibrary("morisec");
-        } catch (Throwable ignored) {}
-    }
-
     private static final String TAG = "MoriShare";
-    private static final String CHANNEL_ID = "mori_download";
-    private static final int NOTIF_ID_BASE = 4000;
 
     private WebView webView;
     private String sharedUrl = "";
     private ExecutorService executor = Executors.newCachedThreadPool();
     private Handler mainHandler = new Handler(Looper.getMainLooper());
-    private int notifCounter = 0;
-
-    private static final CookieJar memoryCookieJar = new CookieJar() {
-        private final HashMap<String, List<Cookie>> cookieStore = new HashMap<>();
-
-        @Override
-        public synchronized void saveFromResponse(HttpUrl url, List<Cookie> cookies) {
-            List<Cookie> existing = cookieStore.get(url.host());
-            HashMap<String, Cookie> map = new HashMap<>();
-            if (existing != null) {
-                for (Cookie c : existing) {
-                    map.put(c.name(), c);
-                }
-            }
-            for (Cookie c : cookies) {
-                map.put(c.name(), c);
-            }
-            cookieStore.put(url.host(), new ArrayList<>(map.values()));
-        }
-
-        @Override
-        public synchronized List<Cookie> loadForRequest(HttpUrl url) {
-            List<Cookie> cookies = cookieStore.get(url.host());
-            return cookies != null ? new ArrayList<>(cookies) : new ArrayList<>();
-        }
-    };
 
     private static final Set<Call> activeDownloads = ConcurrentHashMap.newKeySet();
 
@@ -102,17 +49,9 @@ public class ShareActivity extends AppCompatActivity {
         for (Call call : activeDownloads) call.cancel();
     }
 
-    private static final OkHttpClient sharedClient = new OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .cookieJar(memoryCookieJar)
-            .build();
-
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        createNotificationChannel();
 
         // Extract shared URL from intent
         Intent intent = getIntent();
@@ -297,38 +236,12 @@ public class ShareActivity extends AppCompatActivity {
         }
     }
 
-    private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(
-                    CHANNEL_ID, getString(R.string.notif_channel_complete), NotificationManager.IMPORTANCE_DEFAULT);
-            ch.setDescription(getString(R.string.notif_channel_complete_desc));
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
-    }
-
     private void showDownloadCompleteNotification(String title) {
-        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle(getString(R.string.notif_complete))
-                .setContentText(title)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true);
-        nm.notify(NOTIF_ID_BASE + (notifCounter++), b.build());
+        MoriNotifications.showComplete(this, title, null);
     }
 
     private void showDownloadFailedNotification(String title, String reason) {
-        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.stat_notify_error)
-                .setContentTitle(getString(R.string.notif_failed))
-                .setContentText(title + ": " + reason)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true);
-        nm.notify(NOTIF_ID_BASE + (notifCounter++), b.build());
+        MoriNotifications.showFailed(this, title + ": " + reason, null);
     }
 
     public class MoriShareBridge {
@@ -338,160 +251,28 @@ public class ShareActivity extends AppCompatActivity {
         }
 
         @JavascriptInterface
-        public String getEngineSecurityKey(String challenge) {
-            try {
-                return MainActivity.getEngineSecurityKeyNative(ShareActivity.this, challenge);
-            } catch (Throwable e) {
-                Log.e(TAG, "getEngineSecurityKey error", e);
-                return "UNAUTHORIZED_CLONE";
-            }
-        }
-
-        @JavascriptInterface
-        public String getScrapersBinaryBase64() {
-            try (InputStream is = getAssets().open("public/js/scrapers.bin")) {
-                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                int nRead;
-                byte[] data = new byte[16384];
-                while ((nRead = is.read(data, 0, data.length)) != -1) {
-                    buffer.write(data, 0, nRead);
-                }
-                return android.util.Base64.encodeToString(buffer.toByteArray(), android.util.Base64.NO_WRAP);
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to read scrapers.bin from assets", e);
-                return "";
-            }
-        }
-
-        /**
-         * Asynchronous HTTP request bridge to keep WebView UI thread completely unblocked.
-         * Runs OkHttp request on background executor and calls JS callback with result.
-         */
-        @JavascriptInterface
         public void httpRequestAsync(String optionsJson, String reqId) {
             executor.execute(() -> {
-                String result = httpRequest(optionsJson);
+                String result = NativeHttp.request(optionsJson, reqId);
                 mainHandler.post(() -> {
-                    String js = "if (window.__moriShareCallbacks && window.__moriShareCallbacks['" + reqId + "']) { " +
-                                "  window.__moriShareCallbacks['" + reqId + "'](" + JSONObject.quote(result) + "); " +
-                                "  delete window.__moriShareCallbacks['" + reqId + "']; " +
-                                "}";
-                    webView.evaluateJavascript(js, null);
+                    if (webView != null) webView.evaluateJavascript(NativeHttp.callbackJs(reqId, result), null);
                 });
             });
         }
 
-        /**
-         * Synchronous HTTP request bridge (mirrors CapacitorHttp API shape).
-         * Called from httpHelper.js via window.MoriShareBridge.
-         * NOTE: Must be called off the main thread (Android enforces this).
-         *
-         * @param optionsJson JSON: { url, method, headers, data, params, responseType }
-         * @return JSON: { status, headers, data }
-         */
         @JavascriptInterface
         public String httpRequest(String optionsJson) {
-            try {
-                JSONObject opts = new JSONObject(optionsJson);
-                String url        = opts.getString("url");
-                String method     = opts.optString("method", "GET").toUpperCase();
-                JSONObject hdrsIn = opts.optJSONObject("headers");
-                String body       = opts.optString("data", null);
-                JSONObject params = opts.optJSONObject("params");
-                String respType   = opts.optString("responseType", "text");
+            return NativeHttp.request(optionsJson, null);
+        }
 
-                // Append query params
-                if (params != null && params.length() > 0) {
-                    StringBuilder sb = new StringBuilder(url.contains("?") ? url + "&" : url + "?");
-                    Iterator<String> keys = params.keys();
-                    while (keys.hasNext()) {
-                        String k = keys.next();
-                        sb.append(Uri.encode(k)).append("=").append(Uri.encode(params.getString(k)));
-                        if (keys.hasNext()) sb.append("&");
-                    }
-                    url = sb.toString();
-                }
-
-                OkHttpClient client = sharedClient;
-
-                Headers.Builder hb = new Headers.Builder();
-                if (hdrsIn != null) {
-                    Iterator<String> keys = hdrsIn.keys();
-                    while (keys.hasNext()) {
-                        String k = keys.next();
-                        try {
-                            hb.set(k, hdrsIn.optString(k, ""));
-                        } catch (Exception ignored) {}
-                    }
-                }
-
-                Request.Builder rb = new Request.Builder().url(url).headers(hb.build());
-                if ("POST".equals(method) || "PUT".equals(method)) {
-                    String ct = hdrsIn != null
-                            ? hdrsIn.optString("Content-Type", "application/x-www-form-urlencoded")
-                            : "application/x-www-form-urlencoded";
-                    RequestBody rb2 = body != null
-                            ? RequestBody.create(body, MediaType.parse(ct))
-                            : RequestBody.create("", MediaType.parse(ct));
-                    rb = "PUT".equals(method) ? rb.put(rb2) : rb.post(rb2);
-                } else if ("DELETE".equals(method)) {
-                    rb = rb.delete();
-                }
-
-                Response res = client.newCall(rb.build()).execute();
-
-                JSONObject resHeaders = new JSONObject();
-                for (String name : res.headers().names()) {
-                    String lower = name.toLowerCase();
-                    if ("set-cookie".equals(lower)) {
-                        List<String> values = res.headers().values(name);
-                        StringBuilder sb = new StringBuilder();
-                        for (String v : values) {
-                            if (sb.length() > 0) sb.append("\n");
-                            sb.append(v);
-                        }
-                        resHeaders.put("set-cookie", sb.toString());
-                    } else {
-                        resHeaders.put(lower, res.header(name));
-                    }
-                }
-
-                String resData;
-                if ("arraybuffer".equals(respType) || "blob".equals(respType)) {
-                    byte[] bytes = res.body() != null ? res.body().bytes() : new byte[0];
-                    resData = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP);
-                } else {
-                    resData = res.body() != null ? res.body().string() : "";
-                }
-
-                JSONObject result = new JSONObject();
-                result.put("status", res.code());
-                result.put("headers", resHeaders);
-                result.put("data", resData);
-                result.put("url", res.request().url().toString());
-                return result.toString();
-
-            } catch (Exception e) {
-                Log.e(TAG, "httpRequest error: " + e.getMessage());
-                return "{\"status\":0,\"data\":\"\",\"error\":\"" + e.getMessage().replace("\"", "'") + "\"}";
-            }
+        @JavascriptInterface
+        public void cancelHttpRequest(String reqId) {
+            NativeHttp.cancel(reqId);
         }
 
         @JavascriptInterface
         public String getCookiesForUrl(String urlStr) {
-            try {
-                HttpUrl hu = HttpUrl.parse(urlStr);
-                if (hu != null) {
-                    List<Cookie> cookies = memoryCookieJar.loadForRequest(hu);
-                    StringBuilder sb = new StringBuilder();
-                    for (Cookie c : cookies) {
-                        if (sb.length() > 0) sb.append("; ");
-                        sb.append(c.name()).append("=").append(c.value());
-                    }
-                    return sb.toString();
-                }
-            } catch (Exception ignored) {}
-            return "";
+            return NativeHttp.cookieHeader(urlStr);
         }
 
         /**
@@ -524,25 +305,12 @@ public class ShareActivity extends AppCompatActivity {
                 File tempFile = null;
                 Call call = null;
                 try {
-                    OkHttpClient client = sharedClient;
-
-                    Headers.Builder hb = new Headers.Builder();
-                    hb.add("User-Agent", "Mozilla/5.0 (Linux; Android 10) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36");
+                    JSONObject hdrs = null;
                     if (headersJson != null && !headersJson.isEmpty()) {
-                        try {
-                            JSONObject hdrs = new JSONObject(headersJson);
-                            Iterator<String> keys = hdrs.keys();
-                            while (keys.hasNext()) {
-                                String k = keys.next();
-                                try {
-                                    hb.set(k, hdrs.optString(k, ""));
-                                } catch (Exception ignored) {}
-                            }
-                        } catch (Exception ignored) {}
+                        try { hdrs = new JSONObject(headersJson); } catch (Exception ignored) {}
                     }
-
-                    Request req = new Request.Builder().url(url).headers(hb.build()).build();
-                    call = client.newCall(req);
+                    Request req = new Request.Builder().url(url).headers(NativeHttp.buildHeaders(hdrs)).build();
+                    call = NativeHttp.CLIENT.newCall(req);
                     activeDownloads.add(call);
                     Response res = call.execute();
 
@@ -628,58 +396,8 @@ public class ShareActivity extends AppCompatActivity {
                     // Explicitly set modified timestamp to NOW (today's date)
                     targetFile.setLastModified(System.currentTimeMillis());
 
-                    // MediaScanner scanFile trigger for Android Gallery indexing
                     final File saved = targetFile;
-                    String savedName = saved.getName().toLowerCase();
-                    String mimeType = null;
-                    int dotIdx = savedName.lastIndexOf('.');
-                    if (dotIdx >= 0 && dotIdx < savedName.length() - 1) {
-                        String ext = savedName.substring(dotIdx + 1);
-                        mimeType = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext);
-                    }
-
-                    if (mimeType == null) {
-                        if (savedName.endsWith(".mp3") || savedName.endsWith(".m4a") || savedName.endsWith(".flac") || savedName.endsWith(".aac") || savedName.endsWith(".wav")) {
-                            mimeType = "audio/*";
-                        } else if (savedName.endsWith(".jpg") || savedName.endsWith(".jpeg") || savedName.endsWith(".png") || savedName.endsWith(".webp") || savedName.endsWith(".gif")) {
-                            mimeType = "image/*";
-                        } else if (savedName.endsWith(".mp4") || savedName.endsWith(".mov") || savedName.endsWith(".webm") || savedName.endsWith(".mkv")) {
-                            mimeType = "video/*";
-                        }
-                    }
-
-                    final String finalMime = mimeType;
-                    android.media.MediaScannerConnection.scanFile(
-                            getApplicationContext(),
-                            new String[]{saved.getAbsolutePath()},
-                            finalMime != null ? new String[]{finalMime} : null,
-                            (path, uri) -> {
-                                Log.d(TAG, "MediaScanner indexed: " + path + " -> " + uri);
-                                if (uri != null) {
-                                    try {
-                                        ContentValues values = new ContentValues();
-                                        long nowSec = System.currentTimeMillis() / 1000;
-                                        long nowMs = System.currentTimeMillis();
-                                        values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowSec);
-                                        values.put(MediaStore.MediaColumns.DATE_ADDED, nowSec);
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                                            values.put(MediaStore.MediaColumns.DATE_TAKEN, nowMs);
-                                        }
-                                        values.put(MediaStore.Video.VideoColumns.DATE_TAKEN, nowMs);
-                                        values.put(MediaStore.Images.ImageColumns.DATE_TAKEN, nowMs);
-                                        getContentResolver().update(uri, values, null, null);
-                                    } catch (Exception e) {
-                                        Log.e(TAG, "Failed to update MediaStore timestamp: " + e.getMessage());
-                                    }
-                                }
-                            });
-
-                    // Broadcast intent fallback for older gallery apps
-                    try {
-                        Intent mediaScanIntent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
-                        mediaScanIntent.setData(Uri.fromFile(saved));
-                        sendBroadcast(mediaScanIntent);
-                    } catch (Exception ignored) {}
+                    MediaPaths.scan(ShareActivity.this, saved);
 
                     appendPendingHistoryFile(saved.getAbsolutePath(), title != null ? title : filename, title);
 

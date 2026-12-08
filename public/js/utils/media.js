@@ -2,6 +2,32 @@
 
 import { Filesystem } from "./plugins.js";
 
+// Android native thumbnail off the UI thread; resolves null when unavailable
+export function getNativeVideoThumbnail(path) {
+  const bridge = typeof window !== "undefined" ? window.MoriMainBridge : null;
+  if (!path || !bridge?.getVideoThumbnail) return Promise.resolve(null);
+  if (!bridge.getVideoThumbnailAsync) {
+    try {
+      return Promise.resolve(bridge.getVideoThumbnail(path) || null);
+    } catch (_) {
+      return Promise.resolve(null);
+    }
+  }
+  return new Promise((resolve) => {
+    const id = "vt_" + Math.random().toString(36).slice(2, 11) + "_" + Date.now();
+    if (!window.__moriNativeCallbacks) window.__moriNativeCallbacks = {};
+    const timer = setTimeout(() => {
+      delete window.__moriNativeCallbacks[id];
+      resolve(null);
+    }, 20000);
+    window.__moriNativeCallbacks[id] = (val) => {
+      clearTimeout(timer);
+      resolve(val || null);
+    };
+    bridge.getVideoThumbnailAsync(path, id);
+  });
+}
+
 // Generate Thumbnail from Video
 export async function getVideoThumbnail(videoUri) {
   return new Promise((resolve, reject) => {

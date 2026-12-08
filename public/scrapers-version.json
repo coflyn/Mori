@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 10,
-  "updatedAt": 1796624283919,
+  "scraperVersion": 11,
+  "updatedAt": 1796695804603,
   "minAppVersion": "4.3.0",
-  "sourceHash": "8dc3dbffff280f64b4033656b9efc187212011d829cb03d4d2f681844584dbb5",
-  "changelog": "TikTok photo posts (incl. live photos) now load straight from TikWM, without the server choice; live photos come as MP4s"
+  "sourceHash": "5109996ca79a54466d70d30f6ed9d5f686f5496f5f428da08bcc592da719970d",
+  "changelog": "Android: request timeout setting now applies to native requests, and timed-out requests are cancelled"
 }

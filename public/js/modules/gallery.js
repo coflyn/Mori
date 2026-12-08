@@ -1,5 +1,6 @@
 import {
   Filesystem,
+  getNativeVideoThumbnail,
   pauseAllMedia,
   stopAllMedia,
   showToast,
@@ -700,14 +701,7 @@ function loadVideoThumbnailAsync(item, img) {
     try {
       let thumb = null;
       if (window.MoriMainBridge?.getVideoThumbnail) {
-        try {
-          thumb = window.MoriMainBridge.getVideoThumbnail(item.path);
-          if (!thumb && !item.path?.startsWith("/")) {
-            thumb = window.MoriMainBridge.getVideoThumbnail(
-              "/storage/emulated/0/" + (item.path || "").replace(/^\/+/, ""),
-            );
-          }
-        } catch (_) {}
+        thumb = await getNativeVideoThumbnail(item.path);
       } else if (window.Capacitor?.Plugins?.MoriSecurity?.getVideoThumbnail) {
         try {
           const res = await window.Capacitor.Plugins.MoriSecurity.getVideoThumbnail({

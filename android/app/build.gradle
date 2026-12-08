@@ -24,17 +24,6 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    packagingOptions {
-        pickFirst 'lib/**/libmorisec.so'
-    }
-    if (file('src/main/cpp/CMakeLists.txt').exists()) {
-        externalNativeBuild {
-            cmake {
-                path file('src/main/cpp/CMakeLists.txt')
-                version '3.22.1'
-            }
-        }
-    }
     signingConfigs {
         release {
             if (hasReleaseKeystore && releaseKeystorePassword) {
