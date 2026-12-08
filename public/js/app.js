@@ -341,14 +341,6 @@ async function switchPage(pageId) {
   }
 }
 
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") {
-    if (localStorage.getItem("mori_tools_auto_clean") !== "false") {
-      clearToolsTempCache();
-    }
-  }
-});
-
 setTimeout(refreshAllVideoThumbnails, 5000);
 
 // Global Event Delegation for Navigation Items & Left Dropup

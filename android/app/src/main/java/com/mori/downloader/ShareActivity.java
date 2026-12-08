@@ -215,6 +215,7 @@ public class ShareActivity extends AppCompatActivity {
         String autoFolder = prefs.getString("mori_auto_folder", "true");
         String filenameTemplate = prefs.getString("mori_filename", "title");
         String filenameCustom = prefs.getString("mori_filename_custom", "");
+        String incognito = prefs.getString("mori_incognito", "false");
 
         // JSON-quote every value so quotes or backslashes in a setting cannot break the script
         String js = "window.__MORI_SHARE_URL = " + JSONObject.quote(sharedUrl) + ";" +
@@ -228,9 +229,72 @@ public class ShareActivity extends AppCompatActivity {
                 "  localStorage.setItem('mori_auto_folder', " + JSONObject.quote(autoFolder) + ");" +
                 "  localStorage.setItem('mori_filename', " + JSONObject.quote(filenameTemplate) + ");" +
                 "  localStorage.setItem('mori_filename_custom', " + JSONObject.quote(filenameCustom) + ");" +
+                "  localStorage.setItem('mori_incognito', " + JSONObject.quote(incognito) + ");" +
                 "} catch(e) {};" +
                 "if (typeof window.onMoriConfigReady === 'function') window.onMoriConfigReady();";
         webView.evaluateJavascript(js, null);
+    }
+
+    static final Object PENDING_HISTORY_LOCK = new Object();
+
+    private static org.json.JSONArray readPendingList(SharedPreferences prefs) {
+        try {
+            return new org.json.JSONArray(prefs.getString("mori_pending_share_history_list", "[]"));
+        } catch (Exception e) {
+            return new org.json.JSONArray();
+        }
+    }
+
+    /** Attach a saved file to the pending history entry for the shared URL (newest first) */
+    private void appendPendingHistoryFile(String path, String fileTitle, String entryTitle) {
+        synchronized (PENDING_HISTORY_LOCK) {
+            try {
+                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+                if ("true".equals(prefs.getString("mori_incognito", "false"))) return;
+                org.json.JSONArray list = readPendingList(prefs);
+
+                JSONObject fObj = new JSONObject();
+                fObj.put("path", path);
+                fObj.put("uri", path);
+                fObj.put("type", path.toLowerCase().endsWith(".mp4") ? "VIDEO" : "IMAGE");
+                fObj.put("title", fileTitle);
+
+                JSONObject item = null;
+                int idx = -1;
+                for (int i = list.length() - 1; i >= 0; i--) {
+                    Object raw = list.opt(i);
+                    JSONObject cand = null;
+                    if (raw instanceof JSONObject) cand = (JSONObject) raw;
+                    else if (raw instanceof String) {
+                        try { cand = new JSONObject((String) raw); } catch (Exception ignored) {}
+                    }
+                    if (cand != null && sharedUrl.equals(cand.optString("url"))) {
+                        item = cand;
+                        idx = i;
+                        break;
+                    }
+                }
+
+                if (item == null) {
+                    item = new JSONObject();
+                    item.put("title", entryTitle != null ? entryTitle : "Media");
+                    item.put("url", sharedUrl);
+                    item.put("sourceUrl", sharedUrl);
+                    item.put("timestamp", System.currentTimeMillis());
+                }
+                org.json.JSONArray localFiles = item.optJSONArray("localFiles");
+                if (localFiles == null) localFiles = new org.json.JSONArray();
+                localFiles.put(fObj);
+                item.put("localFiles", localFiles);
+                item.put("localUri", path);
+                if (idx >= 0) list.put(idx, item);
+                else list.put(item);
+
+                prefs.edit().putString("mori_pending_share_history_list", list.toString()).commit();
+            } catch (Exception e) {
+                Log.e(TAG, "Native update pending history error: " + e.getMessage());
+            }
+        }
     }
 
     private void createNotificationChannel() {
@@ -617,71 +681,7 @@ public class ShareActivity extends AppCompatActivity {
                         sendBroadcast(mediaScanIntent);
                     } catch (Exception ignored) {}
 
-                    // Native SharedPreferences update for background history persistence
-                    try {
-                        SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                        String existingListStr = prefs.getString("mori_pending_share_history_list", "[]");
-                        org.json.JSONArray list;
-                        try {
-                            list = new org.json.JSONArray(existingListStr);
-                        } catch (Exception e) {
-                            list = new org.json.JSONArray();
-                        }
-                        
-                        boolean updated = false;
-                        String isVideo = saved.getAbsolutePath().toLowerCase().endsWith(".mp4") ? "VIDEO" : "IMAGE";
-                        for (int i = 0; i < list.length(); i++) {
-                            Object rawObj = list.opt(i);
-                            JSONObject item = null;
-                            if (rawObj instanceof JSONObject) {
-                                item = (JSONObject) rawObj;
-                            } else if (rawObj instanceof String) {
-                                try { item = new JSONObject((String) rawObj); } catch (Exception ignored) {}
-                            }
-
-                            if (item != null) {
-                                org.json.JSONArray localFiles = item.optJSONArray("localFiles");
-                                if (localFiles == null) localFiles = new org.json.JSONArray();
-                                
-                                JSONObject fObj = new JSONObject();
-                                fObj.put("path", saved.getAbsolutePath());
-                                fObj.put("uri", saved.getAbsolutePath());
-                                fObj.put("type", isVideo);
-                                fObj.put("title", title != null ? title : filename);
-                                localFiles.put(fObj);
-
-                                item.put("localFiles", localFiles);
-                                item.put("localUri", saved.getAbsolutePath());
-                                list.put(i, item);
-                                updated = true;
-                                break;
-                            }
-                        }
-
-                        if (!updated) {
-                            JSONObject newItem = new JSONObject();
-                            newItem.put("title", title != null ? title : "Media");
-                            newItem.put("url", sharedUrl);
-                            newItem.put("sourceUrl", sharedUrl);
-                            newItem.put("timestamp", System.currentTimeMillis());
-                            newItem.put("localUri", saved.getAbsolutePath());
-
-                            org.json.JSONArray localFiles = new org.json.JSONArray();
-                            JSONObject fObj = new JSONObject();
-                            fObj.put("path", saved.getAbsolutePath());
-                            fObj.put("uri", saved.getAbsolutePath());
-                            fObj.put("type", isVideo);
-                            fObj.put("title", title != null ? title : filename);
-                            localFiles.put(fObj);
-                            newItem.put("localFiles", localFiles);
-
-                            list.put(newItem);
-                        }
-
-                        prefs.edit().putString("mori_pending_share_history_list", list.toString()).commit();
-                    } catch (Exception e) {
-                        Log.e(TAG, "Native update pending history error: " + e.getMessage());
-                    }
+                    appendPendingHistoryFile(saved.getAbsolutePath(), title != null ? title : filename, title);
 
                     mainHandler.post(() -> {
                         showDownloadCompleteNotification(title);
@@ -711,25 +711,20 @@ public class ShareActivity extends AppCompatActivity {
         /** Save pending share history entry to SharedPreferences for main app to merge */
         @JavascriptInterface
         public void savePendingHistory(String itemJson) {
-            try {
-                if (itemJson == null || itemJson.trim().isEmpty()) return;
-                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                String existingListStr = prefs.getString("mori_pending_share_history_list", "[]");
-                org.json.JSONArray list;
+            if (itemJson == null || itemJson.trim().isEmpty()) return;
+            synchronized (PENDING_HISTORY_LOCK) {
                 try {
-                    list = new org.json.JSONArray(existingListStr);
+                    SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+                    org.json.JSONArray list = readPendingList(prefs);
+                    try {
+                        list.put(new JSONObject(itemJson));
+                    } catch (Exception e) {
+                        list.put(itemJson);
+                    }
+                    prefs.edit().putString("mori_pending_share_history_list", list.toString()).commit();
                 } catch (Exception e) {
-                    list = new org.json.JSONArray();
+                    Log.e(TAG, "savePendingHistory error: " + e.getMessage());
                 }
-                try {
-                    JSONObject obj = new JSONObject(itemJson);
-                    list.put(obj);
-                } catch (Exception e) {
-                    list.put(itemJson);
-                }
-                prefs.edit().putString("mori_pending_share_history_list", list.toString()).commit();
-            } catch (Exception e) {
-                Log.e(TAG, "savePendingHistory error: " + e.getMessage());
             }
         }
 
@@ -745,10 +740,12 @@ public class ShareActivity extends AppCompatActivity {
 
         @JavascriptInterface
         public void clearPendingHistoryList() {
-            try {
-                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                prefs.edit().remove("mori_pending_share_history_list").commit();
-            } catch (Exception ignored) {}
+            synchronized (PENDING_HISTORY_LOCK) {
+                try {
+                    SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+                    prefs.edit().remove("mori_pending_share_history_list").commit();
+                } catch (Exception ignored) {}
+            }
         }
 
         /** Dismiss the share overlay */

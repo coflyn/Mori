@@ -201,6 +201,8 @@ public class MainActivity extends BridgeActivity {
     }
 
     public class MoriMainBridge {
+        private String lastPendingHistoryRead = null;
+
         // Hides Recents thumbnail without blocking screenshots
         @JavascriptInterface
         public void setRecentsHidden(boolean hidden) {
@@ -392,6 +394,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean saveBase64File(String base64Data, String folder, String fileName) {
+            File targetFile = null;
             try {
                 if (base64Data == null || fileName == null || base64Data.isEmpty() || fileName.isEmpty()) return false;
                 byte[] bytes = Base64.decode(base64Data, Base64.NO_WRAP);
@@ -422,7 +425,7 @@ public class MainActivity extends BridgeActivity {
                     dir.mkdirs();
                 }
                 
-                File targetFile = new File(dir, fileName);
+                targetFile = new File(dir, fileName);
                 try (FileOutputStream fos = new FileOutputStream(targetFile)) {
                     fos.write(bytes);
                     fos.flush();
@@ -430,28 +433,40 @@ public class MainActivity extends BridgeActivity {
                 
                 MediaScannerConnection.scanFile(MainActivity.this, new String[]{targetFile.getAbsolutePath()}, null, null);
                 return true;
-            } catch (Exception e) {
-                Log.e("MoriMain", "saveBase64File error: " + e.getMessage());
+            } catch (Throwable e) {
+                // Throwable so OutOfMemoryError on big files falls back to JS instead of crashing
+                Log.e("MoriMain", "saveBase64File error: " + e);
+                if (targetFile != null) targetFile.delete();
                 return false;
             }
         }
 
         @JavascriptInterface
         public String getPendingHistoryList() {
-            try {
-                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                return prefs.getString("mori_pending_share_history_list", "[]");
-            } catch (Exception e) {
-                return "[]";
+            synchronized (ShareActivity.PENDING_HISTORY_LOCK) {
+                try {
+                    SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+                    lastPendingHistoryRead = prefs.getString("mori_pending_share_history_list", "[]");
+                    return lastPendingHistoryRead;
+                } catch (Exception e) {
+                    return "[]";
+                }
             }
         }
 
         @JavascriptInterface
         public void clearPendingHistoryList() {
-            try {
-                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                prefs.edit().remove("mori_pending_share_history_list").commit();
-            } catch (Exception ignored) {}
+            synchronized (ShareActivity.PENDING_HISTORY_LOCK) {
+                try {
+                    SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
+                    // Keep entries Quick Save wrote after the last read; they merge next time
+                    String current = prefs.getString("mori_pending_share_history_list", "[]");
+                    if (lastPendingHistoryRead == null || current.equals(lastPendingHistoryRead)) {
+                        prefs.edit().remove("mori_pending_share_history_list").commit();
+                    }
+                    lastPendingHistoryRead = null;
+                } catch (Exception ignored) {}
+            }
         }
 
         @JavascriptInterface

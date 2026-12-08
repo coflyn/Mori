@@ -452,6 +452,20 @@ function getThumbFromHistory(item) {
   }
 }
 
+// "file:///storage/emulated/0/Download/x.mp4" and "Download/x.mp4" compare equal
+function normalizeStoragePath(p) {
+  let s = String(p || "");
+  try {
+    s = decodeURIComponent(s);
+  } catch (_) {}
+  return s
+    .replace(/^file:\/\//, "")
+    .replace(/^.*\/storage\/emulated\/0\//, "")
+    .replace(/^\/+/, "")
+    .replace(/\/+/g, "/")
+    .toLowerCase();
+}
+
 export async function deleteGalleryItem(item) {
   if (!item) return false;
   let deleted = false;
@@ -499,6 +513,8 @@ export async function deleteGalleryItem(item) {
     }
   }
 
+  if (!deleted) return false;
+
   // Update gallery state & cache
   const idx = galleryItems.findIndex((i) => i.path === item.path);
   if (idx !== -1) {
@@ -519,25 +535,18 @@ export async function deleteGalleryItem(item) {
     if (rawHist) {
       const hist = JSON.parse(rawHist);
       let changed = false;
-      const itemName = String(item.name || "").toLowerCase();
-      const itemPath = String(item.path || "").toLowerCase();
+      const itemPath = normalizeStoragePath(item.path);
+      const isSameFile = (p) => !!itemPath && normalizeStoragePath(p) === itemPath;
       for (const h of hist) {
         if (Array.isArray(h.localFiles)) {
           const prevLen = h.localFiles.length;
-          h.localFiles = h.localFiles.filter((f) => {
-            const fp = String(f.path || f.uri || "").toLowerCase();
-            const fn = String(f.name || f.title || "").toLowerCase();
-            return !(
-              fp === itemPath ||
-              fn === itemName ||
-              (itemPath && fp.endsWith("/" + itemName))
-            );
-          });
+          h.localFiles = h.localFiles.filter(
+            (f) => !(isSameFile(f.path) || isSameFile(f.uri)),
+          );
           if (h.localFiles.length !== prevLen) changed = true;
         }
         if (h.localUri) {
-          const lu = String(h.localUri).toLowerCase();
-          if (lu === itemPath || lu.endsWith("/" + itemName)) {
+          if (isSameFile(h.localUri)) {
             delete h.localUri;
             changed = true;
           }
@@ -564,7 +573,7 @@ export function confirmDeleteGalleryItem(item, onDeleted = null) {
 
   showConfirm(title, msg, async () => {
     try {
-      await deleteGalleryItem(item);
+      if (!(await deleteGalleryItem(item))) throw new Error("delete failed");
       onDeleted?.();
       showToast(t("gallery-file-deleted") || "File deleted");
     } catch (e) {
