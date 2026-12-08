@@ -54,9 +54,7 @@ export function setupCustomSelect(selectId, storageKey, textId, menuId) {
                       ? "rename"
                       : storageKey === "mori_max_retry"
                         ? "3"
-                        : storageKey === "mori_doh"
-                          ? "off"
-                          : storageKey === "mori_toast_dur"
+                        : storageKey === "mori_toast_dur"
                             ? "3"
                             : storageKey === "mori_batch_format"
                               ? "video"
@@ -297,9 +295,6 @@ export function updateCustomSelectsUI() {
     maxRetryText.textContent =
       lang[`retry-${currentMaxRetry}`] || `${currentMaxRetry} Attempts`;
 
-  const currentDoh = localStorage.getItem("mori_doh") || "off";
-  const dohText = document.getElementById("dohText");
-  if (dohText) dohText.textContent = lang[`doh-${currentDoh}`] || currentDoh;
 
   const currentToastDur = localStorage.getItem("mori_toast_dur") || "3";
   const toastDurText = document.getElementById("toastDurText");
@@ -432,7 +427,6 @@ export function initLanguageAndNavigation() {
   setupCustomSelect("lockScopeSelect", "mori_lock_scope", "lockScopeText", "lockScopeMenu");
   setupCustomSelect("overwriteSelect", "mori_overwrite", "overwriteText", "overwriteMenu");
   setupCustomSelect("maxRetrySelect", "mori_max_retry", "maxRetryText", "maxRetryMenu");
-  setupCustomSelect("dohSelect", "mori_doh", "dohText", "dohMenu");
   setupCustomSelect("toastDurSelect", "mori_toast_dur", "toastDurText", "toastDurMenu");
 
   const customFilenameInput = document.getElementById("customFilenameInput");

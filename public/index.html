@@ -4370,8 +4370,8 @@
                   </div>
                 </div>
               </div>
-              <!-- DNS over HTTPS -->
-              <div class="settings-item">
+              <!-- Private DNS (Android system setting) -->
+              <div class="settings-item action-item hidden" id="privateDnsBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4383,43 +4383,7 @@
                       d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
                     />
                   </svg>
-                  <span data-i18n="label-doh">DNS over HTTPS</span>
-                </div>
-                <div class="custom-select" id="dohSelect">
-                  <div class="selected-text" id="dohText">Off</div>
-                  <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
-                  </div>
-                  <div class="dropdown-menu hidden" id="dohMenu">
-                    <div
-                      class="dropdown-item"
-                      data-value="off"
-                      data-i18n="doh-off"
-                    >
-                      Off (System DNS)
-                    </div>
-                    <div
-                      class="dropdown-item"
-                      data-value="cloudflare"
-                      data-i18n="doh-cloudflare"
-                    >
-                      Cloudflare (1.1.1.1)
-                    </div>
-                    <div
-                      class="dropdown-item"
-                      data-value="google"
-                      data-i18n="doh-google"
-                    >
-                      Google (8.8.8.8)
-                    </div>
-                  </div>
+                  <span data-i18n="label-private-dns">Private DNS</span>
                 </div>
               </div>
               <!-- Check Server Latency -->

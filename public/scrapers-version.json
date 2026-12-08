@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 11,
-  "updatedAt": 1796695804603,
+  "scraperVersion": 12,
+  "updatedAt": 1796695995074,
   "minAppVersion": "4.3.0",
-  "sourceHash": "5109996ca79a54466d70d30f6ed9d5f686f5496f5f428da08bcc592da719970d",
-  "changelog": "Android: request timeout setting now applies to native requests, and timed-out requests are cancelled"
+  "sourceHash": "1a25191b02c7616908d0dba8d85108af95e951b8ecfc335f950c988e73ce8b94",
+  "changelog": "Remove the DNS-over-HTTPS setting, which never changed how hosts were resolved and sent every hostname to Google or Cloudflare"
 }

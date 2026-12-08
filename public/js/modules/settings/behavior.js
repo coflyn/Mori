@@ -409,6 +409,15 @@ export function initBehaviorSettings() {
     });
   }
 
+  const privateDnsBtn = document.getElementById("privateDnsBtn");
+  if (privateDnsBtn && window.MoriMainBridge?.openNetworkSettings) {
+    privateDnsBtn.classList.remove("hidden");
+    privateDnsBtn.addEventListener("click", () => {
+      showToast(t("toast-private-dns"));
+      window.MoriMainBridge.openNetworkSettings();
+    });
+  }
+
   // Latency Test Button
   const testLatencyBtn = document.getElementById("testLatencyBtn");
   if (testLatencyBtn) {

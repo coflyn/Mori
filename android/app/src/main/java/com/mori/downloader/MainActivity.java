@@ -653,6 +653,20 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        // Android has no direct intent for Private DNS; open Network & internet
+        @JavascriptInterface
+        public void openNetworkSettings() {
+            mainHandler.post(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_WIRELESS_SETTINGS));
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_SETTINGS));
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
         @JavascriptInterface
         public void pickFolder(String callbackId) {
             pendingFolderCallbackId = callbackId;

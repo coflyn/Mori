@@ -22,7 +22,6 @@ const mockStorage = new Map([
   ["mori_header_spoofing", "true"],
   ["mori_bypass_ssl", "false"],
   ["mori_force_ipv4", "false"],
-  ["mori_doh", "off"],
 ]);
 
 globalThis.localStorage = {

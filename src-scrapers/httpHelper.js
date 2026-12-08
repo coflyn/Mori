@@ -81,28 +81,6 @@ export async function scraperFetch(options, serverName = "Server") {
     }
   }
 
-  const dohMode = localStorage.getItem("mori_doh") || "off";
-
-  if (dohMode !== "off") {
-    try {
-      const parsedUrl = new URL(options.url);
-      const hostname = parsedUrl.hostname;
-      if (
-        !/^\d+\.\d+\.\d+\.\d+$/.test(hostname) &&
-        parsedUrl.protocol === "https:"
-      ) {
-        const dohEndpoint =
-          dohMode === "google"
-            ? `https://dns.google/resolve?name=${hostname}&type=A`
-            : `https://cloudflare-dns.com/dns-query?name=${hostname}&type=A`;
-        fetch(dohEndpoint, {
-          headers: { Accept: "application/dns-json" },
-          signal: AbortSignal.timeout(2000),
-        }).catch(() => {});
-      }
-    } catch (_) {}
-  }
-
   const httpConfig = {
     url: options.url,
     headers: headers,
