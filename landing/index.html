@@ -59,8 +59,32 @@
   /* a phone drawn around a screen capture of the app */
   .device { aspect-ratio: 390 / 844; border: 8px solid var(--p-ink); border-radius: 32px; background: var(--p-ink); overflow: hidden; }
   .device img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 24px; }
-  .hero--film .hero__media { background: #e9e0d2; } /* the film's own ground, so the frame never flashes black before the poster */
-  @media (max-width: 639px) { .hero--film .hero__media > video { object-position: 84% 50%; } }
+  .hero--film .hero__media { background: #e8dfd2; } /* the film's own ground, so the frame never flashes black before the poster */
+  /* below desktop the film sits above the card, cropped to the phone and terminal on its right */
+  @media (max-width: 1023px) {
+    main > .hero.hero--film, .hero--film > .wrap, .hero--film .hero-text { height: auto; min-height: 0; }
+    .hero--film .hero__media { display: block; min-height: 0; }
+    .hero--film .hero__media > picture > img, .hero--film .hero__media > video { position: relative; display: block; height: auto; aspect-ratio: 5 / 4; object-position: 100% 50%; }
+    .hero--film .hero__media > video { position: absolute; bottom: auto; }
+  }
+  @media (max-width: 639px) { .hero--film .hero__media > picture > img, .hero--film .hero__media > video { aspect-ratio: 4 / 5; object-position: 95% 50%; } }
+  /* on desktop the card sits level with the phone in the film and stays smaller than it */
+  @media (min-width: 1024px) {
+    .hero--film .hero__media { justify-content: center; }
+    .hero__over > :first-child { max-width: 520px; }
+    .hero__over h1 { font-size: min(var(--ly-h1), 60px); }
+  }
+  @media (min-width: 1024px) and (max-width: 1279px) { .hero__over > :first-child { max-width: 460px; padding: var(--s-6); } .hero__over h1 { font-size: 48px; } .hero--film .hero__media > video, .hero--film .hero__media > picture > img { object-fit: contain; object-position: 100% 50%; } }
+  /* below desktop every section is as tall as its content, not a full screen */
+  @media (max-width: 1023px) {
+    main > .section:not(.hero), footer.closing { height: auto; min-height: 0; padding: clamp(64px, 10vw, 96px) 0; }
+    main > .section > .wrap > .fill { flex: none; }
+    #app .frame { aspect-ratio: 16 / 9; }
+    main > .section.g2 > .wrap { display: flex; flex-direction: column; row-gap: var(--s-9); }
+  }
+  @media (max-width: 639px) {
+    #app .frame { aspect-ratio: 4 / 5; }
+  }
   #app .frame { margin-top: var(--s-7); }
   #app .frame__img > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0% 0%; }
   #features .panel { --p-h: 336px; background: var(--ground-surface); }
@@ -150,7 +174,7 @@
   <section class="hero hero--film" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text hero__in">
       <div class="hero__media hero__fill">
-        <picture><source media="(max-width: 639px)" srcset="assets/film/poster-phone.jpg" width="510" height="1080"><img src="assets/film/poster.jpg" alt="Mori on a phone with a TikTok video ready to save as 1080p video, 720p video or MP3 audio" style="--ly-pos: 50% 50%; --ly-pos-phone: 84% 50%" width="1920" height="1080" fetchpriority="high"></picture>
+        <picture><img src="assets/film/poster.jpg" alt="Mori on a phone with a TikTok video ready to save as 1080p video, 720p video or MP3 audio" width="1920" height="1080" fetchpriority="high"></picture>
         <video src="assets/film/mori-film.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.currentScript.previousElementSibling; v.removeAttribute("autoplay"); v.pause(); }</script>
         <div class="hero__over">
@@ -287,7 +311,7 @@
   </section>
 
 
-  <section class="section g2m" id="faq" aria-labelledby="faq-h">
+  <section class="section" id="faq" aria-labelledby="faq-h">
     <div class="wrap">
       <div class="grid">
         <div class="span-5 stack-4">
@@ -343,7 +367,7 @@
   </section>
 </main>
 
-<footer class="footer closing footer--statement g2m" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
