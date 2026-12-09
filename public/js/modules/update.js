@@ -393,24 +393,3 @@ shareAppBtn?.addEventListener("click", async () => {
     }
   }
 });
-
-// Test trigger for development/testing popup
-window.testUpdatePopup = (mockVersion = "4.5.3") => {
-  showUpdateModal(
-    {
-      tag_name: `v${mockVersion}`,
-      published_at: "2026-11-06T06:13:43Z",
-      body: "- **Batch Media Format Setting**:\n- **Pure Audio Batch Handling**:\n- **Batch YouTube Shorts Normalization**:\n- **YouTube Shorts Download (#20)**:",
-      assets: [
-        {
-          name: `Mori-v${mockVersion}.apk`,
-          size: 3565158,
-          browser_download_url: "https://github.com/coflyn/Mori/releases/latest",
-        },
-      ],
-    },
-    mockVersion,
-    true,
-  );
-};
-

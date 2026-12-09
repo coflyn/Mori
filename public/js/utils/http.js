@@ -97,6 +97,16 @@ export function extractFinalUrl(input) {
   return { url: raw, isRender };
 }
 
+// Escape HTML to prevent XSS from scraped titles
+export function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function truncate(str, num = 80) {
   if (!str) return "";
   return str.length > num ? str.slice(0, num) + "..." : str;

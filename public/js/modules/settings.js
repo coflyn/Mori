@@ -26,13 +26,12 @@ import {
 import {
   updateCustomSelectsUI,
   updateLanguageUI,
-  updateGreeting,
   switchLanguage,
   initLanguageAndNavigation,
 } from "./settings/language.js";
 import { initDiagnostics } from "./settings/diagnostics.js";
 
-// Re-export all 19 public API symbols for complete backward compatibility
+// Re-export all public API symbols for complete backward compatibility
 export {
   syncSettingToNative,
   syncAllSettingsToNative,
@@ -48,7 +47,6 @@ export {
   clearCacheSilently,
   updateCustomSelectsUI,
   updateLanguageUI,
-  updateGreeting,
   getFolderSize,
   updateStorageInfo,
   switchLanguage,

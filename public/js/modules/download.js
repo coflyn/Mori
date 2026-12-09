@@ -64,7 +64,6 @@ import {
   confirmOverlay,
   okConfirmBtn,
   cancelConfirmBtn,
-  updateGreeting,
 } from "./core.js";
 
 let loaderTimeout = null;
@@ -247,7 +246,6 @@ downloadBtn.addEventListener("click", async () => {
 
             history.unshift(newHistoryItem);
             safeSetHistory(history);
-            if (typeof updateGreeting === "function") updateGreeting();
           }
           return true;
         }

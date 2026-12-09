@@ -1,5 +1,5 @@
 // ui.js — history rendering + shared UI state + re-exports
-import { truncate, triggerHaptic } from "./utils/index.js";
+import { truncate, triggerHaptic, escapeHtml } from "./utils/index.js";
 import { t } from "./i18n/index.js";
 import {
   currentLang,
@@ -27,16 +27,6 @@ export function updateDeleteSelectedBtn() {
 export function clearHistorySelection() {
   selectedHistoryUrls.clear();
   updateDeleteSelectedBtn();
-}
-
-// Escape HTML to prevent XSS from scraped titles
-export function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 // State lives in core.js (shared across modules)
@@ -412,6 +402,7 @@ export {
   renderMediaSlides,
 } from "./ui/result.js";
 export { showModal } from "./ui/resultModal.js";
+export { escapeHtml };
 export {
   startNativeDownload,
   cancelCurrentDownload,

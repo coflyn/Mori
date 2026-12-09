@@ -106,7 +106,6 @@ export async function updateStorageInfo() {
 }
 
 export async function clearCacheSilently() {
-  invalidateGalleryCache();
   if (!Filesystem) return;
   try {
     const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
@@ -150,6 +149,7 @@ export async function clearCacheSilently() {
         }
       }
       if (clearedCount > 0) {
+        invalidateGalleryCache();
         updateStorageInfo();
         console.log(`Auto-cleared ${clearedCount} items from cache.`);
       }

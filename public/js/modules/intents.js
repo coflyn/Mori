@@ -27,7 +27,6 @@ import {
   setLastHandledLinkTime,
   setHistoryUnlocked,
   setSettingsUnlocked,
-  updateGreeting,
 } from "./core.js";
 import { renderHistory } from "../ui.js";
 import { safeSetHistory } from "./history.js";
@@ -167,7 +166,6 @@ closeResult?.addEventListener("click", () => {
   resultSection.classList.add("hidden");
   const supportedSection = document.querySelector(".supported-section");
   if (supportedSection) supportedSection.classList.remove("hidden");
-  updateGreeting();
 });
 
 if (App && typeof App.addListener === "function") {
@@ -196,7 +194,6 @@ if (App && typeof App.addListener === "function") {
     if (isActive) {
       try {
         checkAndMergePendingHistory();
-        updateGreeting();
       } catch (_) {}
 
       const loopSetting = localStorage.getItem("mori_loop") !== "false";

@@ -1,6 +1,5 @@
 // core.js — konstanta, DOM refs, state bersama
 import { translations, getInitialLanguage } from "../i18n/index.js";
-import { Filesystem } from "../utils/index.js";
 
 export const APP_VERSION = "4.8.0";
 export const GITHUB_REPO = "coflyn/Mori";
@@ -180,100 +179,6 @@ export function openExternalUrl(targetUrl) {
     }
   } catch (e) {
     window.open(targetUrl, "_blank");
-  }
-}
-
-export async function getFolderSize(path, directory) {
-  let size = 0;
-  try {
-    const readdir = await Filesystem.readdir({ path, directory });
-    for (const file of readdir.files) {
-      const filePath = path ? `${path}/${file.name}` : file.name;
-      if (file.type === "file") {
-        const stats = await Filesystem.stat({ path: filePath, directory });
-        size += stats.size;
-      } else if (file.type === "directory") {
-        size += await getFolderSize(filePath, directory);
-      }
-    }
-  } catch (e) {}
-  return size;
-}
-
-export async function updateStorageInfo() {
-  const storageVal = document.getElementById("storageSizeVal");
-  if (!storageVal) return;
-
-  try {
-    let totalSize = 0;
-    if (Filesystem) {
-      totalSize += await getFolderSize("", "CACHE");
-      const primary = await getFolderSize("Download/Mori", "EXTERNAL_STORAGE");
-      const legacy = await getFolderSize("Download/Mori", "EXTERNAL");
-      totalSize += Math.max(primary, legacy);
-    }
-
-    const sizeInMB = (totalSize / (1024 * 1024)).toFixed(2);
-    storageVal.textContent = `${sizeInMB} MB`;
-  } catch (e) {
-    console.error("Storage size error:", e);
-    storageVal.textContent = "0.00 MB";
-  }
-}
-
-export function updateGreeting() {}
-
-export async function clearCacheSilently() {
-  if (!Filesystem) return;
-  try {
-    const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-    const activeThumbs = new Set(
-      history
-        .map((item) => item.thumbnail)
-        .filter((t) => t && t.startsWith("thumb_")),
-    );
-    // Also check localThumbnail field
-    history.forEach((item) => {
-      if (item.localThumbnail && item.localThumbnail.startsWith("thumb_")) {
-        activeThumbs.add(item.localThumbnail);
-      }
-    });
-
-    const cacheSize = await getFolderSize("", "CACHE");
-    const sizeInMB = cacheSize / (1024 * 1024);
-
-    // Only clear if cache is more than 50MB
-    if (sizeInMB > 50) {
-      const files = await Filesystem.readdir({ path: "", directory: "CACHE" });
-      let clearedCount = 0;
-      for (const file of files.files) {
-        const isThumb = file.name.startsWith("thumb_");
-        // Delete if it's an orphaned thumbnail OR if it's not a thumbnail at all
-        if (!isThumb || !activeThumbs.has(file.name)) {
-          try {
-            if (file.type === "directory") {
-              await Filesystem.rmdir({
-                path: file.name,
-                directory: "CACHE",
-                recursive: true,
-              });
-            } else {
-              await Filesystem.deleteFile({
-                path: file.name,
-                directory: "CACHE",
-              });
-            }
-            clearedCount++;
-          } catch (err) {}
-        }
-      }
-      if (clearedCount > 0) {
-        updateStorageInfo();
-        console.log(`Auto-cleared ${clearedCount} items from cache.`);
-      }
-    }
-  } catch (e) {
-    console.error("Silent cache clear failed:", e);
   }
 }
 

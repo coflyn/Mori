@@ -5,6 +5,7 @@ import {
   stopAllMedia,
   showToast,
   triggerHaptic,
+  escapeHtml as esc,
 } from "../utils/index.js";
 import { showConfirm } from "./modals.js";
 import { t } from "../i18n/index.js";
@@ -23,15 +24,6 @@ let activeScanPromise = null;
 let searchDebounceTimer = null;
 const cardCache = new Map();
 let galleryNeedsRescan = false;
-
-function esc(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function fileCategory(name) {
   if (VIDEO_EXT.test(name)) return "video";
@@ -103,12 +95,7 @@ export function getGalleryScanFolders() {
   return folders;
 }
 
-export function isGalleryEnabled() {
-  return true;
-}
-
 export async function scanGallery(force = false) {
-  if (!isGalleryEnabled()) return [];
   if (activeScanPromise) return activeScanPromise;
   if (!force && galleryItems.length > 0) return galleryItems;
 
@@ -182,6 +169,7 @@ export async function scanGallery(force = false) {
 
 let cachedHistoryList = null;
 let lastHistoryLoadTime = 0;
+let lastHistoryRaw = null;
 let historyPathMap = new Map();
 let historyNameMap = new Map();
 let historyBaseMap = new Map();
@@ -245,10 +233,12 @@ function getCachedHistory() {
   const now = Date.now();
   if (!cachedHistoryList || now - lastHistoryLoadTime > 800) {
     try {
-      cachedHistoryList = JSON.parse(
-        localStorage.getItem("mori_history") || "[]",
-      );
+      const raw = localStorage.getItem("mori_history") || "[]";
       lastHistoryLoadTime = now;
+      // Same list keeps the same array, so the filtered/sorted cache stays valid
+      if (cachedHistoryList && raw === lastHistoryRaw) return cachedHistoryList;
+      lastHistoryRaw = raw;
+      cachedHistoryList = JSON.parse(raw);
       buildHistoryIndices(cachedHistoryList);
     } catch (_) {
       cachedHistoryList = [];
@@ -331,7 +321,10 @@ function sortItems(items) {
   });
 }
 
+let filteredCache = null;
 function filteredItems() {
+  const key = [galleryItems, galleryFilter, galleryQuery, gallerySort, getCachedHistory()];
+  if (filteredCache?.key.every((v, i) => v === key[i])) return filteredCache.items;
   let items = galleryItems;
   if (galleryFilter !== "all") {
     items = items.filter(
@@ -344,7 +337,8 @@ function filteredItems() {
     const q = galleryQuery.toLowerCase();
     items = items.filter((i) => i.name.toLowerCase().includes(q));
   }
-  return sortItems(items);
+  filteredCache = { key, items: sortItems(items) };
+  return filteredCache.items;
 }
 
 function galleryFallbackIcon(category) {
@@ -366,6 +360,9 @@ const TRANSPARENT_POSTER =
 const GALLERY_THUMB_KEY = "mori_gallery_thumbs";
 const GALLERY_THUMB_VER = "6";
 const memoryThumbCache = new Map();
+const MEMORY_THUMB_LIMIT = 300;
+// shortcut: localStorage is shared with history, so only ~40 canvas thumbs survive a restart; move them to Filesystem CACHE if that is too few
+const PERSIST_THUMB_BUDGET = 600000;
 
 function loadPersistentThumbs() {
   try {
@@ -391,21 +388,26 @@ loadPersistentThumbs();
 let saveThumbTimeout = null;
 function persistThumb(path, dataUrl) {
   if (!path || !dataUrl) return;
+  memoryThumbCache.delete(path);
   memoryThumbCache.set(path, dataUrl);
+  if (memoryThumbCache.size > MEMORY_THUMB_LIMIT) {
+    memoryThumbCache.delete(memoryThumbCache.keys().next().value);
+  }
   if (saveThumbTimeout) clearTimeout(saveThumbTimeout);
   saveThumbTimeout = setTimeout(() => {
     try {
-      const obj = {};
-      const entries = Array.from(memoryThumbCache.entries()).slice(-200);
-      for (const [k, v] of entries) {
-        if (
-          typeof v === "string" &&
-          (!v.startsWith("data:") || v.length < 5000)
-        ) {
-          obj[k] = v;
-        }
+      const keep = [];
+      let used = 0;
+      for (const [k, v] of Array.from(memoryThumbCache.entries()).reverse()) {
+        if (typeof v !== "string") continue;
+        used += v.length;
+        if (used > PERSIST_THUMB_BUDGET) break;
+        keep.push([k, v]);
       }
-      localStorage.setItem(GALLERY_THUMB_KEY, JSON.stringify(obj));
+      localStorage.setItem(
+        GALLERY_THUMB_KEY,
+        JSON.stringify(Object.fromEntries(keep.reverse())),
+      );
     } catch (_) {}
   }, 500);
 }
@@ -520,6 +522,7 @@ export async function deleteGalleryItem(item) {
   const idx = galleryItems.findIndex((i) => i.path === item.path);
   if (idx !== -1) {
     galleryItems.splice(idx, 1);
+    filteredCache = null;
   }
   const cachedCard = cardCache.get(item.path);
   if (cachedCard) {
@@ -1836,7 +1839,6 @@ window.addEventListener("mori_history_updated", () => {
 });
 
 const handleDownloadUpdate = () => {
-  if (!isGalleryEnabled()) return;
   galleryNeedsRescan = true;
   const p = document.getElementById("galleryPage");
   if (p && !p.classList.contains("hidden")) {
@@ -1853,7 +1855,6 @@ window.addEventListener("mori_file_saved", handleDownloadUpdate);
 window.addEventListener("mori_app_resumed", handleDownloadUpdate);
 
 export function refreshGalleryPage() {
-  if (!isGalleryEnabled()) return;
   initGallery();
   renderGalleryToolbar();
   cachedHistoryList = null;

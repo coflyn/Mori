@@ -369,11 +369,8 @@ export function updateLanguageUI() {
   );
   
   updateCustomSelectsUI();
-  updateGreeting();
   setUtilsState({ currentLang });
 }
-
-export function updateGreeting() {}
 
 export function switchLanguage(lang) {
   setCurrentLang(lang);
@@ -382,7 +379,6 @@ export function switchLanguage(lang) {
   setUIState({ currentLang });
   setUtilsState({ currentLang });
   updateLanguageUI();
-  updateGreeting();
   renderHistory(onHistoryItemClick, onHistoryDeleteClick);
   window.dispatchEvent(
     new CustomEvent("mori_language_changed", { detail: { lang } }),

@@ -23,11 +23,9 @@ import {
   doneEditBtn,
   clearAllBtn,
   setIsEditingHistory,
-  clearCacheSilently,
-  updateGreeting,
-  updateStorageInfo,
   switchToSingleMode,
 } from "./core.js";
+import { clearCacheSilently, updateStorageInfo } from "./settings/storage.js";
 
 export function sanitizeHistoryStorage() {
   try {
@@ -611,7 +609,6 @@ window.addEventListener("mori_file_saved", async (e) => {
     }
   }
 
-  updateGreeting();
   updateStorageInfo();
 });
 
@@ -683,10 +680,6 @@ export function saveToHistory(result, url) {
   // Refresh UI if defined
   if (typeof renderHistory === "function") {
     renderHistory(onHistoryItemClick, onHistoryDeleteClick);
-  }
-
-  if (typeof updateGreeting === "function") {
-    updateGreeting();
   }
 }
 

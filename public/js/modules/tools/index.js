@@ -6,6 +6,7 @@ import {
   Clipboard,
   pauseAllMedia,
   Filesystem,
+  escapeHtml as esc,
 } from "../../utils/index.js";
 import { startNativeDownload } from "../../ui/nativeDownload.js";
 import { sniffWebMedia } from "./sniffer.js";
@@ -106,15 +107,6 @@ async function readTextFromClipboard() {
   } catch (_) {
     return "";
   }
-}
-
-function esc(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 }
 
 function formatNumber(num) {

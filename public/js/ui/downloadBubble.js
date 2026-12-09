@@ -1,17 +1,7 @@
 // downloadBubble.js — Floating Download Bubble with Multi-Download Dropup Manager
 import { t } from "../i18n/index.js";
 import { triggerHaptic } from "../utils/device.js";
-
-const escapeHtml = (s) =>
-  String(s || "").replace(/[&<>"']/g, (m) =>
-    ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;",
-    })[m],
-  );
+import { escapeHtml } from "../utils/http.js";
 
 const truncateTitle = (s, max = 22) => {
   const str = String(s || "").trim();
