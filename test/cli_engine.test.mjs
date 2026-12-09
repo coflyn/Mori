@@ -15,6 +15,9 @@ import { sanitizeFilename, getNonCollidingPath, downloadMediaFile } from "../cli
   assert.equal(sanitizeFilename("Hello World", "mp4"), "Hello_World.mp4");
   // A title can never become a path that escapes the output folder
   assert.ok(!/[\\/]/.test(sanitizeFilename("../../etc/passwd", "mp4")));
+  assert.equal(sanitizeFilename("CON", "mp4"), "CON_.mp4");
+  assert.equal(sanitizeFilename("nul.backup", "mp4"), "nul_.backup.mp4");
+  assert.equal(sanitizeFilename("Console", "mp4"), "Console.mp4");
 }
 
 // Paths handed out in the same process are never handed out twice, even before the file exists

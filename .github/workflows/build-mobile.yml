@@ -1,8 +1,6 @@
 name: Build Mobile Release (Android & iOS)
 
 on:
-  release:
-    types: [published]
   push:
     tags:
       - 'v*'
@@ -69,7 +67,7 @@ jobs:
           path: android/app/build/outputs/apk/release/*.apk
 
       - name: Upload Release Asset (Android)
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: android/app/build/outputs/apk/release/*.apk
@@ -110,7 +108,7 @@ jobs:
           path: dist-assets/*.ipa
 
       - name: Upload Release Asset (iOS)
-        if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist-assets/*.ipa

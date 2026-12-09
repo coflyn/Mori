@@ -2378,7 +2378,9 @@ export function sanitizeFilename(title, ext = "mp4", suffix = "") {
     .replace(/\s+/g, "_")
     .replace(/_+/g, "_")
     .trim()
-    .substring(0, 75);
+    .substring(0, 75)
+    // Windows refuses device names like CON or NUL as a file name, even with an extension
+    .replace(/^(con|prn|aux|nul|com\d|lpt\d)(?=\.|$)/i, "$1_");
   const cleanExt = ext.replace(/^\./, "");
   return `${safe || "Media"}${suffix}.${cleanExt}`;
 }
