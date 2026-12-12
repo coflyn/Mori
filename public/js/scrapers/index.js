@@ -73,6 +73,7 @@ export function setTikTokSource(...args) { return loadCoreScrapers().then((m) =>
 
 export async function scrapeYouTube(...args) { return (await loadCoreScrapers()).scrapeYouTube(...args); }
 export function setYouTubeSource(...args) { return loadCoreScrapers().then((m) => m.setYouTubeSource(...args)); }
+export async function resolveYouTubeDownload(...args) { return (await loadCoreScrapers()).resolveYouTubeDownload(...args); }
 
 export async function scrapeInstagram(...args) { return (await loadCoreScrapers()).scrapeInstagram(...args); }
 export function setInstagramSource(...args) { return loadCoreScrapers().then((m) => m.setInstagramSource(...args)); }

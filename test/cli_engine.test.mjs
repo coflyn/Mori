@@ -66,4 +66,18 @@ import { sanitizeFilename, getNonCollidingPath, downloadMediaFile } from "../cli
   }
 }
 
+// The YouTube converters only follow https links on the converter's own host
+{
+  (0, eval)(fs.readFileSync(new URL("../public/js/scrapers/bundle.js", import.meta.url), "utf8"));
+  const { trustedConverterUrl } = globalThis.__MoriCoreScrapers;
+  const isGamma = (h) => h.endsWith(".gammacloud.net");
+  assert.equal(trustedConverterUrl("https://a.gammacloud.net/x", isGamma), "https://a.gammacloud.net/x");
+  assert.equal(trustedConverterUrl("//a.gammacloud.net/x", isGamma), "https://a.gammacloud.net/x");
+  assert.equal(trustedConverterUrl("http://a.gammacloud.net/x", isGamma), null);
+  assert.equal(trustedConverterUrl("https://gammacloud.net.evil.com/x", isGamma), null);
+  assert.equal(trustedConverterUrl("javascript:alert(1)", isGamma), null);
+  assert.equal(trustedConverterUrl("/d?u=1", (h) => h === "w.dev", "https://w.dev/"), "https://w.dev/d?u=1");
+  assert.equal(trustedConverterUrl(undefined, isGamma), null);
+}
+
 console.log("All CLI engine tests passed!");

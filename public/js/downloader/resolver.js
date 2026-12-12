@@ -2,6 +2,7 @@
 import { translations } from "../i18n/index.js";
 import { currentLang } from "../modules/core.js";
 import { scraperFetch } from "../scrapers/httpHelper.js";
+import { resolveYouTubeDownload } from "../scrapers/index.js";
 import { getUserAgent, getCookiesFromHeaders } from "../utils/index.js";
 
 /**
@@ -10,7 +11,6 @@ import { getUserAgent, getCookiesFromHeaders } from "../utils/index.js";
 export function needsAsyncResolving(url) {
   return (
     (url.includes("ytdown") ||
-      url.includes("worker") ||
       url.includes("youtube_resolve:") ||
       url.includes("ytmp3gg_resolve:") ||
       url.includes("soundloaders_resolve:") ||
@@ -480,179 +480,19 @@ export async function resolveDownloadUrl({
     const format = parts[1] || "mp3";
     const quality = parts[2] || "128";
 
-    let downloadUrl = null;
-
-    try {
-      if (btn) {
-        btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} (ytmp3)</div>`;
-      }
-      updateProgress(10, "Converting with ytmp3.mobi...");
-
-      const DEFAULT_API_KEY =
-        "ytmp3_572dd96834f5c4a575b198d63e1df13e0caf73667c6fdfe39dc6160fb4246b55";
-      const mobiHeaders = {
-        Origin: "https://ytmp3.gl",
-        Referer: "https://ytmp3.gl/",
-        "User-Agent": getUserAgent(),
-        Accept: "application/json, text/plain, */*",
-      };
-
-      const initData = await scraperFetch(
-        {
-          url: `https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/?m=i&k=${DEFAULT_API_KEY}&v=${ytId}&f=${format}&_=${Date.now()}`,
-          headers: mobiHeaders,
-        },
-        "ytmp3.mobi Init",
-      );
-
-      if (initData && !initData.error) {
-        let dlUrl = initData.downloadURL;
-        let progUrl = initData.progressURL;
-        let progress = 0;
-        let attempts = 0;
-        const maxAttempts = 30;
-
-        if (initData.status === "progress" && progUrl) {
-          while (progress < 3 && attempts < maxAttempts) {
-            if (checkCancelled()) return { cancelled: true };
-
-            await new Promise((r) => setTimeout(r, 1500));
-
-            const progData = await scraperFetch(
-              { url: `${progUrl}&_=${Date.now()}`, headers: mobiHeaders },
-              "ytmp3.mobi Progress",
-            );
-            if (!progData || progData.error) break;
-            if (progData.status === "download" && progData.downloadURL) {
-              dlUrl = progData.downloadURL;
-              break;
-            }
-            progress = progData.progress || 0;
-            if (progData.downloadURL) dlUrl = progData.downloadURL;
-
-            if (btn) {
-              btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} (${attempts + 1}/${maxAttempts})</div>`;
-            }
-            updateProgress(
-              Math.min(
-                90,
-                10 + Math.round(((attempts + 1) / maxAttempts) * 80),
-              ),
-              `Converting with ytmp3... (${attempts + 1}/${maxAttempts})`,
-            );
-
-            if (progress >= 3) break;
-            attempts++;
-          }
-        }
-
-        if (dlUrl) {
-          if (dlUrl.startsWith("//")) dlUrl = "https:" + dlUrl;
-          if (dlUrl.startsWith("/")) {
-            dlUrl =
-              "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev" + dlUrl;
-          }
-          downloadUrl = dlUrl;
-        }
-      }
-    } catch (mobiErr) {
-      console.warn(
-        "ytmp3.mobi engine failed, falling back to convert1s:",
-        mobiErr,
-      );
+    if (btn) {
+      btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."}</div>`;
     }
-
-    if (!downloadUrl && !checkCancelled()) {
-      try {
+    updateProgress(15, "Converting...");
+    const downloadUrl = await resolveYouTubeDownload(ytId, format, quality, {
+      isCancelled: checkCancelled,
+      onStatus: (n, max) => {
         if (btn) {
-          btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} (convert1s)</div>`;
+          btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} (${n}/${max})</div>`;
         }
-        updateProgress(15, "Converting with ytmp3.gg...");
-
-        const headers = {
-          Origin: "https://media.ytmp3.gg",
-          Referer: "https://media.ytmp3.gg/",
-          "User-Agent": getUserAgent(),
-          Accept: "application/json, text/plain, */*",
-          "Content-Type": "application/json",
-        };
-
-        let conv = null;
-        for (let initAttempt = 1; initAttempt <= 2; initAttempt++) {
-          if (checkCancelled()) return { cancelled: true };
-          try {
-            if (initAttempt > 1) {
-              await new Promise((r) => setTimeout(r, 1500));
-            }
-            const convRes = await scraperFetch({
-              url: "https://hub.convert1s.com/api/download",
-              method: "POST",
-              headers,
-              data: JSON.stringify({
-                url: `https://www.youtube.com/watch?v=${ytId}`,
-                os: "macos",
-                output: {
-                  type: format === "mp4" ? "video" : "audio",
-                  format,
-                  quality,
-                },
-                audio: { bitrate: "128k" },
-              }),
-            });
-            let parsedConv = convRes;
-            if (typeof parsedConv === "string")
-              parsedConv = JSON.parse(parsedConv);
-            if (parsedConv && !parsedConv.error && parsedConv.statusUrl) {
-              conv = parsedConv;
-              break;
-            }
-          } catch (_) {}
-        }
-
-        if (conv && conv.statusUrl) {
-          let pollCount = 0;
-          const maxPolls = 30;
-          while (!downloadUrl && pollCount < maxPolls) {
-            if (checkCancelled()) return { cancelled: true };
-            if (btn) {
-              btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} (${pollCount + 1}/${maxPolls})</div>`;
-            }
-            updateProgress(
-              Math.min(90, 20 + pollCount * 2),
-              `Converting... (${pollCount + 1}/${maxPolls})`,
-            );
-
-            await new Promise((r) => setTimeout(r, 1500));
-            try {
-              const pollData = await scraperFetch({
-                url: conv.statusUrl,
-                headers: {
-                  Origin: "https://media.ytmp3.gg",
-                  Referer: "https://media.ytmp3.gg/",
-                  "User-Agent": getUserAgent(),
-                  Accept: "application/json, text/plain, */*",
-                },
-              });
-              let poll =
-                typeof pollData === "string" ? JSON.parse(pollData) : pollData;
-              if (poll && poll.status === "completed" && poll.downloadUrl) {
-                downloadUrl = poll.downloadUrl;
-                break;
-              }
-              if (
-                poll &&
-                (poll.status === "error" || poll.status === "failed")
-              ) {
-                break;
-              }
-            } catch (_) {}
-            pollCount++;
-          }
-        }
-      } catch (ggErr) {
-        console.warn("convert1s engine failed:", ggErr);
-      }
-    }
+        updateProgress(Math.min(90, 20 + n * 2), `Converting... (${n}/${max})`);
+      },
+    });
 
     if (checkCancelled()) return { cancelled: true };
 

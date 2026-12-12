@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 12,
-  "updatedAt": 1796695995074,
+  "scraperVersion": 13,
+  "updatedAt": 1796985661716,
   "minAppVersion": "4.3.0",
-  "sourceHash": "1a25191b02c7616908d0dba8d85108af95e951b8ecfc335f950c988e73ce8b94",
-  "changelog": "Remove the DNS-over-HTTPS setting, which never changed how hosts were resolved and sent every hostname to Google or Cloudflare"
+  "sourceHash": "fa22031862d55d585542be4c2d9de94173f487ae3141028eaf96191c7c11b778",
+  "changelog": "YouTube Server 2 now uses ytmp3.gl's own API and reads its current key from the site, so it works again. Playlist tracks try ytmp3.gg first. Converter links are only followed over https on the converter's own host. The CLI now sends the same request headers as the app"
 }

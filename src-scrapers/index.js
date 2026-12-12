@@ -1,6 +1,7 @@
 export * from "./httpHelper.js";
 export * from "./tiktok.js";
 export * from "./youtube.js";
+export * from "./youtubeConvert.js";
 export * from "./instagram.js";
 export * from "./twitter.js";
 export * from "./spotify.js";

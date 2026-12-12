@@ -1295,7 +1295,7 @@ export const MORI_PLATFORM_SERVERS = {
   youtube: [
     { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
     { id: "server1", name: "Server 1 (ytmp3.gg)" },
-    { id: "server2", name: "Server 2 (ytmp3.mobi)" },
+    { id: "server2", name: "Server 2 (ytmp3.gl)" },
   ],
   twitter: [
     { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
@@ -1439,7 +1439,7 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
       if (srv === "server2") {
         scrapers.setYouTubeSource("mobi");
         res = await scrapers.scrapeYouTube(targetUrl);
-        usedServer = "ytmp3.mobi";
+        usedServer = "ytmp3.gl";
       } else if (srv === "server1") {
         scrapers.setYouTubeSource("gg");
         res = await scrapers.scrapeYouTube(targetUrl);
@@ -1451,7 +1451,7 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
         if (!res?.status) {
           scrapers.setYouTubeSource("mobi");
           res = await scrapers.scrapeYouTube(targetUrl);
-          usedServer = "ytmp3.mobi";
+          usedServer = "ytmp3.gl";
         }
       }
       break;
@@ -2305,64 +2305,15 @@ export async function resolveUrl(url, onStatus) {
     const raw = url.startsWith("youtube_resolve:")
       ? url.replace("youtube_resolve:", "")
       : url.replace("ytmp3gg_resolve:", "");
-    const [ytId, format = "mp3"] = raw.split("|||");
-
-    const mobiHeaders = {
-      Origin: "https://ytmp3.mobi",
-      Referer: "https://ytmp3.mobi/en8/",
-      "User-Agent": CHROME_UA,
-      "Sec-Fetch-Dest": "empty",
-      "Sec-Fetch-Mode": "cors",
-      "Sec-Fetch-Site": "cross-site",
-      Accept: "*/*",
-    };
-
-    const initData = await scraperFetch({
-      url: `https://a.ymcdn.org/api/v1/init?p=y&23=1llum1n471&_=${Math.random()}`,
-      headers: mobiHeaders,
-    });
-
-    if (initData && !initData.error && initData.convertURL) {
-      let convData = await scraperFetch({
-        url: `${initData.convertURL}&v=${ytId}&f=${format}&_=${Math.random()}`,
-        headers: mobiHeaders,
-      });
-
-      let hops = 0;
-      while (convData && convData.redirect > 0 && convData.redirectURL && hops++ < 5) {
-        convData = await scraperFetch({
-          url: `${convData.redirectURL}&v=${ytId}&f=${format}&_=${Math.random()}`,
-          headers: mobiHeaders,
-        });
-      }
-
-      if (convData && !convData.error) {
-        let dlUrl = convData.downloadURL;
-        let progUrl = convData.progressURL;
-        let progress = 0;
-        let attempts = 0;
-
-        while (progress < 3 && attempts < 25) {
-          await new Promise((r) => setTimeout(r, 1200));
-          const pData = await scraperFetch({
-            url: `${progUrl}&_=${Math.random()}`,
-            headers: mobiHeaders,
-          });
-          if (pData && !pData.error) {
-            progress = pData.progress;
-            if (pData.downloadURL) dlUrl = pData.downloadURL;
-            if (progress >= 3) break;
-          }
-          attempts++;
-        }
-
-        if (dlUrl && progress >= 3) {
-          if (dlUrl.startsWith("//")) dlUrl = "https:" + dlUrl;
-          if (dlUrl.startsWith("/")) dlUrl = "https://ytmp3.mobi" + dlUrl;
-          return dlUrl;
-        }
-      }
+    const [ytId, format = "mp3", quality = "128"] = raw.split("|||");
+    const { resolveYouTubeDownload } = loadScraperEngine();
+    if (!resolveYouTubeDownload) {
+      throw new Error("This Mori Engine is too old to convert YouTube tracks. Run /update.");
     }
+    const dlUrl = await resolveYouTubeDownload(ytId, format, quality, {
+      onStatus: (n, max) => onStatus?.(`Converting YouTube audio... (${n}/${max})`),
+    });
+    if (dlUrl) return dlUrl;
     throw new Error("YouTube direct conversion timed out or failed.");
   }
 

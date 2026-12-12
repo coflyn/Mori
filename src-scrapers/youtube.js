@@ -1,5 +1,6 @@
-import { CHROME_UA, CHROME_DESKTOP_UA } from "../utils/index.js";
+import { CHROME_DESKTOP_UA } from "../utils/index.js";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { convertWithConvert1s, convertWithYtmp3 } from "./youtubeConvert.js";
 import { t } from "../modules/core.js";
 
 export let _ytSource = null;
@@ -54,91 +55,17 @@ export async function scrapeYouTube(url) {
     const meta = await oembed();
 
     if (_ytSource === "gg") {
-      const headers = {
-        Origin: "https://media.ytmp3.gg",
-        Referer: "https://media.ytmp3.gg/",
-        "User-Agent": CHROME_UA,
-        Accept: "application/json, text/plain, */*",
-      };
-
-      const runConvert = async (format, quality) => {
-        try {
-          const convRes = await scraperFetch(
-            {
-              url: "https://hub.convert1s.com/api/download",
-              method: "POST",
-              headers: { ...headers, "Content-Type": "application/json" },
-              data: JSON.stringify({
-                url,
-                os: "macos",
-                output: {
-                  type: format === "mp4" ? "video" : "audio",
-                  format,
-                  quality,
-                },
-                audio: { bitrate: "128k" },
-              }),
-              rawResponse: true,
-            },
-            "ytmp3.gg Convert",
-          );
-          currentStatus = convRes.status;
-          let conv = convRes.data;
-          if (typeof conv === "string") {
-            if (conv.trim().startsWith("<")) return null;
-            conv = JSON.parse(conv);
-          }
-          if (!conv || conv.error || !conv.statusUrl) return null;
-          let downloadUrl = null,
-            attempts = 0;
-          while (!downloadUrl && attempts < 30) {
-            await new Promise((r) => setTimeout(r, 1500));
-            const pollData = await scraperFetch(
-              {
-                url: conv.statusUrl,
-                headers,
-              },
-              "ytmp3.gg Status",
-            );
-            attempts++;
-            if (
-              pollData &&
-              pollData.status === "completed" &&
-              pollData.downloadUrl
-            ) {
-              downloadUrl = pollData.downloadUrl;
-              break;
-            }
-            if (
-              pollData &&
-              (pollData.status === "error" || pollData.status === "failed")
-            )
-              break;
-          }
-          return downloadUrl
-            ? { url: downloadUrl, quality: conv.selectedQuality || quality }
-            : null;
-        } catch (e) {
-          return null;
-        }
-      };
-
       const downloads = [];
-      const tiers = ["720p", "360p"];
-
       // Run sequential requests to avoid convert1s concurrency limits
-      for (const q of tiers) {
-        const r = await runConvert("mp4", q);
-        if (r && r.url) {
-          downloads.push({ type: `MP4 ${r.quality || q}`, url: r.url });
-        }
+      for (const q of ["720p", "360p"]) {
+        const r = await convertWithConvert1s(videoId, "mp4", q);
+        if (r?.status) currentStatus = r.status;
+        if (r?.url) downloads.push({ type: `MP4 ${r.quality || q}`, url: r.url });
         await new Promise((res) => setTimeout(res, 300));
       }
-
-      const mp3 = await runConvert("mp3", "");
-      if (mp3 && mp3.url) {
-        downloads.push({ type: "MP3", url: mp3.url });
-      }
+      const mp3 = await convertWithConvert1s(videoId, "mp3", "");
+      if (mp3?.status) currentStatus = mp3.status;
+      if (mp3?.url) downloads.push({ type: "MP3", url: mp3.url });
 
       if (downloads.length > 0) {
         _ytSource = null;
@@ -149,72 +76,14 @@ export async function scrapeYouTube(url) {
         });
       }
 
-      console.warn("[ytmp3.gg] Failed, falling back to ytmp3.mobi...");
+      console.warn("[ytmp3.gg] Failed, falling back to ytmp3.gl...");
       _ytSource = "mobi";
       return await scrapeYouTube(url);
     }
 
     if (_ytSource === "mobi") {
-      const DEFAULT_API_KEY =
-        "ytmp3_6ef65ed9e4361dc8865b690eea2ca4623b7fdaa9759db3b904e8fc6d0b62e31a";
-      const headers = {
-        Origin: "https://ytmp3.gl",
-        Referer: "https://ytmp3.gl/",
-        "User-Agent": CHROME_UA,
-        Accept: "application/json, text/plain, */*",
-      };
-
-      const fetchSingle = async (format) => {
-        try {
-          const initData = await scraperFetch(
-            {
-              url: `https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/?m=i&k=${DEFAULT_API_KEY}&v=${videoId}&f=${format}&_=${Date.now()}`,
-              headers,
-            },
-            "ytmp3.mobi Init",
-          );
-          if (!initData || initData.error) return null;
-
-          let dlUrl = initData.downloadURL;
-          let progUrl = initData.progressURL;
-          let progress = 0;
-          let attempts = 0;
-
-          if (initData.status === "progress" && progUrl) {
-            while (progress < 3 && attempts < 25) {
-              await new Promise((r) => setTimeout(r, 1500));
-              const progData = await scraperFetch(
-                { url: `${progUrl}&_=${Date.now()}`, headers },
-                "ytmp3.mobi Progress",
-              );
-              if (!progData || progData.error) break;
-              if (progData.status === "download" && progData.downloadURL) {
-                dlUrl = progData.downloadURL;
-                break;
-              }
-              progress = progData.progress || 0;
-              if (progData.downloadURL) dlUrl = progData.downloadURL;
-              if (progress >= 3) break;
-              attempts++;
-            }
-          }
-
-          if (dlUrl) {
-            if (dlUrl.startsWith("//")) dlUrl = "https:" + dlUrl;
-            if (dlUrl.startsWith("/")) {
-              dlUrl =
-                "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev" + dlUrl;
-            }
-            return dlUrl;
-          }
-          return null;
-        } catch {
-          return null;
-        }
-      };
-
-      const mp3Url = await fetchSingle("mp3");
-      const mp4Url = await fetchSingle("mp4");
+      const mp3Url = await convertWithYtmp3(videoId, "mp3");
+      const mp4Url = await convertWithYtmp3(videoId, "mp4");
       const downloads = [];
       if (mp4Url) downloads.push({ type: "MP4", url: mp4Url });
       if (mp3Url) downloads.push({ type: "MP3", url: mp3Url });

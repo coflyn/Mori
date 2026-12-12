@@ -23,6 +23,7 @@ import {
   scrapeTeraBox,
   scrapeSoundCloud,
   scrapeWeibo,
+  resolveYouTubeDownload,
 } from "./scrapers/index.js";
 import { cleanUrl } from "./utils/urlUtils.js";
 import { getUserAgent, normalizePathInput } from "./utils/index.js";
@@ -582,147 +583,7 @@ async function triggerDownload(dlItem, title, idx) {
       const parts = raw.split("|||");
       const ytId = parts[0];
       const format = parts[1] || "mp3";
-      let downloadUrl = null;
-
-      try {
-        const DEFAULT_API_KEY =
-          "ytmp3_572dd96834f5c4a575b198d63e1df13e0caf73667c6fdfe39dc6160fb4246b55";
-        const mobiHeaders = {
-          Origin: "https://ytmp3.gl",
-          Referer: "https://ytmp3.gl/",
-          "User-Agent": getUserAgent(),
-          Accept: "application/json, text/plain, */*",
-        };
-        const initRaw = window.MoriShareBridge.httpRequest(
-          JSON.stringify({
-            url: `https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/?m=i&k=${DEFAULT_API_KEY}&v=${ytId}&f=${format}&_=${Date.now()}`,
-            method: "GET",
-            headers: mobiHeaders,
-          }),
-        );
-        const initRes = JSON.parse(initRaw);
-        const initData =
-          typeof initRes.data === "string"
-            ? JSON.parse(initRes.data)
-            : initRes.data;
-
-        if (initData && !initData.error) {
-          let dlUrl = initData.downloadURL;
-          let progUrl = initData.progressURL;
-          let progress = 0;
-          let attempts = 0;
-          const maxAttempts = 30;
-
-          if (initData.status === "progress" && progUrl) {
-            while (progress < 3 && attempts < maxAttempts) {
-              await new Promise((r) => setTimeout(r, 1500));
-
-              const progRaw = window.MoriShareBridge.httpRequest(
-                JSON.stringify({
-                  url: `${progUrl}&_=${Date.now()}`,
-                  method: "GET",
-                  headers: mobiHeaders,
-                }),
-              );
-              try {
-                const progRes = JSON.parse(progRaw);
-                const progData =
-                  typeof progRes.data === "string"
-                    ? JSON.parse(progRes.data)
-                    : progRes.data || progRes;
-                if (!progData || progData.error) break;
-                if (progData.status === "download" && progData.downloadURL) {
-                  dlUrl = progData.downloadURL;
-                  break;
-                }
-                progress = progData.progress || 0;
-                if (progData.downloadURL) dlUrl = progData.downloadURL;
-                if (progress >= 3) break;
-              } catch (_) {
-                break;
-              }
-              attempts++;
-            }
-          }
-
-          if (dlUrl) {
-            if (dlUrl.startsWith("//")) dlUrl = "https:" + dlUrl;
-            if (dlUrl.startsWith("/")) {
-              dlUrl =
-                "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev" + dlUrl;
-            }
-            downloadUrl = dlUrl;
-          }
-        }
-      } catch (e) {}
-
-      // Fallback: convert1s / ytmp3.gg
-      if (!downloadUrl) {
-        try {
-          const convResRaw = window.MoriShareBridge.httpRequest(
-            JSON.stringify({
-              url: "https://hub.convert1s.com/api/download",
-              method: "POST",
-              headers: {
-                Origin: "https://media.ytmp3.gg",
-                Referer: "https://media.ytmp3.gg/",
-                "User-Agent": getUserAgent(),
-                Accept: "application/json, text/plain, */*",
-                "Content-Type": "application/json",
-              },
-              data: JSON.stringify({
-                url: `https://www.youtube.com/watch?v=${ytId}`,
-                os: "macos",
-                output: {
-                  type: format === "mp4" ? "video" : "audio",
-                  format,
-                  quality: "128",
-                },
-                audio: { bitrate: "128k" },
-              }),
-            }),
-          );
-          const convResObj = JSON.parse(convResRaw);
-          let parsedConv =
-            typeof convResObj.data === "string"
-              ? JSON.parse(convResObj.data)
-              : convResObj.data;
-          if (parsedConv && !parsedConv.error && parsedConv.statusUrl) {
-            let pollCount = 0;
-            while (!downloadUrl && pollCount < 30) {
-              await new Promise((r) => setTimeout(r, 1500));
-              const pollRaw = window.MoriShareBridge.httpRequest(
-                JSON.stringify({
-                  url: parsedConv.statusUrl,
-                  method: "GET",
-                  headers: {
-                    Origin: "https://media.ytmp3.gg",
-                    Referer: "https://media.ytmp3.gg/",
-                    "User-Agent": getUserAgent(),
-                    Accept: "application/json, text/plain, */*",
-                  },
-                }),
-              );
-              const pollObj = JSON.parse(pollRaw);
-              let poll =
-                typeof pollObj.data === "string"
-                  ? JSON.parse(pollObj.data)
-                  : pollObj.data;
-              if (poll && poll.status === "completed" && poll.downloadUrl) {
-                downloadUrl = poll.downloadUrl;
-                break;
-              }
-              if (
-                poll &&
-                (poll.status === "error" || poll.status === "failed")
-              ) {
-                break;
-              }
-              pollCount++;
-            }
-          }
-        } catch (e2) {}
-      }
+      const downloadUrl = await resolveYouTubeDownload(ytId, format, parts[2] || "128");
 
       if (downloadUrl) finalUrl = downloadUrl;
       else throw new Error(t("err-resolve-download"));
