@@ -8,7 +8,7 @@
     "cli"
   ],
   "scripts": {
-    "test": "node test/runner.js",
+    "test": "node test/runner.js && node test/history_pin.test.mjs",
     "compile:scrapers": "node scripts/compile-scrapers.mjs",
     "check:scrapers": "node scripts/compile-scrapers.mjs --check",
     "cli": "node cli/index.js",

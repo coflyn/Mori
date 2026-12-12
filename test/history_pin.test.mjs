@@ -1,0 +1,231 @@
+import assert from "node:assert/strict";
+
+console.log("Running history, PIN and version tests...");
+
+// cli/engine.js installs its own localStorage when imported, so it goes before the stand-ins below
+const { isNewerSemver } = await import("../cli/engine.js");
+
+// Minimal browser stand-ins so the app modules can be imported and run in Node
+const store = new Map();
+let quota = Infinity;
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => {
+    if (String(v).length > quota) throw new Error("QuotaExceededError");
+    store.set(k, String(v));
+  },
+  removeItem: (k) => store.delete(k),
+  get length() {
+    return store.size;
+  },
+  key: (i) => [...store.keys()][i] ?? null,
+};
+
+class FakeElement {
+  constructor() {
+    const classes = new Set();
+    this.classList = {
+      add: (...c) => c.forEach((x) => classes.add(x)),
+      remove: (...c) => c.forEach((x) => classes.delete(x)),
+      toggle: (c, on = !classes.has(c)) => (on ? classes.add(c) : classes.delete(c), on),
+      contains: (c) => classes.has(c),
+    };
+    this.style = {};
+    this.parts = {};
+    this.innerHTML = "";
+    this.textContent = "";
+  }
+  querySelector(sel) {
+    return (this.parts[sel] ??= new FakeElement());
+  }
+  querySelectorAll(sel) {
+    return this.parts[sel] ?? [];
+  }
+  addEventListener() {}
+  removeEventListener() {}
+  setAttribute() {}
+  getAttribute() {
+    return null;
+  }
+  appendChild() {}
+  remove() {}
+}
+
+const elements = {};
+const windowListeners = {};
+globalThis.document = {
+  getElementById: (id) => elements[id] ?? null,
+  querySelector: () => null,
+  querySelectorAll: () => [],
+  addEventListener() {},
+  createElement: () => new FakeElement(),
+  documentElement: new FakeElement(),
+  body: new FakeElement(),
+  head: new FakeElement(),
+};
+globalThis.window = globalThis;
+globalThis.addEventListener = (type, fn) => (windowListeners[type] ??= new Set()).add(fn);
+globalThis.removeEventListener = (type, fn) => windowListeners[type]?.delete(fn);
+globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
+globalThis.location = new URL("http://localhost/index.html");
+globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
+
+// update.js checks GitHub for a new release as soon as it is imported
+localStorage.setItem("mori_auto_update", "false");
+
+const { isNewerVersion } = await import("../public/js/modules/update.js");
+const { safeSetHistory, autoClearOldHistory } = await import("../public/js/modules/history.js");
+const { showPinModal } = await import("../public/js/modules/authManager.js");
+const { createHistoryCard } = await import("../public/js/ui.js");
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const saved = () => JSON.parse(localStorage.getItem("mori_history"));
+
+// Version checks compare numbers, not strings
+{
+  assert.equal(isNewerVersion("4.10.0", "4.9.0"), true);
+  assert.equal(isNewerVersion("4.8.0", "4.8.0"), false);
+  assert.equal(isNewerVersion("4.8", "4.8.0"), false);
+  assert.equal(isNewerVersion("4.8.1", "4.8"), true);
+  assert.equal(isNewerVersion("4.7.9", "4.8.0"), false);
+  assert.equal(isNewerVersion("", "4.8.0"), false);
+
+  assert.equal(isNewerSemver("v1.3.2", "1.3.1"), true);
+  assert.equal(isNewerSemver("1.10.0", "1.9.9"), true);
+  assert.equal(isNewerSemver("1.3.1", "v1.3.1"), false);
+  assert.equal(isNewerSemver("1.3.1", "1.3.2"), false);
+  assert.equal(isNewerSemver(null, "1.3.1"), false);
+}
+
+// safeSetHistory drops thumbnails, then old entries, before it gives up; favorites go last
+{
+  const { warn, error } = console;
+  console.warn = console.error = () => {};
+  const thumb = "data:image/jpeg;base64," + "A".repeat(5000);
+  const history = Array.from({ length: 60 }, (_, i) => ({
+    title: `Item ${i}`,
+    url: `https://example.com/${i}`,
+    timestamp: 1000 + i,
+    favorite: i >= 57,
+    thumbnail: thumb,
+  }));
+
+  quota = Infinity;
+  assert.equal(safeSetHistory([...history, { url: "big", thumbnail: "data:" + "B".repeat(20000) }]), true);
+  assert.equal(saved().length, 61);
+  assert.equal(saved()[0].thumbnail, thumb);
+  assert.equal(saved()[60].thumbnail, null, "thumbnails over 10000 chars are never stored");
+
+  quota = 100_000;
+  assert.equal(safeSetHistory(history), true);
+  assert.equal(saved().length, 60);
+  assert.equal(saved()[5].thumbnail, thumb, "tier 1 keeps the 6 newest thumbnails");
+  assert.equal(saved()[6].thumbnail, null);
+
+  quota = 20_000;
+  assert.equal(safeSetHistory(history), true);
+  assert.equal(saved().length, 50, "tier 2 keeps 50 entries");
+  assert.deepEqual(saved().slice(0, 3).map((h) => h.title), ["Item 57", "Item 58", "Item 59"]);
+  assert.equal(saved()[3].title, "Item 0", "tier 2 keeps the newest entries");
+  assert.ok(!localStorage.getItem("mori_history").includes("data:"));
+
+  quota = 1_500;
+  assert.equal(safeSetHistory(history), true);
+  assert.deepEqual(saved().map((h) => h.url), [57, 58, 59].map((i) => `https://example.com/${i}`));
+
+  const before = localStorage.getItem("mori_history");
+  quota = 100;
+  assert.equal(safeSetHistory(history), false);
+  assert.equal(localStorage.getItem("mori_history"), before, "a failed save leaves the old history");
+  quota = Infinity;
+  Object.assign(console, { warn, error });
+}
+
+// Auto-clear removes old entries but keeps favorites and entries of unknown age
+{
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const history = [
+    { url: "old", timestamp: now - 10 * day },
+    { url: "old-fav", favorite: true, timestamp: now - 10 * day },
+    { url: "recent", timestamp: now - day },
+    { url: "no-date" },
+  ];
+  localStorage.setItem("mori_history", JSON.stringify(history));
+  localStorage.setItem("mori_auto_clear_days", "off");
+  await autoClearOldHistory();
+  assert.equal(saved().length, 4, "auto-clear off changes nothing");
+
+  localStorage.setItem("mori_auto_clear_days", "7");
+  await autoClearOldHistory();
+  assert.deepEqual(saved().map((h) => h.url), ["old-fav", "recent", "no-date"]);
+  localStorage.removeItem("mori_auto_clear_days");
+}
+
+// PIN modal: setup, Back during setup, verify, and a second modal closing a stale one
+{
+  const overlay = new FakeElement();
+  const dots = new FakeElement();
+  overlay.parts[".pin-keypad"] = new FakeElement();
+  dots.parts[".pin-dot"] = [1, 2, 3, 4].map(() => new FakeElement());
+  Object.assign(elements, {
+    pinModalOverlay: overlay,
+    pinModalTitle: new FakeElement(),
+    pinDots: dots,
+    pinCancelBtn: new FakeElement(),
+    pinBackspaceBtn: new FakeElement(),
+  });
+  const type = async (digits) => {
+    for (const key of digits) {
+      for (const fn of [...(windowListeners.keydown ?? [])]) fn({ key, preventDefault() {} });
+    }
+    await sleep(250);
+  };
+
+  // The Android Back button closes an open modal through overlay._close()
+  let modal = showPinModal("setup");
+  await type("1234");
+  overlay._close();
+  assert.equal(await modal, false);
+  assert.equal(localStorage.getItem("mori_pin"), null, "Back during setup saves no PIN");
+  assert.equal(windowListeners.keydown.size, 0, "a closed modal stops listening for keys");
+
+  modal = showPinModal("setup");
+  await type("1234");
+  await type("1234");
+  assert.equal(await modal, true);
+  assert.match(localStorage.getItem("mori_pin"), /^[0-9a-f]{64}$/, "the PIN is stored hashed");
+  assert.equal(localStorage.getItem("mori_lock_type"), "pin");
+
+  modal = showPinModal("verify");
+  await type("9999");
+  assert.equal(localStorage.getItem("mori_pin_fails"), "1", "a wrong PIN is counted");
+  await type("1234");
+  assert.equal(await modal, true);
+
+  const stale = showPinModal("verify");
+  modal = showPinModal("verify");
+  assert.equal(await stale, false, "opening a new PIN modal closes the old one");
+  overlay._close();
+  assert.equal(await modal, false);
+}
+
+// History card: a crafted thumbnail URL cannot add markup, and the fallback only loads image URLs
+{
+  const card = (thumbnail) =>
+    createHistoryCard({ url: "https://example.com/v", title: "<b>t</b>", timestamp: 0, thumbnail }, null, false, () => {}, () => {});
+
+  const evil = card("https://x.test/a.jpg' onerror='alert(1)");
+  assert.ok(!evil.innerHTML.includes("' onerror="), "the quote in the URL is escaped");
+  assert.ok(!evil.innerHTML.includes("<b>"), "the title is escaped");
+
+  const js = card("javascript:alert(1)").querySelector(".hist-img");
+  js.onerror();
+  assert.match(js.src, /^data:image\/svg\+xml,/, "a javascript: thumbnail falls back to the placeholder");
+
+  const ok = card("https://x.test/b.jpg").querySelector(".hist-img");
+  ok.onerror();
+  assert.equal(ok.src, "https://x.test/b.jpg");
+}
+
+console.log("History, PIN and version tests passed!");

@@ -43,7 +43,7 @@ export function setUIState(state) {
 let historyObserver = null;
 const BATCH_SIZE = 25;
 
-function createHistoryCard(
+export function createHistoryCard(
   item,
   activeUrl,
   isEditingHistory,

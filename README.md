@@ -18,7 +18,7 @@
 
 <div align="center">
 
-Save videos, photos, and audio from 18 platforms with built-in media tools. No watermarks, accounts, or tracking. Everything runs locally on your device.
+Save videos, photos, and audio from 18 platforms with built-in media tools. No watermarks, accounts, or tracking by Mori. Some platforms are processed by third-party download services, listed in [PRIVACY.md](PRIVACY.md).
 
 </div>
 
@@ -152,7 +152,7 @@ CLI features:
 - Diagnostics page with endpoint health checks for every scraper and a copyable report.
 - Background downloads with wake-lock support.
 - Available in 11 languages (English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic & Kurdish with RTL layout, Russian, Tagalog, Hindi, Spanish).
-- Runs entirely on-device with no accounts, ads, or tracking.
+- No accounts, ads, or tracking, and no Mori server. [PRIVACY.md](PRIVACY.md) lists which links go to third-party services.
 
 ---
 
