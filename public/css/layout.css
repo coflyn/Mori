@@ -551,3 +551,103 @@ body.nav-classic #historyPage.page-content:not(.hidden) {
 body.nav-classic #homePage:not(.hidden) > * {
   animation: moriPageIn 0.16s cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* Classic mode Home and Navbar */
+#searchIcon {
+  display: none;
+}
+
+body.nav-classic .mori-fab-actions {
+  display: none;
+}
+
+body.nav-classic .mori-input-label {
+  display: none;
+}
+
+body.nav-classic #homePage .input-section {
+  order: 0;
+  gap: 16px;
+  margin-top: 0;
+}
+
+body.nav-classic #homePage #loader,
+body.nav-classic #homePage #resultSection {
+  margin-top: 40px;
+  margin-bottom: 0;
+}
+
+body.nav-classic #homePage .supported-section {
+  margin-top: 40px;
+  align-items: center;
+}
+
+body.nav-classic #inputWrapper,
+body.nav-classic #inputWrapper:focus-within {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.nav-classic #inputWrapper input[type="text"],
+body.nav-classic #inputWrapper .batch-url-textarea {
+  background-color: var(--surface) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: var(--radius-xl) !important;
+}
+
+body.nav-classic #inputWrapper input[type="text"] {
+  padding: 16px 80px 16px 48px !important;
+}
+
+body.nav-classic #inputWrapper .batch-url-textarea {
+  padding: 14px 76px 14px 16px !important;
+}
+
+body.nav-classic #inputWrapper input[type="text"]:focus,
+body.nav-classic #inputWrapper .batch-url-textarea:focus {
+  box-shadow: 4px 4px 0 var(--primary) !important;
+}
+
+body.nav-classic #searchIcon {
+  display: flex;
+  color: var(--text-main);
+}
+
+body.nav-classic #inputWrapper .batch-toggle-btn,
+body.nav-classic #inputWrapper:has(#clearBtn:not(.hidden)) .batch-toggle-btn {
+  right: 44px !important;
+}
+
+body.nav-classic #pasteBtn {
+  right: 12px;
+}
+
+/* The link box is not empty: Clear takes Paste's place, as in v4.7.0 */
+body.nav-classic #pasteBtn.compact-fab {
+  display: none;
+}
+
+body.nav-classic #downloadBtn {
+  width: 100%;
+  border-color: var(--primary);
+  text-transform: uppercase;
+}
+
+body.nav-classic .nav-item span,
+body.nav-classic #homePage .section-label,
+body.nav-classic #homePage .chip span,
+body.nav-classic #homePage .result-title-row h2,
+body.nav-classic #homePage .dl-item span,
+body.nav-classic #homePage .dl-item .dl-badge,
+body.nav-classic #homePage .local-badge {
+  text-transform: uppercase;
+}
+
+body.nav-classic #homePage .result-title-row h2 {
+  letter-spacing: 1px;
+}
+
+body.nav-classic #homePage .chip span {
+  letter-spacing: 1px;
+}

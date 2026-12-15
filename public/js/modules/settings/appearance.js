@@ -79,6 +79,24 @@ export function applyUiCorner() {
 /**
  * Initializes theme, typography, presets, and toggle listeners
  */
+function setClassicNav(on) {
+  document.body.classList.toggle("nav-classic", on);
+  const pasteBtn = document.getElementById("pasteBtn");
+  const downloadBtn = document.getElementById("downloadBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const fabActions = document.querySelector(".mori-fab-actions");
+  if (!pasteBtn || !downloadBtn || !clearBtn || !fabActions) return;
+  if (on) {
+    clearBtn.before(pasteBtn);
+    document.querySelector("#homePage .input-section")?.append(downloadBtn);
+  } else {
+    fabActions.append(pasteBtn, downloadBtn);
+  }
+  pasteBtn.classList.toggle("mori-fab-tonal", !on);
+  pasteBtn.classList.toggle("input-action-btn", on);
+  downloadBtn.classList.toggle("mori-fab-primary", !on);
+}
+
 export function initAppearance() {
   // 1. Theme initialization
   const savedTheme = localStorage.getItem("mori_theme") || "light";
@@ -136,12 +154,12 @@ export function initAppearance() {
   // 2b. Classic bottom navbar instead of the dropup menu
   const classicNavToggle = document.getElementById("classicNavToggle");
   const isClassicNav = localStorage.getItem("mori_classic_nav") === "true";
-  document.body.classList.toggle("nav-classic", isClassicNav);
+  setClassicNav(isClassicNav);
   if (classicNavToggle) {
     classicNavToggle.checked = isClassicNav;
     classicNavToggle.addEventListener("change", (e) => {
       localStorage.setItem("mori_classic_nav", e.target.checked);
-      document.body.classList.toggle("nav-classic", e.target.checked);
+      setClassicNav(e.target.checked);
     });
   }
 

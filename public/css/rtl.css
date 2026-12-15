@@ -112,6 +112,31 @@
   left: 12px !important;
 }
 
+/* Classic mode link box */
+[dir="rtl"] body.nav-classic #searchIcon {
+  left: auto;
+  right: 16px;
+}
+
+[dir="rtl"] body.nav-classic #inputWrapper input[type="text"] {
+  padding: 16px 48px 16px 80px !important;
+}
+
+[dir="rtl"] body.nav-classic #inputWrapper .batch-url-textarea {
+  padding: 14px 16px 14px 76px !important;
+}
+
+[dir="rtl"] body.nav-classic #inputWrapper .batch-toggle-btn,
+[dir="rtl"] body.nav-classic #inputWrapper:has(#clearBtn:not(.hidden)) .batch-toggle-btn {
+  right: auto !important;
+  left: 44px !important;
+}
+
+[dir="rtl"] body.nav-classic #pasteBtn {
+  right: auto;
+  left: 12px;
+}
+
 [dir="rtl"] .mori-left-nav {
   left: auto;
   right: max(20px, calc((100% - 500px) / 2 + 20px));
