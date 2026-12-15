@@ -1847,6 +1847,12 @@ async function main() {
       );
     }
 
+    // Bracketed paste keeps long pastes whole on Windows terminals (#50); readline strips the markers.
+    if (process.stdout.isTTY) {
+      process.stdout.write("\x1b[?2004h");
+      process.on("exit", () => process.stdout.write("\x1b[?2004l"));
+    }
+
     let keepGoing = true;
 
     while (keepGoing) {
