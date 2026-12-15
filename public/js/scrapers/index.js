@@ -146,6 +146,7 @@ export async function scrapeThreads(...args) { return (await loadCoreScrapers())
 export async function scrapePinterest(...args) { return (await loadCoreScrapers()).scrapePinterest(...args); }
 export async function scrapeAppleMusic(...args) { return (await loadCoreScrapers()).scrapeAppleMusic(...args); }
 export async function scrapeFacebook(...args) { return (await loadCoreScrapers()).scrapeFacebook(...args); }
+export async function resolveSnapSaveRender(...args) { return (await loadCoreScrapers()).resolveSnapSaveRender(...args); }
 export async function scrapeBandcamp(...args) { return (await loadCoreScrapers()).scrapeBandcamp(...args); }
 export async function scrapeReddit(...args) { return (await loadCoreScrapers()).scrapeReddit(...args); }
 export async function scrapeTeraBox(...args) { return (await loadCoreScrapers()).scrapeTeraBox(...args); }

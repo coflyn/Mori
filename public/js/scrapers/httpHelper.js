@@ -200,6 +200,8 @@ export async function scraperFetch(options, serverName = "Server") {
       response = await capHttp.put(httpConfig);
     } else if (method === "DELETE") {
       response = await capHttp.delete(httpConfig);
+    } else if (method === "HEAD") {
+      response = await capHttp.request({ ...httpConfig, method });
     } else {
       response = await capHttp.get(httpConfig);
     }

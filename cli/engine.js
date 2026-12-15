@@ -2317,6 +2317,17 @@ export async function resolveUrl(url, onStatus) {
     throw new Error("YouTube direct conversion timed out or failed.");
   }
 
+  if (url.startsWith("snapsave_render:")) {
+    const { resolveSnapSaveRender } = loadScraperEngine();
+    if (!resolveSnapSaveRender) {
+      throw new Error("This Mori Engine is too old to render Facebook 1080p. Run /update.");
+    }
+    if (onStatus) onStatus("Rendering via SnapSave...");
+    return resolveSnapSaveRender(url.replace("snapsave_render:", ""), {
+      onStatus: (pct) => onStatus?.(`Rendering via SnapSave... ${pct}%`),
+    });
+  }
+
   return url;
 }
 

@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 13,
-  "updatedAt": 1796985661716,
+  "scraperVersion": 14,
+  "updatedAt": 1797373752460,
   "minAppVersion": "4.3.0",
-  "sourceHash": "fa22031862d55d585542be4c2d9de94173f487ae3141028eaf96191c7c11b778",
-  "changelog": "YouTube Server 2 now uses ytmp3.gl's own API and reads its current key from the site, so it works again. Playlist tracks try ytmp3.gg first. Converter links are only followed over https on the converter's own host. The CLI now sends the same request headers as the app"
+  "sourceHash": "b7e6c340cebc7748dba1ccfaf7f70678fa7c98bd1bc349a4d1e48df6bf53336d",
+  "changelog": "Facebook now offers 1080p when SnapSave has it. SnapSave joins the video and audio on its server first, so that option takes a few seconds longer to start. Facebook options are labelled 720p and 1080p"
 }

@@ -24,8 +24,10 @@ import {
   scrapeSoundCloud,
   scrapeWeibo,
   resolveYouTubeDownload,
+  resolveSnapSaveRender,
 } from "./scrapers/index.js";
 import { cleanUrl } from "./utils/urlUtils.js";
+import { getRemoteSizeLabel } from "./downloader/size.js";
 import { getUserAgent, normalizePathInput } from "./utils/index.js";
 import { detectPlatformFolder } from "./downloader/filename.js";
 import { translations, getInitialLanguage, t } from "./i18n/index.js";
@@ -417,6 +419,12 @@ function renderDownloadList(result) {
     `;
     // label comes from scraper output (dl.type / dl.quality): never parse it as HTML
     btn.querySelector(".dl-type").textContent = label;
+    // Few options only: one HEAD request per link (#52)
+    if (downloads.length <= 10) {
+      getRemoteSizeLabel(dl.url, result.sourceUrl, dl.headers).then((size) => {
+        if (size) btn.querySelector(".dl-type").textContent += ` · ${size}`;
+      });
+    }
 
     btn.onclick = () => triggerDownload(dl, result.title || "Mori_Media", idx);
     downloadList.appendChild(btn);
@@ -587,6 +595,8 @@ async function triggerDownload(dlItem, title, idx) {
 
       if (downloadUrl) finalUrl = downloadUrl;
       else throw new Error(t("err-resolve-download"));
+    } else if (finalUrl.startsWith("snapsave_render:")) {
+      finalUrl = await resolveSnapSaveRender(finalUrl.replace("snapsave_render:", ""));
     }
   } catch (err) {
     if (window.onDownloadFailed) {

@@ -50,14 +50,23 @@ export async function scrapeFacebook(url) {
 
     doc.querySelectorAll("table tbody tr").forEach((tr) => {
       const qTd = tr.querySelector("td.video-quality");
-      const quality = qTd
+      const qualityText = qTd
         ? qTd.textContent.trim()
         : tr.querySelectorAll("td")[0]?.textContent?.trim();
+      // "720p (HD)" -> "720p", so every client reads it as a resolution
+      const quality = qualityText?.match(/\d{3,4}p/)?.[0] || qualityText;
       const btn =
         tr.querySelector("a.btn-download") ||
         tr.querySelector("button") ||
         tr.querySelector("a");
       let linkAttr = btn?.getAttribute("href") || btn?.getAttribute("onclick");
+
+      // 1080p comes as separate video and audio that SnapSave merges on request
+      const renderPath = linkAttr?.match(/get_progressApi\(\s*\\?['"](\/render\.php\?token=[^'"\\]+)/)?.[1];
+      if (renderPath) {
+        downloads.push({ type: quality || "VIDEO", url: `snapsave_render:${renderPath}` });
+        return;
+      }
 
       const extracted = extractFinalUrl(linkAttr);
       if (
@@ -114,4 +123,27 @@ export async function scrapeFacebook(url) {
   } catch (err) {
     return createScraperResult(false, err.message, currentStatus);
   }
+}
+
+// Asks SnapSave to merge a render row, then polls until the file is ready.
+export async function resolveSnapSaveRender(renderPath, { onStatus, isCancelled } = {}) {
+  const headers = { "User-Agent": CHROME_UA };
+  const start = await scraperFetch(
+    { url: `https://snapsave.app${renderPath}`, headers },
+    "SnapSave Render",
+  );
+  if (!start?.task_id) throw new Error("SnapSave did not start the render.");
+  // shortcut: 5 minute limit, raise it if long videos time out
+  for (let i = 0; i < 100; i++) {
+    if (isCancelled?.()) return null;
+    const task = await scraperFetch(
+      { url: `https://snapsave.app/task.php?token=${start.task_id}`, headers },
+      "SnapSave Render",
+    );
+    if (task?.status === -1) throw new Error("SnapSave could not render this video.");
+    if (task?.progress === 100 && task.download_url) return task.download_url;
+    onStatus?.(task?.progress || 0);
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  throw new Error("SnapSave render timed out.");
 }

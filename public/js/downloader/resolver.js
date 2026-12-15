@@ -2,7 +2,7 @@
 import { translations } from "../i18n/index.js";
 import { currentLang } from "../modules/core.js";
 import { scraperFetch } from "../scrapers/httpHelper.js";
-import { resolveYouTubeDownload } from "../scrapers/index.js";
+import { resolveYouTubeDownload, resolveSnapSaveRender } from "../scrapers/index.js";
 import { getUserAgent, getCookiesFromHeaders } from "../utils/index.js";
 
 /**
@@ -16,6 +16,7 @@ export function needsAsyncResolving(url) {
       url.includes("soundloaders_resolve:") ||
       url.includes("spotidown_resolve:") ||
       url.includes("applemusic_resolve:") ||
+      url.includes("snapsave_render:") ||
       (url.includes("token=") && url.includes("snapsave"))) &&
     !url.toLowerCase().match(/\.(mp4|mp3|m4a|zip|pdf|jpg|jpeg|png|webp)(\?|$)/)
   );
@@ -503,6 +504,19 @@ export async function resolveDownloadUrl({
         "Failed to convert YouTube track. All download servers were unreachable.",
       );
     }
+  } else if (url.startsWith("snapsave_render:")) {
+    updateProgress(10, "Rendering...");
+    const downloadUrl = await resolveSnapSaveRender(url.replace("snapsave_render:", ""), {
+      isCancelled: checkCancelled,
+      onStatus: (pct) => {
+        if (btn) {
+          btn.innerHTML = `<div>${translations[currentLang]?.["btn-processing"] || "Processing..."} ${pct}%</div>`;
+        }
+        updateProgress(Math.min(90, 10 + Math.round(pct * 0.8)), `Rendering... ${pct}%`);
+      },
+    });
+    if (checkCancelled()) return { cancelled: true };
+    actualDownloadUrl = downloadUrl;
   } else {
     // Handle SnapSave tokens or general worker resolves
     let resolved = false;

@@ -21,6 +21,7 @@ import {
   setSlideData,
 } from "../modules/core.js";
 import { startNativeDownload } from "./nativeDownload.js";
+import { getRemoteSizeLabel } from "../downloader/size.js";
 import { downloadBubble } from "./downloadBubble.js";
 import { escapeHtml } from "../ui.js";
 import { saveToHistory } from "../modules/history.js";
@@ -1265,6 +1266,13 @@ export function renderResult(result, originalUrl) {
       } else {
         const label = dl.quality ? `${cleanType} - ${dl.quality}` : cleanType;
         btn.innerHTML = `<div>${translations[currentLang]["label-download"]} ${index + 1}</div><span>${escapeHtml(label)}</span>`;
+      }
+      // Few options only: one HEAD request per link (#52)
+      if (!isTrackItem && result.downloads.length <= 10) {
+        getRemoteSizeLabel(dl.url, result.sourceUrl || originalUrl, dl.headers).then((size) => {
+          const span = btn.querySelector("span");
+          if (size && span) span.textContent += ` · ${size}`;
+        });
       }
 
       btn.addEventListener("click", async (e) => {

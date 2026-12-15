@@ -21,6 +21,7 @@ import { needsAsyncResolving, resolveDownloadUrl } from "../downloader/resolver.
 import { saveToStorage } from "../downloader/storage.js";
 import { handlePostDownload } from "../downloader/postProcess.js";
 import { downloadBubble } from "./downloadBubble.js";
+import { formatBytes } from "../downloader/size.js";
 
 export function cancelCurrentDownload() {
   window._moriDownloadCancelled = true;
@@ -37,18 +38,6 @@ function handleCancelCleanup(btn, originalContent, progressContainer) {
     btn.innerHTML = originalContent;
   }
   if (progressContainer) progressContainer.classList.add("hidden");
-}
-
-function formatBytes(bytes) {
-  if (!bytes || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let i = 0;
-  let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
 export async function startNativeDownload(...args) {

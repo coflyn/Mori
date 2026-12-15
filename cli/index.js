@@ -118,6 +118,28 @@ function renderProgressBar(percent, width = 22) {
   return pc.white("█".repeat(filled)) + pc.dim("░".repeat(empty));
 }
 
+// shortcut: HEAD only (like the app), so hosts that refuse HEAD show no size (#52)
+async function getRemoteSize(d, referer) {
+  if (!/^https?:\/\//i.test(d?.url || "")) return "";
+  try {
+    const res = await fetch(d.url, {
+      method: "HEAD",
+      headers: { "User-Agent": CHROME_UA, ...(referer ? { Referer: referer } : {}), ...(d.headers || {}) },
+      signal: AbortSignal.timeout(5000),
+    });
+    const len = Number(res.headers.get("content-length"));
+    if (!res.ok || /text\/|json/i.test(res.headers.get("content-type") || "")) return "";
+    return len > 0 ? formatBytes(len) : "";
+  } catch {
+    return "";
+  }
+}
+
+function getRemoteSizes(downloads, referer) {
+  if (downloads.length > 10) return Promise.resolve([]);
+  return Promise.all(downloads.map((d) => getRemoteSize(d, referer)));
+}
+
 function formatPath(filePath) {
   if (!filePath) return "";
   const home = os.homedir();
@@ -657,9 +679,10 @@ async function handleScrapeAndDownload(targetUrl, options) {
 
   if (options.info) {
     if (media.downloads?.length) {
+      const sizes = await getRemoteSizes(media.downloads, media.sourceUrl || targetUrl);
       const streamLines = media.downloads.map((d, idx) => {
         const item = formatStreamItem(d, idx, media.downloads);
-        return `  ${pc.bold(`[${idx + 1}]`)} ${pc.white(item.label)}`;
+        return `  ${pc.bold(`[${idx + 1}]`)} ${pc.white(item.label)}${sizes[idx] ? pc.dim(` · ${sizes[idx]}`) : ""}`;
       });
       p.note(streamLines.join("\n"), pc.dim("Available Streams"));
     }
@@ -1136,14 +1159,16 @@ async function handleScrapeAndDownload(targetUrl, options) {
     let selectedItem = downloads[0];
 
     if (downloads.length > 1) {
+      const sizes = await getRemoteSizes(downloads, media.sourceUrl || targetUrl);
       const formatChoice = await p.select({
         message: "Select stream:",
         options: downloads.map((d, i) => {
           const item = formatStreamItem(d, i, downloads);
+          const hint = [item.hint, sizes[i]].filter(Boolean).join(" · ");
           return {
             value: i,
             label: pc.bold(item.label),
-            hint: item.hint ? pc.dim(item.hint) : undefined,
+            hint: hint ? pc.dim(hint) : undefined,
           };
         }),
       });
