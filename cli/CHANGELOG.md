@@ -5,6 +5,21 @@ All notable changes to the Mori CLI (`@coflyn/mori`) will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-16
+
+### Added
+- **File sizes before download**: `--info` and the "Select stream" list show each option's size, for example `720p Video · 2.6 MB`. The CLI asks for the size with one HEAD request per link (5 second timeout, at most 10 links). Links that only report a size once the download starts show none.
+- **Facebook 1080p**: When SnapSave has a 1080p version, it is offered next to 720p. SnapSave joins the separate video and audio on its server first, so this option takes a few seconds longer and the CLI shows the render progress. Needs Mori Core v14 or newer, which `/update` installs.
+
+### Fixed
+- **Long links pasted on Windows**: The interactive prompt now turns on bracketed paste, so a long pasted link is no longer cut short and rejected as an unsupported platform (#50).
+- **YouTube playlists**: Tracks try ytmp3.gg first and then ytmp3.gl. The previous host, a.ymcdn.org, no longer exists.
+- **Windows device names**: A title such as `CON`, `PRN`, `AUX`, `NUL`, `COM1` or `LPT1` gets an underscore (`CON_.mp4`), because Windows refuses to save those names even with an extension.
+- Facebook options are labelled by resolution (`720p`, `1080p`) instead of "HD / Best Quality".
+
+### Changed
+- Requires Node.js 18.3 or newer. The CLI uses `util.parseArgs`, which Node.js 18.0 to 18.2 do not have, so it never ran on those versions.
+
 ## [1.3.1] - 2026-12-06
 
 ### Fixed
