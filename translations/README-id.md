@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <strong>Bahasa Indonesia</strong> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.8.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -138,6 +138,7 @@ Fitur CLI:
 - Beragam tools media bawaan: kompresor video, konverter FPS, ekstraktor audio offline, konverter gambar, kompresor PDF, Images to PDF, PDF to Images, live browser sniffer, cek ketersediaan username, dan pencarian adegan anime.
 - Update aplikasi APK langsung dari dalam aplikasi via GitHub Releases lengkap dengan changelog lokal.
 - Template nama file bebas diatur (`{platform}`, `{date}`, `{time}`, `{quality}`, `{num}`, `{title}`) dengan nomor urut yang rapi.
+- Ukuran file tampil di tiap tombol kualitas sebelum download, kalau servernya memberi tahu.
 - Pantau progres download real-time: indikator bytes, kecepatan transfer, deteksi download nyangkut, dan status penyimpanan.
 - Pengindeksan otomatis ke MediaStore Android biar file langsung muncul di galeri foto atau pemutar musik.
 - Bebas pilih folder penyimpanan kustom, termasuk ke kartu memori micro SD eksternal.
@@ -153,6 +154,7 @@ Fitur CLI:
 - Kunci keamanan tambahan dengan PIN atau sidik jari/Face ID, dengan cakupan yang bisa dipilih (Gallery & History, Gallery saja, atau History saja).
 - Riwayat dengan favorit, statistik download, penanda item baru, dan hapus banyak item sekaligus.
 - Tema terang dan gelap dengan 8 palet warna (default, mint, olive, rose, ocean, lavender, amber, slate).
+- Navbar Klasik dan gaya Kaca Cair (Beta), keduanya opsional.
 - Halaman Diagnostics untuk cek kesehatan endpoint semua scraper beserta laporan yang bisa disalin.
 - Download tetap jalan di latar belakang (background) dengan proteksi wake-lock.
 - Tersedia dalam 11 bahasa (Inggris, Indonesia, Jepang, Korea, Mandarin Sederhana, Arab & Kurdi dengan tata letak RTL, Rusia, Tagalog, Hindi, Spanyol).
@@ -185,14 +187,14 @@ Halaman Tools (menu kiri bawah) menyediakan berbagai alat praktis yang berjalan 
 | Platform | Domain / Format yang Didukung | Fitur | Mesin Scraper / Penyedia |
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`) | Reels / Stories / Foto | Ekstraktor Embed langsung, InDown (`indown.net`) & FastDL (`fastdl.to`) |
-| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (Tanpa WM) / Slide Foto | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`) |
+| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (Tanpa WM) / Slide Foto / Live Photo | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`), TikWM (`tikwm.com`) untuk post foto |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Playlist / Album / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) & Ytmp3.gl (`ytmp3.gl`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | Video HD / GIF | TwitterVideoDownloader (`twittervideodownloader.com`) & SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Playlist / Album / Lagu MP3 | SpotiDown (`spotidown.app`) & SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Album / Playlist / Lagu MP3 | AplMate (`aplmate.com`) |
 | <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`, `on.soundcloud.com` | Lagu / MP3 / Audio HLS | API SoundCloud langsung (`api-v2.soundcloud.com`, `client_id` dinamis) |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`, `pin.it` | Video / Gambar HD | Parser langsung `pinimg.com` & PinDown (`pindown.io`) |
-| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Video HD | SnapSave (`snapsave.app`) |
+| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Video sampai 1080p | SnapSave (`snapsave.app`) |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> RedNote | `xiaohongshu.com`, `xhslink.com`, `xhslink.cn`, `rednote.com` | Foto HD / Video | Ekstraktor langsung SSR `__INITIAL_STATE__` |
 | <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> Weibo | `weibo.com`, `weibo.cn`, `m.weibo.cn`, `/tv/show/` | Video / Multi-Foto | API `m.weibo.cn` langsung & Weibo TV (`h5.video.weibo.com`) |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | Video / Carousel Foto | Threadster (`threadster.app`) |
@@ -200,7 +202,7 @@ Halaman Tools (menu kiri bawah) menyediakan berbagai alat praktis yang berjalan 
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net` (`artworks`) | Galeri / Ugoira ke MP4 | AJAX API Pixiv & Konverter Ugoira Zip-ke-MP4 |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> Douyin | `douyin.com`, `v.douyin.com` | Video (Tanpa WM) / Foto | API langsung `iesdouyin.com` & Multi-Marker SSR Resolver |
 | <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Lagu / Album / MP3 | Ekstraktor langsung `data-tralbum` & BandcampDownloader (`bandcampdownloader.app`) |
-| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | Video HD (Audio) / Foto | RapidSave (`rapidsave.com`) |
+| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | Video HD (Audio) / Foto | Reddit embed (`embed.reddit.com`), RapidSave sebagai cadangan |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`, `teraboxapp.com`, `1024tera.com`, `teraboxlink` | File Langsung / Stream (m3u8) | Sechno (`sechno.com`) |
 
 ---

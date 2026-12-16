@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.9.0] - 2026-12-17
+
+### Added
+
+- **Classic Navigation Bar** in Settings → Look & feel: brings back the bottom navbar and the v4.7.0 Home controls, with Paste inside the input and a full-width Analyze button. Off by default.
+- **Liquid (Beta)** glass style in Settings → Look & feel → Glassmorphism. With the Classic Navigation Bar on, holding the navbar lifts a water drop that follows your finger. On Android the edges also bend what is behind them; iOS uses a plain blur.
+- **File sizes before download**: quality buttons in the app and Quick Save show the size when the server reports it (#52).
+- **Facebook 1080p**, rendered through SnapSave when the post offers it (#52).
+- **TikTok live photos**: photo posts save live photos as MP4, still slides as photos, and the sound as MP3.
+- **Reddit galleries**, saved at original size.
+- **Private DNS** shortcut in Settings → Network (Android), which opens the system network settings.
+- A privacy page (`PRIVACY.md`) that lists the third-party services Mori contacts.
+
+### Changed
+
+- Reddit posts are read from Reddit's own embed page, with every available resolution up to 1080p. RapidSave is now only a fallback (#49).
+- Compress PDF shrinks only the images inside the file, so text stays selectable and links keep working. If the result would not be smaller, Mori says so and saves nothing.
+- YouTube downloads in the app, Quick Save, and CLI share one converter module.
+- Gallery keeps more thumbnails between launches and no longer re-sorts the whole list on every scroll.
+- Privacy Lock accepts the phone's PIN or pattern as a fallback for fingerprint, and hides Mori's preview in Recents on Android 13 and newer.
+- Corrected typos, made Indonesian terms consistent, and added missing translations.
+
+### Removed
+
+- **Link Resolver** tool. It depended on third-party bypass services that kept breaking. Tools now has 11 items.
+- **DNS over HTTPS** setting. It never changed which DNS server requests used, and it sent the hostnames you opened to Google or Cloudflare. Use Private DNS instead.
+
+### Fixed
+
+- Fixed YouTube Server 2, which failed on every download.
+- Fixed non-Latin and accented titles being stripped from filenames, and parallel downloads with the same title overwriting each other.
+- Fixed auto-clear deleting favorites from History, and made full storage drop old download links before whole entries.
+- Fixed a finished Quick Save download stopping the notification and wake lock of other downloads.
+- Fixed long downloads stopping after an hour with the screen off, and a crash at Android 15's background time limit.
+- Fixed Cancel on a batch or playlist also stopping other downloads.
+- Fixed Quick Save using different folders from the app, failing on links followed by Chinese text, and writing to History in Incognito Mode.
+- Fixed compressed video and FPS results being lost when you switched to another app.
+- Fixed Gallery reporting a file as deleted when it was not.
+- Fixed the Request Timeout setting having no effect on Android.
+
+### Security
+
+- Removed a share intent path in the main activity that let another app run JavaScript inside Mori.
+- Closed script injection through History thumbnails and Quick Save button labels.
+- Fixed a Privacy Lock bypass that let someone set a new PIN without knowing the old one. Five wrong PINs now start a timeout that doubles with each further mistake.
+
+---
+
 ## [4.8.0] - 2026-12-05
 
 ### Added

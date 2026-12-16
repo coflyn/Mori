@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <a href="README-id.md">Bahasa Indonesia</a> · <strong>Español</strong></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.8.0.svg" alt="Versión">
+  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.9.0.svg" alt="Versión">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="Versión de NPM"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Descargas">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Estrellas">
@@ -138,6 +138,7 @@ Características del CLI:
 - Herramientas multimedia integradas: compresor de vídeo, conversor de FPS, extractor de audio sin conexión, conversor de imágenes, compresor de PDF, imágenes a PDF, PDF a imágenes, navegador con captura de transmisiones, verificador de nombres de usuario y buscador de escenas de anime.
 - Actualizaciones directas de la APK desde la aplicación a través de GitHub Releases con registro de cambios traducido.
 - Plantillas de nombres de archivo personalizables con `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}` y `{title}`, con contadores secuenciales independientes por plataforma.
+- Tamaño del archivo en cada botón de calidad antes de descargar, si el servidor lo indica.
 - Progreso de descarga en tiempo real con contador de bytes, velocidad de transferencia, detección de cortes y estado de escritura en disco.
 - Indexación automática en MediaStore para que los archivos aparezcan al instante en la galería y reproductores del sistema.
 - Carpeta de descarga configurable, con soporte para tarjetas SD externas.
@@ -153,6 +154,7 @@ Características del CLI:
 - Bloqueo opcional por PIN o biometría con alcance configurable (Galería e Historial, solo Galería o solo Historial).
 - Historial con favoritos, estadísticas de descarga, indicador de nuevos elementos y borrado múltiple.
 - Temas claro y oscuro con 8 paletas de color (default, mint, olive, rose, ocean, lavender, amber, slate).
+- Barra de navegación clásica y estilo de vidrio líquido (beta), ambos opcionales.
 - Página de diagnóstico con comprobación del estado de todos los extractores y un informe copiable.
 - Descargas en segundo plano con soporte de bloqueo de suspensión (wake-lock).
 - Disponible en 11 idiomas (inglés, indonesio, japonés, coreano, chino simplificado, árabe y kurdo con diseño RTL, ruso, tagalo, hindi y español).
@@ -185,14 +187,14 @@ La página Herramientas (menú inferior izquierdo) ofrece utilidades locales que
 | Plataforma | Dominios y formatos compatibles | Funciones | Motor de extracción / Proveedor |
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`) | Reels / Historias / Fotos | Extractor directo de Embed, InDown (`indown.net`) y FastDL (`fastdl.to`) |
-| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Vídeo (sin marca de agua) / Fotos deslizables | TikDownloader (`tikdownloader.io`) y TikTokIO (`tiktokio.com`) |
+| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Vídeo (sin marca de agua) / Fotos deslizables / Live Photos | TikDownloader (`tikdownloader.io`) y TikTokIO (`tiktokio.com`), TikWM (`tikwm.com`) para publicaciones de fotos |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Listas / Álbumes / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) y Ytmp3.gl (`ytmp3.gl`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | Vídeo en alta definición / GIFs | TwitterVideoDownloader (`twittervideodownloader.com`) y SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Listas / Álbumes / MP3 | SpotiDown (`spotidown.app`) y SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Álbum / Lista de reproducción / Pista MP3 | AplMate (`aplmate.com`) |
 | <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`, `on.soundcloud.com` | Canción / MP3 / Audio HLS | API directa de SoundCloud (`api-v2.soundcloud.com`, `client_id` dinámico) |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`, `pin.it` | Vídeos / Imágenes en alta definición | Extractor directo de `pinimg.com` y PinDown (`pindown.io`) |
-| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Vídeo en alta definición | SnapSave (`snapsave.app`) |
+| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Vídeo hasta 1080p | SnapSave (`snapsave.app`) |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> RedNote | `xiaohongshu.com`, `xhslink.com`, `xhslink.cn`, `rednote.com` | Fotos y vídeos en alta definición | Extractor directo de SSR `__INITIAL_STATE__` |
 | <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> Weibo | `weibo.com`, `weibo.cn`, `m.weibo.cn`, `/tv/show/` | Vídeo / Varias fotos | API directa de `m.weibo.cn` y Weibo TV (`h5.video.weibo.com`) |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | Vídeo / Carrusel de fotos | Threadster (`threadster.app`) |
@@ -200,7 +202,7 @@ La página Herramientas (menú inferior izquierdo) ofrece utilidades locales que
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net` (`artworks`) | Galería / Conversión de Ugoira a MP4 | API AJAX directa de Pixiv y conversor Ugoira Zip a MP4 |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> Douyin | `douyin.com`, `v.douyin.com` | Vídeo (sin marca de agua) / Fotos | API directa de `iesdouyin.com` y resolvedor SSR multimarcador |
 | <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Canción / Álbum / MP3 | Extractor directo de `data-tralbum` y BandcampDownloader (`bandcampdownloader.app`) |
-| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | Vídeo en alta definición con audio / Fotos | RapidSave (`rapidsave.com`) |
+| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | Vídeo en alta definición con audio / Fotos | Reddit embed (`embed.reddit.com`), RapidSave como respaldo |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`, `teraboxapp.com`, `1024tera.com`, `teraboxlink` | Archivo directo / Transmisión (m3u8) | Sechno (`sechno.com`) |
 
 ---

@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong> · <a href="README-id.md">Bahasa Indonesia</a> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.8.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -139,6 +139,7 @@ CLI 功能：
 - 内置媒体工具：视频压缩、帧率转换、离线音频提取、图片转换、PDF 压缩、图片转 PDF、PDF 转图片、浏览器流嗅探、链接解析、用户名可用性检查、动画场景搜索。
 - 应用内通过 GitHub Releases 直接更新 APK，更新日志随界面语言显示。
 - 自定义文件名模板，可用 `{platform}`、`{date}`、`{time}`、`{quality}`、`{num}`、`{title}`，每个平台单独记住连续编号。
+- 下载前，每个画质按钮会显示文件大小（服务器提供时）。
 - 实时下载进度：字节计数、传输速度、卡住检测、存储写入状态。
 - 自动写入 MediaStore，新文件会立刻出现在系统相册和音乐应用里。
 - 自定义下载目录，包括外置 SD 卡。
@@ -154,6 +155,7 @@ CLI 功能：
 - 可选 PIN 和生物识别锁，可选择锁定范围（图库和历史、仅图库或仅历史）。
 - 历史记录支持收藏、下载统计、新记录提示和多选删除。
 - 浅色和深色主题，8 种配色（default、mint、olive、rose、ocean、lavender、amber、slate）。
+- 可选的经典导航栏和液态玻璃（测试版）样式。
 - 诊断页面：检查所有解析接口的状态，并可复制诊断报告。
 - 后台下载，并支持保持唤醒。
 - 11 种语言（英语、印尼语、日语、韩语、简体中文、带 RTL 的阿拉伯语和库尔德语、俄语、他加禄语、印地语、西班牙语）。
@@ -186,14 +188,14 @@ CLI 功能：
 | 平台 | 域名 / 格式 | 能力 | 解析引擎 |
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com`（`/p/`、`/reel/`、`/stories/`） | Reels / Stories / 图片 | 直接 Embed 提取、InDown（`indown.net`）与 FastDL（`fastdl.to`） |
-| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`、`vt.tiktok.com` | 无水印视频 / 图集 | TikDownloader（`tikdownloader.io`）与 TikTokIO（`tiktokio.com`） |
+| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`、`vt.tiktok.com` | 无水印视频 / 图集 / 实况照片 | TikDownloader（`tikdownloader.io`）与 TikTokIO（`tiktokio.com`），图集使用 TikWM（`tikwm.com`） |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`、`youtu.be`、`music.youtube.com` | 播放列表 / 专辑 / MP4 / MP3 | Ytmp3.gg（`media.ytmp3.gg`）与 Ytmp3.gl（`ytmp3.gl`） |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`、`x.com` | 高清视频 / GIF | TwitterVideoDownloader（`twittervideodownloader.com`）与 SaveTWT（`savetwt.com`） |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com`（`track`、`album`、`playlist`、`/s/`） | 播放列表 / 专辑 / MP3 | SpotiDown（`spotidown.app`）与 SoundLoaders（`spotimate.app`） |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | 专辑 / 播放列表 / MP3 | AplMate（`aplmate.com`） |
 | <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`、`on.soundcloud.com` | 单曲 / MP3 / HLS 音频 | 直接调用 SoundCloud API（`api-v2.soundcloud.com`，动态 `client_id`） |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`、`pin.it` | 视频 / 高清图片 | 直接解析 `pinimg.com` 与 PinDown（`pindown.io`） |
-| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`、`fb.watch` | Reels / 高清视频 | SnapSave（`snapsave.app`） |
+| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`、`fb.watch` | Reels / 最高 1080p 视频 | SnapSave（`snapsave.app`） |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> 小红书 | `xiaohongshu.com`、`xhslink.com`、`xhslink.cn`、`rednote.com` | 高清图片 / 视频 | 直接提取 `__INITIAL_STATE__` |
 | <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> 微博 | `weibo.com`、`weibo.cn`、`m.weibo.cn`、`/tv/show/` | 视频 / 多图 | 直接调用 `m.weibo.cn` API 与微博视频（`h5.video.weibo.com`） |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | 视频 / 图片轮播 | Threadster（`threadster.app`） |
@@ -201,7 +203,7 @@ CLI 功能：
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net`（`artworks`） | 画廊 / Ugoira 转 MP4 | Pixiv AJAX API 与 Ugoira 压缩包转 MP4 |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> 抖音 | `douyin.com`、`v.douyin.com` | 无水印视频 / 图片 | `iesdouyin.com` API 与页面数据解析 |
 | <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | 单曲 / 专辑 / MP3 | 直接提取 `data-tralbum` 与 BandcampDownloader（`bandcampdownloader.app`） |
-| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`、`redd.it` | 带声音的高清视频 / 图片 | RapidSave（`rapidsave.com`） |
+| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`、`redd.it` | 带声音的高清视频 / 图片 | Reddit embed（`embed.reddit.com`），RapidSave 备用 |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`、`teraboxapp.com`、`1024tera.com`、`teraboxlink` | 直链 / 流（m3u8） | Sechno（`sechno.com`） |
 
 ---

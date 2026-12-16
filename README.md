@@ -7,7 +7,7 @@
 <p align="center"><strong>English</strong> · <a href="translations/README-zh-CN.md">简体中文</a> · <a href="translations/README-id.md">Bahasa Indonesia</a> · <a href="translations/README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.8.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -138,6 +138,7 @@ CLI features:
 - Built-in media tools including a video compressor, FPS converter, offline audio extractor, image converter, PDF compressor, Images to PDF, PDF to Images, browser stream sniffer, username availability checker, and anime scene search.
 - In-app APK updates directly through GitHub Releases with localized changelogs.
 - Customizable filename templates using `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}`, and `{title}`, with persistent sequential counters per platform.
+- File size on each quality button before you download, when the server reports it.
 - Real-time download progress with byte counters, transfer speed, stall detection, and storage write status.
 - Automatic MediaStore indexing so new files show up immediately in device gallery and music apps.
 - Custom download folders, including support for external SD cards.
@@ -153,6 +154,7 @@ CLI features:
 - Optional PIN and biometric lock with a selectable scope (Gallery & History, Gallery only, or History only).
 - History with favorites, download statistics, an unread indicator, and multi-select delete.
 - Light and dark themes with 8 color palettes (default, mint, olive, rose, ocean, lavender, amber, slate).
+- Optional Classic Navigation Bar and Liquid (Beta) glass style.
 - Diagnostics page with endpoint health checks for every scraper and a copyable report.
 - Background downloads with wake-lock support.
 - Available in 11 languages (English, Indonesian, Japanese, Korean, Simplified Chinese, Arabic & Kurdish with RTL layout, Russian, Tagalog, Hindi, Spanish).
@@ -185,14 +187,14 @@ The Tools page (bottom-left menu) provides client-side utilities that run locall
 | Platform | Supported Domains / Formats | Features | Scraper Engine / Provider |
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`), `instagr.am`, `ddinstagram.com` | Reels / Stories / Photos | Direct Embed Extractor, InDown (`indown.net`) & FastDL (`fastdl.to`) |
-| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (No WM) / Slide Photos | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`) |
+| <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (No WM) / Slide Photos / Live Photos | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`), TikWM (`tikwm.com`) for photo posts |
 | <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Playlist / Album / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) & Ytmp3.gl (`ytmp3.gl`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | HD Video / GIFs | TwitterVideoDownloader (`twittervideodownloader.com`) & SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Playlist / Album / MP3 | SpotiDown (`spotidown.app`) & SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Album / Playlist / MP3 Track | AplMate (`aplmate.com`) |
 | <img src="https://cdn.simpleicons.org/soundcloud/FF5500" width="16" /> SoundCloud | `soundcloud.com`, `on.soundcloud.com` | Track / MP3 / HLS Audio | Direct SoundCloud API (`api-v2.soundcloud.com`, dynamic `client_id`) |
 | <img src="https://cdn.simpleicons.org/pinterest/E60023" width="16" /> Pinterest | `pinterest.com`, `pin.it` | Video / HD Images | Direct `pinimg.com` Parser & PinDown (`pindown.io`) |
-| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / HD Video | SnapSave (`snapsave.app`) |
+| <img src="https://cdn.simpleicons.org/facebook/1877F2" width="16" /> Facebook | `facebook.com`, `fb.watch` | Reels / Video up to 1080p | SnapSave (`snapsave.app`) |
 | <img src="https://cdn.simpleicons.org/xiaohongshu/FF2442" width="16" /> RedNote | `xiaohongshu.com`, `xhslink.com`, `xhslink.cn`, `rednote.com` | HD Photos / Videos | Direct `__INITIAL_STATE__` SSR Extractor |
 | <img src="https://cdn.simpleicons.org/sinaweibo/E6162D" width="16" /> Weibo | `weibo.com`, `weibo.cn`, `m.weibo.cn`, `/tv/show/` | Video / Multi-Photo | Direct `m.weibo.cn` API & Weibo TV (`h5.video.weibo.com`) |
 | <img src="https://cdn.simpleicons.org/threads/000000" width="16" /> Threads | `threads.com` | Video / Photo Carousel | Threadster (`threadster.app`) |
