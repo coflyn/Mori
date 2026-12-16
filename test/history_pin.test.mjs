@@ -261,4 +261,14 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.throws(() => parseRedditEmbed(page("text", "")), /no photo or video/);
 }
 
+// Every language has every English text, with the same ${placeholders}
+{
+  const { translations } = await import("../public/js/i18n/index.js");
+  const slots = (text) => (String(text).match(/\$\{\w+\}/g) || []).sort();
+  for (const [lang, texts] of Object.entries(translations)) {
+    assert.deepEqual(Object.keys(texts).sort(), Object.keys(translations.en).sort(), lang);
+    for (const key in texts) assert.deepEqual(slots(texts[key]), slots(translations.en[key]), `${lang}: ${key}`);
+  }
+}
+
 console.log("History, PIN and version tests passed!");

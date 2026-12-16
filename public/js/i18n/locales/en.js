@@ -288,7 +288,7 @@ export default {
   "nav-tools": "Tools",
   "tools-subtitle": "Experimental media & link utility tools",
   "tool-sniffer-title": "Web Media Sniffer",
-  "tool-sniffer-desc": "Extract videos, audios, and images from any webpage",
+  "tool-sniffer-desc": "Extract videos, audio, and images from any webpage",
   "tool-sniffer-subtitle": "Scan webpage for direct video, audio, and images",
   "tool-sflgl-title": "Link Resolver",
   "tool-sflgl-desc": "Resolve Safelinku, Move2Link, .ink & shortlinks directly to target destination",
