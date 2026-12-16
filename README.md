@@ -48,6 +48,10 @@ Save videos, photos, and audio from 18 platforms with built-in media tools. No w
   <img src="assets/preview-11.webp" width="49%" alt="Mori preview 11">
   <img src="assets/preview-12.webp" width="49%" alt="Mori preview 12">
 </p>
+<p align="center">
+  <img src="assets/preview-13.webp" width="49%" alt="Mori preview 13">
+  <img src="assets/preview-14.webp" width="49%" alt="Mori preview 14">
+</p>
 
 ---
 
