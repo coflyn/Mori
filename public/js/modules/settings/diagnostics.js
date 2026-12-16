@@ -24,7 +24,7 @@ const ENDPOINTS = [
   { key: "pinterest", label: "Pinterest (pindown)", url: "https://pindown.io/", mode: "no-cors" },
   { key: "applemusic", label: "Apple Music (aplmate)", url: "https://aplmate.com/", mode: "no-cors" },
   { key: "bandcamp", label: "Bandcamp", url: "https://bandcampdownloader.app/", mode: "no-cors" },
-  { key: "reddit", label: "Reddit (rapidsave)", url: "https://rapidsave.com/", mode: "no-cors" },
+  { key: "reddit", label: "Reddit (embed)", url: "https://embed.reddit.com/", mode: "no-cors" },
   { key: "terabox", label: "TeraBox (sechno)", url: "https://sechno.com/", mode: "no-cors" },
   { key: "bilibili", label: "Bilibili", url: "https://www.bilibili.tv/", mode: "no-cors" },
   { key: "douyin", label: "Douyin", url: "https://www.iesdouyin.com/", mode: "no-cors" },

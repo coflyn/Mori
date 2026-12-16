@@ -197,7 +197,7 @@ The Tools page (bottom-left menu) provides client-side utilities that run locall
 | <img src="https://cdn.simpleicons.org/pixiv/0096FA" width="16" /> Pixiv | `pixiv.net` (`artworks`) | Gallery / Ugoira to MP4 | Direct Pixiv AJAX API & Ugoira Zip-to-MP4 Converter |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> Douyin | `douyin.com`, `v.douyin.com` | Video (No WM) / Photos | Direct `iesdouyin.com` API & Multi-Marker SSR Resolver |
 | <img src="https://cdn.simpleicons.org/bandcamp/1DA1F2" width="16" /> Bandcamp | `*.bandcamp.com` | Track / Album / MP3 | Direct `data-tralbum` Extractor & BandcampDownloader (`bandcampdownloader.app`) |
-| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | HD Video (Audio) / Photos | RapidSave (`rapidsave.com`) |
+| <img src="https://cdn.simpleicons.org/reddit/FF4500" width="16" /> Reddit | `reddit.com`, `redd.it` | HD Video (Audio) / Photos | Reddit embed (`embed.reddit.com`), RapidSave fallback |
 | <img src="https://cdn.simpleicons.org/box/0061D5" width="16" /> TeraBox | `terabox.com`, `teraboxapp.com`, `1024tera.com`, `teraboxlink` | Direct File / Stream (m3u8) | Sechno (`sechno.com`) |
 
 ---

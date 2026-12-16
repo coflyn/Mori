@@ -1536,7 +1536,7 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
       break;
     case "reddit":
       res = await scrapers.scrapeReddit(url);
-      usedServer = "RapidSave";
+      usedServer = "Reddit";
       break;
     case "terabox":
       res = await scrapers.scrapeTeraBox(url);

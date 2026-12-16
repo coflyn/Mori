@@ -239,4 +239,26 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.ok(at(30, 0)[1] > 160 && at(30, 39)[1] < 96, "top and bottom edges bend inward");
 }
 
+// Reddit embed: video qualities best first, gallery photos at original size, text posts refused
+{
+  const { readFileSync } = await import("node:fs");
+  const code = readFileSync(new URL("../public/js/scrapers/bundle.js", import.meta.url), "utf8");
+  const deps = { utils: {}, urlUtils: {}, core: {} };
+  const { parseRedditEmbed } = new Function("window", `${code};return __MoriCoreScrapers;`)({ __moriDeps: deps });
+  const attr = (value) => JSON.stringify(value).replace(/"/g, "&quot;");
+  const page = (type, body) =>
+    `<html><body><h1>Title</h1><p data-faceplate-tracking-context="${attr({ post: { type, url: "https://www.reddit.com/x" } })}"></p>${body}</body></html>`;
+
+  const mp4 = (h) => ({ source: { url: `https://packaged-media.redd.it/a/pb/m2-res_${h}p.mp4?e=1&s=2` } });
+  const media = attr({ playbackMp4s: { permutations: [mp4(480), mp4(1080), mp4(240)] } });
+  const video = parseRedditEmbed(page("video", `<shreddit-player packaged-media-json="${media}"></shreddit-player>`));
+  assert.deepEqual(video.downloads.map((d) => d.type), ["1080p", "480p", "240p"]);
+
+  const slide = '<li><img src="https://preview.redd.it/my-post-v0-abc123.png?width=512&amp;s=1"></li>';
+  const gallery = parseRedditEmbed(page("gallery", `<gallery-carousel><ul>${slide}</ul></gallery-carousel>`));
+  assert.equal(gallery.downloads[0].url, "https://i.redd.it/abc123.png");
+
+  assert.throws(() => parseRedditEmbed(page("text", "")), /no photo or video/);
+}
+
 console.log("History, PIN and version tests passed!");

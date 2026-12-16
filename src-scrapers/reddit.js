@@ -11,7 +11,126 @@ function extractCleanUrl(text) {
   return clean;
 }
 
+const POST_PATH = /\/(?:r|user|u)\/[^/?#]+\/comments\/[a-z0-9]+/i;
+
+async function getPage(url, name) {
+  return scraperFetch(
+    { url, headers: { "User-Agent": CHROME_DESKTOP_UA }, rawResponse: true },
+    name,
+  );
+}
+
+// Returns "/r/<subreddit>/comments/<id>", the only path form the embed page accepts
+async function resolvePostPath(url) {
+  let path = url.match(POST_PATH)?.[0];
+  if (path) return path.replace(/^\/u\//i, "/user/");
+
+  let id = url.match(/(?:redd\.it|\/comments|\/gallery)\/([a-z0-9]+)\/?(?:[?#]|$)/i)?.[1];
+  if (!id || /\/\/[vi]\.redd\.it/i.test(url)) {
+    // App share links (/s/...) redirect to the post
+    const finalUrl = (await getPage(url, "Reddit")).url || "";
+    path = finalUrl.match(POST_PATH)?.[0];
+    if (path) return path;
+    id = finalUrl.match(/\/comments\/([a-z0-9]+)/i)?.[1];
+  }
+  if (!id) throw new Error("Could not find the Reddit post for this link.");
+
+  // oEmbed looks the post up by ID alone and names its real subreddit
+  const oembed = await scraperFetch(
+    {
+      url: `https://www.reddit.com/oembed?url=${encodeURIComponent(`https://www.reddit.com/r/x/comments/${id}/`)}`,
+      headers: { "User-Agent": CHROME_DESKTOP_UA },
+    },
+    "Reddit oEmbed",
+  );
+  path = String(oembed?.html || "").match(POST_PATH)?.[0];
+  if (!path) throw new Error("Could not find the Reddit post for this link.");
+  return path;
+}
+
+// Retrying RapidSave cannot help when Reddit itself says the post has no media
+function finalError(message) {
+  return Object.assign(new Error(message), { isFinal: true });
+}
+
+function originalImage(previewUrl) {
+  const file = previewUrl.match(/redd\.it\/(?:[^/?]*-)?([a-z0-9]+\.(?:jpe?g|png|gif|webp))/i)?.[1];
+  return file ? `https://i.redd.it/${file}` : previewUrl;
+}
+
+export function parseRedditEmbed(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const title = doc.querySelector("h1")?.textContent?.trim() || "";
+  if (/^page not found$/i.test(title)) {
+    throw finalError("This Reddit post is private, deleted, or does not exist.");
+  }
+
+  let post = null;
+  for (const el of doc.querySelectorAll("[data-faceplate-tracking-context]")) {
+    try {
+      post = JSON.parse(el.getAttribute("data-faceplate-tracking-context")).post;
+    } catch (_) {}
+    if (post?.type) break;
+  }
+
+  let thumbnail = "";
+  let downloads = [];
+  const player = doc.querySelector("shreddit-player[packaged-media-json]");
+  const slides = [...doc.querySelectorAll("gallery-carousel li img")];
+  if (player) {
+    thumbnail = player.getAttribute("poster") || "";
+    const media = JSON.parse(player.getAttribute("packaged-media-json"));
+    downloads = (media.playbackMp4s?.permutations || [])
+      .map(({ source }) => ({
+        height: parseInt(source.url.match(/res_(\d+)p/)?.[1] || source.dimensions?.height, 10) || 0,
+        url: source.url,
+      }))
+      .sort((a, b) => b.height - a.height)
+      .map(({ height, url }) => ({ type: height ? `${height}p` : "MP4", url }));
+  } else if (slides.length > 0) {
+    downloads = slides.map((img) => {
+      const preview = img.getAttribute("src");
+      return { type: "PHOTO", url: originalImage(preview), thumbnail: preview };
+    });
+    thumbnail = downloads[0].thumbnail;
+  } else if (/^https:\/\/i\.redd\.it\//.test(post?.url || "")) {
+    thumbnail = post.url;
+    downloads = [{ type: "PHOTO", url: post.url }];
+  }
+
+  if (downloads.length === 0) {
+    if (post?.type === "text") throw finalError("This Reddit post has no photo or video.");
+    throw new Error("No media found in the Reddit embed.");
+  }
+  return {
+    title: title || "Reddit Media",
+    thumbnail,
+    type: player ? "video" : "image",
+    downloads: downloads.map((d) => ({ thumbnail, ...d })),
+  };
+}
+
 export async function scrapeReddit(url) {
+  let embedError;
+  try {
+    if (!url || typeof url !== "string") throw finalError("Invalid URL.");
+    const path = await resolvePostPath(extractCleanUrl(url));
+    const res = await getPage(`https://embed.reddit.com${path}/`, "Reddit");
+    const result = parseRedditEmbed(typeof res.data === "string" ? res.data : "");
+    return createScraperResult(true, { ...result, sourceUrl: url });
+  } catch (error) {
+    if (error.isFinal) return createScraperResult(false, error.message);
+    embedError = error;
+  }
+
+  const fallback = await scrapeRapidSave(url);
+  if (!fallback.status) {
+    fallback.message = `${embedError.message} RapidSave also failed: ${fallback.message}`;
+  }
+  return fallback;
+}
+
+async function scrapeRapidSave(url) {
   let currentStatus = null;
   try {
     if (!url || typeof url !== "string") throw new Error("Invalid URL.");
