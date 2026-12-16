@@ -91,6 +91,7 @@ export default {
   "font-mono": "Mono moderna",
   "font-serif": "Serif clásica",
   "glass-deep": "Esmerilado intenso",
+  "glass-liquid": "Vidrio líquido (beta)",
   "glass-off": "Desactivado (sólido)",
   "glass-subtle": "Sutil",
   "guide-step-1": "Copia cualquier enlace de TikTok, Instagram, YouTube, SoundCloud, Weibo y más de 18 plataformas.",

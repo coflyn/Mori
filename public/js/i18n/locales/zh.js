@@ -91,6 +91,7 @@ export default {
   "font-mono": "现代 Mono",
   "font-serif": "经典 Serif",
   "glass-deep": "磨砂毛玻璃",
+  "glass-liquid": "液态玻璃（测试版）",
   "glass-off": "关闭 (纯色)",
   "glass-subtle": "微弱",
   "guide-step-1": "从 TikTok、Instagram、YouTube、SoundCloud、微博等 18+ 平台复制媒体链接。",

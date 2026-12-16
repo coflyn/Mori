@@ -89,6 +89,7 @@ export default {
   "font-mono": "모던 Mono",
   "font-serif": "클래식 Serif",
   "glass-deep": "진한 프로스트",
+  "glass-liquid": "리퀴드 글래스 (베타)",
   "glass-off": "끄기 (솔리드)",
   "glass-subtle": "은은하게",
   "guide-step-1": "TikTok, Instagram, YouTube, SoundCloud, Weibo 등 18개 이상 플랫폼에서 미디어 링크를 복사하세요.",

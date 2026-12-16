@@ -97,6 +97,7 @@
   "font-mono": "モダン Mono",
   "font-serif": "クラシック Serif",
   "glass-deep": "深いフロスト",
+  "glass-liquid": "リキッドガラス（ベータ）",
   "glass-off": "オフ (単色)",
   "glass-subtle": "控えめ",
   "guide-step-1":

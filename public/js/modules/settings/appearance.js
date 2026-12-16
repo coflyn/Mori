@@ -1,4 +1,5 @@
 // appearance.js — theme, colors, typography, and visual presets
+import { initLiquid, refreshLenses } from "../liquid.js";
 import { translations } from "../../i18n/index.js";
 import { showToast } from "../../utils/index.js";
 import { currentLang, darkModeToggle } from "../core.js";
@@ -61,8 +62,9 @@ export function applyTextSize() {
 export function applyGlassmorphism() {
   if (!document.body) return;
   const mode = localStorage.getItem("mori_glassmorphism") || "subtle";
-  document.body.classList.remove("glass-off", "glass-subtle", "glass-deep");
+  document.body.classList.remove("glass-off", "glass-subtle", "glass-deep", "glass-liquid");
   document.body.classList.add(`glass-${mode}`);
+  if (mode === "liquid") initLiquid();
 }
 
 export function applyUiCorner() {
@@ -74,6 +76,7 @@ export function applyUiCorner() {
     "corner-round",
   );
   document.body.classList.add(`corner-${corner}`);
+  refreshLenses();
 }
 
 /**

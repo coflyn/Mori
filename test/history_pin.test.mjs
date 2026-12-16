@@ -228,4 +228,15 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.equal(ok.src, "https://x.test/b.jpg");
 }
 
+// Liquid lens: the middle stays still and every edge samples toward the middle
+{
+  const { lensPixels } = await import("../public/js/modules/liquid.js");
+  const { data, scale } = lensPixels(60, 40, 20, { depth: 10, shift: 12, zoom: 0 });
+  const at = (x, y) => [...data.slice((y * 60 + x) * 4, (y * 60 + x) * 4 + 2)];
+  assert.equal(scale, 24);
+  assert.deepEqual(at(30, 20), [128, 128]);
+  assert.ok(at(0, 20)[0] > 160 && at(59, 20)[0] < 96, "left and right edges bend inward");
+  assert.ok(at(30, 0)[1] > 160 && at(30, 39)[1] < 96, "top and bottom edges bend inward");
+}
+
 console.log("History, PIN and version tests passed!");

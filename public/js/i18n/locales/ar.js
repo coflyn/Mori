@@ -89,6 +89,7 @@ export default {
   "font-mono": "Modern Mono",
   "font-serif": "Classic Serif",
   "glass-deep": "زجاجي كثيف",
+  "glass-liquid": "زجاج سائل (تجريبي)",
   "glass-off": "إيقاف (ثابت)",
   "glass-subtle": "خفيف",
   "guide-step-1": "انسخ رابط الوسائط من TikTok و Instagram و YouTube و SoundCloud و Weibo وأكثر من 18 منصة.",

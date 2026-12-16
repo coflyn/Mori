@@ -89,6 +89,7 @@ export default {
   "font-mono": "Modern Mono",
   "font-serif": "Classic Serif",
   "glass-deep": "Глубокий",
+  "glass-liquid": "Жидкое стекло (бета)",
   "glass-off": "Выкл (Сплошной)",
   "glass-subtle": "Легкий",
   "guide-step-1": "Скопируйте ссылку из TikTok, Instagram, YouTube, SoundCloud, Weibo и 18+ платформ.",

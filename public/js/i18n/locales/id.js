@@ -91,6 +91,7 @@ export default {
   "font-mono": "Mono Modern",
   "font-serif": "Serif Klasik",
   "glass-deep": "Pekat (Frosted)",
+  "glass-liquid": "Kaca Cair (Beta)",
   "glass-off": "Mati (Solid)",
   "glass-subtle": "Halus",
   "guide-step-1": "Salin link media dari TikTok, Instagram, YouTube, SoundCloud, Weibo & 18+ platform.",

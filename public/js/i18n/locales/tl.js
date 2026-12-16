@@ -89,6 +89,7 @@ export default {
   "font-mono": "Modern Mono",
   "font-serif": "Classic Serif",
   "glass-deep": "Makapal",
+  "glass-liquid": "Liquid Glass (Beta)",
   "glass-off": "Naka-off (Solid)",
   "glass-subtle": "Banayad",
   "guide-step-1": "Kopyahin ang link mula sa TikTok, Instagram, YouTube, SoundCloud, Weibo at 18+ na platform.",

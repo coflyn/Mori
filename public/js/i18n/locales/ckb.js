@@ -91,6 +91,7 @@ export default {
   "font-mono": "Modern Mono",
   "font-serif": "Classic Serif",
   "glass-deep": "شووشەیی تۆخ",
+  "glass-liquid": "شووشەی شل (تاقیکاری)",
   "glass-off": "کوژاوە (ڕەق)",
   "glass-subtle": "شووشەیی کاڵ",
   "guide-step-1": "لینکی میدیا کۆپی بکە لە TikTok، Instagram، YouTube، SoundCloud، Weibo و زیاتر لە ١٨ پلاتفۆرم.",

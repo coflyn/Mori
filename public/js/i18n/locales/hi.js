@@ -89,6 +89,7 @@ export default {
   "font-mono": "Modern Mono",
   "font-serif": "Classic Serif",
   "glass-deep": "गहरा फ्रॉस्टेड",
+  "glass-liquid": "लिक्विड ग्लास (बीटा)",
   "glass-off": "बंद (ठोस)",
   "glass-subtle": "सूक्ष्म",
   "guide-step-1": "TikTok, Instagram, YouTube, SoundCloud, Weibo और 18+ प्लेटफॉर्म से मीडिया लिंक कॉपी करें।",
