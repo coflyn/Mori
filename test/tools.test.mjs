@@ -1,17 +1,11 @@
 import assert from "node:assert/strict";
-import {
-  extractCleanUrl,
-  skipSflgl,
-  skipShortlink,
-  resolveBoostInk,
-  resolveMove2link,
-} from "../public/js/modules/tools/linkResolver.js";
+import { readFileSync } from "node:fs";
 import { sniffWebMedia, cleanUnescapeUrl } from "../public/js/modules/tools/sniffer.js";
 import { findTikTokUser } from "../public/js/modules/tools/tiktokFinder.js";
 import { formatTimestamp, searchAnimeScene } from "../public/js/modules/tools/animeSearch.js";
 import { convertImage } from "../public/js/modules/tools/imageConverter.js";
 import { audioBufferToWav, extractAudioFromVideoFile } from "../public/js/modules/tools/audioExtractor.js";
-import { compressPdfFile } from "../public/js/modules/tools/pdfCompressor.js";
+import { compressPdfFile, readPdfImage } from "../public/js/modules/tools/pdfCompressor.js";
 import { imagesToPdf } from "../public/js/modules/tools/imageToPdf.js";
 import { pdfToImages } from "../public/js/modules/tools/pdfToImage.js";
 import {
@@ -45,60 +39,6 @@ if (!globalThis.localStorage) {
       delete store[k];
     },
   };
-}
-
-// 1. SFLGL Clean URL Extraction
-assert.equal(
-  extractCleanUrl("https://sfl.gl/abcdef"),
-  "https://sfl.gl/abcdef",
-);
-assert.equal(
-  extractCleanUrl("sfl.gl/abcdef"),
-  "https://sfl.gl/abcdef",
-);
-assert.equal(
-  extractCleanUrl("Check this link https://sfl.gl/test1234 now"),
-  "https://sfl.gl/test1234",
-);
-
-// 2. SFLGL Base64 parameter bypass test (?url= and ?to=)
-const destTarget = "https://mediafire.com/file/123/sample.zip";
-const b64Encoded = Buffer.from(destTarget).toString("base64");
-const testB64Url = `https://sfl.gl/go?url=${encodeURIComponent(b64Encoded)}`;
-const b64Res = await skipSflgl(testB64Url);
-assert.equal(b64Res.status, true);
-assert.equal(b64Res.result.destinationUrl, destTarget);
-
-const testToUrl = `https://go.move2link.co/?to=${encodeURIComponent(b64Encoded)}&pid=123`;
-const toRes = await skipShortlink(testToUrl);
-assert.equal(toRes.status, true);
-assert.equal(toRes.result.destinationUrl, destTarget);
-
-// 3. Boost.ink client-side HTML decoder test
-const mockBoostHtml = `
-  <div class="main">
-    <script src="/assets/js/unlock.js?v=3.5.10" bufpsvdhmjybvgfncqfa="aHR0cHM6Ly9tZWRpYWZpcmUuY29tL2ZpbGUvZXhhbXBsZQ=="></script>
-  </div>
-`;
-assert.equal(
-  resolveBoostInk(mockBoostHtml),
-  "https://mediafire.com/file/example",
-);
-
-// 4. Live Move2Link bypass test
-try {
-  const m2lRes = await resolveMove2link("https://move2link.co/eede5bb");
-  if (m2lRes) {
-    assert.ok(m2lRes.startsWith("http"));
-    assert.ok(!m2lRes.includes("move2link.co"));
-  }
-} catch (_) {}
-
-// 5. Live SFLGL gateway bypass test (graceful on expired upstream link)
-const liveRes = await skipSflgl("https://sfl.gl/RCQUg");
-if (liveRes.status) {
-  assert.ok(liveRes.result.destinationUrl.startsWith("http"));
-  assert.ok(!liveRes.result.destinationUrl.includes("sfl.gl"));
 }
 
 // 4. Invalid inputs validation
@@ -161,6 +101,31 @@ assert.equal(wavBlob.size, 44 + 44100 * 2 * 2);
 await assert.rejects(async () => {
   await compressPdfFile(null);
 });
+
+// Only plain RGB and gray images may be re-encoded, anything else would change how the PDF looks
+const pdfLib = {};
+new Function("exports", "module", readFileSync(new URL("../public/js/vendor/pdf-lib.min.js", import.meta.url), "utf8"))(pdfLib, {});
+const pdfContext = (await pdfLib.PDFDocument.create()).context;
+const readImage = (extra) =>
+  readPdfImage(
+    pdfContext.stream(new Uint8Array(4), {
+      Subtype: "Image", Width: 10, Height: 20, BitsPerComponent: 8, ColorSpace: "DeviceRGB", Filter: "DCTDecode", ...extra,
+    }),
+    pdfLib,
+  );
+assert.deepEqual(readImage({}), { channels: 3, width: 10, height: 20, jpeg: true });
+assert.deepEqual(readImage({ ColorSpace: "DeviceGray", Filter: ["FlateDecode"] }), { channels: 1, width: 10, height: 20, jpeg: false });
+for (const unsafe of [
+  { ColorSpace: "DeviceCMYK" },
+  { ImageMask: true },
+  { BitsPerComponent: 1 },
+  { Filter: "JPXDecode" },
+  { Filter: "FlateDecode", DecodeParms: { Predictor: 15 } },
+  { Decode: [1, 0, 1, 0, 1, 0] },
+  { Mask: [0, 10, 0, 10, 0, 10] },
+]) {
+  assert.equal(readImage(unsafe), null, JSON.stringify(unsafe));
+}
 
 // 8. Username Checker & Domain validation
 assert.ok(Array.isArray(CHECKER_PLATFORMS));

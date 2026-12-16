@@ -131,7 +131,7 @@ Fitur CLI:
 - Download video, foto, dan audio bebas watermark dari 18 platform (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, SoundCloud, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Weibo, Reddit, TeraBox).
 - Dukungan link cloud drive (Quark, UC, Baidu, Xunlei, 115, 123, Lanzou, Aliyun, dll.): Mori bakal merapikan link dan otomatis menyimpan kode akses (`pwd`).
 - Tampilan Home yang simpel: tempel link, lihat hasilnya, ganti judul langsung di tempat, lalu download. Gallery, Tools, dan pengelola download cukup sekali tap dari menu kiri bawah.
-- Beragam tools media bawaan: kompresor video, konverter FPS, ekstraktor audio offline, konverter gambar, kompresor PDF, Images to PDF, PDF to Images, live browser sniffer, Link Resolver, cek ketersediaan username, dan pencarian adegan anime.
+- Beragam tools media bawaan: kompresor video, konverter FPS, ekstraktor audio offline, konverter gambar, kompresor PDF, Images to PDF, PDF to Images, live browser sniffer, cek ketersediaan username, dan pencarian adegan anime.
 - Update aplikasi APK langsung dari dalam aplikasi via GitHub Releases lengkap dengan changelog lokal.
 - Template nama file bebas diatur (`{platform}`, `{date}`, `{time}`, `{quality}`, `{num}`, `{title}`) dengan nomor urut yang rapi.
 - Pantau progres download real-time: indikator bytes, kecepatan transfer, deteksi download nyangkut, dan status penyimpanan.
@@ -166,13 +166,12 @@ Halaman Tools (menu kiri bawah) menyediakan berbagai alat praktis yang berjalan 
 | Media Sniffer | Sniffer Jaringan | Browser khusus dalam aplikasi buat menangkap link stream video, audio, dan HLS (.m3u8) sambil otomatis memblokir iklan dan pelacak. |
 | Video to Audio Extractor | Utilitas Offline | Mengambil audio dari video lokal (MP4, MKV, WebM, MOV) dan mengubahnya jadi WAV atau MP3 via Web Audio API. |
 | Image Converter & Scaler | Utilitas Offline | Mengonversi dan mengubah ukuran gambar antarformat WebP, JPG, dan PNG lengkap dengan slider kualitas dan resolusi. |
-| PDF Document Compressor | Utilitas Offline | Memperkecil ukuran file PDF secara offline memakai pdf-lib dan pdf.js bawaan dengan 3 pilihan preset kompresi. |
+| PDF Document Compressor | Utilitas Offline | Mengecilkan gambar di dalam PDF secara offline memakai pdf-lib. Teksnya tetap bisa dipilih. Ada 3 pilihan preset kompresi. |
 | Username Checker | Pencarian | Mengecek ketersediaan username di lebih dari 20 platform sosial media sekaligus. |
 | Anime Scene Search | Pencarian | Mencari judul anime, nomor episode, dan menit adegan dari potongan gambar screenshot memakai trace.moe. |
 | TikTok Profile Lookup | Pencarian | Melihat informasi akun publik, statistik, jumlah followers, dan download foto profil HD. |
 | Images to PDF | Utilitas Offline | Menggabungkan banyak gambar JPG, PNG, atau WebP jadi satu PDF dengan preset Fit dan A4. |
 | PDF to Images | Utilitas Offline | Mengubah halaman PDF jadi gambar JPG atau PNG beresolusi tinggi. |
-| Link Resolver | Pengurai Link | Membuka link Safelinku, Move2Link, Boost.ink, `.ink`, dan shortlink lain langsung ke tujuan aslinya. |
 | Video FPS Converter | Utilitas Offline | Mengubah dan menyesuaikan frame rate (FPS) video (15, 24, 30, 60 FPS) dengan akselerasi perangkat keras. |
 
 ---

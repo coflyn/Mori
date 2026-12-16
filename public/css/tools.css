@@ -388,7 +388,6 @@
   opacity: 0.85;
 }
 
-/* SFLGL View Styles — Strictly Monochrome */
 .tool-success-header {
   display: flex;
   align-items: center;
@@ -408,49 +407,7 @@
   letter-spacing: 0.3px;
 }
 
-.sflgl-detail-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.sflgl-label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--text-secondary);
-}
-
-.sflgl-url-subtext {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  word-break: break-all;
-  margin: 0;
-  padding: 8px 12px;
-  background: var(--bg-color);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
-  font-family: monospace;
-}
-
-.sflgl-dest-box {
-  background: var(--bg-color);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
-  padding: 12px;
-}
-
-.sflgl-dest-link {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text-main);
-  word-break: break-all;
-  text-decoration: none;
-  display: block;
-  font-family: monospace;
-}
-
-.sflgl-action-row {
+.tool-action-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;

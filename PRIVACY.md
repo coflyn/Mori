@@ -30,7 +30,7 @@ The file itself is downloaded from wherever the service points: usually the plat
 
 - If a thumbnail fails to load, Mori retries it through the image proxy `images.weserv.nl`, which sees the thumbnail URL.
 - On startup the app asks GitHub (`api.github.com`) for the latest release. Turn off "Auto Check Updates" in Settings to stop this.
-- Some tools use outside services. Anime Scene Search sends your image or image URL to trace.moe. TikTok Profile Lookup uses `tikuserfinder.com`. Link Resolver uses `bypass-link.com`. Username Checker contacts each platform it checks. Media Sniffer is a browser and loads whatever site you open in it.
+- Some tools use outside services. Anime Scene Search sends your image or image URL to trace.moe. TikTok Profile Lookup uses `tikuserfinder.com`. Username Checker contacts each platform it checks. Media Sniffer is a browser and loads whatever site you open in it.
 - The PDF tools may load font maps from `cdn.jsdelivr.net`.
 - The CLI downloads Mori Engine updates from this repository on GitHub, and Scrapr from the `coflyn/scrapr` repository.
 

@@ -131,7 +131,7 @@ Características del CLI:
 - Descarga vídeos, fotos y audios sin marcas de agua de 18 plataformas (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, SoundCloud, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Weibo, Reddit, TeraBox).
 - Reconocimiento de enlaces de discos en la nube chinos (Quark, UC, Baidu, Xunlei, 115, 123, Lanzou, Aliyun, etc.), conservando el enlace y código de extracción (Mori no descarga estos servidores directamente aún).
 - Pantalla de inicio sencilla: pega un enlace, revisa el resultado, cambia el título ahí mismo y descarga. Galería, Herramientas y el gestor de descargas están a un toque desde el menú inferior izquierdo.
-- Herramientas multimedia integradas: compresor de vídeo, conversor de FPS, extractor de audio sin conexión, conversor de imágenes, compresor de PDF, imágenes a PDF, PDF a imágenes, navegador con captura de transmisiones, resolvedor de enlaces, verificador de nombres de usuario y buscador de escenas de anime.
+- Herramientas multimedia integradas: compresor de vídeo, conversor de FPS, extractor de audio sin conexión, conversor de imágenes, compresor de PDF, imágenes a PDF, PDF a imágenes, navegador con captura de transmisiones, verificador de nombres de usuario y buscador de escenas de anime.
 - Actualizaciones directas de la APK desde la aplicación a través de GitHub Releases con registro de cambios traducido.
 - Plantillas de nombres de archivo personalizables con `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}` y `{title}`, con contadores secuenciales independientes por plataforma.
 - Progreso de descarga en tiempo real con contador de bytes, velocidad de transferencia, detección de cortes y estado de escritura en disco.
@@ -166,13 +166,12 @@ La página Herramientas (menú inferior izquierdo) ofrece utilidades locales que
 | Capturador de medios | Inspector de red | Navegador integrado que detecta transmisiones de vídeo, audio y HLS (.m3u8), bloqueando publicidad y rastreadores. |
 | Extractor de vídeo a audio | Utilidad local | Convierte vídeos locales (MP4, MKV, WebM, MOV) a audio WAV o MP3 mediante la Web Audio API. |
 | Conversor y escalador de imágenes | Utilidad local | Convierte y redimensiona imágenes entre WebP, JPG y PNG con control de calidad y resolución. |
-| Compresor de documentos PDF | Utilidad local | Reduce el tamaño de archivos PDF directamente en el dispositivo usando pdf-lib y pdf.js, con tres niveles de compresión. |
+| Compresor de documentos PDF | Utilidad local | Reduce las imágenes de un PDF en el dispositivo con pdf-lib y conserva el texto seleccionable, con tres niveles de compresión. |
 | Verificador de nombres de usuario | Consulta | Comprueba la disponibilidad de un alias en más de 20 redes sociales de forma simultánea. |
 | Buscador de escenas de anime | Consulta | Búsqueda inversa de capturas de anime a través de trace.moe para identificar título, número de episodio y minuto exacto. |
 | Consulta de perfiles de TikTok | Consulta | Muestra información pública, estadísticas, cantidad de seguidores y foto de perfil. |
 | Imágenes a PDF | Utilidad local | Combina varias imágenes JPG, PNG o WebP en un solo PDF con ajustes Fit y A4. |
 | PDF a imágenes | Utilidad local | Convierte las páginas de un PDF en imágenes JPG o PNG de alta resolución. |
-| Resolvedor de enlaces | Resolvedor de URL | Lleva enlaces de Safelinku, Move2Link, Boost.ink, `.ink` y otros acortadores directamente a su destino. |
 | Conversor de FPS de vídeo | Utilidad local | Convierte y remuestrea la tasa de fotogramas (15, 24, 30, 60 FPS) mediante MediaRecorder acelerado por hardware. |
 
 ---

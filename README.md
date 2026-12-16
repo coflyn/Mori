@@ -131,7 +131,7 @@ CLI features:
 - Downloads watermark-free videos, photos, and audio from 18 platforms (TikTok, Instagram, YouTube, Twitter/X, Spotify, Apple Music, SoundCloud, Pinterest, Facebook, Threads, Bandcamp, Pixiv, Bilibili, Douyin, RedNote, Weibo, Reddit, TeraBox).
 - Pasted Chinese cloud-drive captions (Quark, UC, Baidu, Xunlei, 115, 123, Lanzou, Aliyun, and similar) keep the link and extraction code. Mori does not download those drives yet.
 - Clean Home screen: paste a link, preview the result, rename the title inline, and download, with Gallery, Tools, and the download manager one tap away from the bottom menu.
-- Built-in media tools including a video compressor, FPS converter, offline audio extractor, image converter, PDF compressor, Images to PDF, PDF to Images, browser stream sniffer, link resolver, username availability checker, and anime scene search.
+- Built-in media tools including a video compressor, FPS converter, offline audio extractor, image converter, PDF compressor, Images to PDF, PDF to Images, browser stream sniffer, username availability checker, and anime scene search.
 - In-app APK updates directly through GitHub Releases with localized changelogs.
 - Customizable filename templates using `{platform}`, `{date}`, `{time}`, `{quality}`, `{num}`, and `{title}`, with persistent sequential counters per platform.
 - Real-time download progress with byte counters, transfer speed, stall detection, and storage write status.
@@ -166,13 +166,12 @@ The Tools page (bottom-left menu) provides client-side utilities that run locall
 | Media Sniffer | Network Sniffer | Live in-app browser that intercepts video, audio, and HLS (.m3u8) streams while blocking ads and trackers. |
 | Video to Audio Extractor | Offline Utility | Decodes local video files (MP4, MKV, WebM, MOV) into WAV or MP3 audio using the Web Audio API. |
 | Image Converter & Scaler | Offline Utility | Converts and resizes images between WebP, JPG, and PNG with adjustable quality and resolution scaling. |
-| PDF Document Compressor | Offline Utility | Compresses PDF files locally using bundled pdf-lib and pdf.js, with three compression presets. |
+| PDF Document Compressor | Offline Utility | Shrinks the images inside a PDF locally with pdf-lib and keeps the text selectable, with three compression presets. |
 | Username Checker | Lookup | Checks username availability across 20+ social platforms simultaneously. |
 | Anime Scene Search | Lookup | Reverse searches anime screenshots using trace.moe to find anime titles, episode numbers, and timestamps. |
 | TikTok Profile Lookup | Lookup | Displays public profile information, stats, follower counts, and avatars. |
 | Images to PDF | Offline Utility | Combines multiple JPG, PNG, or WebP images into a single PDF with Fit and A4 presets. |
 | PDF to Images | Offline Utility | Renders PDF pages into high-resolution JPG or PNG images. |
-| Link Resolver | URL Resolver | Resolves Safelinku, Move2Link, Boost.ink, `.ink`, and other shortlinks directly to the target destination. |
 | Video FPS Converter | Offline Utility | Converts and resamples video frame rate (15, 24, 30, 60 FPS) with hardware-accelerated MediaRecorder encoding. |
 
 ---
@@ -286,8 +285,7 @@ Mori/
 │   │   │   │   ├── animeSearch.js     # Anime scene search via trace.moe
 │   │   │   │   ├── audioExtractor.js  # Video-to-audio extraction via Web Audio API
 │   │   │   │   ├── imageConverter.js  # Image format converter & quality scaler
-│   │   │   │   ├── pdfCompressor.js   # PDF compression via pdf-lib & pdf.js
-│   │   │   │   ├── sflgl.js           # Shortlink unwrapper
+│   │   │   │   ├── pdfCompressor.js   # PDF compression via pdf-lib
 │   │   │   │   ├── sniffer.js         # Live browser media stream sniffer
 │   │   │   │   ├── storageHelper.js   # File export and MediaScanner indexing
 │   │   │   │   ├── tiktokFinder.js    # TikTok profile lookup

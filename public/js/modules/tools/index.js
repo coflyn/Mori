@@ -10,7 +10,6 @@ import {
 } from "../../utils/index.js";
 import { startNativeDownload } from "../../ui/nativeDownload.js";
 import { sniffWebMedia } from "./sniffer.js";
-import { skipSflgl } from "./linkResolver.js";
 import { findTikTokUser } from "./tiktokFinder.js";
 import { searchAnimeScene, formatTimestamp } from "./animeSearch.js";
 import { convertImage } from "./imageConverter.js";
@@ -152,7 +151,6 @@ export function initTools() {
   });
 
   initSnifferController();
-  initSflglController();
   initTiktokFinderController();
   initAnimeSearchController();
   initConverterController();
@@ -520,101 +518,6 @@ function initSnifferController() {
       });
     }
   });
-}
-
-function initSflglController() {
-  const input = document.getElementById("sflglUrlInput");
-  const pasteBtn = document.getElementById("sflglPasteBtn");
-  const runBtn = document.getElementById("sflglRunBtn");
-  const loader = document.getElementById("sflglLoader");
-  const resultContainer = document.getElementById("sflglResult");
-
-  pasteBtn?.addEventListener("click", async () => {
-    triggerHaptic("light");
-    const text = await readTextFromClipboard();
-    if (text && input) {
-      input.value = text.trim();
-      input.focus();
-    } else {
-      showToast(t("toast-clipboard-empty") || "Clipboard is empty");
-    }
-  });
-
-  runBtn?.addEventListener("click", async () => {
-    const url = input?.value?.trim();
-    if (!url) {
-      showToast(
-        t("toast-no-link") || "Please enter a valid link",
-      );
-      return;
-    }
-    triggerHaptic("medium");
-
-    runBtn.disabled = true;
-    loader?.classList.remove("hidden");
-    if (resultContainer) resultContainer.innerHTML = "";
-
-    try {
-      const res = await skipSflgl(url);
-      if (res.status && res.result?.destinationUrl) {
-        renderSflglResult(res.result.originalUrl, res.result.destinationUrl);
-        showToast(t("toast-bypass-ok"));
-      } else {
-        throw new Error(res.message || t("err-bypass-failed"));
-      }
-    } catch (err) {
-      if (resultContainer) {
-        resultContainer.innerHTML = `
-          <div class="tool-error-card">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-            <p>${esc(err.message || t("err-bypass-failed"))}</p>
-          </div>
-        `;
-      }
-    } finally {
-      runBtn.disabled = false;
-      loader?.classList.add("hidden");
-    }
-  });
-
-  function renderSflglResult(originalUrl, destUrl) {
-    if (!resultContainer) return;
-
-    resultContainer.innerHTML = `
-      <div class="tool-result-card sflgl-card">
-        <div class="tool-success-header">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
-          <h4>${t("sflgl-unlocked")}</h4>
-        </div>
-        <div class="sflgl-detail-row">
-          <span class="sflgl-label">${t("sflgl-original")}</span>
-          <p class="sflgl-url-subtext">${esc(originalUrl)}</p>
-        </div>
-        <div class="sflgl-detail-row">
-          <span class="sflgl-label">${t("sflgl-destination")}</span>
-          <div class="sflgl-dest-box">
-            <a href="${esc(destUrl)}" target="_blank" rel="noopener noreferrer" class="sflgl-dest-link">${esc(destUrl)}</a>
-          </div>
-        </div>
-        <div class="sflgl-action-row">
-          <button id="sflglCopyBtn" class="tool-btn-primary">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
-            <span>${t("btn-copy-link")}</span>
-          </button>
-          <a href="${esc(destUrl)}" target="_blank" rel="noopener noreferrer" class="tool-btn-secondary">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
-            <span>${t("btn-open-link")}</span>
-          </a>
-        </div>
-      </div>
-    `;
-
-    document.getElementById("sflglCopyBtn")?.addEventListener("click", () => {
-      triggerHaptic("light");
-      navigator.clipboard.writeText(destUrl);
-      showToast(t("toast-dest-copied"));
-    });
-  }
 }
 
 // 3. TikTok User Finder Controller
@@ -1535,12 +1438,17 @@ function initPdfCompressorController() {
         level: selectedLevel,
         onProgress: (current, total) => {
           if (loaderText) {
-            loaderText.textContent = t("loader-pdf-page", { current, total });
+            loaderText.textContent = t("loader-pdf-image", { current, total });
           }
         },
       });
 
       compressedPdfBlob = res.blob;
+      if (!res.blob) {
+        resultCard?.classList.add("hidden");
+        showToast(t("toast-pdf-no-gain"));
+        return;
+      }
 
       if (resultSizeEl) {
         resultSizeEl.textContent = t("pdf-result-meta", {
@@ -1549,13 +1457,8 @@ function initPdfCompressorController() {
         });
       }
       if (resultDiffEl) {
-        const diff =
-          ((res.compressedSize - res.originalSize) / res.originalSize) * 100;
-        const diffText =
-          diff <= 0
-            ? t("diff-smaller", { pct: Math.abs(diff).toFixed(1) })
-            : t("diff-larger", { pct: diff.toFixed(1) });
-        resultDiffEl.textContent = diffText;
+        const saved = (1 - res.compressedSize / res.originalSize) * 100;
+        resultDiffEl.textContent = t("diff-smaller", { pct: saved.toFixed(1) });
       }
 
       resultCard?.classList.remove("hidden");
