@@ -94,7 +94,7 @@ Output: `android/app/build/outputs/apk/release/Mori v{VERSION}.apk` (or debug fo
 #### Manual Steps
 
 ```bash
-# Sync web assets to Android project
+# Sync web assets to Android project (first builds www/ from public/ via npm run build:web)
 npx cap sync android
 
 # Build via Gradle

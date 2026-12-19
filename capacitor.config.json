@@ -1,7 +1,7 @@
 {
   "appId": "com.mori.downloader",
   "appName": "Mori",
-  "webDir": "public",
+  "webDir": "www",
   "plugins": {
     "CapacitorHttp": {
       "enabled": true

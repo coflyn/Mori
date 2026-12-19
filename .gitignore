@@ -50,3 +50,6 @@ AUDIT.md
 
 # Private agent guide
 AGENTS.md
+
+# Capacitor web build (npm run build:web)
+www/

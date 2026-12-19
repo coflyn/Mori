@@ -30,3 +30,6 @@ jobs:
 
       - name: Type-check scrapers
         run: npm run typecheck
+
+      - name: Build web bundle
+        run: npm run build:web
