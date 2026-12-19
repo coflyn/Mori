@@ -1,5 +1,5 @@
-import { CHROME_UA } from "../utils/index.js";
-import { getCleanUrl } from "../utils/urlUtils.js";
+import { CHROME_UA } from "@mori/utils";
+import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 function unescapeHtml(text) {

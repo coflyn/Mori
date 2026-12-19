@@ -4,8 +4,8 @@ import {
   getCookiesFromHeaders,
   serializeData,
   decodeSnapSave,
-} from "../utils/index.js";
-import { getCleanUrl } from "../utils/urlUtils.js";
+} from "@mori/utils";
+import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export let _igSource = null;
@@ -253,7 +253,7 @@ async function scrapeSnapSave(cleanUrl) {
   try {
     const desktopUA = CHROME_UA;
     const tokenData = await getFastDLToken();
-    const payload = {
+    const payload: Record<string, any> = {
       q: cleanUrl,
       vt: "reel",
       t: "media",
@@ -546,7 +546,7 @@ export async function scrapeInstagram(url) {
       try {
         const desktopUA = CHROME_UA;
         const tokenData = await getInDownToken();
-        const payload = {
+        const payload: Record<string, any> = {
           q: cleanUrl,
           vt: "reel",
           t: "media",
@@ -627,7 +627,7 @@ export async function scrapeInstagram(url) {
               return false;
             };
 
-            let cards = Array.from(
+            let cards: (Element | Document)[] = Array.from(
               doc2.querySelectorAll(
                 ".download-items, .col-md-4, .col-sm-6, .card, .thumbnail",
               ),

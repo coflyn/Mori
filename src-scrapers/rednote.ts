@@ -1,5 +1,5 @@
-import { getCleanUrl } from "../utils/urlUtils.js";
-import { CHROME_DESKTOP_UA, CHROME_MOBILE_UA } from "../utils/index.js";
+import { getCleanUrl } from "@mori/urlUtils";
+import { CHROME_DESKTOP_UA, CHROME_MOBILE_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export async function scrapeRedNote(url) {

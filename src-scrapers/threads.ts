@@ -1,4 +1,4 @@
-import { getCookiesFromHeaders, CHROME_UA } from "../utils/index.js";
+import { getCookiesFromHeaders, CHROME_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export async function scrapeThreads(url) {

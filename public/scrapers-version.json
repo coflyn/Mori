@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 16,
-  "updatedAt": 1797672535682,
+  "scraperVersion": 17,
+  "updatedAt": 1797677431616,
   "minAppVersion": "4.3.0",
-  "sourceHash": "af2c2ef7621f9bb6092de10adf79a7383c9eff7c552fdd461e8bb53ed732291c",
-  "changelog": "Remove unused code from the scrapers. No change to how downloads work."
+  "sourceHash": "77d696f66c68cfe44ab73ec10a033ca02de9b5e27b9974fd3bc09352c235ac3c",
+  "changelog": "Move the scraper source to TypeScript. No change to how downloads work."
 }

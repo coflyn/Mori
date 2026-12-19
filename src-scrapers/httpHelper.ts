@@ -1,4 +1,4 @@
-import { CapacitorHttp, getUserAgent } from "../utils/index.js";
+import { CapacitorHttp, getUserAgent } from "@mori/utils";
 
 // Timeout in ms from settings (5-180 s), 30000 otherwise
 export function getRequestTimeout() {
@@ -28,8 +28,23 @@ export function parseJsonResponse(data, serverName = "Server") {
   throw new Error(`${serverName} returned an empty response.`);
 }
 
+export interface ScraperRequest {
+  url: string;
+  method?: string;
+  headers?: Record<string, string>;
+  data?: any;
+  params?: Record<string, string>;
+  responseType?: string;
+  rawResponse?: boolean;
+  parseJson?: boolean;
+}
+
+export type ScraperResult =
+  | { status: true; result: any }
+  | { status: false; message: string; statusCode?: number };
+
 // Adds the active User-Agent and timeout, and parses JSON replies defensively
-export async function scraperFetch(options, serverName = "Server") {
+export async function scraperFetch(options: ScraperRequest, serverName = "Server"): Promise<any> {
   const method = (
     options.method || (options.data ? "POST" : "GET")
   ).toUpperCase();
@@ -66,7 +81,7 @@ export async function scraperFetch(options, serverName = "Server") {
     }
   }
 
-  const httpConfig = {
+  const httpConfig: Record<string, unknown> = {
     url: options.url,
     headers: headers,
     connectTimeout: getRequestTimeout(),
@@ -95,7 +110,7 @@ export async function scraperFetch(options, serverName = "Server") {
       const q = new URLSearchParams(options.params).toString();
       if (q) fetchUrl += (fetchUrl.includes("?") ? "&" : "?") + q;
     }
-    const bridgeOpts = {
+    const bridgeOpts: Record<string, unknown> = {
       url: fetchUrl,
       method,
       headers,
@@ -110,7 +125,7 @@ export async function scraperFetch(options, serverName = "Server") {
 
     const reqId =
       "req_" + Math.random().toString(36).substring(2, 11) + "_" + Date.now();
-    const raw = await new Promise((resolve, reject) => {
+    const raw = await new Promise<string>((resolve, reject) => {
       if (!window.__moriNativeCallbacks) window.__moriNativeCallbacks = {};
       const timeoutMs = getRequestTimeout();
       const timer = setTimeout(() => {
@@ -149,7 +164,7 @@ export async function scraperFetch(options, serverName = "Server") {
       const q = new URLSearchParams(options.params).toString();
       if (q) fetchUrl += (fetchUrl.includes("?") ? "&" : "?") + q;
     }
-    const bridgeOpts = {
+    const bridgeOpts: Record<string, unknown> = {
       url: fetchUrl,
       method,
       headers,
@@ -263,11 +278,11 @@ export async function scraperFetch(options, serverName = "Server") {
 }
 
 // Returns { status, result } on success, { status, message } on failure
-export function createScraperResult(success, payload, statusCode = null) {
+export function createScraperResult(success: boolean, payload: any, statusCode: number | null = null): ScraperResult {
   if (success) {
     return { status: true, result: payload };
   }
-  const res = {
+  const res: ScraperResult = {
     status: false,
     message:
       typeof payload === "string"

@@ -241,7 +241,7 @@ Mori/
 ├── ios/                        # Capacitor iOS Xcode workspace
 │   └── App/                    # iOS Xcode project, Info.plist, and CocoaPods
 ├── cli/                        # Standalone Universal Media Downloader CLI (Node.js)
-├── src-scrapers/               # Modular ES scraper engine source files (18 platforms)
+├── src-scrapers/               # Scraper engine source in TypeScript (18 platforms)
 ├── scripts/                    # Build & compilation tooling
 │   └── compile-scrapers.mjs    # esbuild compilation script for scrapers bundle & checksum manifest
 ├── landing/                    # Standalone promotional landing page & cross-platform download portal

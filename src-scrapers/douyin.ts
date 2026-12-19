@@ -1,4 +1,4 @@
-import { getCleanUrl } from "../utils/urlUtils.js";
+import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 function extractDouyinItemId(text) {

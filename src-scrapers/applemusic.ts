@@ -2,7 +2,7 @@ import {
   CHROME_UA,
   getCookiesFromHeaders,
   serializeData,
-} from "../utils/index.js";
+} from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export async function scrapeAppleMusic(url) {
@@ -79,7 +79,7 @@ export async function scrapeAppleMusic(url) {
       const prefix = isMultiTrack ? `${(i + 1).toString().padStart(2, "0")}. ` : "";
 
       let itemTitle = "";
-      const fb = form2.querySelector('input[name="data"]')?.value;
+      const fb = form2.querySelector<HTMLInputElement>('input[name="data"]')?.value;
       if (fb) {
         try {
           const dec = JSON.parse(atob(fb));
@@ -183,7 +183,7 @@ export async function scrapeAppleMusic(url) {
     if (downloads.length === 0) throw new Error("Download links not found.");
 
     const firstMeta = (() => {
-      const fb = forms2[0]?.querySelector('input[name="data"]')?.value;
+      const fb = forms2[0]?.querySelector<HTMLInputElement>('input[name="data"]')?.value;
       if (!fb) return null;
       try {
         return JSON.parse(atob(fb));

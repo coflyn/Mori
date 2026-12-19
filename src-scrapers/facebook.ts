@@ -4,8 +4,9 @@ import {
   serializeData,
   decodeSnapSave,
   extractFinalUrl,
-} from "../utils/index.js";
+} from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import type { ConvertOptions } from "./youtubeConvert.js";
 
 export async function scrapeFacebook(url) {
   let currentStatus = null;
@@ -91,7 +92,7 @@ export async function scrapeFacebook(url) {
       doc.querySelector("img:not([src*='logo'])");
     let thumbnail = thumbEl
       ? thumbEl.getAttribute("src") ||
-        thumbEl.style.backgroundImage.replace(/url\(['"]?(.*?)['"]?\)/, "$1")
+        (thumbEl as HTMLElement).style.backgroundImage.replace(/url\(['"]?(.*?)['"]?\)/, "$1")
       : null;
     if (thumbnail && thumbnail.startsWith("/"))
       thumbnail = "https://snapsave.app" + thumbnail;
@@ -126,7 +127,7 @@ export async function scrapeFacebook(url) {
 }
 
 // Asks SnapSave to merge a render row, then polls until the file is ready.
-export async function resolveSnapSaveRender(renderPath, { onStatus, isCancelled } = {}) {
+export async function resolveSnapSaveRender(renderPath, { onStatus, isCancelled }: ConvertOptions = {}) {
   const headers = { "User-Agent": CHROME_UA };
   const start = await scraperFetch(
     { url: `https://snapsave.app${renderPath}`, headers },

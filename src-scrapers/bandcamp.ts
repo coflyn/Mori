@@ -1,7 +1,7 @@
 import {
   CHROME_UA,
   getCookiesFromHeaders,
-} from "../utils/index.js";
+} from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 function createMultipartBody(fields) {
@@ -146,8 +146,8 @@ export async function scrapeBandcamp(url) {
     if (trackForms.length === 0) throw new Error("No tracks found.");
 
     const firstDataB64 =
-      trackForms[0].querySelector('input[name="data"]')?.value;
-    let firstMeta = {};
+      trackForms[0].querySelector<HTMLInputElement>('input[name="data"]')?.value;
+    let firstMeta: any = {};
     if (firstDataB64) {
       try {
         firstMeta = JSON.parse(atob(firstDataB64));
@@ -159,7 +159,7 @@ export async function scrapeBandcamp(url) {
 
     for (let i = 0; i < trackForms.length; i++) {
       const form = trackForms[i];
-      const formFields = {};
+      const formFields: Record<string, string> = {};
       form.querySelectorAll("input").forEach((inp) => {
         const name = inp.getAttribute("name");
         const val = inp.getAttribute("value");
@@ -170,7 +170,7 @@ export async function scrapeBandcamp(url) {
         formFields[hiddenName] = hiddenValue;
       }
 
-      let trackMeta = {};
+      let trackMeta: any = {};
       if (formFields.data) {
         try {
           trackMeta = JSON.parse(atob(formFields.data));

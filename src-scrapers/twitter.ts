@@ -2,8 +2,8 @@ import {
   CHROME_UA,
   getCookiesFromHeaders,
   serializeData,
-} from "../utils/index.js";
-import { getCleanUrl } from "../utils/urlUtils.js";
+} from "@mori/utils";
+import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export let _twSource = null;
@@ -171,10 +171,10 @@ export async function scrapeTwitter(url) {
       currentStatus = r1.status;
       const parser = new DOMParser();
       const doc1 = parser.parseFromString(r1.data, "text/html");
-      const csrf = doc1.querySelector(
+      const csrf = doc1.querySelector<HTMLInputElement>(
         'input[name="csrfmiddlewaretoken"]',
       )?.value;
-      const gql = doc1.querySelector('input[name="gql"]')?.value || "";
+      const gql = doc1.querySelector<HTMLInputElement>('input[name="gql"]')?.value || "";
       const cookies = getCookiesFromHeaders(r1.headers);
 
       if (!csrf)
@@ -310,7 +310,7 @@ export async function scrapeTwitter(url) {
       const parser = new DOMParser();
       const doc1 = parser.parseFromString(r1.data, "text/html");
       const csrf =
-        doc1.querySelector('input[name="_token"]')?.value ||
+        doc1.querySelector<HTMLInputElement>('input[name="_token"]')?.value ||
         doc1.querySelector('meta[name="csrf-token"]')?.getAttribute("content") ||
         r1.data.match(/name=["']_token["']\s+value=["']([^"']+)["']/i)?.[1] ||
         r1.data.match(/name=["']csrf-token["']\s+content=["']([^"']+)["']/i)?.[1];

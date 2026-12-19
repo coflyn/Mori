@@ -20,9 +20,9 @@ function signatureIsValid(code, sigPath) {
 async function buildScrapers() {
   console.log("[Mori] Compiling scrapers...");
 
-  // Bundle src-scrapers/index.js → public/js/scrapers/bundle.js
+  // Bundle src-scrapers/index.ts → public/js/scrapers/bundle.js
   const result = await esbuild.build({
-    entryPoints: ["src-scrapers/index.js"],
+    entryPoints: ["src-scrapers/index.ts"],
     bundle: true,
     minify: true,
     format: "iife",
@@ -33,7 +33,7 @@ async function buildScrapers() {
       {
         name: "external-globals",
         setup(build) {
-          build.onResolve({ filter: /\.\.\/utils\/.*/ }, (args) => ({
+          build.onResolve({ filter: /^@mori\// }, (args) => ({
             path: args.path,
             namespace: "mori-deps",
           }));

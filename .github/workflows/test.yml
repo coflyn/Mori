@@ -27,3 +27,6 @@ jobs:
 
       - name: Verify scraper bundle matches source
         run: npm run check:scrapers
+
+      - name: Type-check scrapers
+        run: npm run typecheck

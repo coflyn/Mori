@@ -1,4 +1,4 @@
-import { CHROME_DESKTOP_UA } from "../utils/index.js";
+import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 function extractCleanUrl(text) {
@@ -124,7 +124,7 @@ export async function scrapeReddit(url) {
   }
 
   const fallback = await scrapeRapidSave(url);
-  if (!fallback.status) {
+  if (fallback.status === false) {
     fallback.message = `${embedError.message} RapidSave also failed: ${fallback.message}`;
   }
   return fallback;

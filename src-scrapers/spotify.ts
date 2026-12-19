@@ -3,7 +3,7 @@ import {
   getCookiesFromHeaders,
   serializeData,
   cleanUrl,
-} from "../utils/index.js";
+} from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export let _spSource = null;
@@ -366,7 +366,7 @@ export async function scrapeSpotify(url) {
 
     for (let i = 0; i < forms2.length; i++) {
       const form2 = forms2[i];
-      const data2 = {};
+      const data2: Record<string, string> = {};
       form2.querySelectorAll("input").forEach((input) => {
         const name = input.getAttribute("name");
         const value = input.getAttribute("value") || "";
@@ -379,7 +379,7 @@ export async function scrapeSpotify(url) {
 
       // Extract track title from base64 data input or form container
       let itemTitle = "";
-      const dataVal = form2.querySelector('input[name="data"]')?.value;
+      const dataVal = form2.querySelector<HTMLInputElement>('input[name="data"]')?.value;
       if (dataVal) {
         try {
           const dec = JSON.parse(atob(dataVal));

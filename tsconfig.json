@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": [
+      "es2022",
+      "dom",
+      "dom.iterable"
+    ],
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "paths": {
+      "@mori/utils": [
+        "./public/js/utils/index.js"
+      ],
+      "@mori/urlUtils": [
+        "./public/js/utils/urlUtils.js"
+      ]
+    }
+  },
+  "include": [
+    "src-scrapers/**/*.ts"
+  ]
+}

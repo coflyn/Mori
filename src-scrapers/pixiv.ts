@@ -1,4 +1,4 @@
-import { CHROME_UA } from "../utils/index.js";
+import { CHROME_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export async function scrapePixiv(url) {

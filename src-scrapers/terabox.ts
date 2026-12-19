@@ -1,4 +1,4 @@
-import { CHROME_DESKTOP_UA } from "../utils/index.js";
+import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 function extractCleanUrl(text) {

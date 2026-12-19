@@ -1,5 +1,5 @@
 // youtubeConvert.js — the YouTube converters shared by the scraper, the app's download resolver, Quick Save and the CLI
-import { CHROME_UA } from "../utils/index.js";
+import { CHROME_UA } from "@mori/utils";
 import { scraperFetch } from "./httpHelper.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -22,7 +22,7 @@ const GL_API = "https://gamma.gammacloud.net/api/v1";
 const GL_WORKER = "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/";
 
 // A converter's answer decides what the app downloads, so only https links on the converter's own host are followed
-export function trustedConverterUrl(raw, isAllowedHost, base) {
+export function trustedConverterUrl(raw: string, isAllowedHost: (host: string) => boolean, base?: string) {
   if (!raw || typeof raw !== "string") return null;
   try {
     const u = new URL(raw.startsWith("//") ? `https:${raw}` : raw, base);
@@ -36,7 +36,12 @@ const isGammaHost = (h) => h === "gammacloud.net" || h.endsWith(".gammacloud.net
 const isWorkerHost = (h) => h === new URL(GL_WORKER).hostname;
 
 // convert1s (backend of ytmp3.gg); returns { url, quality, status } or null
-export async function convertWithConvert1s(videoId, format, quality, opts = {}) {
+export interface ConvertOptions {
+  isCancelled?: () => boolean;
+  onStatus?: (progress: number, total?: number) => void;
+}
+
+export async function convertWithConvert1s(videoId, format, quality, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   let status = null;
   let conv = null;
@@ -110,7 +115,7 @@ async function ytmp3ApiKey() {
 }
 
 // ytmp3.gl via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
-export async function convertWithYtmp3(videoId, format, opts = {}) {
+export async function convertWithYtmp3(videoId, format, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   const get = (url, label, extra = {}) =>
     scraperFetch({ url: withCacheBuster(url), headers: { ...GL_HEADERS, ...extra } }, label);
@@ -184,7 +189,7 @@ export async function convertWithYtmp3(videoId, format, opts = {}) {
 }
 
 // Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.gl
-export async function resolveYouTubeDownload(videoId, format = "mp3", quality = "128", opts = {}) {
+export async function resolveYouTubeDownload(videoId, format = "mp3", quality = "128", opts: ConvertOptions = {}) {
   const gg = await convertWithConvert1s(videoId, format, quality, opts);
   if (gg?.url) return gg.url;
   if (opts.isCancelled?.()) return null;
