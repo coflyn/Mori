@@ -362,15 +362,6 @@ export async function scrapeSpotify(url) {
     const forms2 = doc2.querySelectorAll('form[name="submitspurl"]');
 
     const downloads = [];
-    const r3Headers = {
-      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-      "User-Agent": CHROME_UA,
-      Origin: "https://spotidown.app",
-      Referer: "https://spotidown.app/",
-      "X-Requested-With": "XMLHttpRequest",
-    };
-    if (cookies) r3Headers["Cookie"] = cookies;
-
     const isMultiTrack = forms2.length > 1;
 
     for (let i = 0; i < forms2.length; i++) {
@@ -382,8 +373,6 @@ export async function scrapeSpotify(url) {
         if (name) data2[name] = value;
       });
       data2["g-recaptcha-response"] = "dummy_token";
-      const payloadStr = serializeData(data2);
-
       const prefix = isMultiTrack
         ? `${(i + 1).toString().padStart(String(forms2.length).length, "0")}. `
         : "";

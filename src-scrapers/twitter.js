@@ -48,7 +48,7 @@ async function fetchTweetMetadata(cleanUrl) {
   return null;
 }
 
-function resolveTwitterTitle(meta, doc2, cleanUrl, name, handle) {
+function resolveTwitterTitle(meta, doc2, cleanUrl) {
   let title = "";
 
   // 1. Text from FxTwitter API
@@ -58,8 +58,7 @@ function resolveTwitterTitle(meta, doc2, cleanUrl, name, handle) {
       .replace(/\s+/g, " ")
       .trim();
     if (cleanText) {
-      const author = meta.author || name;
-      title = author ? `${author} - ${cleanText}` : cleanText;
+      title = meta.author ? `${meta.author} - ${cleanText}` : cleanText;
     }
   }
 
@@ -76,15 +75,15 @@ function resolveTwitterTitle(meta, doc2, cleanUrl, name, handle) {
         !txt.toLowerCase().includes("download") &&
         !txt.toLowerCase().includes("video quality")
       ) {
-        title = name ? `${name} - ${txt}` : txt;
+        title = txt;
       }
     }
   }
 
   // 3. Fallback to author name & handle
   if (!title) {
-    const author = meta?.author || name;
-    const h = meta?.handle || handle;
+    const author = meta?.author;
+    const h = meta?.handle;
     if (author && h) {
       title = `${author} (${h})`;
     } else if (author) {
@@ -262,7 +261,7 @@ export async function scrapeTwitter(url) {
         throw new Error("No free video links found on TVD.");
 
       const tweetMeta = await fetchTweetMetadata(cleanUrl);
-      const title = resolveTwitterTitle(tweetMeta, doc2, cleanUrl, null, null);
+      const title = resolveTwitterTitle(tweetMeta, doc2, cleanUrl);
 
       const thumbnail =
         tweetMeta?.thumbnail ||
@@ -289,7 +288,7 @@ export async function scrapeTwitter(url) {
       });
     }
 
-    if (_twSource === "savetwt" || _twSource === "tweeload") {
+    if (_twSource === "savetwt") {
       const twitterUrl = cleanUrl.replace(
         /https:\/\/(fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
         "https://x.com",
@@ -439,7 +438,7 @@ export async function scrapeTwitter(url) {
       }
 
       const tweetMeta = await fetchTweetMetadata(cleanUrl);
-      const title = resolveTwitterTitle(tweetMeta, doc2, cleanUrl, null, null);
+      const title = resolveTwitterTitle(tweetMeta, doc2, cleanUrl);
       const thumbnail =
         tweetMeta?.thumbnail ||
         doc2

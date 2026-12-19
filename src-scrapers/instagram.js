@@ -527,11 +527,7 @@ export async function scrapeInstagram(url) {
     const cleanUrl = getCleanUrl(url).split("?")[0];
     if (!_igSource) return { requireSource: true };
 
-    if (
-      _igSource === "savevid" ||
-      _igSource === "downreels" ||
-      _igSource === "snapsave"
-    ) {
+    if (_igSource === "savevid") {
       const embedResult = await scrapeInstagramEmbedDirect(cleanUrl);
       if (embedResult) {
         _igSource = null;

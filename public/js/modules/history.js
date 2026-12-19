@@ -543,22 +543,11 @@ window.addEventListener("mori_file_saved", async (e) => {
     try {
       let localThumbnail = null;
       // 1. Android Native Bridge
-      if (window.MoriMainBridge?.getVideoThumbnail) {
+      if (window.MoriMainBridge?.getVideoThumbnailAsync) {
         localThumbnail = await getNativeVideoThumbnail(path || fileUri);
       }
 
-      // 2. iOS Capacitor Native Bridge (AVAssetImageGenerator via MoriSecurity)
-      const secPlugin = window.Capacitor?.Plugins?.MoriSecurity || window.MoriSecurity;
-      if (!localThumbnail && secPlugin?.getVideoThumbnail) {
-        try {
-          const res = await secPlugin.getVideoThumbnail({
-            path: path || fileUri,
-          });
-          if (res?.thumbnail) localThumbnail = res.thumbnail;
-        } catch (_) {}
-      }
-
-      // 3. Fallback in-browser canvas
+      // 2. Fallback in-browser canvas
       if (!localThumbnail && window.Capacitor) {
         const videoSrc = window.Capacitor.convertFileSrc(fileUri);
         localThumbnail = await getVideoThumbnail(
@@ -761,7 +750,7 @@ export function autoClearOldCache() {
 
 let isRefreshingThumbnails = false;
 export function refreshAllVideoThumbnails() {
-  if (!window.MoriMainBridge?.getVideoThumbnail || isRefreshingThumbnails)
+  if (!window.MoriMainBridge?.getVideoThumbnailAsync || isRefreshingThumbnails)
     return;
   try {
     const modalOverlay = document.getElementById("modalOverlay");
@@ -857,14 +846,8 @@ export function refreshAllVideoThumbnails() {
       if (videoPath) {
         try {
           let freshThumb = null;
-          if (window.MoriMainBridge?.getVideoThumbnail) {
+          if (window.MoriMainBridge?.getVideoThumbnailAsync) {
             freshThumb = await getNativeVideoThumbnail(videoPath);
-          } else {
-            const secPlugin = window.Capacitor?.Plugins?.MoriSecurity || window.MoriSecurity;
-            if (secPlugin?.getVideoThumbnail) {
-              const res = await secPlugin.getVideoThumbnail({ path: videoPath }).catch(() => null);
-              if (res?.thumbnail) freshThumb = res.thumbnail;
-            }
           }
           if (freshThumb && !freshThumb.startsWith("thumb_")) {
             item.localThumbnail = freshThumb;

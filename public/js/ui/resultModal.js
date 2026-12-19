@@ -99,7 +99,7 @@ export function getCleanDirectoryPath(item, rawFile, itemType) {
       ));
 
   if (isPdf) {
-    return localStorage.getItem("mori_pdf_path") || "Download/Mori";
+    return "Download/Mori";
   }
 
   const isAudio =
@@ -130,13 +130,11 @@ export function getCleanDirectoryPath(item, rawFile, itemType) {
     (item?.url && item.url.includes("pinterest"));
 
   if (isPhoto) {
-    return localStorage.getItem("mori_photo_path") || "Pictures/Mori";
+    return "Pictures/Mori";
   }
 
   return (
-    localStorage.getItem("mori_download_path") ||
-    localStorage.getItem("mori_video_path") ||
-    "Download/Mori"
+    localStorage.getItem("mori_download_path") || "Download/Mori"
   );
 }
 

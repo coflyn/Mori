@@ -996,7 +996,6 @@
 .batch-item-status.analyzing {
   background: var(--primary-container);
   color: var(--on-primary-container);
-  animation: pulse 1.2s infinite;
 }
 
 .batch-item-status.success {
@@ -1088,7 +1087,6 @@
   border-radius: var(--radius-lg, 12px);
   cursor: pointer;
   transition: var(--transition);
-  animation: pulse 1.4s infinite;
 }
 
 #batchCancelDownloadBtn:hover {

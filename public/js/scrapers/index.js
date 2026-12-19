@@ -3,13 +3,12 @@
 
 import * as utils from "../utils/index.js";
 import * as urlUtils from "../utils/urlUtils.js";
-import * as core from "../modules/core.js";
 import { scraperFetch } from "./httpHelper.js";
 
 export * from "./httpHelper.js";
 
 // Expose deps to the bundled IIFE core
-window.__moriDeps = { utils, urlUtils, core };
+window.__moriDeps = { utils, urlUtils };
 
 let _corePromise = null;
 

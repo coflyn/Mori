@@ -354,15 +354,6 @@
   gap: 12px;
 }
 
-.update-status {
-  font-size: 0.6rem;
-  font-weight: 800;
-  color: var(--primary);
-  max-width: 80px;
-  text-align: right;
-  line-height: 1.1;
-}
-
 .toggle {
   font-size: 0.8rem;
   color: var(--text-secondary);
@@ -517,17 +508,6 @@ body.dark-theme .action-item:active,
   accent-color: var(--primary);
 }
 
-.about-quote {
-  text-align: center;
-  font-style: italic;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  opacity: 0.5;
-  margin: 40px auto 20px auto;
-  padding: 0 20px;
-  line-height: 1.6;
-}
-
 .link-item {
   text-decoration: none;
   cursor: pointer;
@@ -575,16 +555,6 @@ body.dark-theme .action-item:active,
 
 .settings-item:hover .item-label svg {
   opacity: 1;
-}
-
-.settings-section {
-  margin-top: 24px;
-  position: relative;
-  z-index: 1;
-}
-
-.settings-section.active-section {
-  z-index: 1000;
 }
 
 /* Modern Path Setting Item in Settings */

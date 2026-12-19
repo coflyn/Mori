@@ -446,26 +446,6 @@ public class ShareActivity extends AppCompatActivity {
             }
         }
 
-        @JavascriptInterface
-        public String getPendingHistoryList() {
-            try {
-                SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                return prefs.getString("mori_pending_share_history_list", "[]");
-            } catch (Exception e) {
-                return "[]";
-            }
-        }
-
-        @JavascriptInterface
-        public void clearPendingHistoryList() {
-            synchronized (PENDING_HISTORY_LOCK) {
-                try {
-                    SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
-                    prefs.edit().remove("mori_pending_share_history_list").commit();
-                } catch (Exception ignored) {}
-            }
-        }
-
         /** Dismiss the share overlay */
         @JavascriptInterface
         public void dismiss() {

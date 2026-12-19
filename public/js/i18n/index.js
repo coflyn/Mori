@@ -23,19 +23,6 @@ export const translations = {
   hi,
   es,
 };
-export const SUPPORTED_LANGS = [
-  "en",
-  "ckb",  
-  "id",
-  "ja",
-  "ko",
-  "zh",
-  "ar",
-  "ru",
-  "tl",
-  "hi",
-  "es",
-];
 
 /**
  * Detects device/browser language mapped to supported locales.

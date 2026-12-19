@@ -243,7 +243,7 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
 {
   const { readFileSync } = await import("node:fs");
   const code = readFileSync(new URL("../public/js/scrapers/bundle.js", import.meta.url), "utf8");
-  const deps = { utils: {}, urlUtils: {}, core: {} };
+  const deps = { utils: {}, urlUtils: {} };
   const { parseRedditEmbed } = new Function("window", `${code};return __MoriCoreScrapers;`)({ __moriDeps: deps });
   const attr = (value) => JSON.stringify(value).replace(/"/g, "&quot;");
   const page = (type, body) =>

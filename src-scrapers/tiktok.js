@@ -152,7 +152,7 @@ export async function scrapeTikTok(url) {
 
     if (!_ttSource) return { requireSource: true };
 
-    if (_ttSource === "tikdownloader" || _ttSource === "snaptik") {
+    if (_ttSource === "tikdownloader") {
       const res = await scraperFetch(
         {
           url: "https://tikdownloader.io/api/ajaxSearch",

@@ -9,7 +9,6 @@ import * as p from "@clack/prompts";
 import pc from "picocolors";
 import {
   detectPlatform,
-  PLATFORM_SERVERS,
   getPlatformServers,
   scrapeUrl,
   resolveUrl,
@@ -26,7 +25,6 @@ import {
   uninstallMoriEngine,
   uninstallScraprEngine,
   RESOLVER_LINK_PLATFORMS,
-  SHORTLINK_PLATFORMS,
   writeClipboard,
   getSavedConfig,
   saveConfig,
@@ -35,7 +33,6 @@ import {
   getHistory,
   addToHistory,
   clearHistory,
-  deleteHistoryItem,
   deleteHistoryItems,
   readClipboard,
   getNonCollidingPath,
@@ -1205,8 +1202,6 @@ async function handleScrapeAndDownload(targetUrl, options) {
       total: 1,
     });
   }
-
-  return true;
 }
 
 async function handleSearchAndDownload(query, forcedType = null, options = {}) {

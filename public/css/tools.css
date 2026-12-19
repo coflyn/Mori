@@ -346,8 +346,7 @@
 
 /* Buttons inside results — Strictly Monochrome */
 .tool-btn-primary,
-.tool-btn-secondary,
-.tool-btn-accent {
+.tool-btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -375,15 +374,8 @@
   border: 1px solid var(--border-color);
 }
 
-.tool-btn-accent {
-  background: var(--surface);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-}
-
 .tool-btn-primary:active,
-.tool-btn-secondary:active,
-.tool-btn-accent:active {
+.tool-btn-secondary:active {
   transform: scale(0.97);
   opacity: 0.85;
 }

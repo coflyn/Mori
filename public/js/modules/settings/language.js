@@ -253,18 +253,6 @@ export function updateCustomSelectsUI() {
     batchFormatText.textContent =
       lang[`batch-format-${currentBatchFormat}`] || currentBatchFormat;
 
-  const currentBackup = localStorage.getItem("mori_auto_backup") || "off";
-  const autoBackupText = document.getElementById("autoBackupText");
-  if (autoBackupText) {
-    if (currentBackup === "off")
-      autoBackupText.textContent = lang["backup-off"] || "Off";
-    else if (currentBackup === "7")
-      autoBackupText.textContent = lang["backup-weekly"] || "Weekly (7 Days)";
-    else if (currentBackup === "30")
-      autoBackupText.textContent =
-        lang["backup-monthly"] || "Monthly (30 Days)";
-  }
-
   const currentAnimSpeed = localStorage.getItem("mori_anim_speed") || "normal";
   const animSpeedText = document.getElementById("animSpeedText");
   if (animSpeedText)

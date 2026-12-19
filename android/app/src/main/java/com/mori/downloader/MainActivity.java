@@ -479,11 +479,6 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public String getVideoThumbnail(String rawPath) {
-            return buildVideoThumbnail(rawPath);
-        }
-
-        @JavascriptInterface
         public void getVideoThumbnailAsync(String rawPath, String reqId) {
             executor.execute(() -> {
                 String thumb = buildVideoThumbnail(rawPath);

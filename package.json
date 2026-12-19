@@ -21,7 +21,6 @@
   "author": "",
   "license": "GPL-3.0-or-later",
   "dependencies": {
-    "@capacitor-community/media": "^8.0.1",
     "@capacitor/android": "^7.6.8",
     "@capacitor/app": "^7.1.2",
     "@capacitor/cli": "^7.6.11",

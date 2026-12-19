@@ -226,8 +226,6 @@ export function mergePendingHistorySync() {
     let raw = null;
     if (window.MoriMainBridge?.getPendingHistoryList) {
       raw = window.MoriMainBridge.getPendingHistoryList();
-    } else if (window.MoriShareBridge?.getPendingHistoryList) {
-      raw = window.MoriShareBridge.getPendingHistoryList();
     }
 
     if (!raw || raw === "[]") return false;
@@ -270,11 +268,7 @@ export function mergePendingHistorySync() {
     }
     safeSetHistory(history);
 
-    if (window.MoriMainBridge?.clearPendingHistoryList) {
-      window.MoriMainBridge.clearPendingHistoryList();
-    } else if (window.MoriShareBridge?.clearPendingHistoryList) {
-      window.MoriShareBridge.clearPendingHistoryList();
-    }
+    window.MoriMainBridge?.clearPendingHistoryList?.();
     return true;
   } catch (e) {
     console.error("Merge pending history error", e);

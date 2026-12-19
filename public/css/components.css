@@ -171,12 +171,6 @@
     opacity 0.2s ease;
 }
 
-.db-badge.hidden {
-  opacity: 0;
-  transform: scale(0.5);
-  pointer-events: none;
-}
-
 .download-bubble-dropup {
   position: absolute;
   bottom: 56px;

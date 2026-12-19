@@ -1,7 +1,6 @@
 import { CHROME_DESKTOP_UA } from "../utils/index.js";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 import { convertWithConvert1s, convertWithYtmp3 } from "./youtubeConvert.js";
-import { t } from "../modules/core.js";
 
 export let _ytSource = null;
 export function setYouTubeSource(src) {

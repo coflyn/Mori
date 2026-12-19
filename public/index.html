@@ -7,17 +7,6 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Mori</title>
-    <meta
-      name="description"
-      content="Save and download videos, photos, and music from 16 platforms. No watermarks. No accounts. No tracking. Everything stays on your device."
-    />
-    <meta property="og:title" content="Mori" />
-    <meta
-      property="og:description"
-      content="Save and download videos, photos, and music from 16 platforms. No watermarks. No accounts. No tracking. Everything stays on your device."
-    />
-    <meta property="og:image" content="assets/icon.png" />
-    <meta property="og:type" content="website" />
     <link rel="icon" type="image/png" href="assets/icon.png" />
     <link rel="stylesheet" href="css/style.css" />
     <link
@@ -191,7 +180,7 @@
                   />
                 </svg>
               </button>
-              <div class="thumbnail-wrapper" id="previewContainer">
+              <div class="thumbnail-wrapper">
                 <div id="slidesWrapper"></div>
                 <div class="slider-nav hidden" id="sliderNav">
                   <button
@@ -364,17 +353,9 @@
                   role="img"
                   xmlns="http://www.w3.org/2000/svg"
                 >
-                  <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                  <g
-                    id="SVGRepo_tracerCarrier"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></g>
-                  <g id="SVGRepo_iconCarrier">
                     <path
                       d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"
                     ></path>
-                  </g>
                 </svg>
                 <span>Bilibili</span>
               </div>
@@ -978,7 +959,7 @@
               </div>
               <div class="tool-btn-row">
                 <button type="button" id="snifferRunBtn" class="tool-execute-btn" data-i18n="btn-sniff">
-                  <span>Fast Sniff</span>
+                  Fast Sniff
                 </button>
                 <button type="button" id="snifferLiveBtn" class="tool-execute-btn secondary" title="Open In-App Live Browser" data-i18n-title="btn-live-browser">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
@@ -1025,7 +1006,7 @@
                 </button>
               </div>
               <button type="button" id="tiktokFinderRunBtn" class="tool-execute-btn" data-i18n="btn-find-user">
-                <span>Find User</span>
+                Find User
               </button>
             </div>
 
@@ -1068,7 +1049,7 @@
                   <span data-i18n="btn-upload-image">Upload Photo</span>
                 </button>
                 <button type="button" id="animeRunBtn" class="tool-execute-btn anime-search-btn" data-i18n="btn-search-anime">
-                  <span>Search Scene</span>
+                  Search Scene
                 </button>
               </div>
             </div>
@@ -1103,7 +1084,7 @@
             <!-- Options Card -->
             <div id="converterOptionsCard" class="tool-result-card hidden">
               <div class="tool-file-preview-wrap">
-                <img id="converterPreviewImg" src="" alt="Selected image" />
+                <img id="converterPreviewImg" alt="Selected image" />
                 <div class="tool-file-meta-info">
                   <span id="converterOrigName" class="val">-</span>
                   <span id="converterOrigDetails" class="sub">-</span>
@@ -1138,7 +1119,7 @@
               </div>
 
               <button type="button" id="converterRunBtn" class="tool-execute-btn" data-i18n="btn-convert-image">
-                <span>Convert Image</span>
+                Convert Image
               </button>
             </div>
 
@@ -1149,7 +1130,7 @@
                 <h4 data-i18n="title-conversion-complete">Conversion Complete</h4>
               </div>
               <div class="tool-file-preview-wrap">
-                <img id="converterResultImg" src="" alt="Converted result" />
+                <img id="converterResultImg" alt="Converted result" />
                 <div class="tool-file-meta-info">
                   <span id="converterResultSize" class="val">-</span>
                   <span id="converterResultDiff" class="sub">-</span>
@@ -1202,7 +1183,7 @@
               </div>
 
               <button type="button" id="extractorRunBtn" class="tool-execute-btn" data-i18n="btn-extract-audio">
-                <span>Extract Audio</span>
+                Extract Audio
               </button>
             </div>
 
@@ -1270,7 +1251,7 @@
               </div>
 
               <button type="button" id="pdfRunBtn" class="tool-execute-btn" data-i18n="btn-compress-pdf">
-                <span>Compress PDF</span>
+                Compress PDF
               </button>
             </div>
 
@@ -1335,7 +1316,7 @@
               </div>
 
               <button type="button" id="img2pdfRunBtn" class="tool-execute-btn" data-i18n="btn-img2pdf-convert">
-                <span>Convert to PDF</span>
+                Convert to PDF
               </button>
             </div>
 
@@ -1407,7 +1388,7 @@
               </div>
 
               <button type="button" id="pdf2imgRunBtn" class="tool-execute-btn" data-i18n="btn-pdf2img-extract">
-                <span>Extract Pages</span>
+                Extract Pages
               </button>
             </div>
 
@@ -1461,7 +1442,7 @@
                 </button>
               </div>
               <button type="button" id="usernameCheckerRunBtn" class="tool-execute-btn" data-i18n="btn-check-username">
-                <span>Check Availability</span>
+                Check Availability
               </button>
             </div>
 
@@ -1588,7 +1569,7 @@
               </div>
 
               <!-- Estimated Output Card -->
-              <div class="compressor-estimate-card" id="compressorEstimateCard">
+              <div class="compressor-estimate-card">
                 <div class="compressor-estimate-row">
                   <div class="compressor-size-box">
                     <span class="label" data-i18n="label-current-size">Original</span>
@@ -2662,7 +2643,7 @@
             <div class="settings-section-divider" data-i18n="section-color-palette">
               Color palette
             </div>
-            <div class="palette-grid" id="colorPaletteGrid" role="radiogroup" aria-label="Color Palette">
+            <div class="palette-grid" role="radiogroup" aria-label="Color Palette">
               <button type="button" class="palette-card" data-accent="default" aria-label="Default">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#1a1917"/>
@@ -3931,7 +3912,7 @@
                 </div>
               </div>
               <!-- Save to Photos / Camera Roll -->
-              <div class="settings-item" id="saveToPhotosItem">
+              <div class="settings-item">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4090,7 +4071,7 @@
                 </div>
               </div>
               <!-- Download Notifications -->
-              <div class="settings-item" id="notificationsItem">
+              <div class="settings-item">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4589,7 +4570,7 @@
               Error log & report
             </div>
             <div class="settings-list">
-              <div class="settings-item stacked-item" id="diagErrorsRow">
+              <div class="settings-item stacked-item">
                 <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
                   <div class="item-label">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">

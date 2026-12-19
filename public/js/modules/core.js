@@ -67,7 +67,6 @@ export function setIntentPending(v) {
 // Modal Elements
 export const modalOverlay = document.getElementById("modalOverlay");
 export const closeModal = document.getElementById("closeModal");
-export const modalThumb = document.getElementById("modalThumb");
 export const modalTitle = document.getElementById("modalTitle");
 export const modalUrl = document.getElementById("modalUrl");
 export const redownloadBtn = document.getElementById("redownloadBtn");
@@ -100,7 +99,6 @@ export function setIsEditingHistory(v) {
 }
 
 export const lockTypeSelect = document.getElementById("lockTypeSelect");
-export const setPinBtn = document.getElementById("setPinBtn");
 
 export let isHistoryUnlocked = false; // Session-based unlock state
 export let isSettingsUnlocked = false; // Session-based settings lock state
@@ -136,17 +134,12 @@ export const musicPathVal = document.getElementById("musicPathVal");
 export const wifiOnlyToggle = document.getElementById("wifiOnlyToggle");
 export const autoDownloadToggle = document.getElementById("autoDownloadToggle");
 export const filenameSelect = document.getElementById("filenameSelect");
-export const colorAccentSelect = document.getElementById("colorAccentSelect");
 export const fontSelect = document.getElementById("fontSelect");
 export const autoPlayToggle = document.getElementById("autoPlayToggle");
 export const autoLoopToggle = document.getElementById("autoLoopToggle");
 
 export const settingsMainMenu = document.getElementById("settingsMainMenu");
 export const settingsSubPages = document.querySelectorAll(".settings-sub-page");
-export const settingsMenuItems = document.querySelectorAll(
-  ".settings-menu-item",
-);
-export const settingsBackBtns = document.querySelectorAll(".back-btn-settings");
 
 export const loaderText = document.getElementById("loaderText");
 
@@ -160,7 +153,6 @@ export function setCurrentLang(v) {
   currentLang = v;
 }
 
-export const isNative = () => window.Capacitor?.isNativePlatform?.();
 export const t = (key) =>
   (translations[currentLang] || translations.en)[key] || key;
 

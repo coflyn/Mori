@@ -87,11 +87,10 @@ export function getGalleryScanFolders() {
     }
   };
   add(localStorage.getItem("mori_download_path") || "Download/Mori");
-  add(localStorage.getItem("mori_video_path"));
   add(localStorage.getItem("mori_music_path") || "Music/Mori");
   add("Download/Mori/Music");
-  add(localStorage.getItem("mori_photo_path") || "Pictures/Mori");
-  add(localStorage.getItem("mori_pdf_path") || "Documents/Mori");
+  add("Pictures/Mori");
+  add("Documents/Mori");
   return folders;
 }
 
@@ -703,15 +702,8 @@ function loadVideoThumbnailAsync(item, img) {
   enqueueThumbTask(async (onDone) => {
     try {
       let thumb = null;
-      if (window.MoriMainBridge?.getVideoThumbnail) {
+      if (window.MoriMainBridge?.getVideoThumbnailAsync) {
         thumb = await getNativeVideoThumbnail(item.path);
-      } else if (window.Capacitor?.Plugins?.MoriSecurity?.getVideoThumbnail) {
-        try {
-          const res = await window.Capacitor.Plugins.MoriSecurity.getVideoThumbnail({
-            path: item.path,
-          }).catch(() => null);
-          if (res?.thumbnail) thumb = res.thumbnail;
-        } catch (_) {}
       }
 
       if (thumb && typeof thumb === "string" && !thumb.startsWith("thumb_")) {

@@ -33,15 +33,13 @@ async function buildScrapers() {
       {
         name: "external-globals",
         setup(build) {
-          build.onResolve({ filter: /\.\.\/(utils|modules)\/.*/ }, (args) => ({
+          build.onResolve({ filter: /\.\.\/utils\/.*/ }, (args) => ({
             path: args.path,
             namespace: "mori-deps",
           }));
           build.onLoad({ filter: /.*/, namespace: "mori-deps" }, (args) => {
             if (args.path.includes("urlUtils"))
               return { contents: "module.exports = window.__moriDeps.urlUtils;", loader: "js" };
-            if (args.path.includes("modules/core"))
-              return { contents: "module.exports = window.__moriDeps.core;", loader: "js" };
             return { contents: "module.exports = window.__moriDeps.utils;", loader: "js" };
           });
         },
@@ -92,11 +90,15 @@ async function buildScrapers() {
     const meta = JSON.parse(fs.readFileSync(versionPath, "utf8"));
     const newHash = crypto.createHash("sha256").update(bundledCode).digest("hex");
     if (meta.sourceHash !== newHash) {
-      meta.scraperVersion = (meta.scraperVersion || 6) + 1;
+      // Changelog comes from the command line: npm run compile:scrapers -- "Fix X and Y"
+      const changelog = process.argv.slice(2).filter((a) => !a.startsWith("--")).join(" ").trim();
+      if (!changelog) {
+        console.warn('[Mori] ⚠ No changelog given. Pass one: npm run compile:scrapers -- "Fix X and Y"');
+      }
+      meta.scraperVersion = (meta.scraperVersion || 0) + 1;
       meta.sourceHash = newHash;
       meta.updatedAt = Date.now();
-      meta.changelog =
-        "Fix TikTokIO API endpoint, Facebook download link parsing, and YouTube Server 2 API key";
+      meta.changelog = changelog;
       fs.writeFileSync(versionPath, JSON.stringify(meta, null, 2) + "\n", "utf8");
       console.log(`[Mori] Scraper version bumped to v${meta.scraperVersion} (${newHash.slice(0, 8)})`);
     } else {

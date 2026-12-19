@@ -46,18 +46,6 @@
   text-align: right;
 }
 
-[dir="rtl"] .search-input:placeholder-shown,
-[dir="rtl"] .batch-url-input:placeholder-shown {
-  direction: rtl;
-  text-align: right;
-}
-
-[dir="rtl"] .search-input:focus,
-[dir="rtl"] .batch-url-input:focus {
-  direction: ltr;
-  text-align: left;
-}
-
 [dir="rtl"] .history-info {
   text-align: right;
 }

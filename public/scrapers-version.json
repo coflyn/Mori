@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 15,
-  "updatedAt": 1797389078356,
+  "scraperVersion": 16,
+  "updatedAt": 1797672535682,
   "minAppVersion": "4.3.0",
-  "sourceHash": "5aca0ff3534520930076b81ad2d59a6cfc0e452655cf2b291fe67dbd1444c904",
-  "changelog": "Reddit now reads posts from Reddit's own embed page, so it no longer fails when RapidSave is rate limited. Videos offer each quality with sound, and photos and galleries download at original size"
+  "sourceHash": "af2c2ef7621f9bb6092de10adf79a7383c9eff7c552fdd461e8bb53ed732291c",
+  "changelog": "Remove unused code from the scrapers. No change to how downloads work."
 }

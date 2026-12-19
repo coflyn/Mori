@@ -2,7 +2,7 @@ import fs from "fs";
 import crypto from "crypto";
 import os from "os";
 import path from "path";
-import { exec, execFile, execSync, execFileSync } from "child_process";
+import { exec, execFile, execFileSync } from "child_process";
 import { pipeline } from "stream/promises";
 import { Readable, Transform } from "stream";
 import { fileURLToPath } from "url";
@@ -155,9 +155,6 @@ globalThis.window.__moriDeps = {
       const match = text.match(/https?:\/\/[^\s]+/i);
       return match ? match[0] : text.trim();
     },
-  },
-  core: {
-    t: (k) => k,
   },
 };
 
@@ -362,16 +359,6 @@ export function deleteHistoryItems(indices, deleteFile = true) {
   } catch (err) {
     return { success: false, error: err.message };
   }
-}
-
-export function deleteHistoryItem(index, deleteFile = true) {
-  const res = deleteHistoryItems([index], deleteFile);
-  if (!res.success) return res;
-  return {
-    success: true,
-    item: res.deletedItems[0]?.item,
-    fileDeleted: res.deletedItems[0]?.fileDeleted || false,
-  };
 }
 
 export function getStats() {
@@ -1166,8 +1153,6 @@ export function detectPlatform(rawUrl) {
     url.includes("tibibox")
   )
     return "terabox";
-  if (url.includes("soundcloud.com") || url.includes("on.soundcloud.com"))
-    return "soundcloud";
   if (url.includes("weibo.com") || url.includes("weibo.cn")) return "weibo";
   // File hosts & Resolvers (Engine 2: Scrapr)
   if (url.includes("mediafire.com")) return "mediafire";
@@ -1365,7 +1350,6 @@ export function getPlatformServers(platform, engine = "auto") {
   return SCRAPR_PLATFORM_SERVERS[platform] || MORI_PLATFORM_SERVERS[platform] || null;
 }
 
-export const PLATFORM_SERVERS = MORI_PLATFORM_SERVERS;
 
 // 5a. Engine 1: Mori Scraper Core
 export async function scrapeWithMori(url, platform, serverPreference = "auto") {
@@ -2578,20 +2562,6 @@ export function getImageDimensions(buf) {
       const len = buf.readUInt16BE(offset + 2);
       offset += 2 + len;
     }
-  }
-
-  // PNG
-  if (
-    buf[0] === 0x89 &&
-    buf[1] === 0x50 &&
-    buf[2] === 0x4e &&
-    buf[3] === 0x47 &&
-    buf.length >= 24
-  ) {
-    return {
-      width: buf.readUInt32BE(16),
-      height: buf.readUInt32BE(20),
-    };
   }
 
   return { width: 595, height: 842 };

@@ -51,10 +51,3 @@ export async function showToast(message) {
     setTimeout(() => toastEl.remove(), 300);
   }, durMs);
 }
-
-export function showDownloadProgressToast() {}
-export function updateDownloadProgressToast() {}
-export function completeDownloadProgressToast() {}
-export function failDownloadProgressToast() {}
-export function cancelDownloadProgressToast() {}
-export function hideDownloadProgressToast() {}

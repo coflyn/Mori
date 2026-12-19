@@ -16,7 +16,6 @@
   --border-color: rgba(26, 25, 23, 0.12);
   --outline: rgba(26, 25, 23, 0.32);
   --card-border: var(--primary);
-  --radius-xs: 2px;
   --radius-s: 3px;
   --radius-m: 4px;
   --radius-l: 4px;
@@ -24,8 +23,6 @@
   --radius-xl: 4px;
   --transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
   /* Animation Speed */
-  --anim-duration: 0.2s;
-  --anim-scale: 1;
 }
 
 [data-theme="dark"] {
@@ -337,8 +334,6 @@ body.anim-fast .modal-content {
 
 /* Glassmorphism Presets */
 body.glass-off {
-  --glass-blur: 0px;
-  --glass-bg-opacity: 1;
 }
 
 body.glass-off .settings-list,
@@ -370,8 +365,6 @@ body.glass-off .settings-list {
 }
 
 body.glass-subtle {
-  --glass-blur: 8px;
-  --glass-bg-opacity: 0.92;
 }
 
 body.glass-subtle .settings-list,
@@ -399,8 +392,6 @@ body.glass-subtle .settings-item {
 }
 
 body.glass-deep {
-  --glass-blur: 14px;
-  --glass-bg-opacity: 0.84;
 }
 
 body.glass-deep .settings-list,
@@ -463,7 +454,6 @@ body.glass-deep .settings-item {
 
 /* corner-sharp = Sharp (4px) */
 body.corner-sharp {
-  --radius-xs: 2px;
   --radius-s: 2px;
   --radius-m: 4px;
   --radius-l: 4px;
@@ -509,7 +499,6 @@ body.corner-sharp .badge {
 
 /* corner-modern = Modern (10px) */
 body.corner-modern {
-  --radius-xs: 3px;
   --radius-s: 4px;
   --radius-m: 6px;
   --radius-l: 8px;
@@ -557,7 +546,6 @@ body.corner-modern .badge {
 
 /* corner-round = Pill / Soft Round (20px) */
 body.corner-round {
-  --radius-xs: 6px;
   --radius-s: 10px;
   --radius-m: 14px;
   --radius-l: 18px;

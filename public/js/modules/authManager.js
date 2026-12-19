@@ -354,18 +354,6 @@ export function initAuthListeners(currentLang = "en") {
     });
   }
 
-  const setPinBtn = document.getElementById("setPinBtn");
-  if (setPinBtn) {
-    setPinBtn.addEventListener("click", async () => {
-      const hasPin = !!localStorage.getItem("mori_pin");
-      if (hasPin) {
-        const verified = await showPinModal("verify", currentLang);
-        if (!verified) return;
-      }
-      await showPinModal("setup", currentLang);
-    });
-  }
-
   if (lockTypeSelect) {
     const isNative = window.Capacitor?.isNativePlatform?.();
     if (!isNative && lockTypeMenu) {
