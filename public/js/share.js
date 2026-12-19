@@ -1,14 +1,9 @@
 // share.js — Quick Download Share Overlay Handler
 import {
-  setTikTokSource,
   scrapeTikTok,
-  setInstagramSource,
   scrapeInstagram,
-  setYouTubeSource,
   scrapeYouTube,
-  setTwitterSource,
   scrapeTwitter,
-  setSpotifySource,
   scrapeSpotify,
   scrapePinterest,
   scrapeAppleMusic,
@@ -282,20 +277,15 @@ window.startAnalyze = async function () {
   try {
     let data = null;
     if (currentPlatform === "tiktok") {
-      setTikTokSource(selectedServer);
-      data = await scrapeTikTok(targetUrl);
+      data = await scrapeTikTok(targetUrl, selectedServer);
     } else if (currentPlatform === "instagram") {
-      setInstagramSource(selectedServer);
-      data = await scrapeInstagram(targetUrl);
+      data = await scrapeInstagram(targetUrl, selectedServer);
     } else if (currentPlatform === "youtube") {
-      setYouTubeSource(selectedServer);
-      data = await scrapeYouTube(targetUrl);
+      data = await scrapeYouTube(targetUrl, selectedServer);
     } else if (currentPlatform === "twitter") {
-      setTwitterSource(selectedServer);
-      data = await scrapeTwitter(targetUrl);
+      data = await scrapeTwitter(targetUrl, selectedServer);
     } else if (currentPlatform === "spotify") {
-      setSpotifySource(selectedServer);
-      data = await scrapeSpotify(targetUrl);
+      data = await scrapeSpotify(targetUrl, selectedServer);
     } else if (currentPlatform === "pinterest") {
       data = await scrapePinterest(targetUrl);
     } else if (currentPlatform === "applemusic") {

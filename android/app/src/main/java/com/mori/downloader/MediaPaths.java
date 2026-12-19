@@ -1,8 +1,10 @@
 package com.mori.downloader;
 
+import android.Manifest;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
@@ -18,6 +20,39 @@ final class MediaPaths {
     private static final String TAG = "MoriPaths";
 
     private MediaPaths() {}
+
+    static boolean hasAllFiles(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager();
+        return context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    // Save folder for both activities: the chosen folder with All Files access, otherwise under Download/ (Foo -> Download/Mori/Foo)
+    static File targetDir(String folder, boolean hasAllFiles) {
+        File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+        String clean = cleanFolder(folder);
+        if (hasAllFiles && !clean.isEmpty()) {
+            File dir = new File(Environment.getExternalStorageDirectory(), clean);
+            if (dir.isDirectory() || dir.mkdirs()) return dir;
+        }
+        File dir = new File(downloads, downloadsSubfolder(clean));
+        if (dir.isDirectory() || dir.mkdirs()) return dir;
+        dir = new File(downloads, "Mori");
+        dir.mkdirs();
+        return dir;
+    }
+
+    static String cleanFolder(String folder) {
+        return folder == null ? "" : folder.trim().replaceFirst("^/+", "").replaceFirst("^storage/emulated/0/+", "");
+    }
+
+    static String downloadsSubfolder(String clean) {
+        if (clean.isEmpty() || clean.equalsIgnoreCase("download")) return "Mori";
+        if (clean.toLowerCase().startsWith("download/")) {
+            String sub = clean.substring(9).replaceFirst("^/+", "");
+            return sub.isEmpty() ? "Mori" : sub;
+        }
+        return "Mori/" + clean;
+    }
 
     static File resolve(String rawPath) {
         if (rawPath == null || rawPath.isEmpty() || rawPath.startsWith("content://")) return null;

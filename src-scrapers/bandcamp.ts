@@ -3,22 +3,7 @@ import {
   getCookiesFromHeaders,
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
-
-function createMultipartBody(fields: Record<string, string>) {
-  const boundary =
-    "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
-  let body = "";
-  for (const [k, v] of Object.entries(fields)) {
-    if (v !== undefined && v !== null) {
-      body += `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-    }
-  }
-  body += `--${boundary}--\r\n`;
-  return {
-    body,
-    contentType: `multipart/form-data; boundary=${boundary}`,
-  };
-}
+import { createMultipartBody } from "./text.js";
 
 function decodeHtmlAttr(str: string) {
   return String(str || "")

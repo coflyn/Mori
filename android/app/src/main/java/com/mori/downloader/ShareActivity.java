@@ -6,7 +6,6 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -243,7 +242,7 @@ public class ShareActivity extends AppCompatActivity {
     public class MoriShareBridge {
         @JavascriptInterface
         public boolean hasAllFilesPermission() {
-            return Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
+            return MediaPaths.hasAllFiles(ShareActivity.this);
         }
 
         @JavascriptInterface
@@ -313,33 +312,7 @@ public class ShareActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Custom folders need All Files access; otherwise fall back under Download/
-                    boolean hasAllFiles = true;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        hasAllFiles = Environment.isExternalStorageManager();
-                    }
-
-                    File targetDir;
-                    if (hasAllFiles && folder != null && !folder.trim().isEmpty()) {
-                        String trimmed = folder.trim();
-                        if (trimmed.startsWith("/")) {
-                            targetDir = new File(trimmed);
-                        } else {
-                            targetDir = new File(Environment.getExternalStorageDirectory(), trimmed);
-                        }
-                    } else {
-                        String sub = "Mori";
-                        if (folder != null && folder.trim().toLowerCase().startsWith("download/")) {
-                            sub = folder.trim().substring(9).trim();
-                        }
-                        targetDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), sub.isEmpty() ? "Mori" : sub);
-                    }
-                    if (!targetDir.exists()) {
-                        if (!targetDir.mkdirs()) {
-                            targetDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Mori");
-                            targetDir.mkdirs();
-                        }
-                    }
+                    File targetDir = MediaPaths.targetDir(folder, MediaPaths.hasAllFiles(ShareActivity.this));
 
                     String sanitizedName = sanitize(filename);
                     int dotPos = sanitizedName.lastIndexOf('.');

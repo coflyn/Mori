@@ -9,6 +9,7 @@ import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
 export let _igSource: string | null = null;
+// The CLI still selects servers through this; the app passes the source argument
 export function setInstagramSource(src: string | null) {
   _igSource = src;
 }
@@ -181,106 +182,119 @@ async function scrapeInstagramEmbedDirect(cleanUrl: string) {
   }
 }
 
-let fastdlTokenCache = { exp: "", token: "", timestamp: 0 };
-let indownTokenCache = { exp: "", token: "", timestamp: 0 };
+type KToken = { exp: string; token: string; timestamp: number };
+const fastdlTokenCache: KToken = { exp: "", token: "", timestamp: 0 };
+const indownTokenCache: KToken = { exp: "", token: "", timestamp: 0 };
 
-async function getFastDLToken() {
+async function getKToken(
+  host: string,
+  label: string,
+  cache: KToken,
+  checkExp: boolean,
+) {
   const now = Date.now();
-  if (fastdlTokenCache.token && now - fastdlTokenCache.timestamp < 10 * 60 * 1000) {
-    return fastdlTokenCache;
+  const expSec = Number(cache.exp);
+  if (
+    cache.token &&
+    now - cache.timestamp < 10 * 60 * 1000 &&
+    (!checkExp || !expSec || now / 1000 < expSec - 30)
+  ) {
+    return cache;
   }
   try {
     const res = await scraperFetch(
       {
-        url: "https://fastdl.to/en",
+        url: `https://${host}/en`,
         rawResponse: true,
       },
-      "FastDL Token",
+      label,
     );
     const html = typeof res?.data === "string" ? res.data : String(res?.data || "");
     const expMatch = html.match(/k_exp\s*=\s*["']([^"']+)["']/);
     const tokenMatch = html.match(/k_token\s*=\s*["']([^"']+)["']/);
     if (expMatch && tokenMatch) {
-      fastdlTokenCache = {
+      return Object.assign(cache, {
         exp: expMatch[1],
         token: tokenMatch[1],
         timestamp: now,
-      };
-      return fastdlTokenCache;
+      });
     }
   } catch (e) {
-    console.warn("[FastDL Token] Failed:", e);
+    console.warn(`[${label}] Failed:`, e);
   }
   return null;
 }
 
-async function getInDownToken() {
-  const now = Date.now();
-  const expSec = Number(indownTokenCache.exp);
-  if (
-    indownTokenCache.token &&
-    now - indownTokenCache.timestamp < 10 * 60 * 1000 &&
-    (!expSec || now / 1000 < expSec - 30)
-  ) {
-    return indownTokenCache;
+function ajaxSearch(
+  host: string,
+  label: string,
+  cleanUrl: string,
+  tokenData: KToken | null,
+) {
+  const payload: Record<string, any> = {
+    q: cleanUrl,
+    vt: "reel",
+    t: "media",
+    lang: "en",
+    v: "v2",
+  };
+  if (tokenData) {
+    payload.k_exp = tokenData.exp;
+    payload.k_token = tokenData.token;
   }
-  try {
-    const res = await scraperFetch(
-      {
-        url: "https://indown.net/en",
-        rawResponse: true,
+  return scraperFetch(
+    {
+      url: `https://${host}/api/ajaxSearch`,
+      method: "POST",
+      data: serializeData(payload),
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+        "User-Agent": CHROME_UA,
+        "X-Requested-With": "XMLHttpRequest",
+        Origin: `https://${host}`,
+        Referer: `https://${host}/en`,
       },
-      "InDown Token",
+      rawResponse: true,
+    },
+    label,
+  );
+}
+
+// Returns the decoded JWT payload from a `token=` query param, or "" if absent.
+function decodeUrlToken(url: string) {
+  try {
+    const match = url.match(
+      /token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/,
     );
-    const html = typeof res?.data === "string" ? res.data : String(res?.data || "");
-    const expMatch = html.match(/k_exp\s*=\s*["']([^"']+)["']/);
-    const tokenMatch = html.match(/k_token\s*=\s*["']([^"']+)["']/);
-    if (expMatch && tokenMatch) {
-      indownTokenCache = {
-        exp: expMatch[1],
-        token: tokenMatch[1],
-        timestamp: now,
-      };
-      return indownTokenCache;
+    if (!match) return "";
+    const base64 = match[1].split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    if (typeof atob === "function") return atob(base64);
+    if (typeof Buffer !== "undefined") {
+      return Buffer.from(base64, "base64").toString("utf-8");
     }
-  } catch (e) {
-    console.warn("[InDown Token] Failed:", e);
+  } catch (_) {}
+  return "";
+}
+
+async function scrapeFallbackServers(cleanUrl: string) {
+  for (const server of [scrapeInstagramEmbedDirect, scrapeSnapSave]) {
+    const result = await server(cleanUrl);
+    if (result) {
+      return result;
+    }
   }
   return null;
 }
 
 async function scrapeSnapSave(cleanUrl: string) {
   try {
-    const desktopUA = CHROME_UA;
-    const tokenData = await getFastDLToken();
-    const payload: Record<string, any> = {
-      q: cleanUrl,
-      vt: "reel",
-      t: "media",
-      lang: "en",
-      v: "v2",
-    };
-    if (tokenData) {
-      payload.k_exp = tokenData.exp;
-      payload.k_token = tokenData.token;
-    }
-
-    const res = await scraperFetch(
-      {
-        url: "https://fastdl.to/api/ajaxSearch",
-        method: "POST",
-        data: serializeData(payload),
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-          "User-Agent": desktopUA,
-          "X-Requested-With": "XMLHttpRequest",
-          Origin: "https://fastdl.to",
-          Referer: "https://fastdl.to/en",
-        },
-        rawResponse: true,
-      },
-      "FastDL",
+    const tokenData = await getKToken(
+      "fastdl.to",
+      "FastDL Token",
+      fastdlTokenCache,
+      false,
     );
+    const res = await ajaxSearch("fastdl.to", "FastDL", cleanUrl, tokenData);
 
     if (!res || !res.data) {
       console.warn("[FastDL] res or res.data is empty:", res);
@@ -389,23 +403,9 @@ async function scrapeSnapSave(cleanUrl: string) {
           return false;
         }
 
-        try {
-          const match = urlStr.match(
-            /token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/,
-          );
-          if (match) {
-            const payloadB64 = match[1].split(".")[1];
-            const base64 = payloadB64.replace(/-/g, "+").replace(/_/g, "/");
-            let decoded = "";
-            if (typeof atob === "function") {
-              decoded = atob(base64);
-            } else if (typeof Buffer !== "undefined") {
-              decoded = Buffer.from(base64, "base64").toString("utf-8");
-            }
-            if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return true;
-            if (/\.(mp4|mkv|mov|webm)(\?|"|$)/i.test(decoded)) return false;
-          }
-        } catch (_) {}
+        const decoded = decodeUrlToken(urlStr);
+        if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return true;
+        if (/\.(mp4|mkv|mov|webm)(\?|"|$)/i.test(decoded)) return false;
 
         return /\.(jpe?g|png|webp)(\?|$)/i.test(urlStr);
       };
@@ -526,60 +526,29 @@ async function scrapeSnapSave(cleanUrl: string) {
   return null;
 }
 
-export async function scrapeInstagram(url: string) {
+export async function scrapeInstagram(url: string, source?: string | null) {
+  const src = source === undefined ? _igSource : source;
+  _igSource = null;
   let currentStatus = null;
   try {
     const cleanUrl = getCleanUrl(url).split("?")[0];
-    if (!_igSource) return { requireSource: true };
+    if (!src) return { requireSource: true };
 
-    if (_igSource === "savevid") {
-      const embedResult = await scrapeInstagramEmbedDirect(cleanUrl);
-      if (embedResult) {
-        _igSource = null;
-        return embedResult;
-      }
-      const snapResult = await scrapeSnapSave(cleanUrl);
-      if (snapResult) {
-        _igSource = null;
-        return snapResult;
-      }
-      _igSource = "indown";
-      return await scrapeInstagram(url);
+    if (src === "savevid") {
+      const fallbackResult = await scrapeFallbackServers(cleanUrl);
+      if (fallbackResult) return fallbackResult;
+      return await scrapeInstagram(url, "indown");
     }
 
-    if (_igSource === "indown") {
+    if (src === "indown") {
       try {
-        const desktopUA = CHROME_UA;
-        const tokenData = await getInDownToken();
-        const payload: Record<string, any> = {
-          q: cleanUrl,
-          vt: "reel",
-          t: "media",
-          lang: "en",
-          v: "v2",
-        };
-        if (tokenData) {
-          payload.k_exp = tokenData.exp;
-          payload.k_token = tokenData.token;
-        }
-
-        const res = await scraperFetch(
-          {
-            url: "https://indown.net/api/ajaxSearch",
-            method: "POST",
-            data: serializeData(payload),
-            headers: {
-              "Content-Type":
-                "application/x-www-form-urlencoded; charset=UTF-8",
-              "User-Agent": desktopUA,
-              "X-Requested-With": "XMLHttpRequest",
-              Origin: "https://indown.net",
-              Referer: "https://indown.net/en",
-            },
-            rawResponse: true,
-          },
-          "Indown Net",
+        const tokenData = await getKToken(
+          "indown.net",
+          "InDown Token",
+          indownTokenCache,
+          true,
         );
+        const res = await ajaxSearch("indown.net", "Indown Net", cleanUrl, tokenData);
 
         if (res && res.data) {
           const rawData =
@@ -606,25 +575,9 @@ export async function scrapeInstagram(url: string) {
                 return false;
               }
 
-              try {
-                const match = href.match(
-                  /token=([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)/,
-                );
-                if (match) {
-                  const payloadB64 = match[1].split(".")[1];
-                  const base64 = payloadB64
-                    .replace(/-/g, "+")
-                    .replace(/_/g, "/");
-                  let decoded = "";
-                  if (typeof atob === "function") {
-                    decoded = atob(base64);
-                  } else if (typeof Buffer !== "undefined") {
-                    decoded = Buffer.from(base64, "base64").toString("utf-8");
-                  }
-                  if (/\.(mp4|mov|webm|mkv)(\?|"|$)/i.test(decoded)) return true;
-                  if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return false;
-                }
-              } catch (_) {}
+              const decoded = decodeUrlToken(href);
+              if (/\.(mp4|mov|webm|mkv)(\?|"|$)/i.test(decoded)) return true;
+              if (/\.(jpe?g|png|webp)(\?|"|$)/i.test(decoded)) return false;
 
               if (/\.(mp4|mov|webm)(\?|$)/i.test(href)) return true;
               if (/\.(jpe?g|png|webp)(\?|$)/i.test(href)) return false;
@@ -743,7 +696,6 @@ export async function scrapeInstagram(url: string) {
               const firstThumb = downloads[0].thumbnail || downloads[0].url;
               const title = extractInstagramTitle(doc2, cleanUrl);
 
-              _igSource = null;
               return createScraperResult(true, {
                 title,
                 thumbnail: firstThumb,
@@ -757,16 +709,8 @@ export async function scrapeInstagram(url: string) {
         console.warn("[Indown.Net] Request failed:", err);
       }
 
-      const embedResult = await scrapeInstagramEmbedDirect(cleanUrl);
-      if (embedResult) {
-        _igSource = null;
-        return embedResult;
-      }
-      const snapResult = await scrapeSnapSave(cleanUrl);
-      if (snapResult) {
-        _igSource = null;
-        return snapResult;
-      }
+      const fallbackResult = await scrapeFallbackServers(cleanUrl);
+      if (fallbackResult) return fallbackResult;
 
       throw new Error(
         "Media links not found. Post might be private or invalid.",
@@ -775,7 +719,6 @@ export async function scrapeInstagram(url: string) {
 
     throw new Error("Invalid source selected.");
   } catch (err: any) {
-    _igSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }

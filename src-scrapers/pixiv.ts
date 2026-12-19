@@ -1,5 +1,6 @@
 import { CHROME_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { tryParseJson } from "./text.js";
 
 export async function scrapePixiv(url: string) {
   let currentStatus = null;
@@ -25,12 +26,7 @@ export async function scrapePixiv(url: string) {
         "Pixiv Ajax API",
       );
       currentStatus = res.status;
-      let resData = res.data;
-      if (typeof resData === "string") {
-        try {
-          resData = JSON.parse(resData);
-        } catch (e) {}
-      }
+      const resData = tryParseJson(res.data);
       if (resData && !resData.error && resData.body) {
         illustData = resData.body;
       }

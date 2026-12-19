@@ -4,15 +4,10 @@ import {
   scrapeBilibili,
   scrapeThreads,
   scrapeTikTok,
-  setTikTokSource,
   scrapeInstagram,
-  setInstagramSource,
   scrapeYouTube,
-  setYouTubeSource,
   scrapeTwitter,
-  setTwitterSource,
   scrapeSpotify,
-  setSpotifySource,
   scrapePinterest,
   scrapeAppleMusic,
   scrapeFacebook,
@@ -114,22 +109,18 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
       url.includes("vm.tiktok.com") ||
       url.includes("tt.site")
     ) {
-      setTikTokSource(isServer2 ? "tikdownloader" : "tiktokio");
-      data = await scrapeTikTok(url);
+      data = await scrapeTikTok(url, isServer2 ? "tikdownloader" : "tiktokio");
       if (!data || !data.status) {
-        setTikTokSource(isServer2 ? "tiktokio" : "tikdownloader");
-        data = await scrapeTikTok(url);
+        data = await scrapeTikTok(url, isServer2 ? "tiktokio" : "tikdownloader");
       }
     } else if (
       url.includes("instagram.com") ||
       url.includes("instagr.am") ||
       url.includes("ddinstagram.com")
     ) {
-      setInstagramSource(isServer2 ? "savevid" : "indown");
-      data = await scrapeInstagram(url);
+      data = await scrapeInstagram(url, isServer2 ? "savevid" : "indown");
       if (!data || !data.status) {
-        setInstagramSource(isServer2 ? "indown" : "savevid");
-        data = await scrapeInstagram(url);
+        data = await scrapeInstagram(url, isServer2 ? "indown" : "savevid");
       }
     } else if (
       url.includes("youtube.com") ||
@@ -146,11 +137,9 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
           ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
           : url;
 
-      setYouTubeSource(isServer2 ? "mobi" : "gg");
-      data = await scrapeYouTube(targetYouTubeUrl);
+      data = await scrapeYouTube(targetYouTubeUrl, isServer2 ? "mobi" : "gg");
       if (!data || !data.status) {
-        setYouTubeSource(isServer2 ? "gg" : "mobi");
-        data = await scrapeYouTube(targetYouTubeUrl);
+        data = await scrapeYouTube(targetYouTubeUrl, isServer2 ? "gg" : "mobi");
       }
     } else if (
       url.includes("twitter.com") ||
@@ -158,18 +147,14 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
       url.includes("fxtwitter.com") ||
       url.includes("vxtwitter.com")
     ) {
-      setTwitterSource(isServer2 ? "savetwt" : "tvd");
-      data = await scrapeTwitter(url);
+      data = await scrapeTwitter(url, isServer2 ? "savetwt" : "tvd");
       if (!data || !data.status) {
-        setTwitterSource(isServer2 ? "tvd" : "savetwt");
-        data = await scrapeTwitter(url);
+        data = await scrapeTwitter(url, isServer2 ? "tvd" : "savetwt");
       }
     } else if (url.includes("spotify.com")) {
-      setSpotifySource(isServer2 ? "soundloaders" : "spotidown");
-      data = await scrapeSpotify(url);
+      data = await scrapeSpotify(url, isServer2 ? "soundloaders" : "spotidown");
       if (!data || !data.status) {
-        setSpotifySource(isServer2 ? "spotidown" : "soundloaders");
-        data = await scrapeSpotify(url);
+        data = await scrapeSpotify(url, isServer2 ? "spotidown" : "soundloaders");
       }
     } else if (url.includes("pinterest.com") || url.includes("pin.it")) {
       data = await scrapePinterest(url);

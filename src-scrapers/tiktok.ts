@@ -17,6 +17,7 @@ function unescapeHtml(text: string) {
 }
 
 export let _ttSource: string | null = null;
+// The CLI still selects servers through this; the app passes the source argument
 export function setTikTokSource(src: string | null) {
   _ttSource = src;
 }
@@ -84,7 +85,6 @@ async function tryTikwmPhotoPost(cleanUrl: string, sourceUrl: string) {
     }
     const music = d.music_info?.play || d.music;
     if (music) downloads.push({ type: "MP3", url: music, isMirror: false });
-    _ttSource = null;
     return createScraperResult(true, {
       title: d.title || "TikTok Photo",
       author: d.author?.unique_id || "TikTok User",
@@ -97,7 +97,9 @@ async function tryTikwmPhotoPost(cleanUrl: string, sourceUrl: string) {
   }
 }
 
-export async function scrapeTikTok(url: string) {
+export async function scrapeTikTok(url: string, source?: string | null) {
+  const src = source === undefined ? _ttSource : source;
+  _ttSource = null;
   let currentStatus = null;
   try {
     let cleanUrl = getCleanUrl(url).split("?")[0];
@@ -152,9 +154,9 @@ export async function scrapeTikTok(url: string) {
     const photoPost = await tryTikwmPhotoPost(cleanUrl, url);
     if (photoPost) return photoPost;
 
-    if (!_ttSource) return { requireSource: true };
+    if (!src) return { requireSource: true };
 
-    if (_ttSource === "tikdownloader") {
+    if (src === "tikdownloader") {
       const res = await scraperFetch(
         {
           url: "https://tikdownloader.io/api/ajaxSearch",
@@ -275,7 +277,6 @@ export async function scrapeTikTok(url: string) {
         (a, b) => (priority[a.type] || 99) - (priority[b.type] || 99),
       );
 
-      _ttSource = null;
       return createScraperResult(true, {
         title,
         author,
@@ -285,7 +286,7 @@ export async function scrapeTikTok(url: string) {
       });
     }
 
-    if (_ttSource === "tiktokio") {
+    if (src === "tiktokio") {
       const res = await scraperFetch(
         {
           url: "https://tiktokio.com/api-tik/html",
@@ -466,7 +467,6 @@ export async function scrapeTikTok(url: string) {
         throw new Error("No download links found.");
       }
 
-      _ttSource = null;
       return createScraperResult(true, {
         title,
         author,
@@ -478,7 +478,6 @@ export async function scrapeTikTok(url: string) {
 
     throw new Error("Invalid source selected.");
   } catch (err: any) {
-    _ttSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }

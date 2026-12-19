@@ -18,15 +18,10 @@ import { showConfirm, hideConfirm } from "./modals.js";
 import { saveToHistory, safeSetHistory } from "./history.js";
 import { extractBatchUrls, analyzeUrlSilent } from "./batchManager.js";
 import {
-  setTikTokSource,
   scrapeTikTok,
-  setInstagramSource,
   scrapeInstagram,
-  setYouTubeSource,
   scrapeYouTube,
-  setTwitterSource,
   scrapeTwitter,
-  setSpotifySource,
   scrapeSpotify,
   scrapePinterest,
   scrapeAppleMusic,
@@ -790,13 +785,12 @@ downloadBtn.addEventListener("click", async () => {
   try {
     let data;
     const preferServer = localStorage.getItem("mori_prefer_server") || "ask";
+    const pickServer = (server1, server2) =>
+      preferServer === "server1" ? server1 : preferServer === "server2" ? server2 : null;
     if (analyzeCancelled)
       throw Object.assign(new Error("cancelled"), { _isCancelled: true });
     if (url.includes("tiktok.com") || url.includes("tt.site")) {
-      if (preferServer === "server1") setTikTokSource("tiktokio");
-      else if (preferServer === "server2") setTikTokSource("tikdownloader");
-      else setTikTokSource(null);
-      data = await scrapeTikTok(url);
+      data = await scrapeTikTok(url, pickServer("tiktokio", "tikdownloader"));
       if (data && data.requireSource) {
         confirmTitle.textContent =
           translations[currentLang]["label-choose-server"] || "Choose server";
@@ -828,18 +822,14 @@ downloadBtn.addEventListener("click", async () => {
             resolve("tikdownloader");
           };
         });
-        setTikTokSource(chosen);
-        data = await scrapeTikTok(url);
+        data = await scrapeTikTok(url, chosen);
       }
     } else if (
       url.includes("instagram.com") ||
       url.includes("instagr.am") ||
       url.includes("ddinstagram.com")
     ) {
-      if (preferServer === "server1") await setInstagramSource("indown");
-      else if (preferServer === "server2") await setInstagramSource("savevid");
-      else await setInstagramSource(null);
-      data = await scrapeInstagram(url);
+      data = await scrapeInstagram(url, pickServer("indown", "savevid"));
       if (data && data.requireSource) {
         confirmTitle.textContent =
           translations[currentLang]["label-choose-server"] || "Choose server";
@@ -871,8 +861,7 @@ downloadBtn.addEventListener("click", async () => {
             resolve("savevid");
           };
         });
-        await setInstagramSource(chosen);
-        data = await scrapeInstagram(url);
+        data = await scrapeInstagram(url, chosen);
       }
     } else if (url.includes("youtube.com") || url.includes("youtu.be")) {
       const playlistMatch = url.match(/[?&]list=([^"&?\/\s]+)/i);
@@ -885,14 +874,10 @@ downloadBtn.addEventListener("click", async () => {
         !isPlaylist && videoMatch?.[1]
           ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
           : url;
-      if (isPlaylist) {
-        setYouTubeSource("gg");
-      } else {
-        if (preferServer === "server1") setYouTubeSource("gg");
-        else if (preferServer === "server2") setYouTubeSource("mobi");
-        else setYouTubeSource(null);
-      }
-      data = await scrapeYouTube(targetYouTubeUrl);
+      data = await scrapeYouTube(
+        targetYouTubeUrl,
+        isPlaylist ? "gg" : pickServer("gg", "mobi"),
+      );
       if (data && data.requireSource) {
         confirmTitle.textContent =
           translations[currentLang]["label-choose-server"] || "Choose server";
@@ -924,8 +909,7 @@ downloadBtn.addEventListener("click", async () => {
             resolve("mobi");
           };
         });
-        setYouTubeSource(chosen);
-        data = await scrapeYouTube(targetYouTubeUrl);
+        data = await scrapeYouTube(targetYouTubeUrl, chosen);
       }
     } else if (
       url.includes("twitter.com") ||
@@ -934,10 +918,7 @@ downloadBtn.addEventListener("click", async () => {
       url.includes("fxtwitter.com") ||
       url.includes("vxtwitter.com")
     ) {
-      if (preferServer === "server1") setTwitterSource("tvd");
-      else if (preferServer === "server2") setTwitterSource("savetwt");
-      else setTwitterSource(null);
-      data = await scrapeTwitter(url);
+      data = await scrapeTwitter(url, pickServer("tvd", "savetwt"));
       if (data && data.requireSource) {
         confirmTitle.textContent =
           translations[currentLang]["label-choose-server"] || "Choose server";
@@ -969,14 +950,10 @@ downloadBtn.addEventListener("click", async () => {
             resolve("savetwt");
           };
         });
-        setTwitterSource(chosen);
-        data = await scrapeTwitter(url);
+        data = await scrapeTwitter(url, chosen);
       }
     } else if (url.includes("spotify.com")) {
-      if (preferServer === "server1") setSpotifySource("spotidown");
-      else if (preferServer === "server2") setSpotifySource("soundloaders");
-      else setSpotifySource(null);
-      data = await scrapeSpotify(url);
+      data = await scrapeSpotify(url, pickServer("spotidown", "soundloaders"));
       if (data && data.requireSource) {
         confirmTitle.textContent =
           translations[currentLang]["label-choose-server"] || "Choose server";
@@ -1008,8 +985,7 @@ downloadBtn.addEventListener("click", async () => {
             resolve("soundloaders");
           };
         });
-        setSpotifySource(chosen);
-        data = await scrapeSpotify(url);
+        data = await scrapeSpotify(url, chosen);
       }
     } else if (url.includes("pinterest.com") || url.includes("pin.it")) {
       data = await scrapePinterest(url);

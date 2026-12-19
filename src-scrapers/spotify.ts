@@ -5,6 +5,7 @@ import {
   cleanUrl,
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { createMultipartBody, tryParseJson } from "./text.js";
 
 interface SoundloadersTrack {
   data: string;
@@ -23,28 +24,15 @@ let _spSessionCache: {
   time: number;
 } | null = null;
 
+// The CLI still selects servers through this; the app passes the source argument
 export function setSpotifySource(source: string | null) {
   _spSource = source;
 }
 
-function createMultipartBody(fields: Record<string, unknown>) {
-  const boundary =
-    "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
-  let body = "";
-  for (const [k, v] of Object.entries(fields)) {
-    if (v !== undefined && v !== null) {
-      body += `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-    }
-  }
-  body += `--${boundary}--\r\n`;
-  return {
-    body,
-    contentType: `multipart/form-data; boundary=${boundary}`,
-  };
-}
-
-export async function scrapeSpotify(url: string) {
-  if (!_spSource) {
+export async function scrapeSpotify(url: string, source?: string | null) {
+  const src = source === undefined ? _spSource : source;
+  _spSource = null;
+  if (!src) {
     return { status: true, requireSource: true };
   }
 
@@ -98,7 +86,7 @@ export async function scrapeSpotify(url: string) {
 
   let currentStatus = null;
   try {
-    if (_spSource === "soundloaders") {
+    if (src === "soundloaders") {
       const BASE = "https://spotimate.app";
 
       try {
@@ -147,12 +135,7 @@ export async function scrapeSpotify(url: string) {
           if (vCookies) {
             cookies = cookies ? `${cookies}; ${vCookies}` : vCookies;
           }
-          let vd = verifyRes.data;
-          if (typeof vd === "string") {
-            try {
-              vd = JSON.parse(vd);
-            } catch (_) {}
-          }
+          const vd = tryParseJson(verifyRes.data);
           if (vd?.success && vd?.token) token = vd.token;
         } catch {
           // proceed with empty token
@@ -182,12 +165,7 @@ export async function scrapeSpotify(url: string) {
         _slSessionCache = { cookies, time: Date.now() };
 
         currentStatus = actionRes.status;
-        let ad = actionRes.data;
-        if (typeof ad === "string") {
-          try {
-            ad = JSON.parse(ad);
-          } catch (_) {}
-        }
+        const ad = tryParseJson(actionRes.data);
         if (!ad || ad.success === false) {
           throw new Error(ad?.message || "SoundLoaders returned failure.");
         }
@@ -235,12 +213,7 @@ export async function scrapeSpotify(url: string) {
                 },
                 "SoundLoaders Download",
               );
-              let dd = dlRes.data;
-              if (typeof dd === "string") {
-                try {
-                  dd = JSON.parse(dd);
-                } catch (_) {}
-              }
+              const dd = tryParseJson(dlRes.data);
               let dlHtml = dd?.data || dd?.html || "";
               const trackDls = dlHtml
                 ? parseSoundloadersDownloads(dlHtml)
@@ -277,7 +250,6 @@ export async function scrapeSpotify(url: string) {
             : parsed.type === "album"
               ? " (Album)"
               : "";
-        _spSource = null;
         return createScraperResult(true, {
           title: parsed.artist
             ? `${parsed.artist} - ${parsed.title}${typeSuffix}`
@@ -291,8 +263,7 @@ export async function scrapeSpotify(url: string) {
           "[SoundLoaders] Failed, falling back to SpotiDown...",
           soundloadersErr,
         );
-        _spSource = "spotidown";
-        return await scrapeSpotify(url);
+        return await scrapeSpotify(url, "spotidown");
       }
     }
 
@@ -358,12 +329,7 @@ export async function scrapeSpotify(url: string) {
       }
     }
 
-    let r2Data = r2.data;
-    if (typeof r2Data === "string") {
-      try {
-        r2Data = JSON.parse(r2Data);
-      } catch (e) {}
-    }
+    const r2Data = tryParseJson(r2.data);
 
     if (r2Data.error) {
       _spSessionCache = null;
@@ -439,12 +405,7 @@ export async function scrapeSpotify(url: string) {
             },
             "SpotiDown Track",
           );
-          let r3Data = r3.data;
-          if (typeof r3Data === "string") {
-            try {
-              r3Data = JSON.parse(r3Data);
-            } catch (e) {}
-          }
+          const r3Data = tryParseJson(r3.data);
           const trackHtml = r3Data.data || r3Data;
           const doc3 = parser.parseFromString(trackHtml, "text/html");
 
@@ -515,7 +476,6 @@ export async function scrapeSpotify(url: string) {
     const artist = doc2.querySelector("p")?.textContent?.trim();
     const thumbnail = doc2.querySelector("img")?.getAttribute("src");
 
-    _spSource = null;
     return createScraperResult(true, {
       title: artist ? `${artist} - ${title}` : title,
       thumbnail,
@@ -523,7 +483,6 @@ export async function scrapeSpotify(url: string) {
       sourceUrl: url,
     });
   } catch (err: any) {
-    _spSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }
@@ -625,15 +584,4 @@ function parseSoundloadersDownloads(html: string) {
   });
 
   return downloads;
-}
-
-function stripHtml(s: string) {
-  return s
-    .replace(/<[^>]+>/g, "")
-    .replace(/&#0?39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .trim();
 }

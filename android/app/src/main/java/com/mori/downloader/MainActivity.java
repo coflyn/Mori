@@ -29,7 +29,6 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.provider.DocumentsContract;
-import androidx.core.content.ContextCompat;
 import androidx.core.app.ActivityCompat;
 import android.util.Log;
 import android.app.Dialog;
@@ -203,33 +202,7 @@ public class MainActivity extends BridgeActivity {
                 if (base64Data == null || fileName == null || base64Data.isEmpty() || fileName.isEmpty()) return false;
                 byte[] bytes = Base64.decode(base64Data, Base64.NO_WRAP);
                 
-                File dir = null;
-                boolean hasAllFiles = hasAllFilesPermission();
-                if (hasAllFiles && folder != null && !folder.isEmpty()) {
-                    dir = new File(Environment.getExternalStorageDirectory(), folder.replaceFirst("^/+", ""));
-                    // Create the chosen folder; fall back to Download/Mori only if that fails
-                    if (!dir.exists() && !dir.mkdirs()) dir = null;
-                }
-
-                if (dir == null) {
-                    File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
-                    String sub = "Mori";
-                    if (folder != null && !folder.isEmpty()) {
-                        String clean = folder.replaceFirst("^/+", "");
-                        if (clean.toLowerCase().startsWith("download/")) {
-                            sub = clean.substring(9).replaceFirst("^/+", "");
-                        } else if (clean.equalsIgnoreCase("download")) {
-                            sub = "Mori";
-                        } else {
-                            sub = "Mori/" + clean;
-                        }
-                    }
-                    dir = new File(downloadsDir, sub);
-                }
-                
-                if (!dir.exists()) {
-                    dir.mkdirs();
-                }
+                File dir = MediaPaths.targetDir(folder, MediaPaths.hasAllFiles(MainActivity.this));
                 
                 targetFile = new File(dir, fileName);
                 try (FileOutputStream fos = new FileOutputStream(targetFile)) {
@@ -619,10 +592,7 @@ public class MainActivity extends BridgeActivity {
 
         @JavascriptInterface
         public boolean hasAllFilesPermission() {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-                return Environment.isExternalStorageManager();
-            }
-            return ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+            return MediaPaths.hasAllFiles(MainActivity.this);
         }
 
         @JavascriptInterface

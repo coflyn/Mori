@@ -3,11 +3,14 @@ import { scraperFetch, createScraperResult } from "./httpHelper.js";
 import { convertWithConvert1s, convertWithYtmp3 } from "./youtubeConvert.js";
 
 export let _ytSource: string | null = null;
+// The CLI still selects servers through this; the app passes the source argument
 export function setYouTubeSource(src: string | null) {
   _ytSource = src;
 }
 
-export async function scrapeYouTube(url: string) {
+export async function scrapeYouTube(url: string, source?: string | null) {
+  const src = source === undefined ? _ytSource : source;
+  _ytSource = null;
   let currentStatus: number | null = null;
   try {
     const videoMatch = url.match(
@@ -22,7 +25,6 @@ export async function scrapeYouTube(url: string) {
     if (!videoId && !playlistId) throw new Error("Invalid YouTube URL");
 
     if (isPlaylist) {
-      _ytSource = null;
       return await parseYouTubePlaylist(playlistId!, url);
     }
 
@@ -30,7 +32,7 @@ export async function scrapeYouTube(url: string) {
       url = `https://www.youtube.com/watch?v=${videoId}`;
     }
 
-    if (!_ytSource) return { requireSource: true };
+    if (!src) return { requireSource: true };
 
     const oembed = async () => {
       let title = "YouTube Video";
@@ -53,7 +55,7 @@ export async function scrapeYouTube(url: string) {
 
     const meta = await oembed();
 
-    if (_ytSource === "gg") {
+    if (src === "gg") {
       const downloads: { type: string; url: string }[] = [];
       // Run sequential requests to avoid convert1s concurrency limits
       for (const q of ["720p", "360p"]) {
@@ -67,7 +69,6 @@ export async function scrapeYouTube(url: string) {
       if (mp3?.url) downloads.push({ type: "MP3", url: mp3.url });
 
       if (downloads.length > 0) {
-        _ytSource = null;
         return createScraperResult(true, {
           ...meta,
           downloads,
@@ -76,11 +77,10 @@ export async function scrapeYouTube(url: string) {
       }
 
       console.warn("[ytmp3.gg] Failed, falling back to ytmp3.gl...");
-      _ytSource = "mobi";
-      return await scrapeYouTube(url);
+      return await scrapeYouTube(url, "mobi");
     }
 
-    if (_ytSource === "mobi") {
+    if (src === "mobi") {
       const mp3Url = await convertWithYtmp3(videoId!, "mp3");
       const mp4Url = await convertWithYtmp3(videoId!, "mp4");
       const downloads = [];
@@ -88,13 +88,11 @@ export async function scrapeYouTube(url: string) {
       if (mp3Url) downloads.push({ type: "MP3", url: mp3Url });
       if (!downloads.length)
         throw new Error("Failed to get download links. Try again.");
-      _ytSource = null;
       return createScraperResult(true, { ...meta, downloads, sourceUrl: url });
     }
 
     throw new Error("Invalid source selected");
   } catch (err: any) {
-    _ytSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }

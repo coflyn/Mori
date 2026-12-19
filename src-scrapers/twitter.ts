@@ -5,8 +5,10 @@ import {
 } from "@mori/utils";
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { tryParseJson } from "./text.js";
 
 export let _twSource: string | null = null;
+// The CLI still selects servers through this; the app passes the source argument
 export function setTwitterSource(src: string | null) {
   _twSource = src;
 }
@@ -22,12 +24,7 @@ async function fetchTweetMetadata(cleanUrl: string) {
       },
       "FxTwitter Meta",
     );
-    let data = res?.data ?? res;
-    if (typeof data === "string") {
-      try {
-        data = JSON.parse(data);
-      } catch (_) {}
-    }
+    const data = tryParseJson(res?.data ?? res);
     if (data?.tweet) {
       const mediaThumb =
         data.tweet.media?.videos?.[0]?.thumbnail_url ||
@@ -115,11 +112,13 @@ function resolveTwitterTitle(
   return title;
 }
 
-export async function scrapeTwitter(url: string) {
+export async function scrapeTwitter(url: string, source?: string | null) {
+  const src = source === undefined ? _twSource : source;
+  _twSource = null;
   let currentStatus = null;
   try {
     const cleanUrl = getCleanUrl(url).split("?")[0];
-    if (!_twSource) return { requireSource: true };
+    if (!src) return { requireSource: true };
 
     const formatResolutionLabel = (rawText: string, qualityText: string, url = "") => {
       const text = (rawText || "") + " " + (qualityText || "");
@@ -159,7 +158,7 @@ export async function scrapeTwitter(url: string) {
       return false;
     };
 
-    if (_twSource === "tvd") {
+    if (src === "tvd") {
       const twitterUrl = cleanUrl.replace(
         /https:\/\/(x|fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
         "https://twitter.com",
@@ -283,7 +282,6 @@ export async function scrapeTwitter(url: string) {
         isMirror: index > 0,
       }));
 
-      _twSource = null;
       return createScraperResult(true, {
         title,
         thumbnail,
@@ -292,7 +290,7 @@ export async function scrapeTwitter(url: string) {
       });
     }
 
-    if (_twSource === "savetwt") {
+    if (src === "savetwt") {
       const twitterUrl = cleanUrl.replace(
         /https:\/\/(fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
         "https://x.com",
@@ -349,12 +347,7 @@ export async function scrapeTwitter(url: string) {
       );
       currentStatus = r2.status;
 
-      let postJson = r2.data;
-      if (typeof postJson === "string") {
-        try {
-          postJson = JSON.parse(postJson);
-        } catch (_) {}
-      }
+      const postJson = tryParseJson(r2.data);
 
       if (!postJson || !postJson.redirect) {
         throw new Error("SaveTWT did not return a valid download redirect.");
@@ -456,7 +449,6 @@ export async function scrapeTwitter(url: string) {
         isMirror: index > 0,
       }));
 
-      _twSource = null;
       return createScraperResult(true, {
         title,
         thumbnail,
@@ -467,7 +459,6 @@ export async function scrapeTwitter(url: string) {
 
     throw new Error("Invalid source selected.");
   } catch (err: any) {
-    _twSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }
