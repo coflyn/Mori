@@ -6,15 +6,28 @@ import {
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export let _spSource = null;
-let _slSessionCache = null;
-let _spSessionCache = null;
+interface SoundloadersTrack {
+  data: string;
+  trackToken: string;
+  base: string;
+  title: string;
+  artist: string;
+  thumbnail: string;
+}
 
-export function setSpotifySource(source) {
+export let _spSource: string | null = null;
+let _slSessionCache: { cookies: string; time: number } | null = null;
+let _spSessionCache: {
+  cookies: string;
+  baseData: Record<string, string>;
+  time: number;
+} | null = null;
+
+export function setSpotifySource(source: string | null) {
   _spSource = source;
 }
 
-function createMultipartBody(fields) {
+function createMultipartBody(fields: Record<string, unknown>) {
   const boundary =
     "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
   let body = "";
@@ -30,7 +43,7 @@ function createMultipartBody(fields) {
   };
 }
 
-export async function scrapeSpotify(url) {
+export async function scrapeSpotify(url: string) {
   if (!_spSource) {
     return { status: true, requireSource: true };
   }
@@ -285,7 +298,7 @@ export async function scrapeSpotify(url) {
 
     // Default: SpotiDown
     let cookies = "";
-    let baseData = {};
+    let baseData: Record<string, string> = {};
     const now = Date.now();
     const parser = new DOMParser();
 
@@ -314,10 +327,10 @@ export async function scrapeSpotify(url) {
       _spSessionCache = { cookies, baseData, time: now };
     }
 
-    const data = { ...baseData, url: url };
+    const data: Record<string, string> = { ...baseData, url: url };
     data["g-recaptcha-response"] = "dummy_token";
 
-    const r2Headers = {
+    const r2Headers: Record<string, string> = {
       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
       "User-Agent": CHROME_UA,
       Origin: "https://spotidown.app",
@@ -407,7 +420,7 @@ export async function scrapeSpotify(url) {
             base: data2.base || url,
             token: data2.token,
           });
-          const r3HeadersMultipart = {
+          const r3HeadersMultipart: Record<string, string> = {
             "Content-Type": trackMp.contentType,
             "User-Agent": CHROME_UA,
             Origin: "https://spotidown.app",
@@ -509,14 +522,20 @@ export async function scrapeSpotify(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     _spSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }
 
-function parseSoundloadersTracks(html) {
-  const out = {
+function parseSoundloadersTracks(html: string) {
+  const out: {
+    title: string;
+    artist: string;
+    thumbnail: string;
+    type: string;
+    tracks: SoundloadersTrack[];
+  } = {
     title: "",
     artist: "",
     thumbnail: "",
@@ -575,8 +594,8 @@ function parseSoundloadersTracks(html) {
   return out;
 }
 
-function parseSoundloadersDownloads(html) {
-  const downloads = [];
+function parseSoundloadersDownloads(html: string) {
+  const downloads: { type: string; url: string }[] = [];
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
 
@@ -608,7 +627,7 @@ function parseSoundloadersDownloads(html) {
   return downloads;
 }
 
-function stripHtml(s) {
+function stripHtml(s: string) {
   return s
     .replace(/<[^>]+>/g, "")
     .replace(/&#0?39;/g, "'")

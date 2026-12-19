@@ -8,7 +8,7 @@ import {
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 import type { ConvertOptions } from "./youtubeConvert.js";
 
-export async function scrapeFacebook(url) {
+export async function scrapeFacebook(url: string) {
   let currentStatus = null;
   try {
     const headers = {
@@ -47,7 +47,7 @@ export async function scrapeFacebook(url) {
     const decodedHtml = decodeSnapSave(r2Res.data);
     const parser = new DOMParser();
     const doc = parser.parseFromString(decodedHtml, "text/html");
-    const downloads = [];
+    const downloads: { type: string; url: string; isRender?: boolean }[] = [];
 
     doc.querySelectorAll("table tbody tr").forEach((tr) => {
       const qTd = tr.querySelector("td.video-quality");
@@ -121,13 +121,13 @@ export async function scrapeFacebook(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(false, err.message, currentStatus);
   }
 }
 
 // Asks SnapSave to merge a render row, then polls until the file is ready.
-export async function resolveSnapSaveRender(renderPath, { onStatus, isCancelled }: ConvertOptions = {}) {
+export async function resolveSnapSaveRender(renderPath: string, { onStatus, isCancelled }: ConvertOptions = {}) {
   const headers = { "User-Agent": CHROME_UA };
   const start = await scraperFetch(
     { url: `https://snapsave.app${renderPath}`, headers },

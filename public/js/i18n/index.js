@@ -1,14 +1,14 @@
-import en from "./locales/en.js";
-import ckb from "./locales/ckb.js";
-import id from "./locales/id.js";
-import ja from "./locales/ja.js";
-import ko from "./locales/ko.js";
-import zh from "./locales/zh.js";
-import ar from "./locales/ar.js";
-import ru from "./locales/ru.js";
-import tl from "./locales/tl.js";
-import hi from "./locales/hi.js";
-import es from "./locales/es.js";
+import en from "./locales/en.ts";
+import ckb from "./locales/ckb.ts";
+import id from "./locales/id.ts";
+import ja from "./locales/ja.ts";
+import ko from "./locales/ko.ts";
+import zh from "./locales/zh.ts";
+import ar from "./locales/ar.ts";
+import ru from "./locales/ru.ts";
+import tl from "./locales/tl.ts";
+import hi from "./locales/hi.ts";
+import es from "./locales/es.ts";
 
 export const translations = {
   en,

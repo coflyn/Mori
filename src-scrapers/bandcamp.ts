@@ -4,7 +4,7 @@ import {
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-function createMultipartBody(fields) {
+function createMultipartBody(fields: Record<string, string>) {
   const boundary =
     "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
   let body = "";
@@ -20,7 +20,7 @@ function createMultipartBody(fields) {
   };
 }
 
-function decodeHtmlAttr(str) {
+function decodeHtmlAttr(str: string) {
   return String(str || "")
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, "&")
@@ -29,7 +29,7 @@ function decodeHtmlAttr(str) {
     .replace(/&gt;/g, ">");
 }
 
-async function scrapeBandcampDirect(url, headers) {
+async function scrapeBandcampDirect(url: string, headers: Record<string, string>) {
   try {
     const res = await scraperFetch(
       { url, headers, rawResponse: true },
@@ -44,7 +44,7 @@ async function scrapeBandcampDirect(url, headers) {
     const tralbum = JSON.parse(decodeHtmlAttr(match[1]));
     const tracks = Array.isArray(tralbum.trackinfo) ? tralbum.trackinfo : [];
     const playable = tracks.filter(
-      (t) => t?.file && typeof t.file === "object" && Object.values(t.file).some(Boolean),
+      (t: any) => t?.file && typeof t.file === "object" && Object.values(t.file).some(Boolean),
     );
     if (playable.length === 0) return null;
 
@@ -52,7 +52,7 @@ async function scrapeBandcampDirect(url, headers) {
     const thumbnail = tralbum.art_id
       ? `https://f4.bcbits.com/img/a${tralbum.art_id}_10.jpg`
       : "";
-    const downloads = playable.map((t, i) => {
+    const downloads = playable.map((t: any, i: number) => {
       const streamUrl = t.file["mp3-128"] || Object.values(t.file).find(Boolean);
       const prefix = isAlbum
         ? `${(i + 1).toString().padStart(String(playable.length).length, "0")}. `
@@ -76,7 +76,7 @@ async function scrapeBandcampDirect(url, headers) {
   }
 }
 
-export async function scrapeBandcamp(url) {
+export async function scrapeBandcamp(url: string) {
   let currentStatus = null;
   try {
     const headers = {
@@ -112,7 +112,7 @@ export async function scrapeBandcamp(url) {
       hiddenValue = hiddenMatch[2];
     }
 
-    const payload = { url, lang: "en" };
+    const payload: Record<string, string> = { url, lang: "en" };
     if (hiddenName && hiddenValue) {
       payload[hiddenName] = hiddenValue;
     }
@@ -251,7 +251,7 @@ export async function scrapeBandcamp(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(false, err.message, currentStatus);
   }
 }

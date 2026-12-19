@@ -729,4 +729,4 @@ export default {
   "lock-scope-both": "گەلەری و مێژوو",
   "lock-scope-gallery": "تەنها گەلەری",
   "lock-scope-history": "تەنها مێژوو"
-};
+} satisfies Record<string, string | string[]>;

@@ -1,7 +1,7 @@
 import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-function extractCleanUrl(text) {
+function extractCleanUrl(text: unknown) {
   if (!text || typeof text !== "string") return "";
   const match = text.match(/https?:\/\/[^\s]+/i);
   let clean = match ? match[0] : text.trim();
@@ -11,7 +11,7 @@ function extractCleanUrl(text) {
   return clean;
 }
 
-export async function scrapeTeraBox(url) {
+export async function scrapeTeraBox(url: string) {
   let currentStatus = null;
   try {
     if (!url || typeof url !== "string") throw new Error("Invalid URL.");
@@ -49,7 +49,7 @@ export async function scrapeTeraBox(url) {
     }
 
     const validFiles = files.filter(
-      (f) => !f.isDir && (f.downloadUrl || f.streamUrl),
+      (f: any) => !f.isDir && (f.downloadUrl || f.streamUrl),
     );
     if (validFiles.length === 0) {
       throw new Error("No downloadable files found in TeraBox share.");
@@ -95,7 +95,7 @@ export async function scrapeTeraBox(url) {
         });
       }
     } else {
-      validFiles.forEach((f, idx) => {
+      validFiles.forEach((f: any, idx: number) => {
         const prefix = `${(idx + 1).toString().padStart(2, "0")}. `;
         const fileLabel = `${prefix}${f.filename || `File_${idx + 1}`}`;
         const fThumb =
@@ -130,15 +130,15 @@ export async function scrapeTeraBox(url) {
 
     const firstThumb =
       validFiles.find(
-        (f) =>
+        (f: any) =>
           f.thumbUrl ||
           f.thumbnail ||
           f.thumbs?.url3 ||
           f.thumbs?.url2 ||
           f.thumbs?.url1,
       )?.thumbUrl ||
-      validFiles.find((f) => f.thumbnail)?.thumbnail ||
-      validFiles.find((f) => /\.(jpe?g|png|webp|gif)/i.test(f.filename || ""))
+      validFiles.find((f: any) => f.thumbnail)?.thumbnail ||
+      validFiles.find((f: any) => /\.(jpe?g|png|webp|gif)/i.test(f.filename || ""))
         ?.downloadUrl ||
       "";
 
@@ -149,7 +149,7 @@ export async function scrapeTeraBox(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (error) {
+  } catch (error: any) {
     return createScraperResult(false, error.message, currentStatus);
   }
 }

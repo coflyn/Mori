@@ -2,12 +2,12 @@ import { getCleanUrl } from "@mori/urlUtils";
 import { CHROME_DESKTOP_UA, CHROME_MOBILE_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapeRedNote(url) {
+export async function scrapeRedNote(url: string) {
   try {
     const urlMatch = url.match(/https?:\/\/[^\s]+/i);
     let cleanUrl = getCleanUrl(urlMatch ? urlMatch[0] : url);
 
-    const isLandingOrErrorPage = (title, imgUrl) => {
+    const isLandingOrErrorPage = (title: string, imgUrl: string) => {
       const invalidTitles = [
         "你的生活兴趣社区",
         "你访问的页面不见了",
@@ -26,7 +26,7 @@ export async function scrapeRedNote(url) {
     };
 
     // Note data sits in different places in the mobile and desktop SSR state
-    const findNoteObjectFromState = (state) => {
+    const findNoteObjectFromState = (state: any) => {
       if (!state) return null;
 
       if (state.noteData?.data?.noteData) {
@@ -74,7 +74,7 @@ export async function scrapeRedNote(url) {
     };
 
     // Media from the state JSON, else from OpenGraph meta tags
-    const extractMediaFromHtml = (htmlContent) => {
+    const extractMediaFromHtml = (htmlContent: unknown) => {
       const htmlStr = typeof htmlContent === "string" ? htmlContent : "";
 
       const matchState =
@@ -157,7 +157,7 @@ export async function scrapeRedNote(url) {
 
               // Image / Photo post
               if (noteData.imageList && noteData.imageList.length > 0) {
-                noteData.imageList.forEach((img, idx) => {
+                noteData.imageList.forEach((img: any, idx: number) => {
                   let imgUrl = img.urlOriginal || img.urlDefault || img.url;
                   if (imgUrl) {
                     if (imgUrl.startsWith("//")) {
@@ -340,7 +340,7 @@ export async function scrapeRedNote(url) {
     }
 
     throw new Error("RedNote post not found or link has expired.");
-  } catch (e) {
+  } catch (e: any) {
     return createScraperResult(false, e.message);
   }
 }

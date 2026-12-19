@@ -1,7 +1,7 @@
 import { getCookiesFromHeaders, CHROME_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapeThreads(url) {
+export async function scrapeThreads(url: string) {
   try {
     let cleanUrl = url.split("?")[0].trim();
 
@@ -61,10 +61,10 @@ export async function scrapeThreads(url) {
 
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
-    const downloads = [];
+    const downloads: { type: string; url: string }[] = [];
     let detectedThumb = "";
 
-    function decodeBase64Url(str) {
+    function decodeBase64Url(str: string) {
       try {
         let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
         while (base64.length % 4) base64 += "=";
@@ -208,7 +208,7 @@ export async function scrapeThreads(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (e) {
+  } catch (e: any) {
     return createScraperResult(false, e.message);
   }
 }

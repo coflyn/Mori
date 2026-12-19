@@ -2,7 +2,7 @@ import { CapacitorHttp, getUserAgent } from "@mori/utils";
 
 // Timeout in ms from settings (5-180 s), 30000 otherwise
 export function getRequestTimeout() {
-  const customSec = parseInt(localStorage.getItem("mori_request_timeout"), 10);
+  const customSec = parseInt(localStorage.getItem("mori_request_timeout") as string, 10);
   if (!isNaN(customSec) && customSec >= 5 && customSec <= 180) {
     return customSec * 1000;
   }
@@ -10,7 +10,7 @@ export function getRequestTimeout() {
 }
 
 // Throws a readable error when an HTML block page (Cloudflare, rate limit) comes back instead of JSON
-export function parseJsonResponse(data, serverName = "Server") {
+export function parseJsonResponse(data: any, serverName = "Server") {
   if (typeof data === "object" && data !== null) return data;
   if (typeof data === "string") {
     const trimmed = data.trim();
@@ -130,7 +130,7 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
       const timeoutMs = getRequestTimeout();
       const timer = setTimeout(() => {
         nativeBridge.cancelHttpRequest?.(reqId);
-        delete window.__moriNativeCallbacks[reqId];
+        delete window.__moriNativeCallbacks![reqId];
         if (window.__moriShareCallbacks)
           delete window.__moriShareCallbacks[reqId];
         reject(
@@ -146,7 +146,7 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
       };
       if (!window.__moriShareCallbacks)
         window.__moriShareCallbacks = window.__moriNativeCallbacks;
-      nativeBridge.httpRequestAsync(JSON.stringify(bridgeOpts), reqId);
+      nativeBridge.httpRequestAsync!(JSON.stringify(bridgeOpts), reqId);
     });
     const parsed = JSON.parse(raw);
     if (parsed.status === 0 && parsed.error) {
@@ -231,7 +231,7 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
     delete cleanHeaders["Host"];
     delete cleanHeaders["host"];
     // Node (CLI) sends these like the app's native client does; only a browser forbids them
-    if (!globalThis.process?.versions?.node) {
+    if (!(globalThis as any).process?.versions?.node) {
       delete cleanHeaders["Sec-Fetch-Mode"];
       delete cleanHeaders["sec-fetch-mode"];
       delete cleanHeaders["Sec-Fetch-Dest"];

@@ -2,8 +2,8 @@
 import { CHROME_UA } from "@mori/utils";
 import { scraperFetch } from "./httpHelper.js";
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const withCacheBuster = (url) =>
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const withCacheBuster = (url: string) =>
   `${url}${url.includes("?") ? "&" : "?"}_=${Date.now()}`;
 
 const GG_HEADERS = {
@@ -32,8 +32,8 @@ export function trustedConverterUrl(raw: string, isAllowedHost: (host: string) =
   }
 }
 
-const isGammaHost = (h) => h === "gammacloud.net" || h.endsWith(".gammacloud.net");
-const isWorkerHost = (h) => h === new URL(GL_WORKER).hostname;
+const isGammaHost = (h: string) => h === "gammacloud.net" || h.endsWith(".gammacloud.net");
+const isWorkerHost = (h: string) => h === new URL(GL_WORKER).hostname;
 
 // convert1s (backend of ytmp3.gg); returns { url, quality, status } or null
 export interface ConvertOptions {
@@ -41,7 +41,7 @@ export interface ConvertOptions {
   onStatus?: (progress: number, total?: number) => void;
 }
 
-export async function convertWithConvert1s(videoId, format, quality, opts: ConvertOptions = {}) {
+export async function convertWithConvert1s(videoId: string, format: string, quality: string, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   let status = null;
   let conv = null;
@@ -80,7 +80,7 @@ export async function convertWithConvert1s(videoId, format, quality, opts: Conve
   if (!conv) return status ? { url: null, status } : null;
 
   // convert1s hands out a different random host per job and names it in `domain`
-  const isJobHost = (h) => h === conv.domain;
+  const isJobHost = (h: string) => h === conv.domain;
   const statusUrl = trustedConverterUrl(conv.statusUrl, isJobHost);
   for (let poll = 1; statusUrl && poll <= 30; poll++) {
     if (isCancelled()) return null;
@@ -115,9 +115,9 @@ async function ytmp3ApiKey() {
 }
 
 // ytmp3.gl via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
-export async function convertWithYtmp3(videoId, format, opts: ConvertOptions = {}) {
+export async function convertWithYtmp3(videoId: string, format: string, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
-  const get = (url, label, extra = {}) =>
+  const get = (url: string, label: string, extra: Record<string, string> = {}) =>
     scraperFetch({ url: withCacheBuster(url), headers: { ...GL_HEADERS, ...extra } }, label);
 
   let apiKey = null;
@@ -189,7 +189,7 @@ export async function convertWithYtmp3(videoId, format, opts: ConvertOptions = {
 }
 
 // Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.gl
-export async function resolveYouTubeDownload(videoId, format = "mp3", quality = "128", opts: ConvertOptions = {}) {
+export async function resolveYouTubeDownload(videoId: string, format = "mp3", quality = "128", opts: ConvertOptions = {}) {
   const gg = await convertWithConvert1s(videoId, format, quality, opts);
   if (gg?.url) return gg.url;
   if (opts.isCancelled?.()) return null;

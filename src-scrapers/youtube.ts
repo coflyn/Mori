@@ -2,13 +2,13 @@ import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 import { convertWithConvert1s, convertWithYtmp3 } from "./youtubeConvert.js";
 
-export let _ytSource = null;
-export function setYouTubeSource(src) {
+export let _ytSource: string | null = null;
+export function setYouTubeSource(src: string | null) {
   _ytSource = src;
 }
 
-export async function scrapeYouTube(url) {
-  let currentStatus = null;
+export async function scrapeYouTube(url: string) {
+  let currentStatus: number | null = null;
   try {
     const videoMatch = url.match(
       /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
@@ -23,7 +23,7 @@ export async function scrapeYouTube(url) {
 
     if (isPlaylist) {
       _ytSource = null;
-      return await parseYouTubePlaylist(playlistId, url);
+      return await parseYouTubePlaylist(playlistId!, url);
     }
 
     if (videoId) {
@@ -54,15 +54,15 @@ export async function scrapeYouTube(url) {
     const meta = await oembed();
 
     if (_ytSource === "gg") {
-      const downloads = [];
+      const downloads: { type: string; url: string }[] = [];
       // Run sequential requests to avoid convert1s concurrency limits
       for (const q of ["720p", "360p"]) {
-        const r = await convertWithConvert1s(videoId, "mp4", q);
+        const r = await convertWithConvert1s(videoId!, "mp4", q);
         if (r?.status) currentStatus = r.status;
         if (r?.url) downloads.push({ type: `MP4 ${r.quality || q}`, url: r.url });
         await new Promise((res) => setTimeout(res, 300));
       }
-      const mp3 = await convertWithConvert1s(videoId, "mp3", "");
+      const mp3 = await convertWithConvert1s(videoId!, "mp3", "");
       if (mp3?.status) currentStatus = mp3.status;
       if (mp3?.url) downloads.push({ type: "MP3", url: mp3.url });
 
@@ -81,8 +81,8 @@ export async function scrapeYouTube(url) {
     }
 
     if (_ytSource === "mobi") {
-      const mp3Url = await convertWithYtmp3(videoId, "mp3");
-      const mp4Url = await convertWithYtmp3(videoId, "mp4");
+      const mp3Url = await convertWithYtmp3(videoId!, "mp3");
+      const mp4Url = await convertWithYtmp3(videoId!, "mp4");
       const downloads = [];
       if (mp4Url) downloads.push({ type: "MP4", url: mp4Url });
       if (mp3Url) downloads.push({ type: "MP3", url: mp3Url });
@@ -93,13 +93,13 @@ export async function scrapeYouTube(url) {
     }
 
     throw new Error("Invalid source selected");
-  } catch (err) {
+  } catch (err: any) {
     _ytSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }
 }
 
-async function parseYouTubePlaylist(playlistId, sourceUrl) {
+async function parseYouTubePlaylist(playlistId: string, sourceUrl: string) {
   const url = `https://www.youtube.com/playlist?list=${playlistId}`;
   const res = await scraperFetch(
     {
@@ -196,10 +196,10 @@ async function parseYouTubePlaylist(playlistId, sourceUrl) {
     )[0]?.url ||
     "https://www.youtube.com/img/desktop/yt_1200.png";
 
-  const tracks = [];
+  const tracks: { id: string; title: string; author: string; thumb: string }[] = [];
   const seen = new Set();
 
-  function extractItems(obj) {
+  function extractItems(obj: any) {
     if (!obj || typeof obj !== "object") return;
     if (obj.playlistVideoRenderer) {
       const pvr = obj.playlistVideoRenderer;
@@ -279,7 +279,7 @@ async function parseYouTubePlaylist(playlistId, sourceUrl) {
   });
 }
 
-function stripHtml(s) {
+function stripHtml(s: string) {
   if (!s) return "";
   return s
     .replace(/<[^>]+>/g, "")

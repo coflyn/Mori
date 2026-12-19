@@ -8,12 +8,12 @@ import {
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export let _igSource = null;
-export function setInstagramSource(src) {
+export let _igSource: string | null = null;
+export function setInstagramSource(src: string | null) {
   _igSource = src;
 }
 
-function extractInstagramTitle(doc, cleanUrl) {
+function extractInstagramTitle(doc: Document, cleanUrl: string) {
   let title = "";
 
   if (doc) {
@@ -94,7 +94,7 @@ function extractInstagramTitle(doc, cleanUrl) {
   return title;
 }
 
-async function scrapeInstagramEmbedDirect(cleanUrl) {
+async function scrapeInstagramEmbedDirect(cleanUrl: string) {
   try {
     const shortcodeMatch = cleanUrl.match(
       /(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/,
@@ -146,7 +146,7 @@ async function scrapeInstagramEmbedDirect(cleanUrl) {
     const downloads = [];
 
     if (media.edge_sidecar_to_children?.edges) {
-      media.edge_sidecar_to_children.edges.forEach((edge, i) => {
+      media.edge_sidecar_to_children.edges.forEach((edge: any, i: number) => {
         const n = edge.node;
         const mediaUrl = n.video_url || n.display_url;
         if (mediaUrl) {
@@ -249,7 +249,7 @@ async function getInDownToken() {
   return null;
 }
 
-async function scrapeSnapSave(cleanUrl) {
+async function scrapeSnapSave(cleanUrl: string) {
   try {
     const desktopUA = CHROME_UA;
     const tokenData = await getFastDLToken();
@@ -302,7 +302,7 @@ async function scrapeSnapSave(cleanUrl) {
       htmlContent = rawData;
     }
 
-    const extractFromScriptStr = (str) => {
+    const extractFromScriptStr = (str: unknown) => {
       if (typeof str !== "string") return "";
       let matched = "";
       const idxDouble = str.indexOf('innerHTML = "');
@@ -375,7 +375,7 @@ async function scrapeSnapSave(cleanUrl) {
       const doc = parser.parseFromString(htmlContent, "text/html");
       const downloadsMap = new Map();
 
-      const getIsImageFromUrlOrText = (urlStr, textStr) => {
+      const getIsImageFromUrlOrText = (urlStr: string, textStr: string) => {
         const combined = (urlStr + " " + textStr).toUpperCase();
         if (
           combined.includes("PHOTO") ||
@@ -410,7 +410,12 @@ async function scrapeSnapSave(cleanUrl) {
         return /\.(jpe?g|png|webp)(\?|$)/i.test(urlStr);
       };
 
-      const addLink = (href, titleAttr, textContent, thumb) => {
+      const addLink = (
+        href: string | null,
+        titleAttr: string,
+        textContent: string,
+        thumb: string | null,
+      ) => {
         if (
           !href ||
           !href.startsWith("http") ||
@@ -521,7 +526,7 @@ async function scrapeSnapSave(cleanUrl) {
   return null;
 }
 
-export async function scrapeInstagram(url) {
+export async function scrapeInstagram(url: string) {
   let currentStatus = null;
   try {
     const cleanUrl = getCleanUrl(url).split("?")[0];
@@ -584,10 +589,10 @@ export async function scrapeInstagram(url) {
           if (htmlContent) {
             const parser = new DOMParser();
             const doc2 = parser.parseFromString(htmlContent, "text/html");
-            const downloads = [];
+            const downloads: { type: string; url: string; thumbnail: string }[] = [];
             const seenUrls = new Set();
 
-            const checkIsVideo = (href, text, title) => {
+            const checkIsVideo = (href: string, text: string, title: string) => {
               const upper = (text + " " + title).toUpperCase();
               if (upper.includes("VIDEO") || upper.includes("MP4") || upper.includes("REEL")) {
                 return true;
@@ -679,7 +684,7 @@ export async function scrapeInstagram(url) {
               });
 
               const chosenA = videoA || allA[0];
-              let href = chosenA.getAttribute("href").replace(/&amp;/g, "&");
+              let href = chosenA.getAttribute("href")!.replace(/&amp;/g, "&");
               if (seenUrls.has(href)) return;
               seenUrls.add(href);
 
@@ -769,7 +774,7 @@ export async function scrapeInstagram(url) {
     }
 
     throw new Error("Invalid source selected.");
-  } catch (err) {
+  } catch (err: any) {
     _igSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }

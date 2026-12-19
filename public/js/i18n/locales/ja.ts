@@ -751,4 +751,4 @@
   "lock-scope-both": "ギャラリーと履歴",
   "lock-scope-gallery": "ギャラリーのみ",
   "lock-scope-history": "履歴のみ"
-};
+} satisfies Record<string, string | string[]>;

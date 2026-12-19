@@ -1,7 +1,7 @@
 import { CHROME_UA, getCookiesFromHeaders } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapePinterest(url) {
+export async function scrapePinterest(url: string) {
   let currentStatus = null;
   try {
     let targetUrl = url;
@@ -79,7 +79,7 @@ export async function scrapePinterest(url) {
 
         if (!title) title = "Pinterest Pin";
 
-        const downloads = [];
+        const downloads: { type: string; url: string }[] = [];
         const videoMatches =
           html.match(
             /https:\/\/(?:v1\.pinimg\.com|7\.pinimg\.com|v\.pinimg\.com)\/[^"'\s]+\.mp4/gi,
@@ -99,16 +99,16 @@ export async function scrapePinterest(url) {
             ) || [];
         }
 
-        const isSiteAsset = (u) =>
+        const isSiteAsset = (u: string) =>
           u.includes("d53b014d86a6b6761bf649a0ed813c2b") ||
           u.includes("/avatars/") ||
           u.includes("/profile/") ||
           u.includes("sprite") ||
           u.includes("placeholder");
 
-        const filteredImages = rawImageMatches.filter((u) => !isSiteAsset(u));
-        const uniqueVideos = [...new Set(videoMatches)];
-        const uniqueImages = [...new Set(filteredImages)];
+        const filteredImages = rawImageMatches.filter((u: string) => !isSiteAsset(u));
+        const uniqueVideos = [...new Set<string>(videoMatches)];
+        const uniqueImages = [...new Set<string>(filteredImages)];
 
         // Video always first
         uniqueVideos.forEach((vUrl) => {
@@ -173,7 +173,7 @@ export async function scrapePinterest(url) {
     );
 
     const doc2 = parser.parseFromString(r2Data.html || "", "text/html");
-    const downloads = [];
+    const downloads: { type: string; url: string }[] = [];
     doc2.querySelectorAll(".columns .column").forEach((el) => {
       const title = el.querySelector(".is-size-6")?.textContent?.trim() || "";
       let dlUrl = el.querySelector(".button")?.getAttribute("href");
@@ -218,7 +218,7 @@ export async function scrapePinterest(url) {
     }
 
     throw new Error("No media found for this Pinterest link.");
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(false, err.message, currentStatus);
   }
 }

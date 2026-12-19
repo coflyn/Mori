@@ -7,7 +7,7 @@ import {
 const MOBILE_SAFARI_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
 
-function extractWeiboTvOid(rawUrl) {
+function extractWeiboTvOid(rawUrl: string) {
   try {
     const u = new URL(rawUrl.trim());
     const match = u.pathname.match(/\/(?:tv\/show|show)\/(\d+:\d+)/);
@@ -17,13 +17,13 @@ function extractWeiboTvOid(rawUrl) {
   }
 }
 
-function normalizeWeiboMediaUrl(raw) {
+function normalizeWeiboMediaUrl(raw: string) {
   if (!raw || typeof raw !== "string") return "";
   if (raw.startsWith("//")) return "https:" + raw;
   return raw.replace(/^http:\/\//i, "https://");
 }
 
-function extractWeiboId(rawUrl) {
+function extractWeiboId(rawUrl: string) {
   try {
     const u = new URL(rawUrl.trim());
     const parts = u.pathname.split("/").filter(Boolean);
@@ -44,7 +44,7 @@ function extractWeiboId(rawUrl) {
   }
 }
 
-function stripHtml(html) {
+function stripHtml(html: string) {
   return String(html || "")
     .replace(/<br\s*\/?>/gi, " ")
     .replace(/<[^>]+>/g, "")
@@ -57,7 +57,7 @@ function stripHtml(html) {
     .trim();
 }
 
-export async function scrapeWeibo(url) {
+export async function scrapeWeibo(url: string) {
   let currentStatus = null;
   try {
     if (!url || typeof url !== "string") {
@@ -93,7 +93,7 @@ export async function scrapeWeibo(url) {
       const downloads = [];
       const seen = new Set();
       if (playInfo.urls && typeof playInfo.urls === "object") {
-        for (const [label, rawStreamUrl] of Object.entries(playInfo.urls)) {
+        for (const [label, rawStreamUrl] of Object.entries<string>(playInfo.urls)) {
           const streamUrl = normalizeWeiboMediaUrl(rawStreamUrl);
           if (streamUrl && !seen.has(streamUrl)) {
             seen.add(streamUrl);
@@ -254,7 +254,7 @@ export async function scrapeWeibo(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(
       false,
       err.message || "Failed to resolve Weibo post.",

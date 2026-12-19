@@ -1,7 +1,7 @@
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-function extractDouyinItemId(text) {
+function extractDouyinItemId(text: string) {
   if (!text || typeof text !== "string") return null;
   const match =
     text.match(/(?:video|note|share\/(?:video|slides))\b[\/?](\d{15,22})/i) ||
@@ -12,7 +12,7 @@ function extractDouyinItemId(text) {
   return match ? match[1] : null;
 }
 
-function parseJSObject(slice) {
+function parseJSObject(slice: string) {
   let braceCount = 0,
     inStr = false,
     strChar = null,
@@ -54,7 +54,7 @@ function parseJSObject(slice) {
   return null;
 }
 
-function extractRouterOrSSRData(htmlStr) {
+function extractRouterOrSSRData(htmlStr: string) {
   if (!htmlStr || typeof htmlStr !== "string") return null;
 
   const markers = [
@@ -89,7 +89,7 @@ function extractRouterOrSSRData(htmlStr) {
   return null;
 }
 
-async function fetchDouyinApi(itemId) {
+async function fetchDouyinApi(itemId: string) {
   try {
     const apiRes = await scraperFetch(
       {
@@ -112,7 +112,7 @@ async function fetchDouyinApi(itemId) {
   return null;
 }
 
-function getItemFromData(data) {
+function getItemFromData(data: any) {
   if (!data) return null;
 
   // Check routerData -> loaderData -> videoInfoRes -> item_list
@@ -132,13 +132,13 @@ function getItemFromData(data) {
   return null;
 }
 
-function buildResultFromItem(item, sourceUrl) {
+function buildResultFromItem(item: any, sourceUrl: string) {
   const title = item.desc || item.share_info?.share_desc || "Douyin Content";
   const author = item.author ? item.author.nickname : "Douyin User";
   const downloads = [];
 
   if (item.images && item.images.length > 0) {
-    item.images.forEach((img) => {
+    item.images.forEach((img: any) => {
       const imgUrl = img.url_list?.[0] || img.download_url_list?.[0];
       if (imgUrl) {
         downloads.push({
@@ -205,7 +205,7 @@ function buildResultFromItem(item, sourceUrl) {
   });
 }
 
-export async function scrapeDouyin(url) {
+export async function scrapeDouyin(url: string) {
   try {
     if (!url || typeof url !== "string") throw new Error("Invalid URL.");
     let clean = getCleanUrl(url);
@@ -272,7 +272,7 @@ export async function scrapeDouyin(url) {
           htmlStr = videoPage;
         }
       }
-    } catch (e) {
+    } catch (e: any) {
       console.warn("Douyin initial HTML fetch failed:", e.message);
     }
 
@@ -346,7 +346,7 @@ export async function scrapeDouyin(url) {
     }
 
     return buildResultFromItem(item, url);
-  } catch (e) {
+  } catch (e: any) {
     return createScraperResult(false, e.message);
   }
 }

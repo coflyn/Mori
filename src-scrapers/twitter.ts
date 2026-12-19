@@ -6,12 +6,12 @@ import {
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export let _twSource = null;
-export function setTwitterSource(src) {
+export let _twSource: string | null = null;
+export function setTwitterSource(src: string | null) {
   _twSource = src;
 }
 
-async function fetchTweetMetadata(cleanUrl) {
+async function fetchTweetMetadata(cleanUrl: string) {
   try {
     const idMatch = cleanUrl.match(/status(?:es)?\/(\d+)/i);
     if (!idMatch) return null;
@@ -48,7 +48,11 @@ async function fetchTweetMetadata(cleanUrl) {
   return null;
 }
 
-function resolveTwitterTitle(meta, doc2, cleanUrl) {
+function resolveTwitterTitle(
+  meta: Awaited<ReturnType<typeof fetchTweetMetadata>>,
+  doc2: Document,
+  cleanUrl: string,
+) {
   let title = "";
 
   // 1. Text from FxTwitter API
@@ -111,13 +115,13 @@ function resolveTwitterTitle(meta, doc2, cleanUrl) {
   return title;
 }
 
-export async function scrapeTwitter(url) {
+export async function scrapeTwitter(url: string) {
   let currentStatus = null;
   try {
     const cleanUrl = getCleanUrl(url).split("?")[0];
     if (!_twSource) return { requireSource: true };
 
-    const formatResolutionLabel = (rawText, qualityText, url = "") => {
+    const formatResolutionLabel = (rawText: string, qualityText: string, url = "") => {
       const text = (rawText || "") + " " + (qualityText || "");
       const urlMatch = (url || "").match(/\/vid\/(\d+x\d+)\//i);
       if (urlMatch) {
@@ -133,7 +137,7 @@ export async function scrapeTwitter(url) {
       return clean || "MP4";
     };
 
-    const isPaywallOrInvalid = (href, labelText) => {
+    const isPaywallOrInvalid = (href: string, labelText: string) => {
       if (!href || !href.startsWith("http")) return true;
       const lowerHref = href.toLowerCase();
       const lowerLabel = (labelText || "").toLowerCase();
@@ -204,10 +208,10 @@ export async function scrapeTwitter(url) {
       currentStatus = r2.status;
 
       const doc2 = parser.parseFromString(r2.data, "text/html");
-      const videoDownloads = [];
-      const imageDownloads = [];
+      const videoDownloads: { type: string; url: string }[] = [];
+      const imageDownloads: { type: string; url: string }[] = [];
 
-      const parseResolutionArea = (str) => {
+      const parseResolutionArea = (str: string) => {
         const m = (str || "").match(/(\d+)\s*[xX]\s*(\d+)/);
         if (m) return parseInt(m[1], 10) * parseInt(m[2], 10);
         const p = (str || "").match(/(\d+)\s*p/i);
@@ -381,10 +385,10 @@ export async function scrapeTwitter(url) {
       currentStatus = r3.status;
 
       const doc2 = parser.parseFromString(r3.data, "text/html");
-      const videoDownloads = [];
-      const imageDownloads = [];
+      const videoDownloads: { type: string; url: string }[] = [];
+      const imageDownloads: { type: string; url: string }[] = [];
 
-      const parseResolutionArea = (str) => {
+      const parseResolutionArea = (str: string) => {
         const m = (str || "").match(/(\d+)\s*[xX]\s*(\d+)/);
         if (m) return parseInt(m[1], 10) * parseInt(m[2], 10);
         const p = (str || "").match(/(\d+)\s*p/i);
@@ -462,7 +466,7 @@ export async function scrapeTwitter(url) {
     }
 
     throw new Error("Invalid source selected.");
-  } catch (err) {
+  } catch (err: any) {
     _twSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }

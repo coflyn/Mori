@@ -5,7 +5,7 @@ import {
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapeAppleMusic(url) {
+export async function scrapeAppleMusic(url: string) {
   let currentStatus = null;
   try {
     const headers = {
@@ -63,12 +63,12 @@ export async function scrapeAppleMusic(url) {
     const doc2 = parser.parseFromString(finalHtml, "text/html");
     const forms2 = doc2.querySelectorAll('form[name="submitapurl"]');
 
-    const downloads = [];
+    const downloads: { type: string; url: string; ext: string }[] = [];
     const isMultiTrack = forms2.length > 1;
 
     for (let i = 0; i < forms2.length; i++) {
       const form2 = forms2[i];
-      const data2 = {};
+      const data2: Record<string, string> = {};
       form2.querySelectorAll("input").forEach((input) => {
         const name = input.getAttribute("name");
         const value = input.getAttribute("value") || "";
@@ -211,7 +211,7 @@ export async function scrapeAppleMusic(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(false, err.message, currentStatus);
   }
 }

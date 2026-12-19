@@ -1,7 +1,7 @@
 import { CHROME_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapePixiv(url) {
+export async function scrapePixiv(url: string) {
   let currentStatus = null;
   try {
     const illustIdMatch =
@@ -180,7 +180,7 @@ export async function scrapePixiv(url) {
       },
       currentStatus,
     );
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(false, err.message, currentStatus);
   }
 }

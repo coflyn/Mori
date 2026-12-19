@@ -2,7 +2,7 @@ import { CHROME_UA } from "@mori/utils";
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-export async function scrapeBilibili(url) {
+export async function scrapeBilibili(url: string) {
   try {
     let cleanUrl = getCleanUrl(url);
 
@@ -141,7 +141,7 @@ export async function scrapeBilibili(url) {
           }
         }
 
-        const downloads = [];
+        const downloads: { url: string; type: string; headers: Record<string, string> }[] = [];
 
         if (apiInfo.tipo === "anime" && (apiInfo.id || apiInfo.seasonId)) {
           try {
@@ -156,7 +156,7 @@ export async function scrapeBilibili(url) {
             );
             if (v2Data && v2Data.data && v2Data.data.video_info) {
               const streamList = v2Data.data.video_info.stream_list || [];
-              streamList.forEach((s) => {
+              streamList.forEach((s: any) => {
                 const playUrl =
                   s.url ||
                   s.url_list?.[0]?.url ||
@@ -185,7 +185,7 @@ export async function scrapeBilibili(url) {
               const dash = v2Data.data.video_info.dash;
               if (dash) {
                 if (dash.video && downloads.length === 0) {
-                  dash.video.forEach((v) => {
+                  dash.video.forEach((v: any) => {
                     let vUrl = v.base_url || v.backup_url?.[0];
                     if (vUrl) {
                       if (vUrl.startsWith("http://")) {
@@ -202,7 +202,7 @@ export async function scrapeBilibili(url) {
                   });
                 }
                 if (dash.audio) {
-                  dash.audio.forEach((a) => {
+                  dash.audio.forEach((a: any) => {
                     let aUrl = a.base_url || a.backup_url?.[0];
                     if (aUrl) {
                       if (aUrl.startsWith("http://")) {
@@ -236,7 +236,7 @@ export async function scrapeBilibili(url) {
             if (playData && playData.data && playData.data.playurl) {
               const videoList =
                 playData.data.playurl.video || playData.data.playurl.durl || [];
-              videoList.forEach((v) => {
+              videoList.forEach((v: any) => {
                 let vUrl =
                   v.video_resource?.url ||
                   v.video_resource?.backup_url?.[0] ||
@@ -260,7 +260,7 @@ export async function scrapeBilibili(url) {
               });
 
               const audioList = playData.data.playurl.audio_resource || [];
-              audioList.forEach((a) => {
+              audioList.forEach((a: any) => {
                 let aUrl = a.url || a.backup_url?.[0];
                 if (aUrl) {
                   if (aUrl.startsWith("http://")) {
@@ -351,7 +351,7 @@ export async function scrapeBilibili(url) {
     let cid = vData.cid;
     if (vData.pages && vData.pages.length > 0) {
       const pageObj =
-        vData.pages.find((p) => p.page === targetPage) || vData.pages[0];
+        vData.pages.find((p: any) => p.page === targetPage) || vData.pages[0];
       if (pageObj) {
         cid = pageObj.cid || cid;
         if (vData.pages.length > 1 && pageObj.part) {
@@ -434,7 +434,7 @@ export async function scrapeBilibili(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (e) {
+  } catch (e: any) {
     return createScraperResult(false, e.message);
   }
 }

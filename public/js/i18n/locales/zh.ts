@@ -729,4 +729,4 @@ export default {
   "lock-scope-both": "相册与历史",
   "lock-scope-gallery": "仅相册",
   "lock-scope-history": "仅历史"
-};
+} satisfies Record<string, string | string[]>;

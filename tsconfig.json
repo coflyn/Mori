@@ -11,7 +11,7 @@
     "allowJs": true,
     "checkJs": false,
     "noEmit": true,
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
     "paths": {
       "@mori/utils": [
@@ -23,6 +23,7 @@
     }
   },
   "include": [
-    "src-scrapers/**/*.ts"
+    "src-scrapers/**/*.ts",
+    "public/js/i18n/locales/*.ts"
   ]
 }

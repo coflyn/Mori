@@ -1,7 +1,7 @@
 import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-function extractCleanUrl(text) {
+function extractCleanUrl(text: string) {
   if (!text || typeof text !== "string") return "";
   const match = text.match(/https?:\/\/[^\s]+/i);
   let clean = match ? match[0] : text.trim();
@@ -13,7 +13,7 @@ function extractCleanUrl(text) {
 
 const POST_PATH = /\/(?:r|user|u)\/[^/?#]+\/comments\/[a-z0-9]+/i;
 
-async function getPage(url, name) {
+async function getPage(url: string, name: string) {
   return scraperFetch(
     { url, headers: { "User-Agent": CHROME_DESKTOP_UA }, rawResponse: true },
     name,
@@ -21,7 +21,7 @@ async function getPage(url, name) {
 }
 
 // Returns "/r/<subreddit>/comments/<id>", the only path form the embed page accepts
-async function resolvePostPath(url) {
+async function resolvePostPath(url: string) {
   let path = url.match(POST_PATH)?.[0];
   if (path) return path.replace(/^\/u\//i, "/user/");
 
@@ -49,16 +49,16 @@ async function resolvePostPath(url) {
 }
 
 // Retrying RapidSave cannot help when Reddit itself says the post has no media
-function finalError(message) {
+function finalError(message: string) {
   return Object.assign(new Error(message), { isFinal: true });
 }
 
-function originalImage(previewUrl) {
+function originalImage(previewUrl: string) {
   const file = previewUrl.match(/redd\.it\/(?:[^/?]*-)?([a-z0-9]+\.(?:jpe?g|png|gif|webp))/i)?.[1];
   return file ? `https://i.redd.it/${file}` : previewUrl;
 }
 
-export function parseRedditEmbed(html) {
+export function parseRedditEmbed(html: string) {
   const doc = new DOMParser().parseFromString(html, "text/html");
   const title = doc.querySelector("h1")?.textContent?.trim() || "";
   if (/^page not found$/i.test(title)) {
@@ -68,31 +68,31 @@ export function parseRedditEmbed(html) {
   let post = null;
   for (const el of doc.querySelectorAll("[data-faceplate-tracking-context]")) {
     try {
-      post = JSON.parse(el.getAttribute("data-faceplate-tracking-context")).post;
+      post = JSON.parse(el.getAttribute("data-faceplate-tracking-context")!).post;
     } catch (_) {}
     if (post?.type) break;
   }
 
   let thumbnail = "";
-  let downloads = [];
+  let downloads: { type: string; url: string; thumbnail?: string }[] = [];
   const player = doc.querySelector("shreddit-player[packaged-media-json]");
   const slides = [...doc.querySelectorAll("gallery-carousel li img")];
   if (player) {
     thumbnail = player.getAttribute("poster") || "";
-    const media = JSON.parse(player.getAttribute("packaged-media-json"));
+    const media = JSON.parse(player.getAttribute("packaged-media-json")!);
     downloads = (media.playbackMp4s?.permutations || [])
-      .map(({ source }) => ({
+      .map(({ source }: any) => ({
         height: parseInt(source.url.match(/res_(\d+)p/)?.[1] || source.dimensions?.height, 10) || 0,
         url: source.url,
       }))
-      .sort((a, b) => b.height - a.height)
-      .map(({ height, url }) => ({ type: height ? `${height}p` : "MP4", url }));
+      .sort((a: { height: number }, b: { height: number }) => b.height - a.height)
+      .map(({ height, url }: { height: number; url: string }) => ({ type: height ? `${height}p` : "MP4", url }));
   } else if (slides.length > 0) {
     downloads = slides.map((img) => {
-      const preview = img.getAttribute("src");
+      const preview = img.getAttribute("src")!;
       return { type: "PHOTO", url: originalImage(preview), thumbnail: preview };
     });
-    thumbnail = downloads[0].thumbnail;
+    thumbnail = downloads[0].thumbnail!;
   } else if (/^https:\/\/i\.redd\.it\//.test(post?.url || "")) {
     thumbnail = post.url;
     downloads = [{ type: "PHOTO", url: post.url }];
@@ -110,15 +110,15 @@ export function parseRedditEmbed(html) {
   };
 }
 
-export async function scrapeReddit(url) {
-  let embedError;
+export async function scrapeReddit(url: string) {
+  let embedError: any;
   try {
     if (!url || typeof url !== "string") throw finalError("Invalid URL.");
     const path = await resolvePostPath(extractCleanUrl(url));
     const res = await getPage(`https://embed.reddit.com${path}/`, "Reddit");
     const result = parseRedditEmbed(typeof res.data === "string" ? res.data : "");
     return createScraperResult(true, { ...result, sourceUrl: url });
-  } catch (error) {
+  } catch (error: any) {
     if (error.isFinal) return createScraperResult(false, error.message);
     embedError = error;
   }
@@ -130,7 +130,7 @@ export async function scrapeReddit(url) {
   return fallback;
 }
 
-async function scrapeRapidSave(url) {
+async function scrapeRapidSave(url: string) {
   let currentStatus = null;
   try {
     if (!url || typeof url !== "string") throw new Error("Invalid URL.");
@@ -188,7 +188,7 @@ async function scrapeRapidSave(url) {
           "This post contains an image gallery or text (RapidSave only supports Reddit video downloads).",
         );
       }
-    } catch (e) {
+    } catch (e: any) {
       if (e.message.includes("RapidSave")) throw e;
     }
 
@@ -291,7 +291,7 @@ async function scrapeRapidSave(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (error) {
+  } catch (error: any) {
     return createScraperResult(false, error.message, currentStatus);
   }
 }

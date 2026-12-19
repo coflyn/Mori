@@ -2,7 +2,7 @@ import { CHROME_UA } from "@mori/utils";
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 
-function unescapeHtml(text) {
+function unescapeHtml(text: string) {
   if (!text || typeof text !== "string") return "";
   return text
     .replace(/&amp;/g, "&")
@@ -16,14 +16,16 @@ function unescapeHtml(text) {
     .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
 }
 
-export let _ttSource = null;
-export function setTikTokSource(src) {
+export let _ttSource: string | null = null;
+export function setTikTokSource(src: string | null) {
   _ttSource = src;
 }
 
-let _tikwmMissUrl = null;
+let _tikwmMissUrl: string | null = null;
 
-async function resolveTikTokPath(cleanUrl) {
+type TikTokDownload = { type: string; url: string; isMirror: boolean };
+
+async function resolveTikTokPath(cleanUrl: string) {
   if (/\/(video|photo)\//.test(cleanUrl)) return cleanUrl;
   try {
     const res = await scraperFetch(
@@ -39,7 +41,7 @@ async function resolveTikTokPath(cleanUrl) {
 }
 
 // Photo posts (incl. live photos) go straight to tikwm; null means "use the normal servers".
-async function tryTikwmPhotoPost(cleanUrl, sourceUrl) {
+async function tryTikwmPhotoPost(cleanUrl: string, sourceUrl: string) {
   if (_tikwmMissUrl === cleanUrl) return null;
   const resolved = await resolveTikTokPath(cleanUrl);
   if (resolved.includes("/video/")) {
@@ -95,7 +97,7 @@ async function tryTikwmPhotoPost(cleanUrl, sourceUrl) {
   }
 }
 
-export async function scrapeTikTok(url) {
+export async function scrapeTikTok(url: string) {
   let currentStatus = null;
   try {
     let cleanUrl = getCleanUrl(url).split("?")[0];
@@ -125,7 +127,7 @@ export async function scrapeTikTok(url) {
         } else if (redirectRes?.url && redirectRes.url !== cleanUrl) {
           cleanUrl = redirectRes.url.split("?")[0];
         }
-      } catch (e) {
+      } catch (e: any) {
         if (e.message.includes("TikTok Shop")) throw e;
         // Fallback: proceed with current cleanUrl
       }
@@ -214,7 +216,7 @@ export async function scrapeTikTok(url) {
       const authorMatch = cleanUrl.match(/@([^\/]+)/);
       const author = authorMatch ? authorMatch[1] : "TikTok User";
 
-      const downloads = [];
+      const downloads: TikTokDownload[] = [];
       const btnRegex =
         /<a[^>]+href=["']([^"']+)["'][^>]*class=["'][^"']*tik-button-dl[^"']*["'][^>]*>([\s\S]*?)<\/a>/gi;
       let m;
@@ -268,7 +270,7 @@ export async function scrapeTikTok(url) {
         throw new Error("No download links found from TikDownloader.");
       }
 
-      const priority = { "1080p": 1, "720p": 2, PHOTO: 3, MP3: 4 };
+      const priority: Record<string, number> = { "1080p": 1, "720p": 2, PHOTO: 3, MP3: 4 };
       downloads.sort(
         (a, b) => (priority[a.type] || 99) - (priority[b.type] || 99),
       );
@@ -338,7 +340,7 @@ export async function scrapeTikTok(url) {
       const authorMatch = cleanUrl.match(/@([^\/]+)/);
       const author = authorMatch ? authorMatch[1] : "Unknown";
 
-      const downloads = [];
+      const downloads: TikTokDownload[] = [];
 
       if (isSlideshow) {
         const slidesRegex =
@@ -475,7 +477,7 @@ export async function scrapeTikTok(url) {
     }
 
     throw new Error("Invalid source selected.");
-  } catch (err) {
+  } catch (err: any) {
     _ttSource = null;
     return createScraperResult(false, err.message, currentStatus);
   }

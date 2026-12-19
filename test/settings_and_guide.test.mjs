@@ -131,13 +131,13 @@ const requiredKeys = [
 
 for (const loc of locales) {
   const locFile = fs.readFileSync(
-    path.join(rootDir, `public/js/i18n/locales/${loc}.js`),
+    path.join(rootDir, `public/js/i18n/locales/${loc}.ts`),
     "utf8"
   );
   for (const k of requiredKeys) {
     assert.ok(
       locFile.includes(`"${k}":`),
-      `Locale ${loc}.js must contain key "${k}"`
+      `Locale ${loc}.ts must contain key "${k}"`
     );
   }
 }

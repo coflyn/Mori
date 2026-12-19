@@ -29,6 +29,8 @@ async function buildScrapers() {
     globalName: "__MoriCoreScrapers",
     write: false,
     target: ["es2020"],
+    // tsconfig.json is for type-checking only; reading it would add "use strict" to the bundle
+    tsconfigRaw: {},
     plugins: [
       {
         name: "external-globals",

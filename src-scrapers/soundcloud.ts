@@ -6,7 +6,7 @@ import {
 } from "./httpHelper.js";
 
 const DEFAULT_CLIENT_ID = "Hpp4j7peQTPimFlKMjTX3y3mK2946b7y";
-let cachedClientId = null;
+let cachedClientId: string | null = null;
 let lastClientFetch = 0;
 
 async function getSoundcloudClientId() {
@@ -52,7 +52,7 @@ async function getSoundcloudClientId() {
   return cachedClientId;
 }
 
-export async function scrapeSoundCloud(url) {
+export async function scrapeSoundCloud(url: string) {
   let currentStatus = null;
   try {
     if (!url || typeof url !== "string") {
@@ -111,7 +111,7 @@ export async function scrapeSoundCloud(url) {
     const seen = new Set();
 
     const progressive = transcodings.filter(
-      (t) => t.format?.protocol === "progressive",
+      (t: any) => t.format?.protocol === "progressive",
     );
     const ordered = progressive.length > 0 ? progressive : transcodings;
 
@@ -153,7 +153,7 @@ export async function scrapeSoundCloud(url) {
       downloads,
       sourceUrl: url,
     });
-  } catch (err) {
+  } catch (err: any) {
     return createScraperResult(
       false,
       err.message || "Failed to resolve SoundCloud track.",

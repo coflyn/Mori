@@ -729,4 +729,4 @@ export default {
   "lock-scope-both": "Gallery & History",
   "lock-scope-gallery": "Gallery Only",
   "lock-scope-history": "History Only"
-};
+} satisfies Record<string, string | string[]>;
