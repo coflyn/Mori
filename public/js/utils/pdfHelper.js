@@ -19,11 +19,7 @@ export async function ensurePdfLib() {
   return pdfLibPromise;
 }
 
-/**
- * Converts an array of image URLs into a PDF Uint8Array using pdf-lib (already included in Mori).
- * @param {string[]} imageUrls - Array of image URLs to combine into PDF.
- * @returns {Promise<Uint8Array>} Raw PDF binary Uint8Array
- */
+// Combines image URLs into one PDF (Uint8Array) with pdf-lib
 export async function convertImagesToPdf(imageUrls) {
   if (!imageUrls || imageUrls.length === 0) {
     throw new Error("No images provided for PDF generation.");

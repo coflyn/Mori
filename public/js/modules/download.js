@@ -263,7 +263,6 @@ downloadBtn.addEventListener("click", async () => {
         return false;
       };
 
-      // Render initial pending queue list
       batchUrls.forEach((bUrl, idx) => {
         const itemEl = document.createElement("div");
         itemEl.className = "batch-item";
@@ -326,7 +325,7 @@ downloadBtn.addEventListener("click", async () => {
             10,
           );
 
-          // ── Setup batch cancel ──────────────────────────────────
+          // Batch cancel
           let batchDownloadCancelled = false;
           const batchCloseBtn = document.getElementById("batchCloseBtn");
           // Swap Close → Cancel Download button
@@ -352,9 +351,7 @@ downloadBtn.addEventListener("click", async () => {
           };
           window._moriDownloadCancelled = false;
 
-          // Helper to download a single batch item
           async function downloadBatchItem(item, idx) {
-            // Skip if cancelled before we start this item
             if (batchDownloadCancelled) {
               const statusEl = document.querySelector(
                 `#batchItem_${idx} .batch-item-status`,
@@ -694,7 +691,6 @@ downloadBtn.addEventListener("click", async () => {
           // Concurrent pool — run N downloads at a time
           for (let i = 0; i < selectedItems.length; i += concurrentLimit) {
             if (batchDownloadCancelled) {
-              // Mark all remaining as cancelled
               for (let j = i; j < selectedItems.length; j++) {
                 const idx = batchUrls.indexOf(selectedItems[j].url);
                 const statusEl = document.querySelector(
@@ -769,10 +765,8 @@ downloadBtn.addEventListener("click", async () => {
 
   const supportedSection = document.querySelector(".supported-section");
   resultSection.classList.add("hidden");
-  // Hide supportedSection when starting a download/preview
   if (supportedSection) supportedSection.classList.add("hidden");
 
-  // Stop any previous media playing in background
   stopAllMedia(document);
 
   showLoader();
@@ -780,7 +774,6 @@ downloadBtn.addEventListener("click", async () => {
   downloadBtn.classList.add("is-cancelling");
   downloadBtn.textContent = translations[currentLang]["btn-cancel"] || "Cancel";
 
-  // Flag to detect if user cancelled analyze
   let analyzeCancelled = false;
   const originalOnClick = downloadBtn._analyzeClickHandler;
   const cancelAnalyzeHandler = () => {
@@ -1113,10 +1106,8 @@ downloadBtn.addEventListener("click", async () => {
       }
       hideLoader();
 
-      // Auto-Clear Input Box
       autoClearInputBox();
 
-      // Auto Download Link if enabled
       if (localStorage.getItem("mori_auto_download") === "true") {
         setTimeout(() => {
           const dlBtn = document.querySelector(

@@ -363,7 +363,7 @@
   position: relative;
   width: 40px;
   height: 20px;
-  flex-shrink: 0; /* Prevent compression */
+  flex-shrink: 0;
 }
 
 .toggle-switch input {
@@ -557,7 +557,7 @@ body.dark-theme .action-item:active,
   opacity: 1;
 }
 
-/* Modern Path Setting Item in Settings */
+/* Path setting item */
 .settings-item.path-setting-item {
   flex-direction: column;
   align-items: stretch;
@@ -631,7 +631,7 @@ body.dark-theme .action-item:active,
   letter-spacing: 0.2px;
 }
 
-/* Refined Settings Info Val */
+/* Settings info values */
 .settings-item .info-val {
   font-size: 0.7rem !important;
   font-weight: 600;
@@ -640,7 +640,6 @@ body.dark-theme .action-item:active,
   letter-spacing: 0.5px;
 }
 
-/* Adjusting Settings Info Val size */
 .settings-item .info-val {
   font-size: 0.8rem !important;
   opacity: 0.8;

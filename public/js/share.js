@@ -56,7 +56,6 @@ function applyShareLanguage() {
   });
 }
 
-// DOM elements
 const platformBadge = document.getElementById("platformBadge");
 const urlPreview = document.getElementById("urlPreview");
 const serverSection = document.getElementById("serverSection");
@@ -229,7 +228,6 @@ window.dismissPanel = function () {
 
 window.cancelOrDismiss = function () {
   if (isAnalyzing) {
-    // Cancel the ongoing analyze
     analyzeCancelled = true;
   } else {
     window.dismissPanel();
@@ -715,7 +713,6 @@ function generateFilename(title, type, index) {
   );
 }
 
-// Minimal History Sync
 function saveHistory(result, url) {
   if (localStorage.getItem("mori_incognito") === "true") return;
   try {

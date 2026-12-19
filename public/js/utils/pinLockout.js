@@ -1,4 +1,4 @@
-// shortcut: 5 free tries, then 30s doubling (max 15m); uses device clock, so changing it skips the wait.
+// 5 free tries, then 30s doubling (max 15m); uses the device clock, so changing it skips the wait.
 const FREE_ATTEMPTS = 5;
 const BASE_WAIT_MS = 30_000;
 const MAX_WAIT_MS = 15 * 60_000;

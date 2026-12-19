@@ -381,9 +381,7 @@ export function renderMediaSlides(container, items, resultThumbnail) {
   });
 }
 
-/**
- * Robust image loader with proxy and referer bypass
- */
+// Image loader with proxy and referer bypass
 export function setupImageLoading(img, src, resultThumbnail) {
   let fallbackThumb = resultThumbnail || "";
   const isIndownAsset =
@@ -640,7 +638,7 @@ export function renderResult(result, originalUrl) {
 
   let sliderItems = slideData.filter((dl) => !dl.isMirror);
 
-  // For platforms with multiple stream qualities (Bilibili, Douyin, and RedNote video), only keep the first video stream for the preview slides to avoid duplicates
+  // Bilibili, Douyin and RedNote list several qualities; preview only the first video
   const isBilibili =
     /bilibili|bili\.im/i.test(urlInput.value) ||
     (result.title && /bilibili|bili\.im/i.test(result.title.toLowerCase()));
@@ -976,7 +974,7 @@ export function renderResult(result, originalUrl) {
       };
 
       allBtn.addEventListener("click", async () => {
-        // If downloading, act as CANCEL
+        // While downloading, this button cancels
         if (isDownloadingAll) {
           playlistCancelled = true;
           return;
@@ -999,7 +997,7 @@ export function renderResult(result, originalUrl) {
         const titleSpan = allBtn.querySelector(".dl-all-title");
         const badgeEl = allBtn.querySelector(".dl-all-badge");
 
-        // Determine items to process: if failed items exist, retry only those!
+        // Retry only the failed items when there are any
         const isRetryMode = failedIndices.length > 0;
         const indicesToProcess = isRetryMode
           ? [...failedIndices]
@@ -1136,7 +1134,6 @@ export function renderResult(result, originalUrl) {
           }
         }
 
-        // Update failed indices list
         failedIndices = currentFailedIndices;
         isDownloadingAll = false;
         allBtn.disabled = false;
@@ -1157,7 +1154,7 @@ export function renderResult(result, originalUrl) {
           const successfulTotal = total - failedCount;
 
           if (failedCount === 0) {
-            // 100% SUCCESS
+            // All succeeded
             playCompletionSound();
             const completeMsg = (
               translations[currentLang]["download-all-complete"] ||
@@ -1184,7 +1181,7 @@ export function renderResult(result, originalUrl) {
               badgeEl.style.color = "";
             }
           } else {
-            // PARTIAL SUCCESS — Offer Retry Failed
+            // Partial success: offer to retry the failed items
             const partialTemplate =
               translations[currentLang]["download-partial-complete"] ||
               "Downloaded ${success}/${total} items (${failed} failed)";
@@ -1601,7 +1598,7 @@ export async function exportGalleryToPdf(
       pdfSubfolder = `${pdfSubfolder}/${platformFolder}`;
     }
 
-    // ponytail: cegah duplikasi Download/ jika path sudah memiliki prefix
+    // Avoid a double Download/ when the path already has that prefix
     const cleanSub = pdfSubfolder.replace(/^\/+/, "");
     const targetFolder = cleanSub.toLowerCase().startsWith("download")
       ? cleanSub

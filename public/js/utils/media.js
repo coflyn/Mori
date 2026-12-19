@@ -21,7 +21,6 @@ export function getNativeVideoThumbnail(path) {
   });
 }
 
-// Generate Thumbnail from Video
 export async function getVideoThumbnail(videoUri) {
   return new Promise((resolve, reject) => {
     const video = document.createElement("video");
@@ -106,10 +105,7 @@ export async function getVideoThumbnail(videoUri) {
   });
 }
 
-/**
- * Safely pauses all active video and audio playback elements without destroying their src.
- * @param {HTMLElement|Document} rootEl - Container element or document
- */
+// Pauses playback without clearing src
 export function pauseAllMedia(rootEl = document) {
   if (!rootEl) return;
   try {
@@ -125,11 +121,7 @@ export function pauseAllMedia(rootEl = document) {
   } catch (err) {}
 }
 
-/**
- * Stops, pauses, and cleans up all active video and audio playback elements,
- * revoking Object URLs and executing container cleanup hooks.
- * @param {HTMLElement|Document} rootEl - Container element or document
- */
+// Stops playback, revokes object URLs and runs container cleanup hooks
 export function stopAllMedia(rootEl = document) {
   if (!rootEl) return;
 

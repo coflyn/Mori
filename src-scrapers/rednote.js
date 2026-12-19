@@ -7,7 +7,6 @@ export async function scrapeRedNote(url) {
     const urlMatch = url.match(/https?:\/\/[^\s]+/i);
     let cleanUrl = getCleanUrl(urlMatch ? urlMatch[0] : url);
 
-    // Helper function to validate if title or image belongs to landing/error page
     const isLandingOrErrorPage = (title, imgUrl) => {
       const invalidTitles = [
         "你的生活兴趣社区",
@@ -26,7 +25,7 @@ export async function scrapeRedNote(url) {
       return false;
     };
 
-    // Helper function to find note data object across mobile & desktop SSR state trees
+    // Note data sits in different places in the mobile and desktop SSR state
     const findNoteObjectFromState = (state) => {
       if (!state) return null;
 
@@ -74,7 +73,7 @@ export async function scrapeRedNote(url) {
       return null;
     };
 
-    // Helper function to parse state JSON or OpenGraph meta tags and extract media
+    // Media from the state JSON, else from OpenGraph meta tags
     const extractMediaFromHtml = (htmlContent) => {
       const htmlStr = typeof htmlContent === "string" ? htmlContent : "";
 

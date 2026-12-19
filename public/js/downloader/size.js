@@ -13,7 +13,7 @@ export function formatBytes(bytes) {
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-// shortcut: HEAD only, so hosts that refuse HEAD show no size; a Range probe could pull a whole file from hosts that ignore Range.
+// HEAD only: hosts that refuse HEAD show no size; a Range probe could pull a whole file from hosts that ignore Range.
 export async function getRemoteSizeLabel(url, sourceUrl, headers) {
   if (!/^https?:\/\//i.test(url || "")) return "";
   try {

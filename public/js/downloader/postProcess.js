@@ -8,9 +8,6 @@ import {
 import { translations } from "../i18n/index.js";
 import { currentLang } from "../modules/core.js";
 
-/**
- * Handles all post-download actions: sound, haptics, URI resolution, MediaScanner, notifications, and UI reset
- */
 export async function handlePostDownload({
   savedFile,
   successfulDir,

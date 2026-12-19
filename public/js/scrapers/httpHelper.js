@@ -1,10 +1,6 @@
 import { CapacitorHttp, getUserAgent } from "../utils/index.js";
 
-/**
- * Gets the configured HTTP request timeout limit in milliseconds.
- * Defaults to 30000ms (30s) if unset or invalid.
- * @returns {number} Timeout in milliseconds
- */
+// Timeout in ms from settings (5-180 s), 30000 otherwise
 export function getRequestTimeout() {
   const customSec = parseInt(localStorage.getItem("mori_request_timeout"), 10);
   if (!isNaN(customSec) && customSec >= 5 && customSec <= 180) {
@@ -13,12 +9,7 @@ export function getRequestTimeout() {
   return 30000;
 }
 
-/**
- * Safely parses response data as JSON, detecting HTML error pages (Cloudflare/Rate Limit blocks).
- * @param {any} data - Raw response data
- * @param {string} serverName - Server name for error contextualization
- * @returns {object} Parsed JSON object
- */
+// Throws a readable error when an HTML block page (Cloudflare, rate limit) comes back instead of JSON
 export function parseJsonResponse(data, serverName = "Server") {
   if (typeof data === "object" && data !== null) return data;
   if (typeof data === "string") {
@@ -37,13 +28,7 @@ export function parseJsonResponse(data, serverName = "Server") {
   throw new Error(`${serverName} returned an empty response.`);
 }
 
-/**
- * Centralized HTTP request client wrapping CapacitorHttp.
- * Injects active User-Agent, handles configurable timeouts, and performs defensive JSON parsing.
- * @param {object} options - Request options (method, url, headers, data, params, responseType)
- * @param {string} serverName - Name of the target server for logging and error reporting
- * @returns {Promise<any>} Response data (parsed if JSON)
- */
+// Adds the active User-Agent and timeout, and parses JSON replies defensively
 export async function scraperFetch(options, serverName = "Server") {
   const method = (
     options.method || (options.data ? "POST" : "GET")
@@ -291,12 +276,7 @@ export async function scraperFetch(options, serverName = "Server") {
   return response.data;
 }
 
-/**
- * Helper to construct standardized scraper response objects.
- * @param {boolean} success - Whether the scrape operation succeeded
- * @param {object|string} payload - Data payload if success, error message if failure
- * @returns {{status: boolean, result?: object, message?: string}} Standardized response
- */
+// Returns { status, result } on success, { status, message } on failure
 export function createScraperResult(success, payload, statusCode = null) {
   if (success) {
     return { status: true, result: payload };

@@ -1,5 +1,4 @@
 // pdfCompressor.js: shrinks the images inside a PDF with pdf-lib, text and links stay untouched
-// High-performance binary stream pipeline using canvas.toBlob & ArrayBuffer
 import { ensurePdfLib } from "../../utils/pdfHelper.js";
 
 let pdfjsLibPromise = null;

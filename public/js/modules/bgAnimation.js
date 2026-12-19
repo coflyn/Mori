@@ -1,4 +1,4 @@
-// bgAnimation.js — High-Aesthetic Live Background Particle Engine
+// bgAnimation.js — live background particle engine
 import { triggerHaptic, showToast } from "../utils/index.js";
 import { t } from "./core.js";
 
@@ -56,7 +56,6 @@ function onPointerUp() {
   touchPos.y = -9999;
 }
 
-// Gentle Touch Repel Physics Helper
 function applyTouchRepel(particle, radius = 95, forcePower = 2.8) {
   if (!touchPos.active) return;
   const dx = particle.x - touchPos.x;
@@ -505,7 +504,6 @@ class Firefly {
     this.y += this.vy * s;
     this.pulsePhase += this.pulseSpeed * s;
 
-    // Touch interaction: softly repel from touch
     applyTouchRepel(this, 100, 3.0);
 
     // Screen wrapping with margin
@@ -556,7 +554,6 @@ class Firefly {
   }
 }
 
-// Pools
 let starNodes = [];
 let bubbles = [];
 let ambientOrbs = [];
@@ -626,7 +623,6 @@ function initElements() {
   }
 }
 
-// Draw Flowing Waves (Silk/Topographic Ribbon Curves)
 function drawFlowingWaves(colorRGB, brightnessFactor) {
   const waveLayers = [
     { baseHeight: 0.3, amp: 45, freq: 0.0035, speed: 0.015, alpha: 0.18 },
@@ -676,7 +672,6 @@ function drawFlowingWaves(colorRGB, brightnessFactor) {
   }
 }
 
-// Draw Constellation Plexus Lines between nearby stars
 function drawConstellationLines(colorRGB, brightnessFactor) {
   const maxDist = 110;
   const maxDistSq = maxDist * maxDist;

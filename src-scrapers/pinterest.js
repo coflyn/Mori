@@ -110,7 +110,7 @@ export async function scrapePinterest(url) {
         const uniqueVideos = [...new Set(videoMatches)];
         const uniqueImages = [...new Set(filteredImages)];
 
-        // Video ALWAYS first
+        // Video always first
         uniqueVideos.forEach((vUrl) => {
           downloads.push({ type: "MP4", url: vUrl });
         });

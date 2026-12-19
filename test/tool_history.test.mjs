@@ -6,7 +6,7 @@ console.log("Running tool history integration tests...");
 
 const rootDir = process.cwd();
 
-// 1. Verify history.js creates new history entry on mori_file_saved if !matched
+// Verify history.js creates new history entry on mori_file_saved if !matched
 const historyContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/history.js"),
   "utf8"
@@ -27,7 +27,7 @@ assert.match(
   "history.js must identify PDF files"
 );
 
-// 2. Verify storageHelper.js dispatches mori_file_saved
+// Verify storageHelper.js dispatches mori_file_saved
 const storageHelperContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/tools/storageHelper.js"),
   "utf8"
@@ -43,7 +43,7 @@ assert.match(
   "saveBlobToMori must dispatch mori_file_saved custom event"
 );
 
-// 3. Verify tools/index.js passes tool metadata
+// Verify tools/index.js passes tool metadata
 const toolsIndexContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/tools/index.js"),
   "utf8"
@@ -74,7 +74,7 @@ assert.match(
   "Sniffer media download must pass type & thumbnail metadata to startNativeDownload"
 );
 
-// 4. Verify nativeDownload.js and postProcess.js forward meta
+// Verify nativeDownload.js and postProcess.js forward meta
 const nativeDownloadContent = fs.readFileSync(
   path.join(rootDir, "public/js/ui/nativeDownload.js"),
   "utf8"
@@ -95,7 +95,7 @@ assert.match(
   "handlePostDownload must accept meta parameter"
 );
 
-// 5. Functional simulation of mori_file_saved handler logic
+// Functional simulation of mori_file_saved handler logic
 {
   const testHistory = [];
   const fakeEvent = {

@@ -1,4 +1,4 @@
-// core.js — konstanta, DOM refs, state bersama
+// core.js — constants, DOM refs and shared state
 import { translations, getInitialLanguage } from "../i18n/index.js";
 
 export const APP_VERSION = "4.9.0";

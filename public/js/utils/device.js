@@ -4,7 +4,6 @@ import { Haptics, Clipboard, Network } from "./plugins.js";
 import { showToast, currentLang } from "./toast.js";
 import { translations } from "../i18n/index.js";
 
-// Haptic Feedback Helper
 export async function triggerHaptic(type = "medium") {
   if (localStorage.getItem("mori_haptic") !== "true") return;
   try {
@@ -30,7 +29,6 @@ export async function triggerHaptic(type = "medium") {
   }
 }
 
-// Clipboard Helper
 export async function copyToClipboard(text) {
   try {
     if (window.Capacitor?.isNativePlatform?.() && Clipboard) {
@@ -52,7 +50,6 @@ export async function copyToClipboard(text) {
   }
 }
 
-// Network Status Helper
 export async function getNetworkStatus() {
   const NetworkPlugin = window.Capacitor?.Plugins?.Network || Network;
   if (NetworkPlugin && typeof NetworkPlugin.getStatus === "function") {
@@ -95,7 +92,7 @@ export async function getNetworkStatus() {
 
 export async function checkWifiOnlyGuard() {
   const isWifiOnly = localStorage.getItem("mori_wifi_only") === "true";
-  if (!isWifiOnly) return true; // Allowed
+  if (!isWifiOnly) return true;
 
   const status = await getNetworkStatus();
   if (status.connectionType !== "wifi") {
@@ -103,12 +100,11 @@ export async function checkWifiOnlyGuard() {
       translations[currentLang]?.["toast-wifi-needed"] ||
         "Wi-Fi connection required",
     );
-    return false; // Blocked
+    return false;
   }
-  return true; // Allowed
+  return true;
 }
 
-// Screen Wake Lock
 let wakeLockSentinel = null;
 export async function requestWakeLock(force = false) {
   if (
@@ -134,10 +130,8 @@ export async function releaseWakeLock() {
   }
 }
 
-// Native Folder Picker Helper (Android)
 export async function pickNativeFolder() {
 
-  // 2. Android
   if (window.MoriMainBridge?.pickFolder) {
     return new Promise((resolve) => {
       const callbackId = "folder_" + Date.now();
@@ -153,11 +147,9 @@ export async function pickNativeFolder() {
   return null;
 }
 
-// Native Folder Opener Helper (Android / Files app)
 export async function openNativeFolder(targetPath) {
   if (!targetPath) return false;
 
-  // 2. Android
   if (window.MoriMainBridge?.openFolder) {
     try {
       const res = window.MoriMainBridge.openFolder(targetPath);
@@ -165,7 +157,7 @@ export async function openNativeFolder(targetPath) {
     } catch (_) {}
   }
 
-  // 3. iOS (Open native Files app)
+  // iOS: open the Files app
   if (window.Capacitor?.getPlatform?.() === "ios") {
     try {
       window.location.href = "shareddocuments://";

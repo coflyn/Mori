@@ -1,5 +1,3 @@
-// Modularized Architecture
-
 export * from "./plugins.js";
 export * from "./http.js";
 export * from "./device.js";

@@ -1,16 +1,8 @@
 // imageToPdf.js — Convert multiple images into a single PDF document
-// Uses pdf-lib for pure client-side PDF composition (zero external API, 100% offline)
+// Uses pdf-lib, fully offline
 import { ensurePdfLib } from "../../utils/pdfHelper.js";
 
-/**
- * Converts an array of image File/Blob objects into a single PDF Blob.
- * @param {Array<File|Blob>} files - List of image files
- * @param {Object} options - Conversion options
- * @param {"fit"|"a4"} [options.pageSize="fit"] - "fit" (original image dimensions) or "a4" (standard A4 page)
- * @param {number} [options.quality=0.9] - Compression quality for canvas fallback (WebP/other)
- * @param {Function} [options.onProgress] - Progress callback (current, total)
- * @returns {Promise<{ blob: Blob, numPages: number, size: number }>}
- */
+// Returns { blob, numPages, size }; pageSize "fit" keeps image size, "a4" fits to A4; onProgress(current, total)
 export async function imagesToPdf(
   files,
   { pageSize = "fit", quality = 0.9, onProgress = null } = {},
@@ -54,7 +46,7 @@ export async function imagesToPdf(
     let image = null;
     const arrayBuffer = await file.arrayBuffer();
 
-    // 1. Direct embed attempt (JPG / PNG)
+    // Embed JPG/PNG directly
     if (file.type === "image/jpeg" || file.type === "image/jpg") {
       try {
         image = await pdfDoc.embedJpg(arrayBuffer);
@@ -69,7 +61,7 @@ export async function imagesToPdf(
       }
     }
 
-    // 2. Fallback via Canvas (handles WebP, AVIF, HEIC, or corrupt EXIF headers)
+    // Canvas fallback for WebP, AVIF, HEIC or broken EXIF
     if (!image) {
       const imgBuffer = await new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
@@ -107,7 +99,6 @@ export async function imagesToPdf(
       image = await pdfDoc.embedJpg(imgBuffer);
     }
 
-    // 3. Page layout calculation
     if (pageSize === "a4") {
       const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
       const imgRatio = image.width / image.height;

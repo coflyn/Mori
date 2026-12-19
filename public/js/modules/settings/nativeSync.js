@@ -1,9 +1,7 @@
 // nativeSync.js — native SharedPreferences bridge & platform inspection
 import { platformVal } from "../core.js";
 
-/**
- * Synchronizes a single Mori setting to Android SharedPreferences for background & share activities
- */
+// Copies one setting to Android SharedPreferences for background and share activities
 export function syncSettingToNative(key, val) {
   if (window.MoriMainBridge?.saveSetting) {
     try {
@@ -14,9 +12,6 @@ export function syncSettingToNative(key, val) {
   }
 }
 
-/**
- * Iterates through all core setting keys and syncs them to native SharedPreferences
- */
 export function syncAllSettingsToNative() {
   const keys = [
     "mori_lang",
@@ -40,9 +35,6 @@ export function syncAllSettingsToNative() {
   });
 }
 
-/**
- * Inspects device environment and updates the platform display label in settings
- */
 export function initPlatformDisplay() {
   if (!platformVal) return;
 

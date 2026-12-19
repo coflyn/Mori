@@ -24,9 +24,6 @@ import {
 } from "./appearance.js";
 import { updateDlStatsDisplay } from "./storage.js";
 
-/**
- * Custom Select Dropdown Engine
- */
 export function setupCustomSelect(selectId, storageKey, textId, menuId) {
   const select = document.getElementById(selectId);
   const text = document.getElementById(textId);
@@ -65,7 +62,6 @@ export function setupCustomSelect(selectId, storageKey, textId, menuId) {
                                   : "default";
   const currentVal = localStorage.getItem(storageKey) || defaultFallback;
 
-  // Update display on load
   const item =
     menu.querySelector(`[data-value="${currentVal}"]`) ||
     menu.querySelector(".dropdown-item");
@@ -386,11 +382,8 @@ export function switchLanguage(lang) {
   showToast(msg);
 }
 
-/**
- * Initializes dropdowns, navigation slide handlers, reset button, and bug reporting
- */
 export function initLanguageAndNavigation() {
-  // 1. Initialize Dropdowns
+  // Dropdowns
   setupCustomSelect("languageSelect", "mori_lang", "currentLangDisplay", "languageMenu");
   setupCustomSelect("filenameSelect", "mori_filename", "filenameText", "filenameMenu");
   setupCustomSelect("fontSelect", "mori_font", "fontText", "fontMenu");
@@ -422,7 +415,7 @@ export function initLanguageAndNavigation() {
     });
   }
 
-  // 2. Sub-page Navigation
+  // Sub-page navigation
   document.addEventListener("click", (e) => {
     const menuItem = e.target.closest(".settings-menu-item, [data-target]");
     if (menuItem) {
@@ -455,7 +448,7 @@ export function initLanguageAndNavigation() {
     }
   });
 
-  // 3. Reset Settings Button
+  // Reset settings
   const resetSettingsBtn = document.getElementById("resetSettingsBtn");
   if (resetSettingsBtn) {
     resetSettingsBtn.addEventListener("click", () => {
@@ -486,7 +479,7 @@ export function initLanguageAndNavigation() {
     });
   }
 
-  // 4. Report Bug & Request Feature (WhatsApp or GitHub Issue)
+  // Report bug and request feature (WhatsApp or GitHub issue)
   const openFeedbackDialog = ({ title, desc, ghTitle, ghBody, waText }) => {
     const lang = translations[currentLang] || translations.en;
     const confirmOverlay = document.getElementById("confirmOverlay");
@@ -560,14 +553,14 @@ export function initLanguageAndNavigation() {
       });
     });
 
-  // 5. WhatsApp Channel Button
+  // WhatsApp channel
   const waChannelAboutBtn = document.getElementById("waChannelAboutBtn");
   waChannelAboutBtn?.addEventListener("click", (e) => {
     e.preventDefault();
     openExternalUrl("https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A");
   });
 
-  // 6. Close dropdowns when clicking outside
+  // Close dropdowns when clicking outside
   document.addEventListener("click", () => {
     document
       .querySelectorAll(".dropdown-menu")

@@ -133,7 +133,7 @@ export async function resolveSnapSaveRender(renderPath, { onStatus, isCancelled 
     "SnapSave Render",
   );
   if (!start?.task_id) throw new Error("SnapSave did not start the render.");
-  // shortcut: 5 minute limit, raise it if long videos time out
+  // 5 minute limit; raise it if long videos time out
   for (let i = 0; i < 100; i++) {
     if (isCancelled?.()) return null;
     const task = await scraperFetch(

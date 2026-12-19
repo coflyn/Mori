@@ -1,4 +1,4 @@
-/* tools.css — Mori Tools Section & Subviews (Strictly Monochrome & Cream) */
+/* Tools page and its subviews */
 
 #toolsPage {
   padding-bottom: 8px;
@@ -34,7 +34,7 @@
   background-color: var(--bg-color);
 }
 
-/* Tool Icons — Pure Monochrome */
+/* Tool icons */
 .tool-card-icon {
   width: 44px;
   height: 44px;
@@ -76,7 +76,7 @@
   margin: 0;
 }
 
-/* Monochrome Badges */
+/* Tool badges */
 .tool-badge-pill {
   font-size: 0.6rem;
   font-weight: 600;
@@ -162,7 +162,7 @@
   color: var(--text-secondary);
 }
 
-/* Tool Input Section (matches Mori Home Input identically) */
+/* Tool input section (matches the Home input) */
 .tool-input-section {
   display: flex;
   flex-direction: column;
@@ -269,7 +269,7 @@
   cursor: not-allowed;
 }
 
-/* Loader Card — Monochrome */
+/* Loader card */
 .tool-loader-card {
   display: flex;
   align-items: center;
@@ -298,7 +298,7 @@
   }
 }
 
-/* Error Card — Monochrome with subtle border */
+/* Error card */
 .tool-error-card {
   display: flex;
   align-items: flex-start;
@@ -344,7 +344,7 @@
   gap: 14px;
 }
 
-/* Buttons inside results — Strictly Monochrome */
+/* Buttons inside results */
 .tool-btn-primary,
 .tool-btn-secondary {
   display: inline-flex;
@@ -514,7 +514,7 @@
   gap: 6px;
 }
 
-/* Monochrome Badges */
+/* Sniffer badges */
 .sniffer-item-badge {
   align-self: flex-start;
   font-size: 0.62rem;
@@ -587,7 +587,7 @@
   cursor: pointer;
 }
 
-/* TikTok Finder Styles — Strictly Monochrome */
+/* TikTok Finder */
 .tiktok-header-row {
   display: flex;
   gap: 16px;
@@ -910,7 +910,7 @@
   gap: 8px;
 }
 
-/* File Dropzones & Conversion Layouts (Strictly Monochrome & Cream) */
+/* File dropzones and conversion layouts */
 .tool-file-dropzone {
   display: flex;
   flex-direction: column;
@@ -1089,7 +1089,7 @@
   cursor: pointer;
 }
 
-/* Username Checker Grid & Cards — Strictly Monochrome & Cream */
+/* Username checker */
 .username-results-grid {
   display: flex;
   flex-direction: column;

@@ -3,9 +3,6 @@ import { Filesystem, CapacitorHttp } from "../utils/index.js";
 import { translations } from "../i18n/index.js";
 import { currentLang } from "../modules/core.js";
 
-/**
- * Removes temporary .tmp files across all search directories
- */
 export async function cleanupTempFiles(fullPath, targetName, directoriesToTry) {
   if (!Filesystem || !targetName) return;
   const tempName = targetName.endsWith(".tmp") ? targetName : `${targetName}.tmp`;
@@ -17,9 +14,6 @@ export async function cleanupTempFiles(fullPath, targetName, directoriesToTry) {
   }
 }
 
-/**
- * Deletes saved file across directories (e.g. after cancellation)
- */
 export async function deleteSavedFile(savedFile, directoriesToTry) {
   if (!Filesystem || !savedFile?.path) return;
   for (const dir of directoriesToTry) {
@@ -126,9 +120,7 @@ async function downloadHlsAudio(hlsUrl, headers, checkCancelled, onProgress) {
   return bytesToBase64(merged);
 }
 
-/**
- * Executes file download using Capacitor Filesystem or CapacitorHttp fallback
- */
+// Capacitor Filesystem download, with a CapacitorHttp blob fallback
 export async function saveToStorage({
   actualDownloadUrl,
   fileName,
@@ -151,7 +143,6 @@ export async function saveToStorage({
   );
   const maxAttempts = isAutoRetry ? customMaxRetry : 1;
 
-  // 1. Mobile / Capacitor Filesystem Download
   const tempFileName = `${fileName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tmp`;
 
   const isHlsUrl = /\.m3u8(\?|$)/i.test(actualDownloadUrl);
@@ -281,7 +272,6 @@ export async function saveToStorage({
             `Download attempt ${attempts} on ${dir} failed:`,
             dlErr,
           );
-          // Clean up leftover .tmp file on error
           await Filesystem.deleteFile({
             path: fullPath + "/" + tempFileName,
             directory: dir,

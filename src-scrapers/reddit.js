@@ -155,7 +155,6 @@ async function scrapeRapidSave(url) {
     currentStatus = res.status;
     const html = typeof res.data === "string" ? res.data : "";
 
-    // Extract download button link
     const dlMatch =
       html.match(/class="downloadbutton"[^>]*href="([^"]+)"/i) ||
       html.match(/href="([^"]*sd\.rapidsave\.com\/download\.php[^"]*)"/i) ||
@@ -193,7 +192,6 @@ async function scrapeRapidSave(url) {
       if (e.message.includes("RapidSave")) throw e;
     }
 
-    // Extract title
     let title = "Reddit Media";
     const titleMatch =
       html.match(/class="text-center">([^<]+)<\/p>/i) ||
@@ -209,7 +207,6 @@ async function scrapeRapidSave(url) {
       }
     }
 
-    // Extract thumbnail
     let thumbnail = "";
     const thumbMatch =
       html.match(/<video[^>]+poster="([^">]+)"/i) ||

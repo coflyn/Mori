@@ -1,16 +1,8 @@
-/**
- * URL Utilities for Mori Media Downloader
- * Handles URL extraction, protocol normalization, and tracker parameter stripping.
- */
+// URL extraction, protocol normalization and tracker stripping
 
 import { firstHttpUrl, parseShareText } from "./shareLink.js";
 
-/**
- * Extracts a clean URL from an input string (which may contain share text, comments, etc.)
- * and normalizes the protocol. Cloud-drive captions keep their extraction code.
- * @param {string} text - Raw input text or URL
- * @returns {string} Clean normalized URL
- */
+// Pulls a clean URL out of share text; cloud-drive captions keep their extraction code
 export function extractCleanUrl(text) {
   if (!text || typeof text !== "string") return "";
   const share = parseShareText(text);
@@ -21,7 +13,6 @@ export function extractCleanUrl(text) {
 
   if (!clean) return "";
 
-  // Ensure it has a protocol if missing
   if (!clean.startsWith("http://") && !clean.startsWith("https://")) {
     clean = "https://" + clean;
   }
@@ -29,18 +20,11 @@ export function extractCleanUrl(text) {
   return cleanUrl(clean);
 }
 
-/**
- * Backwards-compatible alias for extractCleanUrl.
- */
+// Backwards-compatible alias for extractCleanUrl
 export function getCleanUrl(text) {
   return extractCleanUrl(text);
 }
 
-/**
- * Strips tracking parameters and normalizes URL trailing slashes.
- * @param {string} url - Target URL to clean
- * @returns {string} Sanitized URL
- */
 export function cleanUrl(url) {
   if (!url) return "";
   try {
@@ -83,7 +67,7 @@ export function cleanUrl(url) {
     ) {
       // Keep xsec_token for Xiaohongshu / RedNote security validation
     } else if (u.hostname.includes("bilibili.com") || u.hostname.includes("bilibili.tv")) {
-      // biar multi video ga fallback mulu ke 1 download
+      // So multi-video notes don't keep falling back to a single download
       const part = u.searchParams.get("p");
       u.search = "";
       if (part) u.searchParams.set("p", part);

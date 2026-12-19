@@ -15,7 +15,7 @@ const ROOT_DIR = path.resolve(__dirname, "..");
 // Local bundle fallbacks are for repo development only; an npm install has no .git
 const IS_DEV_CHECKOUT = fs.existsSync(path.join(ROOT_DIR, ".git"));
 
-// 1. Polyfill browser / native globals for scraper bundle
+// Browser globals the scraper bundle expects
 globalThis.window = globalThis;
 globalThis.DOMParser = DOMParser;
 
@@ -158,7 +158,7 @@ globalThis.window.__moriDeps = {
   },
 };
 
-// 2. Persistent User Configuration & History
+// User config and history
 export const CONFIG_DIR = path.join(os.homedir(), ".mori");
 export const CONFIG_PATH = path.join(CONFIG_DIR, "config.json");
 export const HISTORY_PATH = path.join(CONFIG_DIR, "history.json");
@@ -255,8 +255,7 @@ export function decodeHtmlEntities(str) {
     .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)));
 }
 
-// Paths already handed out in this process. Parallel workers ask for a path before any of
-// them has created its file, so the disk check alone would give them all the same path.
+// Parallel workers ask for paths before any file exists, so a disk check alone would collide
 const reservedPaths = new Set();
 
 export function getNonCollidingPath(dir, filename) {
@@ -396,7 +395,7 @@ export function getStats() {
   };
 }
 
-// 3. OTA Hot-Patching Engine (Mori Core + Scrapr Engine)
+// OTA engine updates (Mori Core and Scrapr)
 const GITHUB_REPO = "coflyn/Mori";
 const OTA_DIR = CONFIG_DIR;
 export const OTA_BUNDLE_PATH = path.join(OTA_DIR, "scrapers-bundle.js");
@@ -461,10 +460,7 @@ export function isBundleSignatureValid(code, sigB64) {
   }
 }
 
-/**
- * Downloads bundle.js and bundle.js.sig from the same base URL and returns the code
- * only if the signature is valid. Throws otherwise, so nothing unsigned is ever saved.
- */
+// Returns the bundle only if its .sig verifies; throws otherwise, so nothing unsigned is saved
 async function fetchSignedBundle(bundleUrl, timeoutMs, userAgent) {
   const opts = (ms) => ({
     signal: AbortSignal.timeout(ms),
@@ -539,9 +535,7 @@ export function getActiveScraprVersion() {
   return null;
 }
 
-/**
- * Downloads and installs Mori Core Engine into ~/.mori/
- */
+/** Installs Mori Core Engine into ~/.mori/ */
 export async function downloadMoriEngine(onProgress) {
   if (onProgress) onProgress("Fetching Mori version metadata...");
   const metaRes = await fetch(OTA_VERSION_URL, {
@@ -573,9 +567,7 @@ export async function downloadMoriEngine(onProgress) {
   return { success: true, version: meta.scraperVersion || "1.0.0" };
 }
 
-/**
- * Downloads and installs Scrapr Engine into ~/.mori/scrapr/
- */
+/** Installs Scrapr Engine into ~/.mori/scrapr/ */
 export async function downloadScraprEngine(onProgress) {
   if (onProgress) onProgress("Fetching Scrapr metadata...");
   let version = SCRAPR_FALLBACK_VERSION;
@@ -593,7 +585,6 @@ export async function downloadScraprEngine(onProgress) {
   if (onProgress) onProgress("Downloading Scrapr Engine bundle (~2.7 MB)...");
   let bundleText = "";
 
-  // 1. Try remote GitHub raw URL
   try {
     const bundleRes = await fetch(SCRAPR_BUNDLE_URL, {
       signal: AbortSignal.timeout(45000),
@@ -604,7 +595,7 @@ export async function downloadScraprEngine(onProgress) {
     }
   } catch (_) {}
 
-  // 2. Local fallback during development if remote is not yet pushed
+  // Dev checkout fallback while the remote bundle is not pushed yet
   if (IS_DEV_CHECKOUT && (!bundleText || bundleText.length < 50000)) {
     const localDevScrapr = path.resolve(__dirname, "../../../scrapr/bundle.cjs");
     if (fs.existsSync(localDevScrapr)) {
@@ -799,9 +790,6 @@ export async function downloadScraprEngineVersion(targetVersion, onProgress) {
   return { success: true, version: targetVersion };
 }
 
-/**
- * Checks for Mori Core OTA updates from GitHub raw.
- */
 export async function checkForOtaUpdate(force = false) {
   if (!isMoriInstalled()) {
     return { updated: false, notInstalled: true };
@@ -867,9 +855,6 @@ export async function checkForOtaUpdate(force = false) {
   }
 }
 
-/**
- * Checks for Scrapr Engine OTA updates from GitHub raw.
- */
 export async function checkForScraprOtaUpdate(force = false) {
   if (!isScraprInstalled()) {
     return { updated: false, notInstalled: true };
@@ -934,7 +919,6 @@ export async function checkForScraprOtaUpdate(force = false) {
   }
 }
 
-// 3. Load Scraper Core (Mori Engine)
 let cachedMoriScrapers = null;
 
 export function loadScraperEngine() {
@@ -943,7 +927,7 @@ export function loadScraperEngine() {
   const localBundlePath = path.join(__dirname, "bundle.js");
   const rootBundlePath = path.join(ROOT_DIR, "public/js/scrapers/bundle.js");
 
-  // Priority 1: ~/.mori/scrapers-bundle.js (only if its signature checks out)
+  // Installed OTA bundle first, only if its signature checks out
   const hasCachedBundle = fs.existsSync(OTA_BUNDLE_PATH);
   const cachedBundleSigned = hasCachedBundle && isInstalledBundleSigned();
   if (cachedBundleSigned) {
@@ -962,7 +946,6 @@ export function loadScraperEngine() {
     }
   }
 
-  // Priority 2: Dev path fallback
   const devPath = IS_DEV_CHECKOUT
     ? [localBundlePath, rootBundlePath].find((p) => fs.existsSync(p))
     : null;
@@ -986,7 +969,6 @@ export function loadScraperEngine() {
   throw new Error("Mori Engine not installed. Use /engine to install.");
 }
 
-// 3b. Load Scrapr Engine (Engine 2)
 let cachedScrapr = null;
 
 export function loadScraprEngine() {
@@ -995,7 +977,6 @@ export function loadScraprEngine() {
   const localBundlePath = path.join(__dirname, "scrapr-bundle.cjs");
   const devScraprPath = path.resolve(__dirname, "../../../scrapr/bundle.cjs");
 
-  // Priority 1: ~/.mori/scrapr/scrapr-bundle.cjs
   if (fs.existsSync(SCRAPR_BUNDLE_PATH)) {
     try {
       cachedScrapr = require(SCRAPR_BUNDLE_PATH);
@@ -1010,7 +991,6 @@ export function loadScraprEngine() {
     }
   }
 
-  // Priority 2: Dev path fallback
   const fallback = IS_DEV_CHECKOUT
     ? [localBundlePath, devScraprPath].find((p) => fs.existsSync(p))
     : null;
@@ -1050,7 +1030,7 @@ function getScraperFetch() {
   };
 }
 
-// 4. Platform Detection
+// Platform detection
 export const SCRAPR_ONLY_PLATFORMS = new Set([
   "soundcloud",
   "mediafire",
@@ -1351,7 +1331,6 @@ export function getPlatformServers(platform, engine = "auto") {
 }
 
 
-// 5a. Engine 1: Mori Scraper Core
 export async function scrapeWithMori(url, platform, serverPreference = "auto") {
   const scrapers = loadScraperEngine();
   let srv = serverPreference;
@@ -1549,7 +1528,6 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
   };
 }
 
-// 5b. Engine 2: Scrapr Stand-alone Scraper & Resolver
 export async function scrapeWithScrapr(
   url,
   platform,
@@ -1929,7 +1907,6 @@ export async function scrapeWithScrapr(
   };
 }
 
-// 5c. Unified Scraper with Engine Routing & Automatic Fallback
 export async function scrapeUrl(
   url,
   serverPreference = "auto",
@@ -1950,7 +1927,6 @@ export async function scrapeUrl(
     );
   }
 
-  // If platform is exclusive to Scrapr
   if (SCRAPR_ONLY_PLATFORMS.has(platform)) {
     if (!scraprInstalled) {
       throw new Error(
@@ -1960,7 +1936,6 @@ export async function scrapeUrl(
     return scrapeWithScrapr(url, platform, serverPreference);
   }
 
-  // Engine 2 explicit
   if (engine === "scrapr") {
     if (!scraprInstalled) {
       throw new Error("Scrapr engine is not installed. Install with /engine.");
@@ -1968,7 +1943,6 @@ export async function scrapeUrl(
     return scrapeWithScrapr(url, platform, serverPreference);
   }
 
-  // Engine 1 explicit
   if (engine === "mori") {
     if (!moriInstalled) {
       throw new Error("Mori engine is not installed. Install with /engine.");
@@ -1998,7 +1972,6 @@ export async function scrapeUrl(
   }
 }
 
-// 6. Asynchronous Direct URL Resolvers
 export async function resolveUrl(url, onStatus) {
   const scraperFetch = getScraperFetch();
 
@@ -2309,7 +2282,6 @@ export async function resolveUrl(url, onStatus) {
   return url;
 }
 
-// 7. Filename Sanitizer
 // suffix (e.g. "_3") is added after the title is cut to length, so numbered items stay distinct.
 export function sanitizeFilename(title, ext = "mp4", suffix = "") {
   const decoded = decodeHtmlEntities(title || "Mori_Download");
@@ -2325,7 +2297,6 @@ export function sanitizeFilename(title, ext = "mp4", suffix = "") {
   return `${safe || "Media"}${suffix}.${cleanExt}`;
 }
 
-// 8. Stream Downloader with Progress Reporting
 // Writes to "<file>.part" and renames on success, so a failed or interrupted download never leaves a broken file
 const activePartFiles = new Set();
 function removeActivePartFiles() {
@@ -2414,7 +2385,7 @@ export async function downloadMediaFile(
   return outputPath;
 }
 
-// 9. Media & Network Utilities
+// Media and network utilities
 
 export const openFile = openDirectory;
 
@@ -2499,7 +2470,7 @@ export async function pingNetwork(host = "1.1.1.1") {
   });
 }
 
-// 10. Native Zero-Dependency Multi-Image PDF 1.4 Builder
+// Minimal PDF 1.4 builder for images, no dependencies
 
 const isJpeg = (buf) => Boolean(buf && buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8);
 

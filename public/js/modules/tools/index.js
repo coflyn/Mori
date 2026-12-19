@@ -212,9 +212,7 @@ function initSnifferController() {
           continue;
         }
 
-        // TikTok CDN classification:
-        // p16 / p19 / tos-*-p- = Photo / Cover thumbnail
-        // v16 / v19 / tos-*-v- / /video/tos/ = Video stream
+        // TikTok CDN: p16, p19, tos-*-p- are photos; v16, v19, tos-*-v-, /video/tos/ are video
         const isTikTokImage =
           /(?:[/-]p\d+[-.]|\/tos-[a-z0-9]+-p-)/i.test(u) ||
           u.includes("p16-") ||
@@ -520,7 +518,7 @@ function initSnifferController() {
   });
 }
 
-// 3. TikTok User Finder Controller
+// TikTok User Finder controller
 function initTiktokFinderController() {
   const input = document.getElementById("tiktokFinderInput");
   const pasteBtn = document.getElementById("tiktokFinderPasteBtn");
@@ -789,7 +787,7 @@ function initTiktokFinderController() {
   }
 }
 
-// 4. Anime Scene Search Controller (trace.moe)
+// Anime Scene Search controller (trace.moe)
 function initAnimeSearchController() {
   const urlInput = document.getElementById("animeUrlInput");
   const pasteBtn = document.getElementById("animePasteBtn");
@@ -1037,7 +1035,7 @@ function formatBytes(bytes) {
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-// 5. Image Converter Controller
+// Image Converter controller
 function initConverterController() {
   const dropzone = document.getElementById("converterDropzone");
   const fileInput = document.getElementById("converterFileInput");
@@ -1216,7 +1214,7 @@ function initConverterController() {
   });
 }
 
-// 6. Video to Audio Extractor Controller
+// Video to Audio Extractor controller
 function initExtractorController() {
   const dropzone = document.getElementById("extractorDropzone");
   const fileInput = document.getElementById("extractorFileInput");
@@ -1361,7 +1359,7 @@ function initExtractorController() {
   });
 }
 
-// 7. PDF Compressor Controller
+// PDF Compressor controller
 function initPdfCompressorController() {
   const dropzone = document.getElementById("pdfDropzone");
   const fileInput = document.getElementById("pdfFileInput");
@@ -1497,7 +1495,7 @@ function initPdfCompressorController() {
   });
 }
 
-// 8. Username Checker Controller
+// Username Checker controller
 function initUsernameCheckerController() {
   const input = document.getElementById("usernameCheckerInput");
   const pasteBtn = document.getElementById("usernameCheckerPasteBtn");
@@ -1619,7 +1617,7 @@ function initUsernameCheckerController() {
   });
 }
 
-// 9. Video FPS Converter Controller
+// Video FPS Converter controller
 function initFpsConverterController() {
   const dropzone = document.getElementById("fpsDropzone");
   const fileInput = document.getElementById("fpsFileInput");
@@ -1810,7 +1808,7 @@ function initFpsConverterController() {
   });
 }
 
-// 10. Video Compressor Controller
+// Video Compressor controller
 function initVideoCompressorController() {
   const dropzone = document.getElementById("compressorDropzone");
   const fileInput = document.getElementById("compressorFileInput");
@@ -2041,7 +2039,7 @@ function initVideoCompressorController() {
   });
 }
 
-// 11. Images to PDF Controller
+// Images to PDF controller
 function initImg2pdfController() {
   const dropzone = document.getElementById("img2pdfDropzone");
   const fileInput = document.getElementById("img2pdfFileInput");
@@ -2179,7 +2177,7 @@ function initImg2pdfController() {
   });
 }
 
-// 12. PDF to Images Controller
+// PDF to Images controller
 function initPdf2imgController() {
   const dropzone = document.getElementById("pdf2imgDropzone");
   const fileInput = document.getElementById("pdf2imgFileInput");

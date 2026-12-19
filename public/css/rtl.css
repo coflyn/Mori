@@ -1,6 +1,5 @@
 /* Right-to-Left (RTL) Layout Overrides (Arabic, Kurdish, etc.) */
 
-/* Arabic & Kurdish Language Support */
 [dir="rtl"] {
   text-align: right;
 }

@@ -257,7 +257,6 @@ final class MoriSnifferViewController: UIViewController, WKNavigationDelegate, W
     private func setupUI() {
         view.backgroundColor = UIColor(red: 26/255, green: 25/255, blue: 23/255, alpha: 1.0)
 
-        // Top Bar
         topBar.translatesAutoresizingMaskIntoConstraints = false
         topBar.backgroundColor = UIColor(red: 26/255, green: 25/255, blue: 23/255, alpha: 1.0)
         view.addSubview(topBar)
@@ -305,7 +304,6 @@ final class MoriSnifferViewController: UIViewController, WKNavigationDelegate, W
         progressView.trackTintColor = .clear
         view.addSubview(progressView)
 
-        // Bottom Bar
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
         bottomBar.backgroundColor = UIColor(red: 26/255, green: 25/255, blue: 23/255, alpha: 1.0)
         view.addSubview(bottomBar)

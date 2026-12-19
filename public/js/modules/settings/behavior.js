@@ -20,9 +20,6 @@ import {
   autoLoopToggle,
 } from "../core.js";
 
-/**
- * Initializes all behavior toggles, hardware options, and interaction feedback
- */
 export function initBehaviorSettings() {
   // Incognito Mode
   if (incognitoToggle) {

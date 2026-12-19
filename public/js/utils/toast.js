@@ -27,7 +27,6 @@ export function autoClearInputBox() {
   }
 }
 
-// Toast Function
 export async function showToast(message) {
   console.log("[TOAST]", message);
   triggerHaptic("light");

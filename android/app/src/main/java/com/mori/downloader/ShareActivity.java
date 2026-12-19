@@ -53,12 +53,10 @@ public class ShareActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Extract shared URL from intent
         Intent intent = getIntent();
         if (Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
             String text = intent.getStringExtra(Intent.EXTRA_TEXT);
             if (text != null) {
-                // Extract first URL from text
                 java.util.regex.Matcher m = java.util.regex.Pattern
                         .compile("https?://[\\x21-\\x7E]+")
                         .matcher(text);
@@ -84,7 +82,7 @@ public class ShareActivity extends AppCompatActivity {
         if (webView != null) {
             webView.destroy();
         }
-        // Do NOT call executor.shutdownNow() here so background download tasks keep running!
+        // No executor.shutdownNow(): background downloads must keep running
         super.onDestroy();
     }
 
@@ -103,7 +101,6 @@ public class ShareActivity extends AppCompatActivity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(false);
 
-        // Expose JavascriptInterface
         MoriShareBridge shareBridge = new MoriShareBridge();
         webView.addJavascriptInterface(shareBridge, "MoriShareBridge");
         webView.addJavascriptInterface(shareBridge, "MoriMainBridge");
@@ -117,8 +114,7 @@ public class ShareActivity extends AppCompatActivity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                // The JS bridges are exposed to whatever page this WebView shows,
-                // so never let it navigate away from the bundled share page.
+                // The JS bridges are exposed to any page shown here, so stay on the bundled share page
                 String target = request.getUrl().toString();
                 return !target.startsWith("file:///android_asset/public/");
             }
@@ -275,20 +271,11 @@ public class ShareActivity extends AppCompatActivity {
             return NativeHttp.cookieHeader(urlStr);
         }
 
-        /**
-         * Download a file natively via OkHttp.
-         * Called from share.js after scraping succeeds.
-         *
-         * @param url         Direct media URL
-         * @param filename    Target filename (will be sanitized)
-         * @param folder      Subfolder under Downloads/ (e.g. "Mori/TikTok")
-         * @param headersJson Extra headers JSON or empty string
-         * @param title       Title shown in completion notification
-         */
+        /** Called from share.js after scraping succeeds. */
         @JavascriptInterface
         public void downloadFile(String url, String filename, String folder, String headersJson, String title) {
             executor.execute(() -> {
-                // Start Foreground Service for background protection
+                // Foreground service keeps the download alive after the overlay closes
                 try {
                     Intent sIntent = new Intent(ShareActivity.this, DownloadForegroundService.class);
                     sIntent.putExtra("title", title != null ? title : getString(R.string.notif_downloading));
@@ -326,7 +313,7 @@ public class ShareActivity extends AppCompatActivity {
                         return;
                     }
 
-                    // Resolve custom target directory across storage (e.g. Movies/Mori, Music/Mori, Download/Mori, or custom)
+                    // Custom folders need All Files access; otherwise fall back under Download/
                     boolean hasAllFiles = true;
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         hasAllFiles = Environment.isExternalStorageManager();
@@ -371,7 +358,7 @@ public class ShareActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Write to .tmp file first
+                    // Write to .tmp then rename, so a failed save never leaves a half file
                     tempFile = new File(targetDir, targetFile.getName() + ".tmp");
 
                     try (InputStream is = res.body().byteStream();
@@ -381,9 +368,7 @@ public class ShareActivity extends AppCompatActivity {
                         while ((n = is.read(buf)) != -1) fos.write(buf, 0, n);
                     }
 
-                    // Atomic rename from .tmp to final target file
                     if (!tempFile.renameTo(targetFile)) {
-                        // Fallback copy if renameTo fails
                         try (InputStream in = new java.io.FileInputStream(tempFile);
                              FileOutputStream out = new FileOutputStream(targetFile)) {
                             byte[] buf = new byte[8192];
@@ -393,7 +378,6 @@ public class ShareActivity extends AppCompatActivity {
                         tempFile.delete();
                     }
 
-                    // Explicitly set modified timestamp to NOW (today's date)
                     targetFile.setLastModified(System.currentTimeMillis());
 
                     final File saved = targetFile;
@@ -446,7 +430,6 @@ public class ShareActivity extends AppCompatActivity {
             }
         }
 
-        /** Dismiss the share overlay */
         @JavascriptInterface
         public void dismiss() {
             mainHandler.post(() -> {
@@ -457,7 +440,6 @@ public class ShareActivity extends AppCompatActivity {
             });
         }
 
-        /** Show a native Toast message */
         @JavascriptInterface
         public void showToast(String message) {
             mainHandler.post(() ->
@@ -474,7 +456,7 @@ public class ShareActivity extends AppCompatActivity {
     private String sanitize(String name) {
         if (name == null) return "Mori_Media";
         String clean = name.replaceAll("[\\\\/:*?\"<>|]", "_").trim();
-        // Remove leading dots to prevent creating Android hidden files (.filename)
+        // Leading dots would make an Android hidden file
         while (clean.startsWith(".")) {
             clean = clean.substring(1).trim();
         }

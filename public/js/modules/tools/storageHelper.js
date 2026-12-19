@@ -33,7 +33,6 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     );
   };
 
-  // 1. Convert blob to pure base64
   let base64Data = "";
   try {
     const reader = new FileReader();
@@ -51,7 +50,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     return { success: false, error: err.message };
   }
 
-  // 2. Android Native Bridge Direct File Save (Highest Reliability)
+  // Android bridge first, it is the most reliable
   if (typeof window !== "undefined" && window.MoriMainBridge?.saveBase64File) {
     try {
       const ok = window.MoriMainBridge.saveBase64File(base64Data, folder, fileName);
@@ -67,7 +66,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     }
   }
 
-  // 3. Capacitor Filesystem Plugin (iOS / Android fallback)
+  // Capacitor Filesystem: iOS, and Android fallback
   if (typeof window !== "undefined" && window.Capacitor?.isNativePlatform?.() && Filesystem) {
     const directories = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
     const foldersToTry = [folder, "Download/Mori", "Documents/Mori"];
@@ -116,7 +115,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     }
   }
 
-  // 4. Web browser download fallback
+  // Browser download fallback
   try {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -28,12 +28,7 @@ import { t } from "../i18n/index.js";
 import { cleanUrl } from "../utils/index.js";
 import { firstHttpUrl, parseShareText } from "../utils/shareLink.js";
 
-/**
- * Extracts and sanitizes valid HTTP/HTTPS URLs from raw batch text input.
- * Accepts text separated by newlines, spaces, or commas.
- * @param {string} rawText
- * @returns {string[]} Array of unique, valid URLs
- */
+// Returns unique http(s) URLs from text split by newlines, spaces or commas
 function shareKeptMessage(share) {
   const code = share.password
     ? t("toast-share-code", { code: share.password })
@@ -77,15 +72,9 @@ export function extractBatchUrls(rawText) {
   return validUrls;
 }
 
-/**
- * Analyzes a single URL silently using preset server preference and silent retry fallback.
- * Bypasses all interactive modal prompts.
- * @param {string} url
- * @param {string} preferServer - "server1", "server2", or "auto"
- * @returns {Promise<Object>} Scraper result
- */
+// Analyzes one URL with no prompts; preferServer is "server1", "server2" or "auto"
 export async function analyzeUrlSilent(url, preferServer = "auto") {
-  // Check if URL is a Playlist or Album link -> Skip in Batch Mode
+  // Batch mode skips playlist and album links
   const isPlaylistOrAlbumUrl = (() => {
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
       const parsed = new URL(url.includes("youtu.be") ? "https://" + url : url);
@@ -128,7 +117,6 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
       setTikTokSource(isServer2 ? "tikdownloader" : "tiktokio");
       data = await scrapeTikTok(url);
       if (!data || !data.status) {
-        // Silent fallback
         setTikTokSource(isServer2 ? "tiktokio" : "tikdownloader");
         data = await scrapeTikTok(url);
       }

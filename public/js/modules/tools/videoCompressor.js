@@ -1,5 +1,4 @@
 // videoCompressor.js — In-Browser Video Compressor via Hardware-Accelerated Canvas & MediaRecorder
-// Downscales resolution and regulates video bitrate client-side with zero external dependencies
 
 import { patchMediaDuration, getSupportedVideoMime, getVideoInfo } from "./fpsConverter.js";
 
@@ -7,14 +6,7 @@ const MAX_SAFE_VIDEO_SIZE = 250 * 1024 * 1024; // 250MB limit to prevent WebView
 
 export { getVideoInfo };
 
-/**
- * Calculates estimated compressed file size based on duration, scale, and target bitrate.
- * @param {number} originalSizeBytes
- * @param {number} durationSec
- * @param {string} level - 'low' | 'medium' | 'high' | 'custom'
- * @param {object} [customOpts] - Custom options if level === 'custom'
- * @returns {{estimatedBytes: number, percentReduction: number, widthScale: number, targetBitrate: number}}
- */
+// Returns { estimatedBytes, percentReduction, widthScale, targetBitrate }
 export function estimateCompressedSize(
   originalSizeBytes,
   durationSec,
@@ -61,19 +53,7 @@ export function estimateCompressedSize(
   };
 }
 
-/**
- * Compresses a video file by downscaling dimensions and restricting bitrate.
- * 
- * @param {Blob|File} file - Source video
- * @param {object} options
- * @param {string} [options.level='medium'] - 'low' | 'medium' | 'high' | 'custom'
- * @param {number} [options.scale=0.75] - Dimension scale (0.25 to 1.0)
- * @param {number} [options.targetBitrate] - Custom video bitrate in bps
- * @param {boolean} [options.muteAudio=false] - Whether to strip audio track
- * @param {function} [options.onProgress] - Callback returning percentage (0-100)
- * @param {AbortSignal} [options.signal] - Abort signal
- * @returns {Promise<object>} Compression result with blob and stats
- */
+// Downscales and caps bitrate; level is low, medium, high or custom; scale 0.25-1; onProgress gets 0-100
 export async function compressVideo(
   file,
   {
@@ -198,14 +178,12 @@ export async function compressVideo(
           return reject(new Error("Could not initialize 2D canvas context."));
         }
 
-        // Initial paint
         ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
 
         // Capture canvas stream capped at 30 FPS for standard compression efficiency
         const targetFps = 30;
         const stream = canvas.captureStream(targetFps);
 
-        // Process Audio Track unless muteAudio requested
         if (!muteAudio) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) {

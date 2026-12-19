@@ -493,7 +493,7 @@ window.addEventListener("mori_file_saved", async (e) => {
           title: trackTitle || item.title,
         });
       }
-      // Preserve original playlist title & playlist thumbnail intact!
+      // Keep the playlist's own title and thumbnail
       return {
         ...item,
         thumbnail: item.thumbnail || itemThumb,
@@ -542,12 +542,10 @@ window.addEventListener("mori_file_saved", async (e) => {
   if (isVideo) {
     try {
       let localThumbnail = null;
-      // 1. Android Native Bridge
       if (window.MoriMainBridge?.getVideoThumbnailAsync) {
         localThumbnail = await getNativeVideoThumbnail(path || fileUri);
       }
 
-      // 2. Fallback in-browser canvas
       if (!localThumbnail && window.Capacitor) {
         const videoSrc = window.Capacitor.convertFileSrc(fileUri);
         localThumbnail = await getVideoThumbnail(
@@ -601,7 +599,6 @@ window.addEventListener("mori_file_saved", async (e) => {
   updateStorageInfo();
 });
 
-// History Storage Helper
 export function saveToHistory(result, url) {
   if (localStorage.getItem("mori_incognito") === "true") return;
   let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
@@ -611,7 +608,7 @@ export function saveToHistory(result, url) {
     .replace(/\s{2,}/g, " ")
     .trim();
 
-  // SMART MATCHING: Use cleaned URL to find existing entries
+  // Match existing entries by cleaned URL
   const targetUrl = cleanUrl(url);
   const existingIndex = history.findIndex((h) => cleanUrl(h.url) === targetUrl);
   const existingItem = existingIndex !== -1 ? history[existingIndex] : null;
@@ -640,7 +637,6 @@ export function saveToHistory(result, url) {
     favTimestamp: existingItem ? existingItem.favTimestamp || 0 : 0,
   };
 
-  // Remove old entry if exists (using targetUrl match)
   if (existingIndex !== -1) {
     history.splice(existingIndex, 1);
   }
@@ -656,7 +652,6 @@ export function saveToHistory(result, url) {
     }
   }
 
-  // Apply user-configured history limit
   const limitVal = localStorage.getItem("mori_history_limit") || "unlimited";
   if (limitVal !== "unlimited") {
     let maxItems = 100;
@@ -666,13 +661,12 @@ export function saveToHistory(result, url) {
   }
   safeSetHistory(history);
 
-  // Refresh UI if defined
   if (typeof renderHistory === "function") {
     renderHistory(onHistoryItemClick, onHistoryDeleteClick);
   }
 }
 
-// Auto-Clear Old History (Items > 30 days, protecting favorites)
+// Drops entries older than the configured days, favorites are kept
 export async function autoClearOldHistory() {
   const daysVal = localStorage.getItem("mori_auto_clear_days") || "off";
   if (daysVal === "off") return;

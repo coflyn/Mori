@@ -21,10 +21,7 @@ const TIKTOK_STREAM_REGEX =
 const VIDEO_IFRAME_REGEX =
   /(?:youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|dailymotion\.com\/embed\/|bilibili\.com\/player|facebook\.com\/plugins\/video)/i;
 
-/**
- * Normalizes and unescapes URLs found in JSON/HTML scripts
- * Handles escaped characters: \u0026 -> &, \/ -> /, &amp; -> &, &quot; -> "
- */
+// Unescapes \u0026, \/, &amp; and &quot; in URLs found in JSON/HTML
 export function cleanUnescapeUrl(raw) {
   if (!raw || typeof raw !== "string") return "";
   return raw
@@ -37,9 +34,6 @@ export function cleanUnescapeUrl(raw) {
     .replace(/\\/g, "");
 }
 
-/**
- * Resolves a relative URL to an absolute URL against baseUrl
- */
 function toAbsolute(relUrl, baseUrl) {
   if (!relUrl || typeof relUrl !== "string") return null;
   const cleaned = cleanUnescapeUrl(relUrl);
@@ -58,9 +52,6 @@ function toAbsolute(relUrl, baseUrl) {
   }
 }
 
-/**
- * Extracts highest resolution candidate from a srcset string
- */
 function getBestSrcFromSrcset(srcset, baseUrl) {
   if (!srcset || typeof srcset !== "string") return null;
   const parts = srcset.split(",");
@@ -85,11 +76,7 @@ function getBestSrcFromSrcset(srcset, baseUrl) {
   return bestUrl ? toAbsolute(bestUrl, baseUrl) : null;
 }
 
-/**
- * Main Web Media Sniffer Engine (Hybrid Model)
- * @param {string} targetUrl - Target webpage URL
- * @returns {Promise<object>} Extracted media categorized by video, audio, image
- */
+// DOM parsing, then regex over scripts; returns media grouped as video, audio and image
 export async function sniffWebMedia(targetUrl) {
   if (!targetUrl || typeof targetUrl !== "string") {
     throw new Error("Invalid URL");
@@ -152,14 +139,12 @@ export async function sniffWebMedia(targetUrl) {
     list.push({ ...item, url: abs });
   }
 
-  // -------------------------------------------------------------
-  // TIER 1: DOM Document Parsing (if DOMParser available)
-  // -------------------------------------------------------------
+  // Tier 1: DOM parsing, when DOMParser exists
   if (typeof DOMParser !== "undefined") {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, "text/html");
 
-    // 1. <video> elements
+    // <video> elements
     doc.querySelectorAll("video").forEach((v) => {
       const poster = toAbsolute(v.getAttribute("poster"), baseUrl);
       const vSrc = v.getAttribute("src");
@@ -184,7 +169,7 @@ export async function sniffWebMedia(targetUrl) {
       });
     });
 
-    // 2. <audio> elements
+    // <audio> elements
     doc.querySelectorAll("audio").forEach((a) => {
       const aSrc = a.getAttribute("src");
       if (aSrc) {
@@ -206,7 +191,7 @@ export async function sniffWebMedia(targetUrl) {
       });
     });
 
-    // 3. Iframe embed detection
+    // Iframe embeds
     doc.querySelectorAll("iframe[src]").forEach((ifr) => {
       const ifrSrc = ifr.getAttribute("src");
       if (ifrSrc && VIDEO_IFRAME_REGEX.test(ifrSrc)) {
@@ -219,7 +204,7 @@ export async function sniffWebMedia(targetUrl) {
       }
     });
 
-    // 4. OpenGraph & Twitter metadata
+    // OpenGraph and Twitter metadata
     const ogVideo =
       doc.querySelector('meta[property="og:video"]')?.getAttribute("content") ||
       doc.querySelector('meta[property="og:video:url"]')?.getAttribute("content") ||
@@ -256,7 +241,7 @@ export async function sniffWebMedia(targetUrl) {
       });
     }
 
-    // 5. <a> anchor links to media
+    // <a> links to media
     doc.querySelectorAll("a[href]").forEach((a) => {
       const href = a.getAttribute("href");
       if (!href) return;
@@ -282,7 +267,7 @@ export async function sniffWebMedia(targetUrl) {
       }
     });
 
-    // 6. Image Sniffing & Filtering (filters tracking pixels / icons)
+    // Images, minus tracking pixels and icons
     doc.querySelectorAll("img").forEach((img) => {
       const srcset = img.getAttribute("srcset");
       const src =
@@ -310,13 +295,9 @@ export async function sniffWebMedia(targetUrl) {
     });
   }
 
-  // -------------------------------------------------------------
-  // TIER 2: Script & Embedded JSON Regex Sniffer
-  // Extracts media from Schema.org, Instagram video_versions,
-  // Vimeo progressive configs, and JSON player scripts.
-  // -------------------------------------------------------------
+  // Tier 2: regex over scripts and embedded JSON
 
-  // A. contentUrl (Schema.org / JSON-LD)
+  // contentUrl (Schema.org / JSON-LD)
   const contentUrlMatches = html.matchAll(/"contentUrl"\s*:\s*"([^"]+)"/gi);
   for (const m of contentUrlMatches) {
     const raw = cleanUnescapeUrl(m[1]);
@@ -335,7 +316,7 @@ export async function sniffWebMedia(targetUrl) {
     }
   }
 
-  // B. video_versions (Instagram, Threads, Facebook JSON)
+  // video_versions (Instagram, Threads, Facebook JSON)
   const videoVersionsMatches = html.matchAll(
     /"video_versions"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"([^"]+)"/gi,
   );
@@ -348,7 +329,7 @@ export async function sniffWebMedia(targetUrl) {
     });
   }
 
-  // C. progressive (Vimeo, Dailymotion configs)
+  // progressive (Vimeo, Dailymotion configs)
   const progressiveMatches = html.matchAll(
     /"progressive"\s*:\s*\[\s*\{[^}]*?"url"\s*:\s*"([^"]+)"/gi,
   );
@@ -361,7 +342,7 @@ export async function sniffWebMedia(targetUrl) {
     });
   }
 
-  // D. General Script Scanner for direct media URLs
+  // Direct media URLs in any script
   const genericMatches = html.matchAll(SCRIPT_MEDIA_REGEX);
   for (const m of genericMatches) {
     const raw = cleanUnescapeUrl(m[0]);
@@ -380,7 +361,7 @@ export async function sniffWebMedia(targetUrl) {
     }
   }
 
-  // E. TikTok & ByteOversea CDN Stream Scanner
+  // TikTok and ByteOversea CDN streams
   const tiktokMatches = html.matchAll(TIKTOK_STREAM_REGEX);
   for (const m of tiktokMatches) {
     const raw = cleanUnescapeUrl(m[0]);
@@ -405,7 +386,7 @@ export async function sniffWebMedia(targetUrl) {
     }
   }
 
-  // F. Embedded player media definitions extraction
+  // Embedded player media definitions
   const streamMatches = html.matchAll(/"videoUrl"\s*:\s*"([^"]+)"/gi);
   const _NET_SIG = atob("cGhuY2Ru");
   for (const m of streamMatches) {

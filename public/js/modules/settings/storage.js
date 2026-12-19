@@ -159,14 +159,11 @@ export async function clearCacheSilently() {
   }
 }
 
-/**
- * Initializes download path pickers, storage event listeners, cache logic, and wipe dialogs
- */
 export function initStorageSettings() {
   const isAndroid = window.Capacitor?.getPlatform?.() === "android";
   const isIos = window.Capacitor?.getPlatform?.() === "ios";
 
-  // 1. Initial display
+  // Initial display
   if (pathVal) pathVal.textContent = formatPathDisplay(customPath);
   if (musicPathVal) musicPathVal.textContent = formatPathDisplay(customMusicPath);
   updateDlStatsDisplay();
@@ -231,7 +228,7 @@ export function initStorageSettings() {
   });
   window.addEventListener("mori_app_resumed", updateAllFilesUI);
 
-  // 2. Listen for saved files to update stats live
+  // Update stats live when a file is saved
   window.addEventListener("mori_file_saved", () => {
     const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
     const storedCount = parseInt(
@@ -243,7 +240,6 @@ export function initStorageSettings() {
     updateDlStatsDisplay();
   });
 
-  // Helper for preset chips
   const getVideoPresets = () => {
     if (isAndroid) {
       return ["Download/Mori", "Movies/Mori", "DCIM/Mori", "Download"];
@@ -258,7 +254,7 @@ export function initStorageSettings() {
     return ["Music", "Mori/Music"];
   };
 
-  // 3. Video Download Path Picker
+  // Video download path picker
   changePathBtn?.addEventListener("click", () => {
     const lang = translations[currentLang] || translations.en;
     const presets = getVideoPresets();
@@ -383,7 +379,7 @@ export function initStorageSettings() {
     }
   });
 
-  // 4. Music Download Path Picker
+  // Music download path picker
   changeMusicPathBtn?.addEventListener("click", () => {
     const lang = translations[currentLang] || translations.en;
     const presets = getMusicPresets();
@@ -508,7 +504,7 @@ export function initStorageSettings() {
     }
   });
 
-  // 5. Manual Clear Cache Button
+  // Clear cache
   clearCacheBtn?.addEventListener("click", () => {
     const lang = translations[currentLang] || translations.en;
     showConfirm(
@@ -549,7 +545,7 @@ export function initStorageSettings() {
     );
   });
 
-  // 6. Tools Auto-Clean Toggle
+  // Tools auto-clean
   const toolsAutoCleanToggle = document.getElementById("toolsAutoCleanToggle");
   if (toolsAutoCleanToggle) {
     toolsAutoCleanToggle.checked =
@@ -566,7 +562,7 @@ export function initStorageSettings() {
     });
   }
 
-  // 7. Wipe All Data Button
+  // Wipe all data
   wipeDataBtn?.addEventListener("click", () => {
     const lang = translations[currentLang] || translations.en;
     showConfirm(

@@ -241,9 +241,7 @@ export function detectPlatformFolder(sourceUrl, url) {
   return p === "Media" ? "Other" : p;
 }
 
-// Names handed to downloads that have not finished yet. Parallel workers check the disk
-// before any of them has written a file, so without this they all pick the same name and
-// overwrite each other. Check + add happen with no await in between, so they cannot race.
+// Names reserved by unfinished downloads, so parallel workers never pick the same name.
 const inFlightNames = new Set();
 
 export function releaseFileName(reservedKey) {
@@ -281,7 +279,6 @@ export async function resolveUniqueFileName(
 
   try {
     if (overwriteMode === "overwrite") {
-      // Overwrite: keep same filename
       return { skipped: false, fileName };
     }
 

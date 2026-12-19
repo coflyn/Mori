@@ -1,12 +1,7 @@
 // fpsConverter.js — Video Frame Rate (FPS) Converter via WebCodecs / MediaStream Canvas Recording
-// Re-samples and re-encodes video frames at target FPS with hardware acceleration
 
 const MAX_SAFE_VIDEO_SIZE = 200 * 1024 * 1024; // 200MB limit to prevent WebView OOM
 
-/**
- * Returns best supported video recording MIME type on current device/browser.
- * @returns {string} Supported MIME type (e.g. 'video/mp4', 'video/webm')
- */
 export function getSupportedVideoMime() {
   if (typeof MediaRecorder === "undefined") return "";
   const types = [
@@ -22,15 +17,7 @@ export function getSupportedVideoMime() {
   return "";
 }
 
-/**
- * Injects accurate duration metadata into MP4 (ISOBMFF) header boxes (mvhd, tkhd, mdhd).
- * Chrome's MediaRecorder produces fragmented MP4 (fmp4) with duration=1000 (1 sec) or 0 in mvhd,
- * which causes Android Gallery, MediaStore, and media players to display 00:01 instead of real duration.
- *
- * @param {Blob} blob - Source MP4 blob
- * @param {number} durationSec - Exact duration in seconds
- * @returns {Promise<Blob>} Patched MP4 blob with accurate duration
- */
+// MediaRecorder writes fragmented MP4 with a 0 or 1 s duration, so Android shows 00:01; patch mvhd, tkhd and mdhd
 export async function patchMp4Duration(blob, durationSec) {
   if (!blob || !blob.type || !blob.type.includes("mp4") || durationSec <= 0) {
     return blob;
@@ -102,12 +89,6 @@ export async function patchMp4Duration(blob, durationSec) {
   }
 }
 
-/**
- * Patches duration metadata in either WebM or MP4 blobs.
- * @param {Blob} blob
- * @param {number} durationSec
- * @returns {Promise<Blob>}
- */
 export async function patchMediaDuration(blob, durationSec) {
   if (!blob || durationSec <= 0) return blob;
   if (blob.type.includes("mp4")) {
@@ -119,15 +100,7 @@ export async function patchMediaDuration(blob, durationSec) {
   return blob;
 }
 
-/**
- * Injects accurate duration metadata into WebM EBML header.
- * MediaRecorder produces WebM without Duration in Info header, causing media players
- * and Android/Windows to report inaccurate or unknown duration.
- *
- * @param {Blob} blob - Source WebM blob
- * @param {number} durationSec - Exact duration in seconds
- * @returns {Promise<Blob>} Patched WebM blob with duration
- */
+// MediaRecorder WebM has no Duration in Info, so players show an unknown length; insert one
 export async function injectWebmDuration(blob, durationSec) {
   if (!blob || !blob.type || !blob.type.includes("webm") || durationSec <= 0) {
     return blob;
@@ -221,11 +194,7 @@ export async function injectWebmDuration(blob, durationSec) {
   }
 }
 
-/**
- * Reads video duration, dimensions, and metadata.
- * @param {Blob|File} file
- * @returns {Promise<{duration: number, width: number, height: number, size: number}>}
- */
+// Resolves { duration, width, height, size }
 export async function getVideoInfo(file) {
   if (!file || !(file instanceof Blob || file instanceof File)) {
     throw new Error("Invalid video file provided.");
@@ -258,17 +227,7 @@ export async function getVideoInfo(file) {
   });
 }
 
-/**
- * Converts a video file to a target frame rate (FPS).
- * Uses Canvas captureStream with exact target FPS + MediaRecorder for hardware-accelerated encoding.
- * 
- * @param {Blob|File} file - Source video file
- * @param {object} options
- * @param {number} [options.targetFps=30] - Target frame rate (15, 24, 30, 60)
- * @param {function} [options.onProgress] - Callback returning percent (0-100)
- * @param {AbortSignal} [options.signal] - Abort signal to cancel conversion
- * @returns {Promise<object>} Converted video blob and metadata
- */
+// Re-encodes at targetFps via canvas captureStream + MediaRecorder; onProgress gets 0-100, signal aborts
 export async function convertVideoFps(
   file,
   { targetFps = 30, onProgress = null, signal = null } = {},
@@ -369,10 +328,8 @@ export async function convertVideoFps(
           return reject(new Error("Could not initialize 2D canvas context."));
         }
 
-        // Draw initial frame
         ctx.drawImage(video, 0, 0, width, height);
 
-        // Capture canvas stream at exact target FPS
         const stream = canvas.captureStream(validFps);
         const videoTrack = stream.getVideoTracks()?.[0];
 

@@ -112,7 +112,6 @@ export function truncate(str, num = 80) {
   return str.length > num ? str.slice(0, num) + "..." : str;
 }
 
-// Error Handling Helper
 export function handleScrapeError(err, status = null) {
   let msg = "Something went wrong.";
   if (status === 403 || status === 429) {
@@ -134,9 +133,7 @@ export function handleScrapeError(err, status = null) {
   showToast(msg);
 }
 
-/**
- * Startup Cleanup: Cleans up any leftover .tmp download files from crash/unexpected shutdown
- */
+// Removes .tmp files left by a crash or unexpected shutdown
 export async function cleanupOrphanedTempFiles() {
   if (!Filesystem) return;
   const directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];

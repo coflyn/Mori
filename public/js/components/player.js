@@ -6,14 +6,6 @@ import {
 } from "../utils/index.js";
 import { translations } from "../i18n/index.js";
 
-/**
- * Creates a custom video player element with all MoriPlayer controls.
- * @param {Object} dl - Download item with url, type, thumbnail properties.
- * @param {number} index - Slide index (0-based).
- * @param {string} resultThumbnail - Fallback thumbnail URL.
- * @returns {HTMLElement} The player container element.
- */
-
 export function createVideoPlayer(dl, index, resultThumbnail) {
   const playerContainer = document.createElement("div");
   playerContainer.className = "mori-player-container";
@@ -38,7 +30,6 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     videoUrl = videoUrl.replace("http://", "https://");
   }
 
-  // Detect audio-only type (MP3, M4A, etc.) → use <audio> element on Desktop
   const dlTypeLower = (dl.type || "").toLowerCase();
   const fileNameLower = (
     dl.filename ||
@@ -603,7 +594,6 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   fsTop.appendChild(fsCloseBtn);
   playerContainer.appendChild(fsTop);
 
-  // JS Logic for this player
   const playBtn = controls.querySelector(".play-toggle");
   const playIcon = playBtn.querySelector(".play-icon");
   const pauseIcon = playBtn.querySelector(".pause-icon");
@@ -936,7 +926,6 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
       lastTap = now;
 
       if (tapDelay < 300) {
-        // Double Tap Detected
         const rect = playerContainer.getBoundingClientRect();
         const touchX = e.touches[0].clientX - rect.left;
         const isRight = touchX > rect.width / 2;
@@ -947,7 +936,6 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
           Math.min(video.duration, video.currentTime + seekAmount),
         );
 
-        // Visual Feedback
         bigPlay.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; gap:5px">
             <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
               <path d="${isRight ? "M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z" : "M20 18l-8.5-6L20 6v12zm-9-12v12l-8.5-6L11 6z"}"/>

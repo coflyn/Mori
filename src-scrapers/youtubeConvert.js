@@ -35,9 +35,7 @@ export function trustedConverterUrl(raw, isAllowedHost, base) {
 const isGammaHost = (h) => h === "gammacloud.net" || h.endsWith(".gammacloud.net");
 const isWorkerHost = (h) => h === new URL(GL_WORKER).hostname;
 
-/**
- * convert1s (the backend of ytmp3.gg). Returns { url, quality, status } or null.
- */
+// convert1s (backend of ytmp3.gg); returns { url, quality, status } or null
 export async function convertWithConvert1s(videoId, format, quality, opts = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   let status = null;
@@ -111,10 +109,7 @@ async function ytmp3ApiKey() {
   return /^ytmp3_[0-9a-f]+$/.test(key) ? key : null;
 }
 
-/**
- * ytmp3.gl. Uses its gammacloud.net API and, like the site itself, its workers.dev endpoint only when that fails.
- * Returns the download URL or null.
- */
+// ytmp3.gl via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
 export async function convertWithYtmp3(videoId, format, opts = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   const get = (url, label, extra = {}) =>
@@ -188,9 +183,7 @@ export async function convertWithYtmp3(videoId, format, opts = {}) {
   }
 }
 
-/**
- * Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.gl.
- */
+// Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.gl
 export async function resolveYouTubeDownload(videoId, format = "mp3", quality = "128", opts = {}) {
   const gg = await convertWithConvert1s(videoId, format, quality, opts);
   if (gg?.url) return gg.url;

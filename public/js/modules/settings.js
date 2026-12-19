@@ -6,7 +6,6 @@ import { updateStorageInfo, initStorageSettings } from "./settings/storage.js";
 import { updateLanguageUI, initLanguageAndNavigation } from "./settings/language.js";
 import { initDiagnostics } from "./settings/diagnostics.js";
 
-// Orchestrate domain initializations on startup
 initPlatformDisplay();
 initAppearance();
 initBehaviorSettings();
@@ -14,7 +13,6 @@ initStorageSettings();
 initLanguageAndNavigation();
 initDiagnostics();
 
-// Initial lifecycle checks and UI synchronizations
 updateLanguageUI();
 updateStorageInfo();
 syncAllSettingsToNative();

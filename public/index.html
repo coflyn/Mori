@@ -9,10 +9,6 @@
     <title>Mori</title>
     <link rel="icon" type="image/png" href="assets/icon.png" />
     <link rel="stylesheet" href="css/style.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <canvas id="bgAnimationCanvas" class="bg-animation-canvas"></canvas>
@@ -608,7 +604,6 @@
             </div>
           </div>
 
-          <!-- Download Statistics Card -->
           <div class="history-stats-card">
             <div class="stats-label">
               <svg
@@ -735,7 +730,6 @@
             </div>
 
             <div class="tools-grid">
-              <!-- Card 1: Video Compressor -->
               <div class="tool-card" data-tool="compressor">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -753,7 +747,6 @@
                 </div>
               </div>
 
-              <!-- Card 2: Video to Audio Extractor -->
               <div class="tool-card" data-tool="extractor">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -771,7 +764,6 @@
                 </div>
               </div>
 
-              <!-- Card 3: Video FPS Converter -->
               <div class="tool-card" data-tool="fps">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -789,7 +781,6 @@
                 </div>
               </div>
 
-              <!-- Card 4: Image Converter -->
               <div class="tool-card" data-tool="converter">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -807,7 +798,6 @@
                 </div>
               </div>
 
-              <!-- Card 5: PDF Compressor -->
               <div class="tool-card" data-tool="pdf">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -825,7 +815,6 @@
                 </div>
               </div>
 
-              <!-- Card: Images to PDF -->
               <div class="tool-card" data-tool="img2pdf">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -843,7 +832,6 @@
                 </div>
               </div>
 
-              <!-- Card: PDF to Images -->
               <div class="tool-card" data-tool="pdf2img">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -861,7 +849,6 @@
                 </div>
               </div>
 
-              <!-- Card 6: Web Media Sniffer -->
               <div class="tool-card" data-tool="sniffer">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -879,7 +866,6 @@
                 </div>
               </div>
 
-              <!-- Card 8: Anime Scene Search -->
               <div class="tool-card" data-tool="anime">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -897,7 +883,6 @@
                 </div>
               </div>
 
-              <!-- Card 9: TikTok Finder -->
               <div class="tool-card" data-tool="tiktok">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -915,7 +900,6 @@
                 </div>
               </div>
 
-              <!-- Card 10: Username Checker -->
               <div class="tool-card" data-tool="username">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
@@ -935,7 +919,7 @@
             </div>
           </div>
 
-          <!-- Sub-View 1: Sniffer View -->
+          <!-- Sniffer View -->
           <div id="toolSnifferView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -983,7 +967,7 @@
             <div id="snifferResults"></div>
           </div>
 
-          <!-- Sub-View 3: TikTok Finder View -->
+          <!-- TikTok Finder View -->
           <div id="toolTiktokView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1018,7 +1002,7 @@
             <div id="tiktokFinderResult"></div>
           </div>
 
-          <!-- Sub-View 4: Anime Scene Search View -->
+          <!-- Anime Scene Search View -->
           <div id="toolAnimeView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1062,7 +1046,7 @@
             <div id="animeResults"></div>
           </div>
 
-          <!-- Sub-View 5: Image Converter View -->
+          <!-- Image Converter View -->
           <div id="toolConverterView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1081,7 +1065,6 @@
             </div>
             <input type="file" id="converterFileInput" accept="image/*" class="hidden" />
 
-            <!-- Options Card -->
             <div id="converterOptionsCard" class="tool-result-card hidden">
               <div class="tool-file-preview-wrap">
                 <img id="converterPreviewImg" alt="Selected image" />
@@ -1123,7 +1106,6 @@
               </button>
             </div>
 
-            <!-- Result Card -->
             <div id="converterResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1145,7 +1127,7 @@
             </div>
           </div>
 
-          <!-- Sub-View 6: Video to Audio Extractor View -->
+          <!-- Video to Audio Extractor View -->
           <div id="toolExtractorView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1164,7 +1146,6 @@
             </div>
             <input type="file" id="extractorFileInput" accept="video/*" class="hidden" />
 
-            <!-- Video Options Card -->
             <div id="extractorOptionsCard" class="tool-result-card hidden">
               <div class="tool-video-preview-wrap">
                 <video id="extractorPreviewVideo" controls preload="metadata"></video>
@@ -1192,7 +1173,6 @@
               <span data-i18n="loader-extractor">Decoding video audio track...</span>
             </div>
 
-            <!-- Extractor Result Card -->
             <div id="extractorResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1215,7 +1195,7 @@
             </div>
           </div>
 
-          <!-- Sub-View 7: PDF Compressor View -->
+          <!-- PDF Compressor View -->
           <div id="toolPdfView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1234,7 +1214,6 @@
             </div>
             <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" />
 
-            <!-- PDF Options Card -->
             <div id="pdfOptionsCard" class="tool-result-card hidden">
               <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
                 <span id="pdfFileName" class="val">-</span>
@@ -1260,7 +1239,6 @@
               <span id="pdfLoaderText" data-i18n="loader-pdf">Optimizing document pages...</span>
             </div>
 
-            <!-- PDF Result Card -->
             <div id="pdfResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1281,7 +1259,7 @@
             </div>
           </div>
 
-          <!-- Sub-View: Images to PDF View -->
+          <!-- Images to PDF View -->
           <div id="toolImg2pdfView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1300,7 +1278,6 @@
             </div>
             <input type="file" id="img2pdfFileInput" accept="image/*" multiple class="hidden" />
 
-            <!-- Options Card -->
             <div id="img2pdfOptionsCard" class="tool-result-card hidden">
               <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
                 <span id="img2pdfFileSummary" class="val">-</span>
@@ -1325,7 +1302,6 @@
               <span id="img2pdfLoaderText" data-i18n="loader-img2pdf">Creating PDF document...</span>
             </div>
 
-            <!-- Result Card -->
             <div id="img2pdfResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1345,7 +1321,7 @@
             </div>
           </div>
 
-          <!-- Sub-View: PDF to Images View -->
+          <!-- PDF to Images View -->
           <div id="toolPdf2imgView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1364,7 +1340,6 @@
             </div>
             <input type="file" id="pdf2imgFileInput" accept="application/pdf" class="hidden" />
 
-            <!-- Options Card -->
             <div id="pdf2imgOptionsCard" class="tool-result-card hidden">
               <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
                 <span id="pdf2imgFileName" class="val">-</span>
@@ -1397,7 +1372,6 @@
               <span id="pdf2imgLoaderText" data-i18n="loader-pdf2img">Extracting PDF pages...</span>
             </div>
 
-            <!-- Result Card -->
             <div id="pdf2imgResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1419,7 +1393,7 @@
             </div>
           </div>
 
-          <!-- Sub-View 8: Username Checker View -->
+          <!-- Username Checker View -->
           <div id="toolUsernameView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1459,7 +1433,7 @@
             <div id="usernameCheckerGrid" class="username-results-grid"></div>
           </div>
 
-          <!-- Sub-View 9: Video FPS Converter View -->
+          <!-- Video FPS Converter View -->
           <div id="toolFpsView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1478,7 +1452,6 @@
             </div>
             <input type="file" id="fpsFileInput" accept="video/*" class="hidden" />
 
-            <!-- FPS Options Card -->
             <div id="fpsOptionsCard" class="tool-result-card hidden">
               <div class="tool-video-preview-wrap">
                 <video id="fpsPreviewVideo" controls preload="metadata"></video>
@@ -1516,7 +1489,6 @@
               <span id="fpsLoaderText" data-i18n="loader-fps">Re-encoding video frames at target FPS...</span>
             </div>
 
-            <!-- FPS Result Card -->
             <div id="fpsResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
@@ -1539,7 +1511,7 @@
             </div>
           </div>
 
-          <!-- Sub-View 10: Video Compressor View -->
+          <!-- Video Compressor View -->
           <div id="toolCompressorView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
@@ -1558,7 +1530,6 @@
             </div>
             <input type="file" id="compressorFileInput" accept="video/*" class="hidden" />
 
-            <!-- Options Card -->
             <div id="compressorOptionsCard" class="tool-result-card hidden">
               <div class="tool-video-preview-wrap">
                 <video id="compressorPreviewVideo" controls preload="metadata"></video>
@@ -1568,7 +1539,6 @@
                 </div>
               </div>
 
-              <!-- Estimated Output Card -->
               <div class="compressor-estimate-card">
                 <div class="compressor-estimate-row">
                   <div class="compressor-size-box">
@@ -1598,7 +1568,6 @@
                 </div>
               </div>
 
-              <!-- Custom Config Group (collapsible) -->
               <div class="tool-config-group hidden" id="compressorCustomGroup">
                 <div class="tool-config-label-row">
                   <span class="tool-config-label" data-i18n="label-scale">Resolution Scale</span>
@@ -1618,7 +1587,6 @@
                 <input type="range" id="compressorBitrateSlider" min="500" max="8000" value="2200" step="100" class="tool-slider" />
               </div>
 
-              <!-- Mute Audio Toggle Row -->
               <label class="compressor-toggle-row">
                 <input type="checkbox" id="compressorMuteAudio" />
                 <div class="compressor-toggle-info">
@@ -1638,7 +1606,6 @@
               <span id="compressorLoaderText" data-i18n="loader-compress-video">Compressing video...</span>
             </div>
 
-            <!-- Result Card -->
             <div id="compressorResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>

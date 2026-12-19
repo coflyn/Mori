@@ -1,9 +1,7 @@
 // headers.js — platform header builders & url sanitizers
 import { getUserAgent } from "../utils/index.js";
 
-/**
- * Normalizes and decodes wrapped download URLs (e.g. pindown.io file query params)
- */
+// Unwraps download URLs hidden in a query param (e.g. pindown.io)
 export function cleanDownloadUrl(actualDownloadUrl) {
   if (
     actualDownloadUrl.includes("pindown.io") &&
@@ -21,9 +19,6 @@ export function cleanDownloadUrl(actualDownloadUrl) {
   return actualDownloadUrl;
 }
 
-/**
- * Builds appropriate Referer, Origin, and User-Agent headers for specific platforms
- */
 export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHeaders = {}) {
   const isYtmp3GG =
     actualDownloadUrl.includes("ytmp3.gg") ||
@@ -200,7 +195,7 @@ export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHe
     downloadHeaders["Origin"] = "https://www." + _PH_DOM;
   }
 
-  // Universal Fallback: For sniffer & unlisted platforms, set Referer, Origin, and Cookie
+  // Fallback for sniffer and unlisted platforms: set Referer, Origin and Cookie
   if (!downloadHeaders["Referer"]) {
     try {
       const refTarget = sourceUrl || actualDownloadUrl;

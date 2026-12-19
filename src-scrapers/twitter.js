@@ -254,7 +254,7 @@ export async function scrapeTwitter(url) {
         (a, b) => parseResolutionArea(b.type) - parseResolutionArea(a.type),
       );
 
-      // If video exists, NEVER return images! If only images exist, return images.
+      // If a video exists, never return images; otherwise return the images
       const rawList =
         videoDownloads.length > 0 ? videoDownloads : imageDownloads;
       if (rawList.length === 0)

@@ -804,7 +804,6 @@ public class MainActivity extends BridgeActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.parseColor("#121212"));
 
-        // Header bar
         LinearLayout header = new LinearLayout(this);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setLayoutParams(new LinearLayout.LayoutParams(
@@ -813,7 +812,6 @@ public class MainActivity extends BridgeActivity {
         header.setPadding(pad8, pad6, pad8, pad6);
         header.setBackgroundColor(Color.parseColor("#181818"));
 
-        // Back button
         TextView btnBack = new TextView(this);
         btnBack.setText("‹");
         btnBack.setTextSize(26);
@@ -821,7 +819,6 @@ public class MainActivity extends BridgeActivity {
         btnBack.setGravity(Gravity.CENTER);
         btnBack.setPadding(pad8, 0, pad8, 0);
 
-        // Close button
         TextView btnClose = new TextView(this);
         btnClose.setText("✕");
         btnClose.setTextSize(18);
@@ -829,7 +826,6 @@ public class MainActivity extends BridgeActivity {
         btnClose.setGravity(Gravity.CENTER);
         btnClose.setPadding(pad8, 0, pad8, 0);
 
-        // URL Input
         EditText urlInput = new EditText(this);
         LinearLayout.LayoutParams urlLp = new LinearLayout.LayoutParams(0, (int) (36 * density), 1.0f);
         urlLp.setMargins(pad6, 0, pad6, 0);
@@ -843,7 +839,6 @@ public class MainActivity extends BridgeActivity {
         urlInput.setPadding(pad12, 0, pad12, 0);
         urlInput.setImeOptions(EditorInfo.IME_ACTION_GO);
 
-        // Sniff counter badge button
         Button btnSniff = new Button(this);
         btnSniff.setText(getString(R.string.sniff_count, 0));
         btnSniff.setTextSize(12);
@@ -861,7 +856,6 @@ public class MainActivity extends BridgeActivity {
         header.addView(btnClose);
         root.addView(header);
 
-        // Sniffer WebView
         WebView sniffWebView = new WebView(this);
         sniffWebView.setLayoutParams(new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f));
@@ -888,11 +882,9 @@ public class MainActivity extends BridgeActivity {
 
             private boolean handleUrlScheme(WebView view, String url) {
                 if (url == null || url.isEmpty()) return false;
-                // Allow normal HTTP and HTTPS browsing
                 if (url.startsWith("http://") || url.startsWith("https://")) {
                     return false;
                 }
-                // Handle intent:// deep links with web fallback
                 if (url.startsWith("intent://")) {
                     try {
                         Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
@@ -903,8 +895,7 @@ public class MainActivity extends BridgeActivity {
                         }
                     } catch (Exception ignored) {}
                 }
-                // Silently block app-specific schemes (snssdk1180://, snssdk1233://, tiktok://, market://)
-                // Returning true prevents Android WebView net::ERR_UNKNOWN_URL_SCHEME error
+                // Swallow app schemes (tiktok://, market://) to avoid net::ERR_UNKNOWN_URL_SCHEME
                 return true;
             }
 
@@ -940,7 +931,7 @@ public class MainActivity extends BridgeActivity {
             }
         });
 
-        // Continuous DOM & Network scanner (handles dynamically streamed video upon user scroll / play)
+        // Rescan the DOM to catch media that only streams after scroll or play
         final Runnable periodicScanner = new Runnable() {
             @Override
             public void run() {

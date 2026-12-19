@@ -1,5 +1,4 @@
 // imageConverter.js — Image format converter & compressor (WebP, JPG, PNG)
-// Zero-copy memory decoding via URL.createObjectURL & createImageBitmap
 export async function convertImage(
   file,
   { format = "image/jpeg", quality = 0.9, scale = 1.0 } = {},

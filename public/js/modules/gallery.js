@@ -255,22 +255,19 @@ function findHistoryRecord(item, historyList = null) {
   const rawName = String(item.name || "").toLowerCase().trim();
   const itemBase = rawName.replace(/\.[^.]+$/, "");
 
-  // 1. O(1) direct path match
+  // Match by path, then filename, then basename, then sanitized title
   if (rawPath && historyPathMap.has(rawPath)) {
     return historyPathMap.get(rawPath);
   }
 
-  // 2. O(1) filename match
   if (rawName && historyNameMap.has(rawName)) {
     return historyNameMap.get(rawName);
   }
 
-  // 3. O(1) basename match
   if (itemBase && historyBaseMap.has(itemBase)) {
     return historyBaseMap.get(itemBase);
   }
 
-  // 4. O(1) sanitized title match
   const cleanItemBase = itemBase.replace(/[\W_]+/g, " ").trim();
   if (cleanItemBase && historyBaseMap.has(cleanItemBase)) {
     return historyBaseMap.get(cleanItemBase);
@@ -295,7 +292,7 @@ function sortItems(items) {
     const favA = favInfoMap.get(a.path)?.isFav;
     const favB = favInfoMap.get(b.path)?.isFav;
 
-    // Favorites always at the top!
+    // Favorites first
     if (favA && !favB) return -1;
     if (!favA && favB) return 1;
     if (favA && favB) {
@@ -360,7 +357,7 @@ const GALLERY_THUMB_KEY = "mori_gallery_thumbs";
 const GALLERY_THUMB_VER = "6";
 const memoryThumbCache = new Map();
 const MEMORY_THUMB_LIMIT = 300;
-// shortcut: localStorage is shared with history, so only ~40 canvas thumbs survive a restart; move them to Filesystem CACHE if that is too few
+// localStorage is shared with history, so only ~40 canvas thumbs survive a restart; move them to Filesystem CACHE if that is too few
 const PERSIST_THUMB_BUDGET = 600000;
 
 function loadPersistentThumbs() {
@@ -472,7 +469,6 @@ export async function deleteGalleryItem(item) {
   if (!item) return false;
   let deleted = false;
 
-  // 1. Android Native Bridge
   if (window.MoriMainBridge?.deleteFile) {
     try {
       deleted = window.MoriMainBridge.deleteFile(item.path);
@@ -486,7 +482,6 @@ export async function deleteGalleryItem(item) {
     }
   }
 
-  // 2. Capacitor Filesystem fallback
   if (!deleted && Filesystem) {
     if (item.directory && item.path) {
       try {
@@ -682,7 +677,7 @@ function extractCanvasThumb(mediaUrl, onData) {
 }
 
 function loadVideoThumbnailAsync(item, img) {
-  // 1. Memory / localStorage cache
+  // Order: memory cache, history cover, native bridge, canvas capture
   const cached =
     memoryThumbCache.get(item.path) || memoryThumbCache.get(item.name);
   if (cached) {
@@ -690,7 +685,6 @@ function loadVideoThumbnailAsync(item, img) {
     return;
   }
 
-  // 2. High priority: Mori download history cache (instant synchronous cover)
   const fromHist = getThumbFromHistory(item);
   if (fromHist) {
     persistThumb(item.path, fromHist);
@@ -698,7 +692,6 @@ function loadVideoThumbnailAsync(item, img) {
     return;
   }
 
-  // 3. Native Android / iOS bridge or fallback canvas
   enqueueThumbTask(async (onDone) => {
     try {
       let thumb = null;
@@ -713,7 +706,6 @@ function loadVideoThumbnailAsync(item, img) {
         return;
       }
 
-      // 4. Fallback: Video element canvas capture
       const mediaUrl = toLocalMediaUrl(item.path);
       extractCanvasThumb(mediaUrl, (dataUrl) => {
         if (dataUrl) {
@@ -838,7 +830,6 @@ function createPdfThumb(item) {
   fallback.innerHTML = defaultPdfThumbHTML();
   wrap.appendChild(fallback);
 
-  // 1. Check memory / localStorage cache
   const cached =
     item && (memoryThumbCache.get(item.path) || memoryThumbCache.get(item.name));
   if (cached) {
@@ -846,7 +837,6 @@ function createPdfThumb(item) {
     return wrap;
   }
 
-  // 2. Check history
   const fromHist = item && getThumbFromHistory(item);
   if (fromHist) {
     persistThumb(item.path, fromHist);
@@ -854,7 +844,7 @@ function createPdfThumb(item) {
     return wrap;
   }
 
-  // 3. Fallback: generate page 1 thumbnail from PDF bytes
+  // Render page 1 from the PDF bytes
   if (item) {
     enqueueThumbTask(async (onDone) => {
       try {
@@ -904,7 +894,6 @@ function createAudioThumb(item) {
   };
   wrap.appendChild(img);
 
-  // 1. Check memory / localStorage cache
   const cached =
     item && (memoryThumbCache.get(item.path) || memoryThumbCache.get(item.name));
   if (cached) {
@@ -912,7 +901,6 @@ function createAudioThumb(item) {
     return wrap;
   }
 
-  // 2. Check history
   const fromHist = item && getThumbFromHistory(item);
   if (fromHist) {
     persistThumb(item.path, fromHist);
@@ -1262,13 +1250,11 @@ export function renderGalleryToolbar() {
 
 function openFileExternal(item) {
   const rawPath = item.path || "";
-  // 1. Android Native Bridge
   if (window.MoriMainBridge?.openFile) {
     try {
       if (window.MoriMainBridge.openFile(rawPath)) return;
     } catch (_) {}
   }
-  // 2. Fallback
   const url = toLocalMediaUrl(rawPath);
   if (url) {
     window.open(url, "_blank");

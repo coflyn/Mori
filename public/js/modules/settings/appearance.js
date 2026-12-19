@@ -79,9 +79,6 @@ export function applyUiCorner() {
   refreshLenses();
 }
 
-/**
- * Initializes theme, typography, presets, and toggle listeners
- */
 function setClassicNav(on) {
   document.body.classList.toggle("nav-classic", on);
   const pasteBtn = document.getElementById("pasteBtn");
@@ -101,7 +98,7 @@ function setClassicNav(on) {
 }
 
 export function initAppearance() {
-  // 1. Theme initialization
+  // Theme
   const savedTheme = localStorage.getItem("mori_theme") || "light";
   document.documentElement.setAttribute("data-theme", savedTheme);
   if (darkModeToggle) darkModeToggle.checked = savedTheme === "dark";
@@ -122,7 +119,7 @@ export function initAppearance() {
     );
   });
 
-  // 1b. Color palette cards initialization
+  // Color palette
   document.querySelectorAll(".palette-card[data-accent]").forEach((card) => {
     card.addEventListener("click", () => {
       const accent = card.dataset.accent || "default";
@@ -132,7 +129,7 @@ export function initAppearance() {
     });
   });
 
-  // 2. Compact mode initialization
+  // Compact mode
   const compactModeToggle = document.getElementById("compactModeToggle");
   if (compactModeToggle) {
     compactModeToggle.checked =
@@ -154,7 +151,7 @@ export function initAppearance() {
     });
   }
 
-  // 2b. Classic bottom navbar instead of the dropup menu
+  // Classic bottom navbar instead of the dropup menu
   const classicNavToggle = document.getElementById("classicNavToggle");
   const isClassicNav = localStorage.getItem("mori_classic_nav") === "true";
   setClassicNav(isClassicNav);
@@ -166,7 +163,7 @@ export function initAppearance() {
     });
   }
 
-  // 3. Apply active visual presets
+  // Apply active visual presets
   applyColorAccent();
   applyFont();
   applyAnimSpeed();

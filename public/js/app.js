@@ -75,7 +75,6 @@ import {
 initBgAnimation();
 initTools();
 
-// Batch Mode Toggle
 if (batchToggleBtn) {
   batchToggleBtn.addEventListener("click", () => {
     setBatchMode(!isBatchMode);
@@ -113,7 +112,6 @@ if (batchCloseBtn) {
 const appVersionVal = document.querySelector("#checkUpdateBtn .info-val");
 if (appVersionVal) appVersionVal.textContent = " " + APP_VERSION;
 
-// Run guide check on startup
 function initUserGuide() {
   const isHidden = localStorage.getItem("mori_hide_guide") === "true";
   if (!isHidden) {
@@ -171,7 +169,6 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// Slider Navigation (Delegated to UI module)
 slidePrevBtn?.addEventListener("click", () => {
   if (currentSlideIndex > 0) {
     setCurrentSlideIndex(currentSlideIndex - 1);
@@ -189,7 +186,6 @@ slideNextBtn?.addEventListener("click", () => {
   }
 });
 
-// Initialize App
 autoClearOldHistory();
 autoClearOldCache();
 cleanupOrphanedTempFiles();
@@ -319,7 +315,6 @@ async function switchPage(pageId) {
     if (settingsMainMenu) settingsMainMenu.classList.remove("hidden");
   }
 
-  // Refresh history if entering history page
   if (pageId === "history") {
     if (typeof window.checkAndMergePendingHistory === "function") {
       window.checkAndMergePendingHistory();
@@ -343,7 +338,6 @@ async function switchPage(pageId) {
 
 setTimeout(refreshAllVideoThumbnails, 5000);
 
-// Global Event Delegation for Navigation Items & Left Dropup
 document.body.dataset.page = "home";
 document.addEventListener("click", (e) => {
   const dropupBtn = document.getElementById("navDropupBtn");
@@ -442,7 +436,6 @@ document.addEventListener(
   { passive: true },
 );
 
-// Initial Auto-Paste & Auto-Download Check on App Open
 setTimeout(() => {
   const autoPaste = localStorage.getItem("mori_auto_paste") !== "false";
   const autoDownload = localStorage.getItem("mori_auto_download") === "true";
@@ -453,7 +446,6 @@ setTimeout(() => {
   }
 }, 300);
 
-// Hardware Back Button Handler for Mobile
 let lastBackPressTime = 0;
 if (
   window.Capacitor?.isNativePlatform?.() &&

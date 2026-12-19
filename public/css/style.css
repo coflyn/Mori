@@ -1,5 +1,5 @@
-/* Mori — Master Stylesheet */
 
+@import "./fonts.css";
 @import "./variables.css";
 @import "./base.css";
 @import "./components.css";

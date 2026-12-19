@@ -86,7 +86,6 @@ export async function handlePasteFromClipboard(isSilent = false) {
           const autoDownload =
             localStorage.getItem("mori_auto_download") === "true";
           if (autoDownload) {
-            // Wi-Fi check for auto-download
             const canAuto = await checkWifiOnlyGuard();
             if (canAuto) {
               setTimeout(() => downloadBtn.click(), 500);
@@ -208,7 +207,7 @@ if (App && typeof App.addListener === "function") {
           if (isIntentPending && timeSinceShared > 1000) {
             handlePasteFromClipboard(true);
           }
-          setIntentPending(false); // Reset for next time
+          setIntentPending(false);
         }, 300);
       }
     } else {
@@ -298,5 +297,4 @@ window.addEventListener("focus", () => {
   checkAndMergePendingHistory();
 });
 
-// Run once immediately on intents.js module load
 setTimeout(() => checkAndMergePendingHistory(), 100);

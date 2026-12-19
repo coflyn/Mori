@@ -24,10 +24,7 @@ export const translations = {
   es,
 };
 
-/**
- * Detects device/browser language mapped to supported locales.
- * @returns {string} Supported language code (default 'en')
- */
+// Device language mapped to a supported locale, 'en' if none matches
 export function detectSystemLanguage() {
   const navLangs =
     typeof navigator !== "undefined" && Array.isArray(navigator.languages) && navigator.languages.length
@@ -52,11 +49,7 @@ export function detectSystemLanguage() {
   return "en";
 }
 
-/**
- * Gets initial language: stored preference or auto-detected system language.
- * Saves detected language to localStorage on first launch.
- * @returns {string}
- */
+// Stored language, else the detected one (saved on first launch)
 export function getInitialLanguage() {
   try {
     let lang = localStorage.getItem("mori_lang");
@@ -70,14 +63,7 @@ export function getInitialLanguage() {
   }
 }
 
-/**
- * Translates a given key with automatic fallback to English and variable interpolation.
- *
- * @param {string} key - The translation key (e.g. "batch-download-all")
- * @param {Record<string, string|number>} [params] - Optional map of variables to replace (e.g. { count: 5 })
- * @param {string} [lang] - Optional explicit language code (defaults to stored/active language)
- * @returns {string} The translated string or the key if not found
- */
+// Falls back to English, then to the key; params replace ${name} placeholders
 export function t(key, params = {}, lang = null) {
   const activeLang = lang || getInitialLanguage();
   let text =

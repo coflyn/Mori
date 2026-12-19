@@ -1,17 +1,8 @@
 // pdfToImage.js — Convert PDF pages into high quality images (JPG or PNG)
-// Uses pdf.js for off-thread client-side page rendering (100% offline, zero server reliance)
+// Uses pdf.js, fully offline
 import { ensurePdfJs } from "./pdfCompressor.js";
 
-/**
- * Converts a PDF file into an array of image blobs (one per page).
- * @param {File|Blob} file - PDF document file
- * @param {Object} options - Extraction options
- * @param {"image/jpeg"|"image/png"} [options.format="image/jpeg"] - Output image format
- * @param {number} [options.scale=1.5] - Render scale / resolution multiplier (1.5 = Standard, 2.0 = HD)
- * @param {number} [options.quality=0.92] - JPEG compression quality
- * @param {Function} [options.onProgress] - Progress callback (currentPage, totalPages)
- * @returns {Promise<{ pages: Array<{ pageNum: number, blob: Blob, width: number, height: number }>, numPages: number, totalSize: number }>}
- */
+// Returns { pages: [{ pageNum, blob, width, height }], numPages, totalSize }; scale 1.5 = standard, 2 = HD
 export async function pdfToImages(
   file,
   { format = "image/jpeg", scale = 1.5, quality = 0.92, onProgress = null } = {},

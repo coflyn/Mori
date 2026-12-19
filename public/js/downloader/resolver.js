@@ -5,9 +5,6 @@ import { scraperFetch } from "../scrapers/httpHelper.js";
 import { resolveYouTubeDownload, resolveSnapSaveRender } from "../scrapers/index.js";
 import { getUserAgent, getCookiesFromHeaders } from "../utils/index.js";
 
-/**
- * Determines whether a URL requires asynchronous resolution or conversion before downloading
- */
 export function needsAsyncResolving(url) {
   return (
     (url.includes("ytdown") ||
@@ -22,9 +19,6 @@ export function needsAsyncResolving(url) {
   );
 }
 
-/**
- * Resolves indirect/tokenized URLs into actual direct media download URLs
- */
 export async function resolveDownloadUrl({
   url,
   btn,

@@ -6,7 +6,7 @@ console.log("Running settings & WhatsApp channel integration tests...");
 
 const rootDir = process.cwd();
 
-// 1. Verify appearance.js defaults
+// Verify appearance.js defaults
 const appearanceContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/settings/appearance.js"),
   "utf8"
@@ -22,7 +22,7 @@ assert.match(
   "mori_ui_corner default in appearance.js must be 'sharp'"
 );
 
-// 2. Verify language.js defaults
+// Verify language.js defaults
 const languageContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/settings/language.js"),
   "utf8"
@@ -48,7 +48,7 @@ assert.match(
   "updateLanguageUI mori_ui_corner default must be 'sharp'"
 );
 
-// 3. Verify public/index.html elements
+// Verify public/index.html elements
 const htmlContent = fs.readFileSync(
   path.join(rootDir, "public/index.html"),
   "utf8"
@@ -91,7 +91,7 @@ assert.ok(
   "HTML must contain data-i18n='label-tools-autoclean'"
 );
 
-// 4. Verify storage.js tools auto-clean handling
+// Verify storage.js tools auto-clean handling
 const storageContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/settings/storage.js"),
   "utf8"
@@ -106,7 +106,7 @@ assert.ok(
   "storage.js must import and call clearToolsTempCache"
 );
 
-// 5. Verify tools index.js exports clearToolsTempCache
+// Verify tools index.js exports clearToolsTempCache
 const toolsContent = fs.readFileSync(
   path.join(rootDir, "public/js/modules/tools/index.js"),
   "utf8"
@@ -116,7 +116,7 @@ assert.ok(
   "tools/index.js must export clearToolsTempCache"
 );
 
-// 6. Verify i18n locales
+// Verify i18n locales
 const locales = ["ar", "en", "hi", "id", "ja", "ko", "ru", "tl", "zh"];
 const requiredKeys = [
   "btn-join",
@@ -142,7 +142,7 @@ for (const loc of locales) {
   }
 }
 
-// 5. Verify documentation
+// Verify documentation
 const guideMd = fs.readFileSync(path.join(rootDir, "GUIDE.md"), "utf8");
 assert.ok(
   guideMd.includes(waUrl),

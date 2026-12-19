@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mori – Quick Save</title>
   <link rel="stylesheet" href="css/style.css" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap"
-    rel="stylesheet"
-  />
   <style>
     html, body {
       background: transparent !important;
@@ -25,7 +21,6 @@
       display: none !important;
     }
 
-    /* Backdrop Blur Overlay */
     #backdrop {
       position: fixed;
       inset: 0;
@@ -41,7 +36,7 @@
       to   { transform: translateY(0); }
     }
 
-    /* Bottom Sheet Panel using Mori design tokens */
+    /* Bottom sheet panel */
     #panel {
       position: fixed;
       bottom: 0; left: 0; right: 0;
@@ -56,7 +51,6 @@
       box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.24);
     }
 
-    /* Drag handle */
     .drag-handle {
       width: 36px; height: 4px;
       background: var(--outline);
@@ -65,7 +59,6 @@
       margin: 0 auto 16px;
     }
 
-    /* Header */
     .panel-header {
       display: flex;
       align-items: center;
@@ -94,7 +87,6 @@
       margin-top: 2px;
     }
 
-    /* URL Preview */
     .url-preview {
       background: var(--surface);
       border: 1px solid var(--border-color);
@@ -117,7 +109,6 @@
       padding: 3px 8px;
     }
 
-    /* Section Header */
     .section-label {
       font-size: 0.75rem;
       font-weight: 500;
@@ -160,7 +151,6 @@
     .server-pill .pill-name { font-size: 0.8rem; font-weight: 500; }
     .server-pill .pill-sub  { font-size: 0.68rem; opacity: 0.75; }
 
-    /* Download List */
     #downloadListSection { margin-bottom: 18px; display: none; }
     .dl-item-btn {
       width: 100%;
@@ -287,7 +277,6 @@
     }
     .status-text { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); }
 
-    /* Error Box */
     #errorSection { margin-bottom: 18px; display: none; }
     .error-box {
       background: rgba(239, 68, 68, 0.12);
@@ -343,7 +332,6 @@
     }
     .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    /* Toast */
     #toast {
       position: fixed;
       bottom: 80px; left: 50%; transform: translateX(-50%);

@@ -32,7 +32,7 @@ function calculateProgress(bytes, contentLength) {
   };
 }
 
-// 1. With Content-Length
+// With Content-Length
 const res1 = calculateProgress(50 * 1024 * 1024, 100 * 1024 * 1024);
 assert.equal(res1.pct, 50);
 assert.equal(res1.badgeText, "50%");
@@ -42,7 +42,7 @@ const atFull = calculateProgress(100 * 1024 * 1024, 100 * 1024 * 1024);
 assert.equal(atFull.pct, 99);
 assert.equal(atFull.badgeText, "99%");
 
-// 2. Unknown Content-Length (Chunked streams / big files)
+// Unknown Content-Length (Chunked streams / big files)
 // Must NOT freeze at 95% early
 const at7MB = calculateProgress(7.5 * 1024 * 1024, 0);
 assert.ok(at7MB.pct < 30, `7.5MB should not freeze at 95%, got ${at7MB.pct}%`);

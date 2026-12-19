@@ -25,7 +25,7 @@ globalThis.localStorage = {
   },
 };
 
-// 1. Quality extraction & fallback
+// Quality extraction & fallback
 assert.equal(extractQuality("1080p", ""), "1080p");
 assert.equal(extractQuality("720p [MP4]", ""), "720p");
 assert.equal(extractQuality("Video", "https://example.com/video_4k.mp4"), "4k");
@@ -34,7 +34,7 @@ assert.equal(extractQuality("MP4", "https://example.com/file.mp4"), "na");
 assert.equal(extractQuality("", ""), "na");
 assert.equal(extractQuality(null, null), "na");
 
-// 2. Platform detection
+// Platform detection
 assert.equal(
   detectPlatform("https://www.tiktok.com/@user/video/123", ""),
   "TikTok",
@@ -49,7 +49,7 @@ assert.equal(
 );
 assert.equal(detectPlatform("https://unknown.com/file.mp4", ""), "Media");
 
-// 3. Counter persistence, increment, and minimum 3 digits
+// Counter persistence, increment, and minimum 3 digits
 assert.equal(getNextPlatformCounter("TikTok"), "001");
 assert.equal(getNextPlatformCounter("TikTok"), "002");
 assert.equal(getNextPlatformCounter("Instagram"), "001");
@@ -57,7 +57,7 @@ assert.equal(getNextPlatformCounter("TikTok"), "003");
 assert.equal(localStorage.getItem("mori_counter_tiktok"), "3");
 assert.equal(localStorage.getItem("mori_counter_instagram"), "1");
 
-// 4. Filename Preset 1: platform_date_number
+// Filename Preset 1: platform_date_number
 localStorage.setItem("mori_filename", "platform_date_number");
 const now = new Date();
 const pad = (n) => String(n).padStart(2, "0");
@@ -72,7 +72,7 @@ const fn1 = generateFileName(
 );
 assert.equal(fn1, `TikTok_${expectedDate}_004.mp4`);
 
-// 5. Filename Preset 2: platform_time_number
+// Filename Preset 2: platform_time_number
 localStorage.setItem("mori_filename", "platform_time_number");
 const fn2 = generateFileName(
   "My Video",
@@ -83,7 +83,7 @@ const fn2 = generateFileName(
 );
 assert.match(fn2, /^TikTok_\d{2}-\d{2}-\d{2}_005\.mp4$/);
 
-// 6. Filename Preset 3: platform_quality_number (with quality and with fallback na)
+// Filename Preset 3: platform_quality_number (with quality and with fallback na)
 localStorage.setItem("mori_filename", "platform_quality_number");
 const fn3a = generateFileName(
   "My Video",
@@ -102,7 +102,7 @@ const fn3b = generateFileName(
 );
 assert.equal(fn3b, "TikTok_na_007.mp4");
 
-// 7. Filename Preset 4: platform_date_time_quality_number
+// Filename Preset 4: platform_date_time_quality_number
 localStorage.setItem("mori_filename", "platform_date_time_quality_number");
 const fn4 = generateFileName(
   "My Video",
@@ -118,7 +118,7 @@ assert.match(
   ),
 );
 
-// 8. Custom template
+// Custom template
 localStorage.setItem("mori_filename", "custom");
 localStorage.setItem("mori_filename_custom", "{platform}_{num}_{quality}");
 const fnCustom = generateFileName(
@@ -130,7 +130,7 @@ const fnCustom = generateFileName(
 );
 assert.equal(fnCustom, "Instagram_002_na.mp4");
 
-// 9. Legacy presets
+// Legacy presets
 localStorage.setItem("mori_filename", "title");
 assert.equal(generateFileName("My Video", "mp4", "", "", ""), "My Video.mp4");
 localStorage.setItem("mori_filename", "title-platform");

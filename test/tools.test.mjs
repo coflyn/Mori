@@ -27,7 +27,7 @@ import {
   toDomainLabel,
 } from "../public/js/modules/tools/usernameChecker.js";
 
-// Mock localStorage if needed
+// Mock localStorage
 if (!globalThis.localStorage) {
   const store = {};
   globalThis.localStorage = {
@@ -41,7 +41,7 @@ if (!globalThis.localStorage) {
   };
 }
 
-// 4. Invalid inputs validation
+// Invalid inputs validation
 await assert.rejects(async () => {
   await sniffWebMedia("");
 });
@@ -55,7 +55,7 @@ assert.equal(
   "https://example.com/video.mp4?a=1&b=2&c=3",
 );
 
-// 4. Timestamp formatting & Anime Scene Search validation
+// Timestamp formatting & Anime Scene Search validation
 assert.equal(formatTimestamp(0), "00:00");
 assert.equal(formatTimestamp(65), "01:05");
 assert.equal(formatTimestamp(279.7), "04:39");
@@ -67,7 +67,7 @@ await assert.rejects(async () => {
   await searchAnimeScene("invalid-url");
 });
 
-// 5. Image Converter and Audio Extractor validation
+// Image Converter and Audio Extractor validation
 await assert.rejects(async () => {
   await convertImage(null, {});
 });
@@ -85,7 +85,7 @@ await assert.rejects(
   },
 );
 
-// 6. AudioBuffer to WAV encoder check
+// AudioBuffer to WAV encoder check
 const mockAudioBuffer = {
   numberOfChannels: 2,
   sampleRate: 44100,
@@ -97,7 +97,7 @@ assert.ok(wavBlob);
 assert.equal(wavBlob.type, "audio/wav");
 assert.equal(wavBlob.size, 44 + 44100 * 2 * 2);
 
-// 7. PDF Compressor validation
+// PDF Compressor validation
 await assert.rejects(async () => {
   await compressPdfFile(null);
 });
@@ -127,7 +127,7 @@ for (const unsafe of [
   assert.equal(readImage(unsafe), null, JSON.stringify(unsafe));
 }
 
-// 8. Username Checker & Domain validation
+// Username Checker & Domain validation
 assert.ok(Array.isArray(CHECKER_PLATFORMS));
 assert.ok(CHECKER_PLATFORMS.length >= 25);
 assert.ok(CHECKER_PLATFORMS.some((p) => p.id === "domain_com" && p.isDomain));
@@ -145,7 +145,7 @@ await assert.rejects(async () => {
   await checkAllUsernames(null);
 });
 
-// 9. Video FPS Converter validation
+// Video FPS Converter validation
 assert.equal(typeof getSupportedVideoMime(), "string");
 
 await assert.rejects(
@@ -258,7 +258,7 @@ const patchedMp4Buffer = await patchedMp4Blob.arrayBuffer();
 const patchedMp4Dv = new DataView(patchedMp4Buffer);
 assert.equal(patchedMp4Dv.getUint32(32), 18000); // 18s = 18000ms at timescale 1000
 
-// 10. Video Compressor validation
+// Video Compressor validation
 const est1 = estimateCompressedSize(20 * 1024 * 1024, 60, "medium");
 assert.ok(est1.estimatedBytes > 0);
 assert.equal(typeof est1.percentReduction, "number");
@@ -297,7 +297,7 @@ await assert.rejects(
 const compressorInfo = await getCompressorVideoInfo(testBlob);
 assert.equal(compressorInfo.size, testBlob.size);
 
-// 11. Images to PDF validation
+// Images to PDF validation
 await assert.rejects(
   async () => {
     await imagesToPdf(null);
@@ -327,7 +327,7 @@ await assert.rejects(
   { message: /requires a DOM environment/i },
 );
 
-// 12. PDF to Images validation
+// PDF to Images validation
 await assert.rejects(
   async () => {
     await pdfToImages(null);

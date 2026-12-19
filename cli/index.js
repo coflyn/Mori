@@ -115,7 +115,7 @@ function renderProgressBar(percent, width = 22) {
   return pc.white("█".repeat(filled)) + pc.dim("░".repeat(empty));
 }
 
-// shortcut: HEAD only (like the app), so hosts that refuse HEAD show no size (#52)
+// HEAD only, like the app: hosts that refuse HEAD show no size (#52)
 async function getRemoteSize(d, referer) {
   if (!/^https?:\/\//i.test(d?.url || "")) return "";
   try {
@@ -529,7 +529,6 @@ async function handleScrapeAndDownload(targetUrl, options) {
   const savedConfig = getSavedConfig();
   const engineChoice = options.engine || savedConfig.defaultEngine || "auto";
 
-  // Server Selection prompt for supported platforms based on active engine
   let serverChoice = options.server || savedConfig.defaultServer;
   const serverList = getPlatformServers(platform, engineChoice);
   const isInteractive = Boolean(process.stdin.isTTY);
@@ -579,7 +578,6 @@ async function handleScrapeAndDownload(targetUrl, options) {
 
   // Direct Link / Resolver Platforms (catbox, pixeldrain, sfl.gl, mediafire, sfile, etc.)
   if (RESOLVER_LINK_PLATFORMS.has(media.platform)) {
-    // If it's a multi-file collection (e.g. catbox collection, pixeldrain list)
     if (
       media.type === "album" &&
       Array.isArray(media.downloads) &&
@@ -660,7 +658,6 @@ async function handleScrapeAndDownload(targetUrl, options) {
     return true;
   }
 
-  // Metadata card with Platform name as title (e.g. TIKTOK, INSTAGRAM)
   const infoLines = [
     `${pc.dim("Title   :")} ${truncateText(media.title, 68) || "Untitled"}`,
     `${pc.dim("Creator :")} ${truncateText(media.author, 40) || "Creator"}`,
@@ -1694,7 +1691,6 @@ async function main() {
     process.exit(0);
   }
 
-  // Handle manual OTA update flag
   if (values.update) {
     const moriInst = isMoriInstalled();
     const scraprInst = isScraprInstalled();
@@ -1753,12 +1749,11 @@ async function main() {
   const scraprVer = getActiveScraprVersion();
   printBanner(coreVer, scraprVer);
 
-  // Check if first-run engine setup is required
   if (!isMoriInstalled() && !isScraprInstalled()) {
     await ensureEnginesInstalled();
   }
 
-  // Background non-blocking silent OTA check (only for installed engines)
+  // Silent OTA check in the background; does not block the prompt
   if (isMoriInstalled()) {
     checkForOtaUpdate(false)
       .then((ota) => {
@@ -1912,7 +1907,6 @@ async function main() {
         process.exit(0);
       }
 
-      // Slash command interceptor
       if (rawInput.startsWith("/")) {
         const [cmd, ...args] = rawInput.slice(1).split(/\s+/);
         const command = cmd.toLowerCase();
@@ -2450,7 +2444,6 @@ async function main() {
               break;
             }
 
-            // If selected mori but not installed
             if (choice === "mori" && !moriInst) {
               const confirmDl = await p.confirm({
                 message: "Mori Engine is not installed. Download now (~80 KB)?",
@@ -2471,7 +2464,6 @@ async function main() {
               }
             }
 
-            // If selected scrapr but not installed
             if (choice === "scrapr" && !scraprInst) {
               const confirmDl = await p.confirm({
                 message: "Scrapr Engine is not installed. Download now (~2.7 MB)?",

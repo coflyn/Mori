@@ -53,7 +53,6 @@ export function createHistoryCard(
   const card = document.createElement("div");
   card.className = `history-item ${item.favorite ? "is-favorite" : ""}`;
 
-  // Check if this item is currently being downloaded
   const isDownloading =
     activeUrl &&
     (item.url === activeUrl ||

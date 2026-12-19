@@ -388,8 +388,7 @@ async function runNativeDownload(
         statusText = `${formatBytes(bytes)} / ${formatBytes(contentLength)} (${formatBytes(speed)}/s)`;
         badgeText = `${pct}%`;
       } else if (bytes > 0) {
-        // Unknown total length (e.g. chunked streams)
-        // Scaled progression that doesn't freeze prematurely at 95%
+        // Unknown total (chunked streams): scaled progress that does not stall at 95%
         const mb = bytes / (1024 * 1024);
         pct = Math.min(94, Math.round(15 + 79 * (mb / (mb + 80))));
         statusText = `${formatBytes(bytes)} (${formatBytes(speed)}/s)`;
@@ -460,8 +459,7 @@ async function runNativeDownload(
       normalizePathInput(targetFolder) ||
       (isAudio ? defaultMusicFolder : defaultVideoFolder);
 
-    // Android Scoped Storage fallback:
-    // If All Files Access is not granted, automatically save into Download/Mori default
+    // Without All Files Access, save into Download/Mori
     if (isAndroid && !hasAllFiles) {
       if (!targetFolder.toLowerCase().startsWith("download")) {
         targetFolder = isAudio ? "Download/Mori/Music" : "Download/Mori";

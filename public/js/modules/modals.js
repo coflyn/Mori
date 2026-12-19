@@ -53,7 +53,6 @@ export function showConfirm(title, message, onConfirm, onCancel = null) {
     hideConfirm();
   };
 
-  // Reset button states when showing
   cancelConfirmBtn.classList.remove("hidden");
   cancelConfirmBtn.textContent = t("btn-cancel");
   cancelConfirmBtn.style.color = "";
@@ -68,7 +67,6 @@ export function showInfoModal(title, message, options = {}) {
   infoTitle.textContent = title;
   infoMessage.innerHTML = message;
 
-  // Handle "Don't show again" checkbox
   if (options.showDontShow) {
     infoDontShowAgain?.classList.remove("hidden");
     infoDontShowCheckbox.checked = false;
@@ -76,7 +74,6 @@ export function showInfoModal(title, message, options = {}) {
       infoDontShowLabel.textContent =
         options.dontShowLabel || t("label-dont-show-again");
     }
-    // Store flag on close if checked
     const origClose = () => infoOverlay.classList.add("hidden");
     const closeWithCheck = () => {
       if (infoDontShowCheckbox.checked && options.dontShowKey) {

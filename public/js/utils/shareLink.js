@@ -5,11 +5,7 @@ const TEXT_PASSWORD =
   /(?:提取码|访问码|密码|pwd)\s*[：:]\s*([A-Za-z0-9]{3,8})/i;
 const PASSWORD_PARAM = /^(?:pwd|pass|passcode|password)$/i;
 
-/**
- * First http(s) URL in text, without trailing punctuation.
- * @param {string} text
- * @returns {string}
- */
+// First http(s) URL in text, without trailing punctuation
 export function firstHttpUrl(text) {
   if (!text || typeof text !== "string") return "";
   const match = text.match(/https?:\/\/[^\s]+/i);
@@ -47,14 +43,7 @@ function existingPassword(urlObject) {
   return found.replace(TRAILING_PUNCT, "");
 }
 
-/**
- * Recognize a Chinese cloud-drive share caption.
- * Returns null when the text has no share URL Mori knows how to keep.
- * The returned url is safe to open: the public path is unchanged and the
- * extraction code is kept in the query (or in the 115 command path).
- * @param {string} text
- * @returns {{platform: string, shareId: string, password: string, url: string} | null}
- */
+// Parses a cloud-drive share caption into { platform, shareId, password, url }, or null; url keeps the extraction code
 export function parseShareText(text) {
   if (!text || typeof text !== "string") return null;
   const rawUrl = firstHttpUrl(text);
@@ -89,12 +78,7 @@ export function parseShareText(text) {
   };
 }
 
-/**
- * URL to put in the input box. Share links keep their extraction code.
- * Other links only lose surrounding caption text and trailing punctuation.
- * @param {string} text
- * @returns {string}
- */
+// URL for the input box; share links keep their extraction code
 export function normalizeLooseUrl(text) {
   if (!text || typeof text !== "string") return "";
   const share = parseShareText(text);
