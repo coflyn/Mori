@@ -80,10 +80,6 @@ input[type="text"]:focus {
   transition: var(--transition);
 }
 
-#downloadBtn:hover {
-  background-color: #333;
-}
-
 #loader {
   margin-top: 40px;
   display: flex;

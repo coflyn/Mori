@@ -207,9 +207,11 @@ public class MainActivity extends BridgeActivity {
                 boolean hasAllFiles = hasAllFilesPermission();
                 if (hasAllFiles && folder != null && !folder.isEmpty()) {
                     dir = new File(Environment.getExternalStorageDirectory(), folder.replaceFirst("^/+", ""));
+                    // Create the chosen folder; fall back to Download/Mori only if that fails
+                    if (!dir.exists() && !dir.mkdirs()) dir = null;
                 }
-                
-                if (dir == null || !dir.exists()) {
+
+                if (dir == null) {
                     File downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                     String sub = "Mori";
                     if (folder != null && !folder.isEmpty()) {

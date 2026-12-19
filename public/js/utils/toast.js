@@ -29,14 +29,6 @@ export function autoClearInputBox() {
 
 // Toast Function
 export async function showToast(message) {
-  if (
-    message &&
-    (message.includes("Saved to") ||
-      message.includes("Tersimpan di") ||
-      message.includes("保存されました"))
-  ) {
-    return;
-  }
   console.log("[TOAST]", message);
   triggerHaptic("light");
 
@@ -60,7 +52,6 @@ export async function showToast(message) {
   }, durMs);
 }
 
-// ponytail: Floating progress toast removed in favor of downloadBubble manager
 export function showDownloadProgressToast() {}
 export function updateDownloadProgressToast() {}
 export function completeDownloadProgressToast() {}

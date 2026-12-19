@@ -3,7 +3,16 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { sanitizeFilename, getNonCollidingPath, downloadMediaFile } from "../cli/engine.js";
+import { sanitizeFilename, getNonCollidingPath, downloadMediaFile, pingNetwork } from "../cli/engine.js";
+
+// /ping host never reaches a shell or ping's option parser
+{
+  const marker = path.join(os.tmpdir(), `mori-ping-${process.pid}`);
+  const res = await pingNetwork(`127.0.0.1;touch ${marker}`);
+  assert.equal(fs.existsSync(marker), false);
+  assert.equal(res.ok, false);
+  assert.equal((await pingNetwork("-f")).ok, false);
+}
 
 // Numbered items keep their number even when the title is cut to length
 // (regression: "_1".."_5" were cut off, so a long-caption carousel wrote 5 photos to one file)

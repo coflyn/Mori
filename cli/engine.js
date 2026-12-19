@@ -2,7 +2,7 @@ import fs from "fs";
 import crypto from "crypto";
 import os from "os";
 import path from "path";
-import { exec, execSync, execFileSync } from "child_process";
+import { exec, execFile, execSync, execFileSync } from "child_process";
 import { pipeline } from "stream/promises";
 import { Readable, Transform } from "stream";
 import { fileURLToPath } from "url";
@@ -12,6 +12,8 @@ import { DOMParser } from "linkedom";
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, "..");
+// Local bundle fallbacks are for repo development only; an npm install has no .git
+const IS_DEV_CHECKOUT = fs.existsSync(path.join(ROOT_DIR, ".git"));
 
 // 1. Polyfill browser / native globals for scraper bundle
 globalThis.window = globalThis;
@@ -188,16 +190,12 @@ export function saveConfig(updates) {
   return merged;
 }
 
-export function openDirectory(dirPath) {
+export function openDirectory(target) {
   const plat = process.platform;
-  const cmd =
-    plat === "darwin"
-      ? `open "${dirPath}"`
-      : plat === "win32"
-        ? `start "" "${dirPath}"`
-        : `xdg-open "${dirPath}"`;
+  const cmd = plat === "darwin" ? "open" : plat === "win32" ? "explorer" : "xdg-open";
   return new Promise((resolve, reject) => {
-    exec(cmd, (err) => (err ? reject(err) : resolve()));
+    // Path goes in as an argument, never through a shell; explorer exits 1 even on success
+    execFile(cmd, [target], (err) => (err && plat !== "win32" ? reject(err) : resolve()));
   });
 }
 
@@ -620,7 +618,7 @@ export async function downloadScraprEngine(onProgress) {
   } catch (_) {}
 
   // 2. Local fallback during development if remote is not yet pushed
-  if (!bundleText || bundleText.length < 50000) {
+  if (IS_DEV_CHECKOUT && (!bundleText || bundleText.length < 50000)) {
     const localDevScrapr = path.resolve(__dirname, "../../../scrapr/bundle.cjs");
     if (fs.existsSync(localDevScrapr)) {
       bundleText = fs.readFileSync(localDevScrapr, "utf8");
@@ -978,11 +976,9 @@ export function loadScraperEngine() {
   }
 
   // Priority 2: Dev path fallback
-  const devPath = fs.existsSync(localBundlePath)
-    ? localBundlePath
-    : fs.existsSync(rootBundlePath)
-      ? rootBundlePath
-      : null;
+  const devPath = IS_DEV_CHECKOUT
+    ? [localBundlePath, rootBundlePath].find((p) => fs.existsSync(p))
+    : null;
 
   if (devPath) {
     try {
@@ -1028,11 +1024,9 @@ export function loadScraprEngine() {
   }
 
   // Priority 2: Dev path fallback
-  const fallback = fs.existsSync(localBundlePath)
-    ? localBundlePath
-    : fs.existsSync(devScraprPath)
-      ? devScraprPath
-      : null;
+  const fallback = IS_DEV_CHECKOUT
+    ? [localBundlePath, devScraprPath].find((p) => fs.existsSync(p))
+    : null;
 
   if (fallback) {
     try {
@@ -2438,31 +2432,24 @@ export async function downloadMediaFile(
 
 // 9. Media & Network Utilities
 
-export function openFile(filePath) {
-  const plat = process.platform;
-  const cmd =
-    plat === "darwin"
-      ? `open "${filePath}"`
-      : plat === "win32"
-        ? `start "" "${filePath}"`
-        : `xdg-open "${filePath}"`;
-  return new Promise((resolve, reject) => {
-    exec(cmd, (err) => (err ? reject(err) : resolve()));
-  });
-}
+export const openFile = openDirectory;
 
 export async function pingNetwork(host = "1.1.1.1") {
   const cleanHost = (host || "1.1.1.1")
     .trim()
     .replace(/^https?:\/\//i, "")
     .split("/")[0];
+  // A leading "-" would be read by ping as an option
+  if (cleanHost.startsWith("-")) {
+    return { host: cleanHost, avg: -1, min: -1, max: -1, loss: "100%", ok: false };
+  }
   const isWin = process.platform === "win32";
-  const cmd = isWin
-    ? `ping -n 3 -w 2000 ${cleanHost}`
-    : `ping -c 3 -W 2 ${cleanHost}`;
+  const args = isWin
+    ? ["-n", "3", "-w", "2000", cleanHost]
+    : ["-c", "3", "-W", "2", cleanHost];
 
   return new Promise((resolve) => {
-    exec(cmd, { encoding: "utf8", timeout: 8000 }, (err, stdout) => {
+    execFile("ping", args, { encoding: "utf8", timeout: 8000 }, (err, stdout) => {
       if (!err && stdout) {
         const unixMatch = stdout.match(
           /(?:round-trip|rtt)[^=]*=\s*([0-9.]+)\/([0-9.]+)\/([0-9.]+)/i,

@@ -54,7 +54,7 @@
 .history-stats-card .stats-divider {
   width: 1px;
   height: 26px;
-  background-color: var(--border, rgba(255, 255, 255, 0.12));
+  background-color: var(--border-color);
 }
 
 .history-stats-card .stats-val-wrapper {
@@ -221,7 +221,7 @@
 .hist-fav-btn {
   background: transparent;
   border: none;
-  color: var(--text-muted, #777);
+  color: var(--text-secondary);
   width: 36px;
   height: 36px;
   border-radius: 50%;
