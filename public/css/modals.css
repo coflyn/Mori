@@ -424,7 +424,7 @@
 
 .path-status {
   font-size: 0.72rem;
-  color: #ff5555;
+  color: var(--danger);
   font-weight: 600;
   margin-left: auto;
 }
@@ -524,7 +524,7 @@
 .confirm-actions .ok-btn {
   background-color: rgba(239, 68, 68, 0.12);
   border-color: rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .confirm-actions .ok-btn.neutral-btn {
@@ -535,7 +535,7 @@
 
 .confirm-actions .ok-btn:hover,
 .confirm-actions .ok-btn:active {
-  background-color: #ef4444 !important;
+  background-color: var(--danger) !important;
   border-color: transparent !important;
   color: #fff !important;
 }
@@ -703,12 +703,12 @@
 
 .mori-status-chip.granted {
   background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  color: var(--success);
 }
 
 .mori-status-chip.warning {
   background: rgba(234, 179, 8, 0.15);
-  color: #eab308;
+  color: var(--warning);
 }
 
 .reset-path-btn:active {
@@ -1000,27 +1000,27 @@
 
 .batch-item-status.success {
   background: rgba(46, 204, 113, 0.16);
-  color: #2ecc71;
+  color: var(--success);
 }
 
 .batch-item-status.downloading {
   background: rgba(52, 152, 219, 0.16);
-  color: #3498db;
+  color: var(--info);
 }
 
 .batch-item-status.completed {
   background: rgba(46, 204, 113, 0.22);
-  color: #2ecc71;
+  color: var(--success);
 }
 
 .batch-item-status.error {
   background: rgba(231, 76, 60, 0.16);
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .batch-item-status.skipped {
   background: rgba(230, 126, 34, 0.16);
-  color: #e67e22;
+  color: var(--warning);
 }
 
 .batch-modal-actions {
@@ -1079,7 +1079,7 @@
 /* Batch cancel-download button (danger style, replaces close) */
 #batchCancelDownloadBtn {
   background-color: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.28);
   font-size: 0.875rem;
   font-weight: 500;

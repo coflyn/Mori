@@ -1,5 +1,6 @@
 // Filename, extension, and subfolder resolution utilities
 import { t } from "../i18n/index.js";
+import { detectPlatform as detectPlatformId } from "../utils/platform.js";
 
 export function resolveExtension(type, url) {
   const isAudio = /mp3|audio|128k|48k|m4a|wav|flac/i.test(type);
@@ -84,66 +85,29 @@ export function sanitizeTitle(title, type) {
   return sanitized || "Mori_Media";
 }
 
-export function detectPlatform(sourceUrl, url) {
-  const src = (sourceUrl || url || "").toLowerCase();
-  if (
-    src.includes("tiktok") ||
-    src.includes("douyin") ||
-    src.includes("iesdouyin")
-  )
-    return "TikTok";
-  if (src.includes("instagram") || src.includes("instagr.am"))
-    return "Instagram";
-  if (src.includes("youtube") || src.includes("youtu.be")) return "YouTube";
-  if (
-    src.includes("twitter") ||
-    /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(src) ||
-    /(?:^|[/.])t\.co(?:[/?#:]|$)/i.test(src)
-  )
-    return "Twitter";
-  if (
-    src.includes("facebook") ||
-    src.includes("fb.watch") ||
-    src.includes("fb.com")
-  )
-    return "Facebook";
-  if (src.includes("pinterest") || src.includes("pin.it")) return "Pinterest";
-  if (src.includes("spotify") || src.includes("spoti.fi")) return "Spotify";
-  if (src.includes("music.apple.com") || src.includes("apple.com"))
-    return "AppleMusic";
-  if (src.includes("threads.net") || src.includes("threads.com"))
-    return "Threads";
-  if (
-    src.includes("rednote") ||
-    src.includes("xiaohongshu") ||
-    src.includes("xhslink")
-  )
-    return "RedNote";
-  if (
-    src.includes("bilibili") ||
-    src.includes("b23.tv") ||
-    src.includes("bili.im")
-  )
-    return "Bilibili";
-  if (src.includes("pixiv") || src.includes("pximg") || src.includes("pixiv.me"))
-    return "Pixiv";
-  if (src.includes("bandcamp") || src.includes("bandcamp.com"))
-    return "Bandcamp";
-  if (src.includes("reddit") || src.includes("redd.it")) return "Reddit";
-  if (src.includes("soundcloud")) return "SoundCloud";
-  if (src.includes("weibo")) return "Weibo";
-  if (
-    src.includes("terabox") ||
-    src.includes("1024tera") ||
-    src.includes("nephobox") ||
-    src.includes("4funbox") ||
-    src.includes("mirrobox") ||
-    src.includes("momerybox") ||
-    src.includes("tibibox")
-  )
-    return "TeraBox";
+const PLATFORM_LABELS = {
+  tiktok: "TikTok",
+  douyin: "TikTok",
+  instagram: "Instagram",
+  youtube: "YouTube",
+  twitter: "Twitter",
+  facebook: "Facebook",
+  pinterest: "Pinterest",
+  spotify: "Spotify",
+  applemusic: "AppleMusic",
+  threads: "Threads",
+  rednote: "RedNote",
+  bilibili: "Bilibili",
+  pixiv: "Pixiv",
+  bandcamp: "Bandcamp",
+  reddit: "Reddit",
+  soundcloud: "SoundCloud",
+  weibo: "Weibo",
+  terabox: "TeraBox",
+};
 
-  return "Media";
+export function detectPlatform(sourceUrl, url) {
+  return PLATFORM_LABELS[detectPlatformId(sourceUrl || url)] || "Media";
 }
 
 export function extractQuality(type, url) {

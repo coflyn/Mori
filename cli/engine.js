@@ -329,21 +329,19 @@ export function deleteHistoryItems(indices, deleteFile = true) {
   try {
     const list = getHistory(200);
     const sortedIndices = [...new Set(indices)].sort((a, b) => b - a);
-    const deletedItems = [];
+    let count = 0;
     let filesDeletedCount = 0;
 
     for (const idx of sortedIndices) {
       if (idx >= 0 && idx < list.length) {
         const [removed] = list.splice(idx, 1);
-        let fileDeleted = false;
         if (deleteFile && removed.path && fs.existsSync(removed.path)) {
           try {
             fs.unlinkSync(removed.path);
-            fileDeleted = true;
             filesDeletedCount++;
           } catch (_) {}
         }
-        deletedItems.push({ item: removed, fileDeleted });
+        count++;
       }
     }
 
@@ -351,9 +349,8 @@ export function deleteHistoryItems(indices, deleteFile = true) {
 
     return {
       success: true,
-      count: deletedItems.length,
+      count,
       filesDeletedCount,
-      deletedItems,
     };
   } catch (err) {
     return { success: false, error: err.message };
@@ -1240,33 +1237,62 @@ export function detectPlatform(rawUrl) {
   return null;
 }
 
-export const MORI_PLATFORM_SERVERS = {
-  tiktok: [
-    { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
-    { id: "server1", name: "Server 1 (TikTokIO)" },
-    { id: "server2", name: "Server 2 (TikDownloader)" },
-  ],
-  instagram: [
-    { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
-    { id: "server1", name: "Server 1 (InDown)" },
-    { id: "server2", name: "Server 2 (SnapSave)" },
-  ],
-  youtube: [
-    { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
-    { id: "server1", name: "Server 1 (ytmp3.gg)" },
-    { id: "server2", name: "Server 2 (ytmp3.gl)" },
-  ],
-  twitter: [
-    { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
-    { id: "server1", name: "Server 1 (TwitterVideoDownloader)" },
-    { id: "server2", name: "Server 2 (SaveTWT)" },
-  ],
-  spotify: [
-    { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
-    { id: "server1", name: "Server 1 (SpotiDown)" },
-    { id: "server2", name: "Server 2 (SoundLoaders)" },
-  ],
+// The CLI sets the source instead of passing it, because older pinned bundles ignore a source argument.
+const MORI_SOURCES = {
+  tiktok: {
+    set: "setTikTokSource",
+    scrape: "scrapeTikTok",
+    servers: [
+      { source: "tiktokio", label: "TikTokIO" },
+      { source: "tikdownloader", label: "TikDownloader" },
+    ],
+  },
+  instagram: {
+    set: "setInstagramSource",
+    scrape: "scrapeInstagram",
+    servers: [
+      { source: "indown", label: "InDown" },
+      { source: "savevid", label: "SaveVid" },
+    ],
+  },
+  youtube: {
+    set: "setYouTubeSource",
+    scrape: "scrapeYouTube",
+    servers: [
+      { source: "gg", label: "ytmp3.gg" },
+      { source: "mobi", label: "ytmp3.gl" },
+    ],
+  },
+  twitter: {
+    set: "setTwitterSource",
+    scrape: "scrapeTwitter",
+    servers: [
+      { source: "tvd", label: "TwitterVideoDownloader" },
+      { source: "savetwt", label: "SaveTWT" },
+    ],
+  },
+  spotify: {
+    set: "setSpotifySource",
+    scrape: "scrapeSpotify",
+    servers: [
+      { source: "spotidown", label: "SpotiDown" },
+      { source: "soundloaders", label: "SoundLoaders" },
+    ],
+  },
 };
+
+export const MORI_PLATFORM_SERVERS = Object.fromEntries(
+  Object.entries(MORI_SOURCES).map(([platform, { servers }]) => [
+    platform,
+    [
+      { id: "auto", name: "Auto (Server 1 → Server 2 fallback)" },
+      ...servers.map((s, i) => ({
+        id: `server${i + 1}`,
+        name: `Server ${i + 1} (${s.label})`,
+      })),
+    ],
+  ]),
+);
 
 export const SCRAPR_PLATFORM_SERVERS = {
   tiktok: [
@@ -1331,130 +1357,37 @@ export function getPlatformServers(platform, engine = "auto") {
 }
 
 
+// A chosen server runs alone; otherwise every server is tried in order until one succeeds.
+async function tryServers(servers, pref, run) {
+  const pos = { 1: 0, 2: 1, server1: 0, server2: 1 }[pref];
+  const picked = servers.find((s) => s.id && s.id === pref) || servers[pos];
+  let res = null;
+  let used = "";
+  for (const s of picked ? [picked] : servers) {
+    res = await run(s);
+    used = s.label;
+    if (res?.status) break;
+  }
+  return [res, used];
+}
+
+function youtubeTargetUrl(url) {
+  const videoMatch = url.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
+  );
+  const isPlaylist =
+    url.includes("list=") && (!videoMatch?.[1] || url.includes("/playlist"));
+  return !isPlaylist && videoMatch?.[1]
+    ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
+    : url;
+}
+
 export async function scrapeWithMori(url, platform, serverPreference = "auto") {
   const scrapers = loadScraperEngine();
-  let srv = serverPreference;
-  if (srv === "1") srv = "server1";
-  if (srv === "2") srv = "server2";
-
   let res = null;
   let usedServer = "";
 
   switch (platform) {
-    case "tiktok": {
-      if (srv === "server2") {
-        scrapers.setTikTokSource("tikdownloader");
-        res = await scrapers.scrapeTikTok(url);
-        usedServer = "TikDownloader";
-      } else if (srv === "server1") {
-        scrapers.setTikTokSource("tiktokio");
-        res = await scrapers.scrapeTikTok(url);
-        usedServer = "TikTokIO";
-      } else {
-        scrapers.setTikTokSource("tiktokio");
-        res = await scrapers.scrapeTikTok(url);
-        usedServer = "TikTokIO";
-        if (!res?.status) {
-          scrapers.setTikTokSource("tikdownloader");
-          res = await scrapers.scrapeTikTok(url);
-          usedServer = "TikDownloader";
-        }
-      }
-      break;
-    }
-    case "instagram": {
-      if (srv === "server2") {
-        scrapers.setInstagramSource("savevid");
-        res = await scrapers.scrapeInstagram(url);
-        usedServer = "SaveVid";
-      } else if (srv === "server1") {
-        scrapers.setInstagramSource("indown");
-        res = await scrapers.scrapeInstagram(url);
-        usedServer = "InDown";
-      } else {
-        scrapers.setInstagramSource("indown");
-        res = await scrapers.scrapeInstagram(url);
-        usedServer = "InDown";
-        if (!res?.status) {
-          scrapers.setInstagramSource("savevid");
-          res = await scrapers.scrapeInstagram(url);
-          usedServer = "SaveVid";
-        }
-      }
-      break;
-    }
-    case "youtube": {
-      const videoMatch = url.match(
-        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
-      );
-      const isPlaylist =
-        url.includes("list=") && (!videoMatch?.[1] || url.includes("/playlist"));
-      const targetUrl =
-        !isPlaylist && videoMatch?.[1]
-          ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
-          : url;
-      if (srv === "server2") {
-        scrapers.setYouTubeSource("mobi");
-        res = await scrapers.scrapeYouTube(targetUrl);
-        usedServer = "ytmp3.gl";
-      } else if (srv === "server1") {
-        scrapers.setYouTubeSource("gg");
-        res = await scrapers.scrapeYouTube(targetUrl);
-        usedServer = "ytmp3.gg";
-      } else {
-        scrapers.setYouTubeSource("gg");
-        res = await scrapers.scrapeYouTube(targetUrl);
-        usedServer = "ytmp3.gg";
-        if (!res?.status) {
-          scrapers.setYouTubeSource("mobi");
-          res = await scrapers.scrapeYouTube(targetUrl);
-          usedServer = "ytmp3.gl";
-        }
-      }
-      break;
-    }
-    case "twitter": {
-      if (srv === "server2") {
-        scrapers.setTwitterSource("savetwt");
-        res = await scrapers.scrapeTwitter(url);
-        usedServer = "SaveTWT";
-      } else if (srv === "server1") {
-        scrapers.setTwitterSource("tvd");
-        res = await scrapers.scrapeTwitter(url);
-        usedServer = "TwitterVideoDownloader";
-      } else {
-        scrapers.setTwitterSource("tvd");
-        res = await scrapers.scrapeTwitter(url);
-        usedServer = "TwitterVideoDownloader";
-        if (!res?.status) {
-          scrapers.setTwitterSource("savetwt");
-          res = await scrapers.scrapeTwitter(url);
-          usedServer = "SaveTWT";
-        }
-      }
-      break;
-    }
-    case "spotify": {
-      if (srv === "server2") {
-        scrapers.setSpotifySource("soundloaders");
-        res = await scrapers.scrapeSpotify(url);
-        usedServer = "SoundLoaders";
-      } else if (srv === "server1") {
-        scrapers.setSpotifySource("spotidown");
-        res = await scrapers.scrapeSpotify(url);
-        usedServer = "SpotiDown";
-      } else {
-        scrapers.setSpotifySource("spotidown");
-        res = await scrapers.scrapeSpotify(url);
-        usedServer = "SpotiDown";
-        if (!res?.status) {
-          scrapers.setSpotifySource("soundloaders");
-          res = await scrapers.scrapeSpotify(url);
-          usedServer = "SoundLoaders";
-        }
-      }
-      break;
-    }
     case "pinterest":
       res = await scrapers.scrapePinterest(url);
       usedServer = "Pinterest";
@@ -1507,8 +1440,15 @@ export async function scrapeWithMori(url, platform, serverPreference = "auto") {
       res = await scrapers.scrapeWeibo(url);
       usedServer = "Weibo";
       break;
-    default:
-      throw new Error(`Platform handler missing for ${platform}`);
+    default: {
+      const mori = MORI_SOURCES[platform];
+      if (!mori) throw new Error(`Platform handler missing for ${platform}`);
+      const target = platform === "youtube" ? youtubeTargetUrl(url) : url;
+      [res, usedServer] = await tryServers(mori.servers, serverPreference, (s) => {
+        scrapers[mori.set](s.source);
+        return scrapers[mori.scrape](target);
+      });
+    }
   }
 
   if (!res || !res.status) {
@@ -1534,209 +1474,14 @@ export async function scrapeWithScrapr(
   serverPreference = "auto",
 ) {
   const scrapr = loadScraprEngine();
-  let srv = serverPreference;
-  if (srv === "1") srv = "server1";
-  if (srv === "2") srv = "server2";
-
   let res = null;
   let usedServer = "";
 
   switch (platform) {
-    case "tiktok": {
-      if (srv === "tiktokio" || srv === "server1") {
-        res = await scrapr.tiktok.tiktokio(url);
-        usedServer = "TikTokIO";
-      } else if (srv === "tikdownloader" || srv === "server2") {
-        res = await scrapr.tiktok.tikdownloader(url);
-        usedServer = "TikDownloader";
-      } else if (srv === "snaptik") {
-        res = await scrapr.tiktok.snaptik(url);
-        usedServer = "SnapTik";
-      } else if (srv === "savetik") {
-        res = await scrapr.tiktok.savetik(url);
-        usedServer = "SaveTik";
-      } else if (srv === "ssstik") {
-        res = await scrapr.tiktok.ssstik(url);
-        usedServer = "SSSTik";
-      } else {
-        res = await scrapr.tiktok.tiktokio(url);
-        usedServer = "TikTokIO";
-        if (!res?.status) {
-          res = await scrapr.tiktok.tikdownloader(url);
-          usedServer = "TikDownloader";
-        }
-        if (!res?.status) {
-          res = await scrapr.tiktok.snaptik(url);
-          usedServer = "SnapTik";
-        }
-        if (!res?.status) {
-          res = await scrapr.tiktok.savetik(url);
-          usedServer = "SaveTik";
-        }
-        if (!res?.status) {
-          res = await scrapr.tiktok.ssstik(url);
-          usedServer = "SSSTik";
-        }
-      }
-      break;
-    }
-    case "instagram": {
-      if (srv === "indown" || srv === "server1") {
-        res = await scrapr.instagram.indown(url);
-        usedServer = "InDown";
-      } else if (srv === "snapsave" || srv === "server2") {
-        res = await scrapr.instagram.snapsave(url);
-        usedServer = "SnapSave";
-      } else if (srv === "snapinsta") {
-        res = await scrapr.instagram.snapinsta(url);
-        usedServer = "SnapInsta";
-      } else if (srv === "direct") {
-        res = await scrapr.instagram.direct(url);
-        usedServer = "Direct";
-      } else {
-        res = await scrapr.instagram.indown(url);
-        usedServer = "InDown";
-        if (!res?.status) {
-          res = await scrapr.instagram.snapsave(url);
-          usedServer = "SnapSave";
-        }
-        if (!res?.status) {
-          res = await scrapr.instagram.snapinsta(url);
-          usedServer = "SnapInsta";
-        }
-        if (!res?.status) {
-          res = await scrapr.instagram.direct(url);
-          usedServer = "Direct";
-        }
-      }
-      break;
-    }
-    case "youtube": {
-      const videoMatch = url.match(
-        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
-      );
-      const isPlaylist =
-        url.includes("list=") && (!videoMatch?.[1] || url.includes("/playlist"));
-      const targetUrl =
-        !isPlaylist && videoMatch?.[1]
-          ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
-          : url;
-      if (srv === "ytmp3gg" || srv === "server1") {
-        res = await scrapr.youtube.ytmp3gg(targetUrl);
-        usedServer = "ytmp3.gg";
-      } else if (srv === "ytmp3" || srv === "server2") {
-        res = await scrapr.youtube.ytmp3(targetUrl);
-        usedServer = "ytmp3";
-      } else {
-        res = await scrapr.youtube.ytmp3gg(targetUrl);
-        usedServer = "ytmp3.gg";
-        if (!res?.status) {
-          res = await scrapr.youtube.ytmp3(targetUrl);
-          usedServer = "ytmp3";
-        }
-      }
-      break;
-    }
-    case "twitter": {
-      if (srv === "tvd" || srv === "server1") {
-        res = await scrapr.twitter.tvd(url);
-        usedServer = "TwitterVideoDownloader";
-      } else if (srv === "savetwt" || srv === "server2") {
-        res = await scrapr.twitter.savetwt(url);
-        usedServer = "SaveTWT";
-      } else if (srv === "tweeload") {
-        res = await scrapr.twitter.tweeload(url);
-        usedServer = "TweeLoad";
-      } else if (srv === "direct") {
-        res = await scrapr.twitter.direct(url);
-        usedServer = "Direct FXTwitter";
-      } else {
-        res = await scrapr.twitter.tvd(url);
-        usedServer = "TwitterVideoDownloader";
-        if (!res?.status) {
-          res = await scrapr.twitter.savetwt(url);
-          usedServer = "SaveTWT";
-        }
-        if (!res?.status) {
-          res = await scrapr.twitter.tweeload(url);
-          usedServer = "TweeLoad";
-        }
-        if (!res?.status) {
-          res = await scrapr.twitter.direct(url);
-          usedServer = "Direct FXTwitter";
-        }
-      }
-      break;
-    }
-    case "spotify": {
-      if (srv === "spotidown" || srv === "server1") {
-        res = await scrapr.spotify.spotidown(url);
-        usedServer = "SpotiDown";
-      } else if (srv === "soundloaders" || srv === "server2") {
-        res = await scrapr.spotify.soundloaders(url);
-        usedServer = "SoundLoaders";
-      } else if (srv === "spotmate") {
-        res = await scrapr.spotify.spotmate(url);
-        usedServer = "SpotMate";
-      } else if (srv === "spotisaver") {
-        res = await scrapr.spotify.spotisaver(url);
-        usedServer = "SpotiSaver";
-      } else {
-        res = await scrapr.spotify.spotidown(url);
-        usedServer = "SpotiDown";
-        if (!res?.status) {
-          res = await scrapr.spotify.soundloaders(url);
-          usedServer = "SoundLoaders";
-        }
-        if (!res?.status) {
-          res = await scrapr.spotify.spotmate(url);
-          usedServer = "SpotMate";
-        }
-        if (!res?.status) {
-          res = await scrapr.spotify.spotisaver(url);
-          usedServer = "SpotiSaver";
-        }
-      }
-      break;
-    }
     case "soundcloud":
       res = await scrapr.soundcloud.klickaud(url);
       usedServer = "KlickAud";
       break;
-    case "pinterest": {
-      if (srv === "pindown" || srv === "server1") {
-        res = await scrapr.pinterest.pindown(url);
-        usedServer = "PinDown";
-      } else if (srv === "direct" || srv === "server2") {
-        res = await scrapr.pinterest.direct(url);
-        usedServer = "Direct";
-      } else {
-        res = await scrapr.pinterest.pindown(url);
-        usedServer = "PinDown";
-        if (!res?.status) {
-          res = await scrapr.pinterest.direct(url);
-          usedServer = "Direct";
-        }
-      }
-      break;
-    }
-    case "facebook": {
-      if (srv === "snapsave" || srv === "server1") {
-        res = await scrapr.facebook.snapsave(url);
-        usedServer = "SnapSave";
-      } else if (srv === "fdown" || srv === "server2") {
-        res = await scrapr.facebook.fdown(url);
-        usedServer = "FDown";
-      } else {
-        res = await scrapr.facebook.snapsave(url);
-        usedServer = "SnapSave";
-        if (!res?.status) {
-          res = await scrapr.facebook.fdown(url);
-          usedServer = "FDown";
-        }
-      }
-      break;
-    }
     case "threads":
       res = await scrapr.threads.threadster(url);
       usedServer = "Threadster";
@@ -1864,8 +1609,18 @@ export async function scrapeWithScrapr(
       res = await scrapr.anime.animetosho(url);
       usedServer = "AnimeTosho";
       break;
-    default:
-      throw new Error(`Scrapr does not support platform: ${platform}`);
+    default: {
+      const menu = SCRAPR_PLATFORM_SERVERS[platform];
+      if (!menu) throw new Error(`Scrapr does not support platform: ${platform}`);
+      const target = platform === "youtube" ? youtubeTargetUrl(url) : url;
+      // The label is the menu name without its note in parentheses.
+      const servers = menu
+        .slice(1)
+        .map((s) => ({ ...s, label: s.name.split(" (")[0] }));
+      [res, usedServer] = await tryServers(servers, serverPreference, (s) =>
+        scrapr[platform][s.id](target),
+      );
+    }
   }
 
   if (!res || !res.status) {

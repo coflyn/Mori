@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 20,
-  "updatedAt": 1797713856476,
+  "scraperVersion": 21,
+  "updatedAt": 1797730486275,
   "minAppVersion": "4.3.0",
-  "sourceHash": "99879d43d3777583a6ac5fbe95961c19d04b78e7c83d725f1d2ec00f590abd1f",
-  "changelog": "Server choice is passed per request, so batch and Quick Save downloads no longer share it."
+  "sourceHash": "d1cb5d2b118ce9a8441cfd90f25751cf7f053905b332b4c2f60398b014e1db7e",
+  "changelog": "Internal cleanup of the native request helper. No change to how downloads work."
 }

@@ -1201,6 +1201,6 @@ body.mori-has-fullscreen {
 /* Download btn cancel state (single mode analyze phase) */
 #downloadBtn.is-cancelling {
   background: rgba(231, 76, 60, 0.15) !important;
-  color: #e74c3c !important;
+  color: var(--danger) !important;
   border-color: rgba(231, 76, 60, 0.4) !important;
 }

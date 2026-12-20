@@ -206,10 +206,8 @@ final class NativeHttp {
         String id = JSONObject.quote(reqId != null ? reqId : "");
         String val = JSONObject.quote(result != null ? result : "");
         return "(function(){var id=" + id + ";" +
-                "var cb=(window.__moriNativeCallbacks&&window.__moriNativeCallbacks[id])||" +
-                "(window.__moriShareCallbacks&&window.__moriShareCallbacks[id]);" +
-                "if(window.__moriNativeCallbacks)delete window.__moriNativeCallbacks[id];" +
-                "if(window.__moriShareCallbacks)delete window.__moriShareCallbacks[id];" +
+                "var cb=window.__moriNativeCallbacks&&window.__moriNativeCallbacks[id];" +
+                "if(cb)delete window.__moriNativeCallbacks[id];" +
                 "if(cb)cb(" + val + ");})();";
     }
 }

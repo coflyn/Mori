@@ -101,7 +101,7 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
     httpConfig.responseType = options.responseType;
 
   let response;
-  const nativeBridge = window.MoriMainBridge || window.MoriShareBridge;
+  const nativeBridge = window.MoriMainBridge;
   const capHttp = window.Capacitor?.Plugins?.CapacitorHttp || CapacitorHttp;
 
   if (nativeBridge?.httpRequestAsync && !isBypassSsl) {
@@ -131,8 +131,6 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
       const timer = setTimeout(() => {
         nativeBridge.cancelHttpRequest?.(reqId);
         delete window.__moriNativeCallbacks![reqId];
-        if (window.__moriShareCallbacks)
-          delete window.__moriShareCallbacks[reqId];
         reject(
           new Error(
             `${serverName} request timed out after ${timeoutMs / 1000}s`,
@@ -144,8 +142,6 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
         clearTimeout(timer);
         resolve(val);
       };
-      if (!window.__moriShareCallbacks)
-        window.__moriShareCallbacks = window.__moriNativeCallbacks;
       nativeBridge.httpRequestAsync!(JSON.stringify(bridgeOpts), reqId);
     });
     const parsed = JSON.parse(raw);

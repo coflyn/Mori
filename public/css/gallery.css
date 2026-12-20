@@ -626,7 +626,7 @@
 
 .gallery-card-del-btn:hover {
   opacity: 1;
-  color: #ef4444;
+  color: var(--danger);
   background: rgba(239, 68, 68, 0.1);
 }
 
@@ -726,7 +726,7 @@
 }
 
 .gallery-viewer-del-btn:hover {
-  color: #ef4444;
+  color: var(--danger);
   background: rgba(239, 68, 68, 0.12);
 }
 

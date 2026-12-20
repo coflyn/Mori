@@ -16,6 +16,10 @@
   --border-color: rgba(26, 25, 23, 0.12);
   --outline: rgba(26, 25, 23, 0.32);
   --card-border: var(--primary);
+  --danger: #991b1b;
+  --success: #166534;
+  --warning: #92400e;
+  --info: #1e40af;
   --radius-s: 3px;
   --radius-m: 4px;
   --radius-l: 4px;
@@ -41,6 +45,10 @@
   --border-color: rgba(230, 224, 212, 0.12);
   --outline: rgba(230, 224, 212, 0.26);
   --card-border: var(--border-color);
+  --danger: #ef4444;
+  --success: #2ecc71;
+  --warning: #e67e22;
+  --info: #3498db;
 }
 
 /* Color Palettes (Light & Dark) */

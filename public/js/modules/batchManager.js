@@ -21,7 +21,55 @@ import {
 
 import { t } from "../i18n/index.js";
 import { cleanUrl } from "../utils/index.js";
+import { detectPlatform } from "../utils/platform.js";
 import { firstHttpUrl, parseShareText } from "../utils/shareLink.js";
+
+export const SCRAPERS = {
+  tiktok: scrapeTikTok,
+  instagram: scrapeInstagram,
+  youtube: scrapeYouTube,
+  twitter: scrapeTwitter,
+  spotify: scrapeSpotify,
+  pinterest: scrapePinterest,
+  applemusic: scrapeAppleMusic,
+  facebook: scrapeFacebook,
+  rednote: scrapeRedNote,
+  douyin: scrapeDouyin,
+  bilibili: scrapeBilibili,
+  threads: scrapeThreads,
+  bandcamp: scrapeBandcamp,
+  pixiv: scrapePixiv,
+  reddit: scrapeReddit,
+  terabox: scrapeTeraBox,
+  soundcloud: scrapeSoundCloud,
+  weibo: scrapeWeibo,
+};
+
+// Platforms with two servers: [server 1, server 2]
+export const SERVERS = {
+  tiktok: ["tiktokio", "tikdownloader"],
+  instagram: ["indown", "savevid"],
+  youtube: ["gg", "mobi"],
+  twitter: ["tvd", "savetwt"],
+  spotify: ["spotidown", "soundloaders"],
+};
+
+// Watch links are reduced to the bare video; playlist links stay as they are
+export function youtubeTarget(url) {
+  const playlistMatch = url.match(/[?&]list=([^"&?\/\s]+)/i);
+  const videoMatch = url.match(
+    /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
+  );
+  const isPlaylist =
+    !!playlistMatch?.[1] && (!videoMatch?.[1] || url.includes("/playlist"));
+  return {
+    isPlaylist,
+    url:
+      !isPlaylist && videoMatch?.[1]
+        ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
+        : url,
+  };
+}
 
 // Returns unique http(s) URLs from text split by newlines, spaces or commas
 function shareKeptMessage(share) {
@@ -103,111 +151,18 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
       return { status: false, message: shareKeptMessage(share) };
     }
 
-    if (
-      url.includes("tiktok.com") ||
-      url.includes("vt.tiktok.com") ||
-      url.includes("vm.tiktok.com") ||
-      url.includes("tt.site")
-    ) {
-      data = await scrapeTikTok(url, isServer2 ? "tikdownloader" : "tiktokio");
-      if (!data || !data.status) {
-        data = await scrapeTikTok(url, isServer2 ? "tiktokio" : "tikdownloader");
-      }
-    } else if (
-      url.includes("instagram.com") ||
-      url.includes("instagr.am") ||
-      url.includes("ddinstagram.com")
-    ) {
-      data = await scrapeInstagram(url, isServer2 ? "savevid" : "indown");
-      if (!data || !data.status) {
-        data = await scrapeInstagram(url, isServer2 ? "indown" : "savevid");
-      }
-    } else if (
-      url.includes("youtube.com") ||
-      url.includes("youtu.be") ||
-      url.includes("music.youtube.com")
-    ) {
-      const videoMatch = url.match(
-        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
-      );
-      const isPlaylist =
-        url.includes("list=") && (!videoMatch?.[1] || url.includes("/playlist"));
-      const targetYouTubeUrl =
-        !isPlaylist && videoMatch?.[1]
-          ? `https://www.youtube.com/watch?v=${videoMatch[1]}`
-          : url;
-
-      data = await scrapeYouTube(targetYouTubeUrl, isServer2 ? "mobi" : "gg");
-      if (!data || !data.status) {
-        data = await scrapeYouTube(targetYouTubeUrl, isServer2 ? "gg" : "mobi");
-      }
-    } else if (
-      url.includes("twitter.com") ||
-      /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
-      url.includes("fxtwitter.com") ||
-      url.includes("vxtwitter.com")
-    ) {
-      data = await scrapeTwitter(url, isServer2 ? "savetwt" : "tvd");
-      if (!data || !data.status) {
-        data = await scrapeTwitter(url, isServer2 ? "tvd" : "savetwt");
-      }
-    } else if (url.includes("spotify.com")) {
-      data = await scrapeSpotify(url, isServer2 ? "soundloaders" : "spotidown");
-      if (!data || !data.status) {
-        data = await scrapeSpotify(url, isServer2 ? "spotidown" : "soundloaders");
-      }
-    } else if (url.includes("pinterest.com") || url.includes("pin.it")) {
-      data = await scrapePinterest(url);
-    } else if (url.includes("music.apple.com")) {
-      data = await scrapeAppleMusic(url);
-    } else if (url.includes("facebook.com") || url.includes("fb.watch")) {
-      data = await scrapeFacebook(url);
-    } else if (
-      url.includes("xiaohongshu.com") ||
-      url.includes("rednote.com") ||
-      url.includes("xhslink.com") ||
-      url.includes("xhslink.cn")
-    ) {
-      data = await scrapeRedNote(url);
-    } else if (url.includes("douyin.com")) {
-      data = await scrapeDouyin(url);
-    } else if (
-      url.includes("bilibili.com") ||
-      url.includes("b23.tv") ||
-      url.includes("bili.im") ||
-      url.includes("bilibili.tv")
-    ) {
-      data = await scrapeBilibili(url);
-    } else if (url.includes("threads.net") || url.includes("threads.com")) {
-      data = await scrapeThreads(url);
-    } else if (url.includes("bandcamp.com")) {
-      data = await scrapeBandcamp(url);
-    } else if (url.includes("pixiv.net")) {
-      data = await scrapePixiv(url);
-    } else if (url.includes("reddit.com") || url.includes("redd.it")) {
-      data = await scrapeReddit(url);
-    } else if (
-      url.includes("terabox") ||
-      url.includes("1024tera") ||
-      url.includes("nephobox") ||
-      url.includes("4funbox") ||
-      url.includes("mirrobox") ||
-      url.includes("momerybox") ||
-      url.includes("tibibox")
-    ) {
-      data = await scrapeTeraBox(url);
-    } else if (
-      url.includes("soundcloud.com") ||
-      url.includes("on.soundcloud.com")
-    ) {
-      data = await scrapeSoundCloud(url);
-    } else if (
-      url.includes("weibo.com") ||
-      url.includes("weibo.cn")
-    ) {
-      data = await scrapeWeibo(url);
-    } else {
+    const platform = detectPlatform(url);
+    const scrape = SCRAPERS[platform];
+    const servers = SERVERS[platform];
+    if (!scrape) {
       data = { status: false, message: "URL not supported yet." };
+    } else if (!servers) {
+      data = await scrape(url);
+    } else {
+      const target = platform === "youtube" ? youtubeTarget(url).url : url;
+      const [first, second] = isServer2 ? [servers[1], servers[0]] : servers;
+      data = await scrape(target, first);
+      if (!data || !data.status) data = await scrape(target, second);
     }
 
     if (data && data.status && data.result) {

@@ -315,7 +315,7 @@ header.mori-header h1 {
 }
 
 #downloadBtn.mori-fab-primary.is-cancelling::after {
-  background-color: #e74c3c;
+  background-color: var(--danger);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E")
     center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E")
@@ -393,7 +393,7 @@ body.has-active-downloads #navDropupBtn::after {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #ef4444;
+  background-color: var(--danger);
   border: 2px solid var(--bg-color);
   pointer-events: none;
 }
@@ -406,7 +406,7 @@ body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: #ef4444;
+  background-color: var(--danger);
   border: 1.5px solid var(--surface);
   pointer-events: none;
 }
@@ -424,7 +424,7 @@ body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::afte
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #ef4444;
+  background-color: var(--danger);
   border: 1.5px solid var(--bg-color);
   pointer-events: none;
 }
@@ -534,7 +534,7 @@ body.nav-classic.has-unread-history .nav-item[data-page="history"]::after {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: #ef4444;
+  background-color: var(--danger);
   border: 1.5px solid var(--bg-color);
   pointer-events: none;
 }

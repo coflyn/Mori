@@ -7,10 +7,8 @@ interface MoriNativeBridge {
 
 interface Window {
   MoriMainBridge?: MoriNativeBridge;
-  MoriShareBridge?: MoriNativeBridge;
   Capacitor?: any;
   __moriNativeCallbacks?: Record<string, (raw: string) => void>;
-  __moriShareCallbacks?: Record<string, (raw: string) => void>;
 }
 
 // Only present when the bundle runs in the Node CLI

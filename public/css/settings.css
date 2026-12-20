@@ -474,12 +474,12 @@ body.dark-theme .action-item:active,
 .action-label {
   font-size: 0.65rem;
   font-weight: 700;
-  color: #ff4444;
+  color: var(--danger);
   letter-spacing: 1px;
 }
 
 .action-label.danger {
-  color: #ff2222;
+  color: var(--danger);
   text-shadow: 0 0 8px rgba(255, 34, 34, 0.4);
 }
 

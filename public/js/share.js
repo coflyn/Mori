@@ -25,6 +25,7 @@ import { cleanUrl } from "./utils/urlUtils.js";
 import { getRemoteSizeLabel } from "./downloader/size.js";
 import { getUserAgent, normalizePathInput } from "./utils/index.js";
 import { detectPlatformFolder } from "./downloader/filename.js";
+import { detectPlatform } from "./utils/platform.js";
 import { translations, getInitialLanguage, t } from "./i18n/index.js";
 import { safeSetHistory } from "./modules/history.js";
 import { generateFileName, sanitizeTitle } from "./downloader/filename.js";
@@ -105,57 +106,6 @@ const SERVERS = {
     { id: "soundloaders", name: "Server 2", sub: "SoundLoaders (Track)" },
   ],
 };
-
-function detectPlatform(url) {
-  if (url.includes("tiktok.com") || url.includes("tt.site")) return "tiktok";
-  if (url.includes("instagram.com")) return "instagram";
-  if (url.includes("youtube.com") || url.includes("youtu.be")) return "youtube";
-  if (
-    url.includes("twitter.com") ||
-    /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url) ||
-    /(?:^|[/.])t\.co(?:[/?#:]|$)/i.test(url)
-  )
-    return "twitter";
-  if (url.includes("spotify.com")) return "spotify";
-  if (url.includes("pinterest.com") || url.includes("pin.it"))
-    return "pinterest";
-  if (url.includes("music.apple.com")) return "applemusic";
-  if (url.includes("facebook.com") || url.includes("fb.watch"))
-    return "facebook";
-  if (
-    url.includes("xiaohongshu.com") ||
-    url.includes("rednote.com") ||
-    url.includes("xhslink.com") ||
-    url.includes("xhslink.cn")
-  )
-    return "rednote";
-  if (url.includes("douyin.com")) return "douyin";
-  if (
-    url.includes("bilibili.com") ||
-    url.includes("b23.tv") ||
-    url.includes("bili.im")
-  )
-    return "bilibili";
-  if (url.includes("threads.net") || url.includes("threads.com"))
-    return "threads";
-  if (url.includes("bandcamp.com")) return "bandcamp";
-  if (url.includes("pixiv.net")) return "pixiv";
-  if (url.includes("reddit.com") || url.includes("redd.it")) return "reddit";
-  if (
-    url.includes("terabox") ||
-    url.includes("1024tera") ||
-    url.includes("nephobox") ||
-    url.includes("4funbox") ||
-    url.includes("mirrobox") ||
-    url.includes("momerybox") ||
-    url.includes("tibibox")
-  )
-    return "terabox";
-  if (url.includes("soundcloud.com") || url.includes("on.soundcloud.com"))
-    return "soundcloud";
-  if (url.includes("weibo.com") || url.includes("weibo.cn")) return "weibo";
-  return "unknown";
-}
 
 function initUI() {
   applyShareLanguage();

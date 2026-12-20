@@ -140,7 +140,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #ef4444;
+  background: var(--danger);
   color: #fff;
   border: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
@@ -290,7 +290,7 @@
   margin-left: auto;
   flex-shrink: 0;
   background: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+  color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.25);
   width: 32px;
   height: 32px;
@@ -306,7 +306,7 @@
 
 .delete-item-btn:hover,
 .delete-item-btn:active {
-  background: #ef4444;
+  background: var(--danger);
   color: #fff;
   border-color: transparent;
 }

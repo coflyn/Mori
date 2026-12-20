@@ -102,6 +102,7 @@ public class ShareActivity extends AppCompatActivity {
 
         MoriShareBridge shareBridge = new MoriShareBridge();
         webView.addJavascriptInterface(shareBridge, "MoriShareBridge");
+        // Modules shared with the main app call MoriMainBridge
         webView.addJavascriptInterface(shareBridge, "MoriMainBridge");
 
         webView.setWebViewClient(new WebViewClient() {

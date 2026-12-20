@@ -211,7 +211,7 @@ export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHe
     try {
       const bridge =
         typeof window !== "undefined"
-          ? window.MoriMainBridge || window.MoriShareBridge
+          ? window.MoriMainBridge
           : null;
       if (bridge?.getCookiesForUrl) {
         const cookies =

@@ -48,6 +48,15 @@ assert.equal(
   "YouTube",
 );
 assert.equal(detectPlatform("https://unknown.com/file.mp4", ""), "Media");
+assert.equal(detectPlatform("https://x.com/a/status/1", ""), "Twitter");
+assert.equal(detectPlatform("https://fixupx.com/a/status/1", ""), "Twitter");
+assert.equal(detectPlatform("https://box.com/x.com", ""), "Media");
+assert.equal(detectPlatform("https://t.co/abc", ""), "Media");
+assert.equal(detectPlatform("https://www.apple.com/iphone", ""), "Media");
+assert.equal(detectPlatform("https://music.apple.com/us/album/1", ""), "AppleMusic");
+assert.equal(detectPlatform("https://www.iesdouyin.com/share/video/1", ""), "TikTok");
+assert.equal(detectPlatform("", "https://p16-sign.tiktokcdn.com/a.jpg"), "TikTok");
+assert.equal(detectPlatform("www.instagr.am/p/1", ""), "Instagram");
 
 // Counter persistence, increment, and minimum 3 digits
 assert.equal(getNextPlatformCounter("TikTok"), "001");
