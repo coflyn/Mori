@@ -155,3 +155,8 @@ header p {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Dialog boxes take focus only so screen readers land inside them; they are not controls. */
+[role="dialog"][tabindex="-1"]:focus {
+  outline: none;
+}

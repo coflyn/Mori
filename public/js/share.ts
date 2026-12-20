@@ -26,7 +26,7 @@ import { getUserAgent, normalizePathInput } from "./utils/index.ts";
 import { detectPlatformFolder } from "./downloader/filename.ts";
 import { detectPlatform } from "./utils/platform.ts";
 import { translations, getInitialLanguage, t } from "./i18n/index.ts";
-import { safeSetHistory } from "./modules/history.ts";
+import { safeSetHistory, getHistory, saveToHistory } from "./modules/history.ts";
 import { generateFileName, sanitizeTitle } from "./downloader/filename.ts";
 
 type Strings = Record<string, string>;
@@ -508,47 +508,9 @@ function generateFilename(title: string, type: string | undefined, index: number
 }
 
 function saveHistory(result: ScrapeResult, url: string) {
-  if (localStorage.getItem("mori_incognito") === "true") return;
   try {
-    let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-    let cleanTitle = (result.title || "Content")
-      .replace(/#[^\s#]+/g, "")
-      .replace(/\s{2,}/g, " ")
-      .trim();
-    const targetClean = cleanUrl(url);
-
-    const existingIdx = history.findIndex(
-      (h: { url: string }) => cleanUrl(h.url) === targetClean,
-    );
-    const existing = existingIdx !== -1 ? history[existingIdx] : null;
-
-    let thumb = result.thumbnail || (existing ? existing.thumbnail : "");
-    if (typeof thumb === "string" && thumb.startsWith("data:") && thumb.length > 25000) {
-      thumb = "";
-    }
-
-    const newItem = {
-      title: cleanTitle,
-      thumbnail: thumb,
-      url: url,
-      sourceUrl: result.sourceUrl || url,
-      timestamp: Date.now(),
-      downloads: result.downloads || (existing ? existing.downloads : []),
-      localFiles: existing ? existing.localFiles || [] : [],
-      localUri: existing ? existing.localUri : null,
-      localThumbnail: existing ? existing.localThumbnail : null,
-      favorite: existing ? existing.favorite || false : false,
-      favTimestamp: existing ? existing.favTimestamp || 0 : 0,
-    };
-
-    if (existingIdx !== -1) history.splice(existingIdx, 1);
-    history.unshift(newItem);
-
-    const limitVal = localStorage.getItem("mori_history_limit") || "unlimited";
-    const parsed = parseInt(limitVal, 10);
-    const updated = limitVal === "unlimited" ? history : history.slice(0, !isNaN(parsed) && parsed > 0 ? parsed : 100);
-    safeSetHistory(updated);
-    if (window.MoriShareBridge?.savePendingHistory) {
+    const newItem = saveToHistory(result, url);
+    if (newItem && window.MoriShareBridge?.savePendingHistory) {
       window.MoriShareBridge.savePendingHistory(JSON.stringify(newItem));
     }
   } catch (err) {
@@ -559,16 +521,18 @@ function saveHistory(result: ScrapeResult, url: string) {
 function updateHistorySavedFile(filename: string, savedPath: string) {
   if (localStorage.getItem("mori_incognito") === "true" || !targetUrl) return;
   try {
-    let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+    let history = getHistory();
     const isVideo = savedPath.toLowerCase().endsWith(".mp4");
     const isAudio =
       savedPath.toLowerCase().endsWith(".mp3") ||
       savedPath.toLowerCase().endsWith(".m4a");
 
-    if (history.length > 0) {
-      const first = history[0];
+    // Favorites stay on top, so the entry just saved may not be first
+    const idx = history.findIndex((h) => cleanUrl(h.url) === cleanUrl(targetUrl));
+    if (idx !== -1) {
+      const first = history[idx];
       const localFiles = first.localFiles || [];
-      if (!localFiles.find((f: { path: string }) => f.path === savedPath)) {
+      if (!localFiles.find((f) => f.path === savedPath)) {
         const trackTitle = filename
           ? filename.replace(/\.[^/.]+$/, "")
           : first.title;
@@ -580,10 +544,10 @@ function updateHistorySavedFile(filename: string, savedPath: string) {
           title: trackTitle,
         });
       }
-      history[0] = { ...first, localFiles, localUri: savedPath };
+      history[idx] = { ...first, localFiles, localUri: savedPath };
       safeSetHistory(history);
       if (window.MoriShareBridge?.savePendingHistory) {
-        window.MoriShareBridge.savePendingHistory(JSON.stringify(history[0]));
+        window.MoriShareBridge.savePendingHistory(JSON.stringify(history[idx]));
       }
     }
   } catch (err) {

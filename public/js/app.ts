@@ -190,6 +190,101 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// Menus open by toggling "hidden"; screen readers learn that only from aria-expanded/aria-selected.
+const syncListbox = (menu: Element) => {
+  const box = menu.closest('[role="combobox"]');
+  if (!box) return;
+  const open = !menu.classList.contains("hidden");
+  box.setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  // The last aria-labelledby id is the element showing the current value.
+  const valueId = box.getAttribute("aria-labelledby")?.split(" ").pop();
+  const current = valueId ? document.getElementById(valueId)?.textContent?.trim() : "";
+  menu.querySelectorAll('[role="option"]').forEach((o) => {
+    o.setAttribute("aria-selected", String(o.classList.contains("active") || o.textContent?.trim() === current));
+  });
+};
+const listboxObserver = new MutationObserver((records) => records.forEach((r) => syncListbox(r.target as Element)));
+document.querySelectorAll('[role="listbox"]').forEach((menu) => {
+  syncListbox(menu);
+  listboxObserver.observe(menu, { attributes: true, attributeFilter: ["class"] });
+});
+
+// Escape goes through each dialog's own close button so its cleanup still runs.
+const DIALOG_CLOSE: Record<string, string> = {
+  modalOverlay: "closeModal",
+  infoOverlay: "closeInfoModal",
+  guideOverlay: "closeGuideBtn",
+  confirmOverlay: "cancelConfirmBtn",
+  pinModalOverlay: "pinCancelBtn",
+  batchModalOverlay: "batchCloseBtn",
+};
+const isShown = (el: HTMLElement) => !el.classList.contains("hidden") && el.getClientRects().length > 0;
+const topDialog = () =>
+  Object.keys(DIALOG_CLOSE)
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => !!el && isShown(el))
+    .pop();
+const focusablesIn = (root: HTMLElement) =>
+  [...root.querySelectorAll<HTMLElement>(
+    'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+  )].filter((el) => !(el as HTMLButtonElement).disabled && el.getClientRects().length > 0);
+
+document.addEventListener("keydown", (e) => {
+  const dialog = topDialog();
+  if (!dialog) return;
+  if (e.key === "Escape") {
+    // An open select inside the dialog closes first.
+    const box = document.activeElement?.closest('[role="combobox"]');
+    if (box?.getAttribute("aria-expanded") === "true") return;
+    e.preventDefault();
+    document.getElementById(DIALOG_CLOSE[dialog.id])?.click();
+  } else if (e.key === "Tab") {
+    const items = focusablesIn(dialog);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !items.includes(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+// Move focus into a dialog when it opens and give it back when it closes.
+const dialogOpener = new Map<HTMLElement, HTMLElement | null>();
+const syncDialogFocus = (overlay: HTMLElement) => {
+  const shown = isShown(overlay);
+  if (shown && !dialogOpener.has(overlay)) {
+    dialogOpener.set(overlay, document.activeElement as HTMLElement | null);
+    // Focus the dialog box itself; focusing a text field would pop up the phone keyboard.
+    const box = overlay.querySelector<HTMLElement>('[role="dialog"]');
+    if (box) {
+      box.tabIndex = -1;
+      box.focus({ preventScroll: true });
+    }
+  } else if (!shown && dialogOpener.has(overlay)) {
+    const opener = dialogOpener.get(overlay);
+    dialogOpener.delete(overlay);
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  }
+};
+const dialogObserver = new MutationObserver((records) =>
+  records.forEach((r) => syncDialogFocus(r.target as HTMLElement)),
+);
+Object.keys(DIALOG_CLOSE).forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  dialogObserver.observe(el, { attributes: true, attributeFilter: ["class", "style"] });
+  syncDialogFocus(el);
+});
+
 slidePrevBtn?.addEventListener("click", () => {
   if (currentSlideIndex > 0) {
     setCurrentSlideIndex(currentSlideIndex - 1);

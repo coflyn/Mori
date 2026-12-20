@@ -7,8 +7,10 @@ import {
   copyToClipboard,
   openNativeFolder,
   Filesystem,
+  toLocalMediaUrl,
 } from "../utils/index.ts";
 import { currentLang } from "../modules/core.ts";
+import { getHistory } from "../modules/history.ts";
 import { renderMediaSlides } from "./result.ts";
 import type { MediaItem } from "./result.ts";
 
@@ -215,53 +217,6 @@ export async function showModal(
     const localFiles = item.localFiles || [];
     const displayItems: MediaItem[] = [];
 
-    const toRawFileUrl = (pathOrUri: string | undefined) => {
-      if (!pathOrUri) return "";
-      if (
-        pathOrUri.startsWith("http://") ||
-        pathOrUri.startsWith("https://") ||
-        pathOrUri.startsWith("data:") ||
-        pathOrUri.startsWith("blob:") ||
-        pathOrUri.startsWith("content://")
-      ) {
-        return pathOrUri;
-      }
-      let full = String(pathOrUri);
-      try {
-        full = decodeURIComponent(full);
-      } catch (_) {}
-      if (full.includes("_capacitor_file_")) {
-        full = full.substring(full.indexOf("_capacitor_file_") + 16);
-      }
-      if (full.startsWith("file://")) {
-        return full;
-      }
-      const platform = window.Capacitor?.getPlatform?.();
-      if (!full.startsWith("/")) {
-        if (platform === "android") {
-          full = "/storage/emulated/0/" + full.replace(/^\//, "");
-        }
-      }
-      return full.startsWith("file://")
-        ? full
-        : "file://" + (full.startsWith("/") ? full : "/" + full);
-    };
-
-    const toCapacitorUrl = (pathOrUri: string | undefined) => {
-      if (!pathOrUri) return "";
-      if (
-        pathOrUri.startsWith("http://") ||
-        pathOrUri.startsWith("https://") ||
-        pathOrUri.startsWith("data:") ||
-        pathOrUri.startsWith("blob:") ||
-        pathOrUri.startsWith("asset:")
-      ) {
-        return pathOrUri;
-      }
-      const rawFile = toRawFileUrl(pathOrUri);
-      return window.Capacitor?.convertFileSrc(rawFile) || rawFile;
-    };
-
     const hasDownloadedFiles =
       (localFiles && localFiles.length > 0) ||
       !!item.localUri ||
@@ -277,11 +232,11 @@ export async function showModal(
 
             const isImg = mediaType === "IMAGE";
             const thumb = isImg
-              ? toCapacitorUrl(fileSrc)
+              ? toLocalMediaUrl(fileSrc)
               : file.thumbnail || item.localThumbnail || item.thumbnail;
 
             displayItems.push({
-              url: toCapacitorUrl(fileSrc),
+              url: toLocalMediaUrl(fileSrc),
               remoteUrl: null,
               rawPath: file.path || file.uri,
               rawUri: file.uri || file.path,
@@ -298,11 +253,11 @@ export async function showModal(
         const mediaType = detectMediaType(fileSrc, item.type);
         const isImg = mediaType === "IMAGE";
         displayItems.push({
-          url: toCapacitorUrl(fileSrc),
+          url: toLocalMediaUrl(fileSrc),
           rawPath: item.localUri,
           rawUri: item.localUri,
           type: mediaType,
-          thumbnail: isImg ? toCapacitorUrl(fileSrc) : (item.localThumbnail || item.thumbnail),
+          thumbnail: isImg ? toLocalMediaUrl(fileSrc) : (item.localThumbnail || item.thumbnail),
           title: item.title,
           isLocal: true,
         });
@@ -631,7 +586,7 @@ export async function showModal(
     const modalFavBtn = document.getElementById("modalFavBtn");
     if (modalFavBtn) {
       let isFav = !!item.favorite;
-      const hist = JSON.parse(localStorage.getItem("mori_history") || "[]");
+      const hist = getHistory();
       const found = hist.find((h: ModalItem) => h.url === item.url);
       if (found) isFav = !!found.favorite;
 

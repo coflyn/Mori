@@ -15,7 +15,7 @@ import {
 } from "../utils/index.ts";
 import { startNativeDownload, renderResult, escapeHtml } from "../ui.ts";
 import { showConfirm, hideConfirm } from "./modals.ts";
-import { saveToHistory, safeSetHistory } from "./history.ts";
+import { saveToHistory, safeSetHistory, getHistory } from "./history.ts";
 import {
   extractBatchUrls,
   analyzeUrlSilent,
@@ -233,9 +233,7 @@ downloadBtn.addEventListener("click", async () => {
           attachBatchCheckbox(itemEl, resultEntry);
 
           if (localStorage.getItem("mori_incognito") !== "true") {
-            const history = JSON.parse(
-              localStorage.getItem("mori_history") || "[]",
-            );
+            const history = getHistory();
             const newHistoryItem = {
               id: Date.now() + i + Math.floor(Math.random() * 1000),
               url: bUrl,
@@ -838,7 +836,7 @@ downloadBtn.addEventListener("click", async () => {
 
     if (data && data.status) {
       downloadBtn.removeEventListener("click", cancelAnalyzeHandler);
-      const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+      const history = getHistory<{ url: string; localFiles?: { type?: string; path: string }[] }>();
       const existing = history.find(
         (item: { url: string }) => cleanUrl(item.url) === cleanUrl(url),
       );

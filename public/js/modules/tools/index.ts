@@ -9,7 +9,15 @@ import {
   escapeHtml as esc,
 } from "../../utils/index.ts";
 import { startNativeDownload } from "../../ui/nativeDownload.ts";
-import { sniffWebMedia, type SniffedMedia } from "./sniffer.ts";
+import {
+  sniffWebMedia,
+  type SniffedMedia,
+  VIDEO_EXT,
+  STREAM_EXT,
+  SEGMENT_EXT,
+  AUDIO_EXT,
+  IMAGE_EXT,
+} from "./sniffer.ts";
 import { findTikTokUser } from "./tiktokFinder.ts";
 import { searchAnimeScene, formatTimestamp } from "./animeSearch.ts";
 import { convertImage } from "./imageConverter.ts";
@@ -176,6 +184,10 @@ function capitalize(s: unknown) {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 }
 
+// Ad networks, cam-site ad embeds, trackers, hover previews and booru thumbnails
+const SNIFFER_BLOCK =
+  /adtng|trafficjunky|exoclick|juicyads|tsyndicate|ero-advertising|popads|propellerads|adsterra|clickadu|adnxs|doubleclick|googlesyndication|adservice|smartadserver|a\.magsrv\.com|creative\.ad|ad-delivery|scorecardresearch|analytics|telemetry|stripchat|chaturbate|cam4|livejasmin|bongacams|banner|favicon|preview\.mp4|short_preview|storyboard|\/thumbnails\/|thumbnail_/i;
+
 function initSnifferController() {
   const input = document.getElementById("snifferUrlInput") as HTMLInputElement;
   const pasteBtn = document.getElementById(
@@ -205,24 +217,12 @@ function initSnifferController() {
       const audios: SniffedMedia[] = [];
       const images: SniffedMedia[] = [];
 
-      const VIDEO_EXT = /\.(mp4|webm|mov|mkv|m4v|3gp|avi|flv)(\?|#|$)/i;
-      const STREAM_EXT = /\.(m3u8|mpd)(\?|#|$)/i;
-      const SEGMENT_EXT = /\.ts(\?|#|$)/i;
-      const AUDIO_EXT = /\.(mp3|m4a|wav|aac|flac|ogg|opus|weba)(\?|#|$)/i;
-      const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg|avif|bmp)(\?|#|$)/i;
-
       for (const u of rawUrls) {
         if (!u || seen.has(u)) continue;
         seen.add(u);
 
-        // Discard ad networks, trackers, mouseover previews, and booru thumbnails
-        if (
-          /adtng|preview\.mp4|short_preview|storyboard|trafficjunky|exoclick|juicyads|doubleclick|adservice|analytics|telemetry|\/thumbnails\/|thumbnail_/i.test(
-            u,
-          )
-        ) {
-          continue;
-        }
+        // The only live-capture filter: native just forwards media-looking http(s) URLs
+        if (SNIFFER_BLOCK.test(u) || SEGMENT_EXT.test(u)) continue;
 
         // TikTok CDN: p16, p19, tos-*-p- are photos; v16, v19, tos-*-v-, /video/tos/ are video
         const isTikTokImage =
@@ -248,7 +248,6 @@ function initSnifferController() {
           !isTikTokImage &&
           (VIDEO_EXT.test(u) ||
             STREAM_EXT.test(u) ||
-            SEGMENT_EXT.test(u) ||
             u.includes("videoplayback") ||
             isTikTokVideo ||
             isSpecialStream)
@@ -282,20 +281,14 @@ function initSnifferController() {
         }
       }
 
-      // HLS stream pruning: prioritize m3u8, prune fragmented .ts chunks
-      const hasHls = videos.some((v) => STREAM_EXT.test(v.url));
-      const finalVideos = hasHls
-        ? videos.filter((v) => !SEGMENT_EXT.test(v.url))
-        : videos;
-
       const formattedData = {
         status: true,
         pageTitle,
         pageUrl,
-        videos: finalVideos,
+        videos,
         audios,
         images,
-        total: finalVideos.length + audios.length + images.length,
+        total: videos.length + audios.length + images.length,
       };
 
       lastSniffData = formattedData;
@@ -1067,6 +1060,52 @@ function formatBytes(bytes: number) {
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
+// Dropped files skip the input's accept attribute, so the drop path filters them here.
+function bindFilePicker(
+  dropzone: HTMLElement | null,
+  input: HTMLInputElement | null,
+  accepts: (file: File) => boolean,
+  onFiles: (files: File[]) => void,
+) {
+  dropzone?.addEventListener("click", () => {
+    triggerHaptic("light");
+    input?.click();
+  });
+  dropzone?.addEventListener("dragover", (e) => e.preventDefault());
+  dropzone?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer?.files || []).filter(accepts);
+    if (files.length > 0) onFiles(files);
+  });
+  input?.addEventListener("change", () => {
+    const files = Array.from(input.files || []);
+    if (files.length > 0) onFiles(files);
+  });
+}
+
+const isVideo = (f: File) => f.type.startsWith("video/");
+const isPdf = (f: File) => f.type === "application/pdf" || f.name.endsWith(".pdf");
+
+// Shows name and size at once, then fills in resolution and length; returns the duration.
+async function showVideoInfo(
+  file: File,
+  preview: HTMLVideoElement | null,
+  nameEl: HTMLElement | null,
+  detailsEl: HTMLElement | null,
+) {
+  if (preview) preview.src = trackObjectUrl(URL.createObjectURL(file));
+  if (nameEl) nameEl.textContent = file.name;
+  if (!detailsEl) return undefined;
+  detailsEl.textContent = formatBytes(file.size);
+  try {
+    const info = await getVideoInfo(file);
+    detailsEl.textContent = `${info.width} × ${info.height} · ${formatTimestamp(info.duration)} · ${formatBytes(file.size)}`;
+    return info.duration;
+  } catch (_) {
+    return undefined;
+  }
+}
+
 // Image Converter controller
 function initConverterController() {
   const dropzone = document.getElementById("converterDropzone");
@@ -1110,29 +1149,12 @@ function initConverterController() {
   let convertedBlob: Blob | null = null;
   let convertedExt = "jpg";
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => {
-    e.preventDefault();
-  });
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      handleFileSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      handleFileSelected(file);
-    }
-  });
+  bindFilePicker(
+    dropzone,
+    fileInput,
+    (f) => f.type.startsWith("image/"),
+    (files) => handleFileSelected(files[0]),
+  );
 
   function handleFileSelected(file: File) {
     selectedFile = file;
@@ -1290,42 +1312,13 @@ function initExtractorController() {
   let selectedChannels = "stereo";
   let extractedAudioBlob: Blob | null = null;
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => {
-    e.preventDefault();
-  });
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith("video/")) {
-      handleVideoSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      handleVideoSelected(file);
-    }
-  });
+  bindFilePicker(dropzone, fileInput, isVideo, (files) =>
+    handleVideoSelected(files[0]),
+  );
 
   function handleVideoSelected(file: File) {
     selectedVideoFile = file;
-    const url = trackObjectUrl(URL.createObjectURL(file));
-    if (previewVideo) {
-      previewVideo.src = url;
-    }
-    if (videoName) {
-      videoName.textContent = file.name;
-    }
-    if (videoDetails) {
-      videoDetails.textContent = formatBytes(file.size);
-    }
+    showVideoInfo(file, previewVideo, videoName, videoDetails);
     optionsCard?.classList.remove("hidden");
     resultCard?.classList.add("hidden");
   }
@@ -1433,32 +1426,9 @@ function initPdfCompressorController() {
   let selectedLevel = "medium";
   let compressedPdfBlob: Blob | null = null;
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => {
-    e.preventDefault();
-  });
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (
-      file &&
-      (file.type === "application/pdf" || file.name.endsWith(".pdf"))
-    ) {
-      handlePdfSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      handlePdfSelected(file);
-    }
-  });
+  bindFilePicker(dropzone, fileInput, isPdf, (files) =>
+    handlePdfSelected(files[0]),
+  );
 
   function handlePdfSelected(file: File) {
     selectedPdfFile = file;
@@ -1725,46 +1695,13 @@ function initFpsConverterController() {
     });
   }
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
+  bindFilePicker(dropzone, fileInput, isVideo, (files) =>
+    handleVideoSelected(files[0]),
+  );
 
-  dropzone?.addEventListener("dragover", (e) => {
-    e.preventDefault();
-  });
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith("video/")) {
-      handleVideoSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      handleVideoSelected(file);
-    }
-  });
-
-  async function handleVideoSelected(file: File) {
+  function handleVideoSelected(file: File) {
     selectedVideoFile = file;
-    const url = trackObjectUrl(URL.createObjectURL(file));
-    if (previewVideo) {
-      previewVideo.src = url;
-    }
-    if (videoName) {
-      videoName.textContent = file.name;
-    }
-    if (videoDetails) {
-      videoDetails.textContent = formatBytes(file.size);
-      try {
-        const info = await getVideoInfo(file);
-        videoDetails.textContent = `${info.width} × ${info.height} · ${formatTimestamp(info.duration)} · ${formatBytes(file.size)}`;
-      } catch (_) {}
-    }
+    showVideoInfo(file, previewVideo, videoName, videoDetails);
     optionsCard?.classList.remove("hidden");
     resultCard?.classList.add("hidden");
   }
@@ -1952,41 +1889,14 @@ function initVideoCompressorController() {
     }
   }
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => e.preventDefault());
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (file && file.type.startsWith("video/")) {
-      handleVideoSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) {
-      handleVideoSelected(file);
-    }
-  });
+  bindFilePicker(dropzone, fileInput, isVideo, (files) =>
+    handleVideoSelected(files[0]),
+  );
 
   async function handleVideoSelected(file: File) {
     selectedFile = file;
-    const url = trackObjectUrl(URL.createObjectURL(file));
-    if (previewVideo) previewVideo.src = url;
-    if (videoName) videoName.textContent = file.name;
-    if (videoDetails) {
-      videoDetails.textContent = formatBytes(file.size);
-      try {
-        const info = await getVideoInfo(file);
-        videoDuration = info.duration || 1;
-        videoDetails.textContent = `${info.width} × ${info.height} · ${formatTimestamp(info.duration)} · ${formatBytes(file.size)}`;
-      } catch (_) {}
-    }
+    const duration = await showVideoInfo(file, previewVideo, videoName, videoDetails);
+    if (duration !== undefined) videoDuration = duration || 1;
     refreshEstimate();
     optionsCard?.classList.remove("hidden");
     resultCard?.classList.add("hidden");
@@ -2144,30 +2054,11 @@ function initImg2pdfController() {
   let selectedFit = "fit";
   let generatedPdfBlob: Blob | null = null;
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => e.preventDefault());
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const files = Array.from(e.dataTransfer?.files || []).filter(
-      (f) =>
-        f.type.startsWith("image/") ||
-        /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name),
-    );
-    if (files.length > 0) handleFilesSelected(files);
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const files = Array.from((e.target as HTMLInputElement).files || []).filter(
-      (f) =>
-        f.type.startsWith("image/") ||
-        /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name),
-    );
-    if (files.length > 0) handleFilesSelected(files);
+  const isImage = (f: File) =>
+    f.type.startsWith("image/") || /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name);
+  bindFilePicker(dropzone, fileInput, isImage, (files) => {
+    const images = files.filter(isImage);
+    if (images.length > 0) handleFilesSelected(images);
   });
 
   function handleFilesSelected(files: File[]) {
@@ -2291,28 +2182,9 @@ function initPdf2imgController() {
   let selectedScale = 1.5;
   let extractedPages: Awaited<ReturnType<typeof pdfToImages>>["pages"] = [];
 
-  dropzone?.addEventListener("click", () => {
-    triggerHaptic("light");
-    fileInput?.click();
-  });
-
-  dropzone?.addEventListener("dragover", (e) => e.preventDefault());
-
-  dropzone?.addEventListener("drop", (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer?.files?.[0];
-    if (
-      file &&
-      (file.type === "application/pdf" || file.name.endsWith(".pdf"))
-    ) {
-      handlePdfSelected(file);
-    }
-  });
-
-  fileInput?.addEventListener("change", (e) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
-    if (file) handlePdfSelected(file);
-  });
+  bindFilePicker(dropzone, fileInput, isPdf, (files) =>
+    handlePdfSelected(files[0]),
+  );
 
   function handlePdfSelected(file: File) {
     selectedPdfFile = file;

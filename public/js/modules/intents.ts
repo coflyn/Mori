@@ -29,7 +29,7 @@ import {
   setSettingsUnlocked,
 } from "./core.ts";
 import { renderHistory } from "../ui.ts";
-import { safeSetHistory } from "./history.ts";
+import { safeSetHistory, getHistory } from "./history.ts";
 import { onHistoryItemClick, onHistoryDeleteClick } from "./history.ts";
 
 export async function handlePasteFromClipboard(isSilent = false) {
@@ -235,7 +235,7 @@ export function mergePendingHistorySync() {
     const items = itemsRaw.map((x) =>
       typeof x === "string" ? JSON.parse(x) : x,
     );
-    let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+    let history = getHistory();
 
     items.forEach((newItem) => {
       if (!newItem || !newItem.title) return;

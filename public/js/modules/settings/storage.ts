@@ -9,7 +9,7 @@ import {
 import { translations } from "../../i18n/index.ts";
 import { showConfirm } from "../modals.ts";
 import { renderHistory } from "../../ui.ts";
-import { onHistoryItemClick, onHistoryDeleteClick } from "../history.ts";
+import { onHistoryItemClick, onHistoryDeleteClick, getHistory } from "../history.ts";
 import { invalidateGalleryCache } from "../gallery.ts";
 import { clearToolsTempCache } from "../tools/index.ts";
 import {
@@ -50,7 +50,7 @@ export let customMusicPath = (() => {
 export function updateDlStatsDisplay() {
   const el = document.getElementById("historyDlStatsVal");
   const historyEl = document.getElementById("historyItemsCountVal");
-  const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  const history = getHistory();
   const storedCount = parseInt(
     localStorage.getItem("mori_dl_count") || "0",
     10,
@@ -108,13 +108,13 @@ export async function updateStorageInfo() {
 export async function clearCacheSilently() {
   if (!Filesystem) return;
   try {
-    const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+    const history = getHistory();
     const activeThumbs = new Set(
       history
-        .map((item: { thumbnail?: string }) => item.thumbnail)
-        .filter((t: string | undefined) => t && t.startsWith("thumb_")),
+        .map((item) => item.thumbnail)
+        .filter((t) => t && t.startsWith("thumb_")),
     );
-    history.forEach((item: { localThumbnail?: string }) => {
+    history.forEach((item) => {
       if (item.localThumbnail && item.localThumbnail.startsWith("thumb_")) {
         activeThumbs.add(item.localThumbnail);
       }
@@ -230,7 +230,7 @@ export function initStorageSettings() {
 
   // Update stats live when a file is saved
   window.addEventListener("mori_file_saved", () => {
-    const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+    const history = getHistory();
     const storedCount = parseInt(
       localStorage.getItem("mori_dl_count") || "0",
       10,

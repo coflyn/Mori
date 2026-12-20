@@ -8,6 +8,7 @@ import {
   normalizePathInput,
 } from "../utils/index.ts";
 import { currentLang } from "../modules/core.ts";
+import { getHistory } from "../modules/history.ts";
 import {
   resolveExtension,
   sanitizeTitle,
@@ -99,14 +100,11 @@ async function runNativeDownload(
   if (localStorage.getItem("mori_skip_duplicate") === "true") {
     try {
       const targetCheck = (sourceUrl || url).trim().replace(/\/+$/, "");
-      const hist = JSON.parse(localStorage.getItem("mori_history") || "[]");
-      const dup = Array.isArray(hist)
-        ? hist.find(
-            (h) =>
-              typeof h?.url === "string" &&
-              h.url.trim().replace(/\/+$/, "") === targetCheck,
-          )
-        : null;
+      const dup = getHistory().find(
+        (h) =>
+          typeof h?.url === "string" &&
+          h.url.trim().replace(/\/+$/, "") === targetCheck,
+      );
       if (dup) {
         let existsOnDisk = !Filesystem;
         const candidatePath =

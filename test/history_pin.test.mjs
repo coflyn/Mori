@@ -74,7 +74,7 @@ globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 localStorage.setItem("mori_auto_update", "false");
 
 const { isNewerVersion } = await import("../public/js/modules/update.ts");
-const { safeSetHistory, autoClearOldHistory } = await import("../public/js/modules/history.ts");
+const { safeSetHistory, autoClearOldHistory, getHistory } = await import("../public/js/modules/history.ts");
 const { showPinModal } = await import("../public/js/modules/authManager.ts");
 const { createHistoryCard } = await import("../public/js/ui.ts");
 
@@ -269,6 +269,31 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(translations.en).sort(), lang);
     for (const key in texts) assert.deepEqual(slots(texts[key]), slots(translations.en[key]), `${lang}: ${key}`);
   }
+}
+
+// A corrupt history value reads as empty instead of throwing
+{
+  localStorage.setItem("mori_history", "{broken");
+  assert.deepEqual(getHistory(), []);
+  localStorage.setItem("mori_history", '{"not":"a list"}');
+  assert.deepEqual(getHistory(), []);
+  localStorage.removeItem("mori_history");
+}
+
+// Saved paths become WebView URLs; web and content URIs pass through
+{
+  const { toLocalMediaUrl } = await import("../public/js/utils/media.ts");
+  const prev = globalThis.Capacitor;
+  globalThis.Capacitor = { getPlatform: () => "android", convertFileSrc: (u) => "conv:" + u };
+  assert.equal(toLocalMediaUrl(""), "");
+  for (const u of ["https://a.b/c.jpg", "blob:x", "data:image/png;base64,AA", "content://media/1", "capacitor://localhost/x", "asset:/x"])
+    assert.equal(toLocalMediaUrl(u), u);
+  assert.equal(toLocalMediaUrl("Download/Mori/a%20b.mp4"), "conv:file:///storage/emulated/0/Download/Mori/a b.mp4");
+  assert.equal(toLocalMediaUrl("file:///sdcard/x.jpg"), "conv:file:///sdcard/x.jpg");
+  assert.equal(toLocalMediaUrl("http://localhost/_capacitor_file_/storage/x.jpg"), "http://localhost/_capacitor_file_/storage/x.jpg");
+  assert.equal(toLocalMediaUrl("/_capacitor_file_/storage/x.jpg"), "conv:file:///storage/x.jpg");
+  assert.equal(toLocalMediaUrl("/bad%E0name.jpg"), "conv:file:///bad%E0name.jpg");
+  globalThis.Capacitor = prev;
 }
 
 console.log("History, PIN and version tests passed!");

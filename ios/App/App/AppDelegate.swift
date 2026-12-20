@@ -223,13 +223,6 @@ final class MoriSnifferViewController: UIViewController, WKNavigationDelegate, W
     private var detectedUrls = Set<String>()
     private var progressObserver: NSKeyValueObservation?
 
-    private let adDomains: [String] = [
-        "adtng.com", "trafficjunky", "exoclick", "tsyndicate", "popads",
-        "juicyads", "ero-advertising", "propellerads", "adsterra", "clickadu",
-        "doubleclick.net", "googlesyndication.com", "adservice.google",
-        "a.magsrv.com", "creative.ad", "ad-delivery", "smartadserver"
-    ]
-
     init(initialUrl: String, onComplete: ((String) -> Void)?) {
         self.initialUrl = initialUrl
         self.onComplete = onComplete
@@ -388,6 +381,7 @@ final class MoriSnifferViewController: UIViewController, WKNavigationDelegate, W
             function report(u, type) {
                 if (!u || typeof u !== 'string') return;
                 try {
+                    u = new URL(u, location.href).href;
                     window.webkit.messageHandlers.moriMediaDetected.postMessage({ url: u, type: type || 'MEDIA' });
                 } catch(e) {}
             }
@@ -561,50 +555,28 @@ final class MoriSnifferViewController: UIViewController, WKNavigationDelegate, W
         }
     }
 
+    // Base64 keeps adult host names out of plain-text source.
+    private static func decode(_ b64: String) -> String {
+        Data(base64Encoded: b64).flatMap { String(data: $0, encoding: .utf8) } ?? b64
+    }
+    private static let r34Host = decode("cnVsZTM0Lnh4eA==")
+    private static let mediaHints = [
+        ".mp4", ".m3u8", ".webm", ".mov", ".mkv", ".m4v", ".mpd",
+        ".mp3", ".m4a", ".wav", ".aac", ".flac", ".opus", ".ogg",
+        "/video/tos/", "tiktokcdn.com", "byteoversea.com", "akamaized.net/video/",
+        "googlevideo.com/videoplayback", "video_versions", "player.vimeo.com/video",
+        "fbcdn.net/v/", "mime_type=video_mp4", "mime=video",
+        "wimg." + r34Host, "api-cdn." + r34Host,
+        decode("cGhuY2RuLmNvbQ=="), decode("cG9ybmh1Yi5jb20=")
+    ]
+
+    // Cheap pre-filter so the badge counts media, not every request; ads and segments are dropped in JS.
     private func isSnifferMedia(_ rawUrl: String) -> Bool {
         let lower = rawUrl.lowercased()
-
-        for ad in adDomains {
-            if lower.contains(ad) { return false }
-        }
-
-        if lower.contains("preview") || lower.contains("short_preview") || lower.contains("-preview.mp4") || lower.contains("trailer") {
-            return false
-        }
-
-        let mediaExts = [".mp4", ".webm", ".mov", ".mkv", ".m4v", ".m3u8", ".mpd", ".mp3", ".m4a", ".wav", ".aac", ".flac", ".ogg"]
-        for ext in mediaExts {
-            if lower.contains(ext) { return true }
-        }
-
-        let platforms = [
-            "/video/tos/", "tiktokcdn.com", "byteoversea.com", "akamaized.net/video/",
-            "googlevideo.com/videoplayback", "video_versions", "player.vimeo.com/video",
-            "fbcdn.net/v/", "mime_type=video_mp4", "mime=video"
-        ]
-        for p in platforms {
-            if lower.contains(p) { return true }
-        }
-
-        if let r34 = Data(base64Encoded: "cnVsZTM0Lnh4eA==").flatMap({ String(data: $0, encoding: .utf8) }), lower.contains(r34) {
-            if lower.contains("/images/") || lower.contains(".mp4") || lower.contains(".webm") {
-                return true
-            }
-        }
-        if let phc = Data(base64Encoded: "cGhuY2RuLmNvbQ==").flatMap({ String(data: $0, encoding: .utf8) }), lower.contains(phc) {
-            return true
-        }
-        if let ph = Data(base64Encoded: "cG9ybmh1Yi5jb20=").flatMap({ String(data: $0, encoding: .utf8) }), lower.contains(ph) {
-            return true
-        }
-
-        if lower.contains("booru") && lower.contains("/images/") {
-            let imgExts = [".jpeg", ".jpg", ".png", ".gif", ".webp"]
-            for ext in imgExts {
-                if lower.contains(ext) { return true }
-            }
-        }
-
-        return false
+        guard lower.hasPrefix("http://") || lower.hasPrefix("https://") else { return false }
+        if Self.mediaHints.contains(where: { lower.contains($0) }) { return true }
+        // Booru full-size posts live under /images/
+        return (lower.contains(Self.r34Host) || lower.contains("booru")) && lower.contains("/images/") &&
+            [".jpeg", ".jpg", ".png", ".gif", ".webp"].contains(where: { lower.contains($0) })
     }
 }

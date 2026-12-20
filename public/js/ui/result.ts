@@ -23,6 +23,7 @@ import {
 } from "../modules/core.ts";
 import { startNativeDownload } from "./nativeDownload.ts";
 import { getRemoteSizeLabel } from "../downloader/size.ts";
+import { refererFor } from "../downloader/headers.ts";
 import { downloadBubble } from "./downloadBubble.ts";
 import { escapeHtml } from "../ui.ts";
 import { saveToHistory } from "../modules/history.ts";
@@ -434,6 +435,13 @@ export function setupImageLoading(
 
   img.src = src || fallbackThumb || "";
   img.referrerPolicy = "no-referrer";
+  // img.src reads back percent-encoded, so comparing it with fallbackThumb could loop forever
+  const showFallback = () => {
+    if (fallbackThumb && !img.dataset.fellBack) {
+      img.dataset.fellBack = "1";
+      img.src = fallbackThumb;
+    }
+  };
   img.onerror = () => {
     const isLocal =
       img.src.includes("_capacitor_file_") ||
@@ -468,25 +476,19 @@ export function setupImageLoading(
                     ? "image/webp"
                     : "image/jpeg";
               img.src = `data:${mime};base64,${res.data}`;
-            } else if (fallbackThumb && img.src !== fallbackThumb) {
-              img.src = fallbackThumb;
+            } else {
+              showFallback();
             }
           })
-          .catch(() => {
-            if (fallbackThumb && img.src !== fallbackThumb) {
-              img.src = fallbackThumb;
-            }
-          });
-      } else if (fallbackThumb && img.src !== fallbackThumb) {
-        img.src = fallbackThumb;
+          .catch(showFallback);
+      } else {
+        showFallback();
       }
       return;
     }
 
     if (!navigator.onLine) {
-      if (fallbackThumb && img.src !== fallbackThumb) {
-        img.src = fallbackThumb;
-      }
+      showFallback();
       return;
     }
 
@@ -510,44 +512,7 @@ export function setupImageLoading(
         ? decodeURIComponent(img.src.split("url=")[1].split("&")[0])
         : img.src;
 
-      let referer = "https://www.google.com/";
-      if (
-        targetUrl.includes("snaptik.app") ||
-        targetUrl.includes("tikdownloader.io") ||
-        targetUrl.includes("snapcdn.app")
-      )
-        referer = "https://tikdownloader.io/";
-      if (targetUrl.includes("tiktokio.com")) referer = "https://tiktokio.com/";
-      if (targetUrl.includes("instagram.com"))
-        referer = "https://www.instagram.com/";
-      if (targetUrl.includes("douyin") || targetUrl.includes("douyinpic"))
-        referer = "https://www.douyin.com/";
-      if (
-        targetUrl.includes("xiaohongshu") ||
-        targetUrl.includes("xhscdn") ||
-        targetUrl.includes("rednote")
-      )
-        referer = "https://www.xiaohongshu.com/";
-      if (
-        targetUrl.includes("bilibili") ||
-        targetUrl.includes("biliimg") ||
-        targetUrl.includes("bili.im")
-      )
-        referer = "https://www.bilibili.com/";
-      if (
-        targetUrl.includes("rapidcdn") ||
-        targetUrl.includes("snapcdn") ||
-        targetUrl.includes("snapsave")
-      )
-        referer = "https://snapsave.app/";
-      if (
-        targetUrl.includes("pixiv") ||
-        targetUrl.includes("pximg") ||
-        targetUrl.includes("pixiv.re")
-      )
-        referer = "https://www.pixiv.net/";
-      if (targetUrl.includes("sinaimg") || targetUrl.includes("weibo"))
-        referer = "https://weibo.com/";
+      const referer = refererFor(targetUrl);
 
       if (CapacitorHttp) {
         CapacitorHttp.get({
@@ -754,56 +719,7 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
     const slide = document.createElement("div");
     slide.className = "preview-slide active";
     const img = document.createElement("img");
-    img.src = result.thumbnail || "";
-    img.referrerPolicy = "no-referrer";
-    img.onerror = () => {
-      if (!img.dataset.retry) {
-        const originalSrc = img.src;
-        if (
-          (originalSrc.includes("sinaimg") || originalSrc.includes("weibo")) &&
-          window.Capacitor?.isNativePlatform?.()
-        ) {
-          img.dataset.retry = "1";
-          (img.onerror as () => void)();
-          return;
-        }
-        img.dataset.retry = "1";
-        img.src = `https://images.weserv.nl/?url=${encodeURIComponent(originalSrc)}&default=${encodeURIComponent(originalSrc)}`;
-      } else if (
-        img.dataset.retry === "1" &&
-        window.Capacitor?.isNativePlatform?.()
-      ) {
-        img.dataset.retry = "2";
-        const targetUrl = img.src.includes("weserv.nl")
-          ? decodeURIComponent(img.src.split("url=")[1].split("&")[0])
-          : img.src;
-        const referer =
-          targetUrl.includes("sinaimg") || targetUrl.includes("weibo")
-            ? "https://weibo.com/"
-            : "https://www.instagram.com/";
-        CapacitorHttp.get({
-          url: targetUrl,
-          responseType: "blob",
-          headers: { Referer: referer },
-        })
-          .then((res: { data?: string | Blob }) => {
-            if (typeof res?.data === "string" && res.data) {
-              img.src = res.data.startsWith("data:")
-                ? res.data
-                : `data:image/jpeg;base64,${res.data}`;
-            } else if (res?.data instanceof Blob) {
-              const reader = new FileReader();
-              reader.onloadend = () => (img.src = reader.result as string);
-              reader.readAsDataURL(res.data);
-            }
-          })
-          .catch(() => {
-            img.style.display = "none";
-          });
-      } else {
-        img.style.display = "none";
-      }
-    };
+    setupImageLoading(img, result.thumbnail || "", result.thumbnail);
     slide.appendChild(img);
     slidesWrapper.appendChild(slide);
     sliderNav?.classList.add("hidden");
@@ -1407,17 +1323,7 @@ export async function exportGalleryToPdf(
       if (pdfCancelled) break;
       const chunk = items.slice(i, i + chunkSize);
       const downloadPromises = chunk.map((item) => {
-        let referer = "https://www.google.com/";
-        if (
-          item.url.includes("snaptik.app") ||
-          item.url.includes("tikdownloader.io") ||
-          item.url.includes("snapcdn.app")
-        )
-          referer = "https://tikdownloader.io/";
-        if (item.url.includes("instagram.com"))
-          referer = "https://www.instagram.com/";
-        if (item.url.includes("pixiv.net") || item.url.includes("pximg.net"))
-          referer = "https://www.pixiv.net/";
+        const referer = refererFor(item.url);
 
         if (CapacitorHttp) {
           return CapacitorHttp.get({

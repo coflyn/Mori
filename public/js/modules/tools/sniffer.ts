@@ -3,11 +3,11 @@ import { scraperFetch } from "../../scrapers/index.ts";
 import { getUserAgent } from "../../utils/index.ts";
 
 // Media format regex patterns
-const VIDEO_EXT = /\.(mp4|webm|mov|mkv|m4v|3gp|avi|flv)(\?|#|$)/i;
-const STREAM_EXT = /\.(m3u8|mpd)(\?|#|$)/i;
-const SEGMENT_EXT = /\.ts(\?|#|$)/i;
-const AUDIO_EXT = /\.(mp3|m4a|wav|aac|flac|ogg|opus|weba)(\?|#|$)/i;
-const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg|avif|bmp)(\?|#|$)/i;
+export const VIDEO_EXT = /\.(mp4|webm|mov|mkv|m4v|3gp|avi|flv)(\?|#|$)/i;
+export const STREAM_EXT = /\.(m3u8|mpd)(\?|#|$)/i;
+export const SEGMENT_EXT = /\.ts(\?|#|$)/i;
+export const AUDIO_EXT = /\.(mp3|m4a|wav|aac|flac|ogg|opus|weba)(\?|#|$)/i;
+export const IMAGE_EXT = /\.(jpe?g|png|webp|gif|svg|avif|bmp)(\?|#|$)/i;
 
 // Regex to capture full media URLs embedded inside raw scripts or JSON
 const SCRIPT_MEDIA_REGEX =

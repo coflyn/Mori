@@ -29,23 +29,13 @@ const languageContent = fs.readFileSync(
 );
 assert.match(
   languageContent,
-  /storageKey === "mori_text_size"\s*\?\s*"small"/,
-  "setupCustomSelect mori_text_size default must be 'small'"
+  /mori_text_size:\s*"small"/,
+  "SELECT_DEFAULTS mori_text_size default must be 'small'"
 );
 assert.match(
   languageContent,
-  /storageKey === "mori_ui_corner"\s*\?\s*"sharp"/,
-  "setupCustomSelect mori_ui_corner default must be 'sharp'"
-);
-assert.match(
-  languageContent,
-  /localStorage\.getItem\("mori_text_size"\)\s*\|\|\s*"small"/,
-  "updateLanguageUI mori_text_size default must be 'small'"
-);
-assert.match(
-  languageContent,
-  /localStorage\.getItem\("mori_ui_corner"\)\s*\|\|\s*"sharp"/,
-  "updateLanguageUI mori_ui_corner default must be 'sharp'"
+  /mori_ui_corner:\s*"sharp"/,
+  "SELECT_DEFAULTS mori_ui_corner default must be 'sharp'"
 );
 
 // Verify public/index.html elements

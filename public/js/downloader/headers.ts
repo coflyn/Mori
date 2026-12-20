@@ -19,6 +19,27 @@ export function cleanDownloadUrl(actualDownloadUrl: string) {
   return actualDownloadUrl;
 }
 
+// Referer for fetching a preview image from a CDN that checks it; later rules win
+const IMAGE_REFERERS: [RegExp, string][] = [
+  [/snaptik\.app|tikdownloader\.io|snapcdn\.app/, "https://tikdownloader.io/"],
+  [/tiktokio\.com/, "https://tiktokio.com/"],
+  [/instagram\.com/, "https://www.instagram.com/"],
+  [/douyin/, "https://www.douyin.com/"],
+  [/xiaohongshu|xhscdn|rednote/, "https://www.xiaohongshu.com/"],
+  [/bilibili|biliimg|bili\.im/, "https://www.bilibili.com/"],
+  [/rapidcdn|snapcdn|snapsave/, "https://snapsave.app/"],
+  [/pixiv|pximg/, "https://www.pixiv.net/"],
+  [/sinaimg|weibo/, "https://weibo.com/"],
+  [/twimg\.com/, "https://twitter.com/"],
+  [/pinimg\.com/, "https://www.pinterest.com/"],
+];
+
+export function refererFor(url: string) {
+  let referer = "https://www.google.com/";
+  for (const [re, ref] of IMAGE_REFERERS) if (re.test(url)) referer = ref;
+  return referer;
+}
+
 export function buildDownloadHeaders(
   actualDownloadUrl: string,
   sourceUrl: string | null | undefined,

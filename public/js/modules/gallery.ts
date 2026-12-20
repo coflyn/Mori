@@ -6,6 +6,7 @@ import {
   showToast,
   triggerHaptic,
   escapeHtml as esc,
+  toLocalMediaUrl,
 } from "../utils/index.ts";
 import { showConfirm } from "./modals.ts";
 import { t } from "../i18n/index.ts";
@@ -55,39 +56,6 @@ function formatBytes(bytes: number) {
     i++;
   }
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
-}
-
-function toLocalMediaUrl(pathOrUri: string | null | undefined) {
-  if (!pathOrUri) return "";
-  const raw = String(pathOrUri);
-  if (
-    raw.startsWith("http://") ||
-    raw.startsWith("https://") ||
-    raw.startsWith("data:") ||
-    raw.startsWith("blob:") ||
-    raw.startsWith("content://") ||
-    raw.startsWith("capacitor://") ||
-    raw.startsWith("asset://")
-  ) {
-    return raw;
-  }
-  let p = raw;
-  try {
-    p = decodeURIComponent(p);
-  } catch (_) {}
-  if (p.includes("_capacitor_file_")) {
-    p = p.substring(p.indexOf("_capacitor_file_") + 16);
-  }
-  p = p.replace(/^file:\/\//i, "");
-
-  const platform = window.Capacitor?.getPlatform?.();
-  if (!p.startsWith("/")) {
-    if (platform === "android") p = "/storage/emulated/0/" + p;
-    else p = "/" + p;
-  }
-  return window.Capacitor?.convertFileSrc
-    ? window.Capacitor.convertFileSrc("file://" + p)
-    : "file://" + p;
 }
 
 export function getGalleryScanFolders() {

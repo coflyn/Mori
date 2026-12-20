@@ -179,3 +179,25 @@ if (typeof window !== "undefined") {
     pauseAllMedia(document);
   });
 }
+
+// Turns a saved file path or file:// URI into a URL the WebView can load
+export function toLocalMediaUrl(pathOrUri: string | null | undefined) {
+  if (!pathOrUri) return "";
+  const raw = String(pathOrUri);
+  if (/^(https?:|data:|blob:|content:|capacitor:|asset:)/i.test(raw)) return raw;
+  let p = raw;
+  try {
+    p = decodeURIComponent(p);
+  } catch (_) {}
+  if (p.includes("_capacitor_file_")) {
+    p = p.substring(p.indexOf("_capacitor_file_") + 16);
+  }
+  p = p.replace(/^file:\/\//i, "");
+
+  if (!p.startsWith("/")) {
+    p = (window.Capacitor?.getPlatform?.() === "android" ? "/storage/emulated/0/" : "/") + p;
+  }
+  return window.Capacitor?.convertFileSrc
+    ? window.Capacitor.convertFileSrc("file://" + p)
+    : "file://" + p;
+}

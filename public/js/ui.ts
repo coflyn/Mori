@@ -1,6 +1,7 @@
 // ui.js — history rendering + shared UI state + re-exports
-import { truncate, triggerHaptic, escapeHtml } from "./utils/index.ts";
+import { truncate, triggerHaptic, escapeHtml, toLocalMediaUrl } from "./utils/index.ts";
 import { t } from "./i18n/index.ts";
+import { getHistory } from "./modules/history.ts";
 import {
   currentLang,
   isEditingHistory,
@@ -118,30 +119,7 @@ export function createHistoryCard(
       thumbSrc = item.thumbnail;
     }
 
-    if (
-      thumbSrc &&
-      !thumbSrc.startsWith("http") &&
-      !thumbSrc.startsWith("data:") &&
-      !thumbSrc.startsWith("blob:") &&
-      !thumbSrc.startsWith("capacitor:")
-    ) {
-      if (window.Capacitor?.convertFileSrc) {
-        let raw = thumbSrc;
-        if (raw.includes("_capacitor_file_")) {
-          raw = raw.substring(raw.indexOf("_capacitor_file_") + 16);
-        }
-        if (!raw.startsWith("file://")) {
-          if (
-            !raw.startsWith("/") &&
-            window.Capacitor.getPlatform?.() === "android"
-          ) {
-            raw = "/storage/emulated/0/" + raw;
-          }
-          raw = "file://" + (raw.startsWith("/") ? raw : "/" + raw);
-        }
-        thumbSrc = window.Capacitor.convertFileSrc(raw);
-      }
-    }
+    if (thumbSrc) thumbSrc = toLocalMediaUrl(thumbSrc);
   }
 
   if (!thumbSrc) thumbSrc = defaultPlaceholder;
@@ -297,10 +275,13 @@ export function renderHistory(
   onItemClick: (item: HistoryItem) => void,
   onDeleteClick: (key: string) => void,
 ) {
+  // The share page has no history list
+  const historyPage = document.getElementById("historyPage");
+  if (!historyPage) return;
   if (typeof window.checkAndMergePendingHistorySync === "function") {
     window.checkAndMergePendingHistorySync();
   }
-  const rawHistory = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  const rawHistory = getHistory<HistoryItem>();
   // Sort favorites to the top (most recently favorited first), then non-favorites
   const history = [...rawHistory].sort((a: HistoryItem, b: HistoryItem) => {
     if (a.favorite && !b.favorite) return -1;
@@ -314,10 +295,8 @@ export function renderHistory(
     return 0;
   });
 
-  const historyPage = document.getElementById("historyPage");
   const editHistoryBtn = document.getElementById("editHistoryBtn");
   const historyActions = document.getElementById("historyActions");
-  if (!historyPage) return;
   const activeUrl = window._moriActiveDownloadUrl || null;
 
   const dlStatsEl = document.getElementById("historyDlStatsVal");

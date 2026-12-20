@@ -28,7 +28,7 @@ import {
 import { clearCacheSilently, updateStorageInfo } from "./settings/storage.ts";
 
 type LocalFile = { path?: string; uri?: string; name?: string; type?: string; title?: string; thumbnail?: string | null };
-type HistoryDownload = { localUrl?: string; localSrc?: string; localPath?: string; path?: string; uri?: string };
+type HistoryDownload = { url?: string; localUrl?: string; localSrc?: string; localPath?: string; path?: string; uri?: string };
 type HistoryItem = {
   id?: string | number;
   title?: string;
@@ -38,6 +38,7 @@ type HistoryItem = {
   localThumbnail?: string | null;
   localFiles?: LocalFile[];
   localUri?: string | null;
+  localPath?: string;
   downloads?: HistoryDownload[];
   favorite?: boolean;
   favTimestamp?: number;
@@ -116,6 +117,16 @@ function notifyHistoryTrimmed(before: number, after: number) {
     translations[currentLang as keyof typeof translations]?.["toast-history-trimmed"] ||
     "Storage full: removed ${count} oldest history entries";
   showToast(template.replace("${count}", removed as unknown as string));
+}
+
+// A corrupt value reads as empty instead of breaking every history reader
+export function getHistory<T = HistoryItem>(): T[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem("mori_history") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
 }
 
 export function safeSetHistory(history: HistoryItem[]) {
@@ -337,9 +348,7 @@ document
       t("btn-delete-selected", { count }),
       t("msg-delete-selected-confirm", { count }),
       async () => {
-        const history = JSON.parse(
-          localStorage.getItem("mori_history") || "[]",
-        );
+        const history = getHistory();
         const keyOf = (h: HistoryItem) => String(h.id ?? h.url);
         const toDelete = history.filter((h: HistoryItem) =>
           selectedHistoryUrls.has(keyOf(h)),
@@ -363,7 +372,7 @@ clearAllBtn?.addEventListener("click", () => {
     translations[currentLang as keyof typeof translations]["msg-clear-all-confirm"] ||
       "Are you sure you want to delete all download history?",
     async () => {
-      const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+      const history = getHistory();
       await deleteHistoryThumbs(history);
 
       localStorage.removeItem("mori_history");
@@ -390,7 +399,7 @@ export async function onHistoryDeleteClick(itemKey: string) {
     translations[currentLang as keyof typeof translations]["msg-delete-item-confirm"] ||
       "Remove this item from history?",
     async () => {
-      let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+      let history = getHistory();
       const target = String(itemKey);
       const index = history.findIndex((h: HistoryItem) => String(h.id ?? h.url) === target);
       if (index === -1) return;
@@ -408,7 +417,7 @@ export async function onHistoryDeleteClick(itemKey: string) {
 
 export function toggleFavorite(url: string) {
   if (!url) return false;
-  let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  let history = getHistory();
   const target = cleanUrl(url);
   const index = history.findIndex(
     (h: HistoryItem) =>
@@ -464,7 +473,7 @@ window.addEventListener("mori_file_saved", async (e: Event) => {
   }
   const { url, path, uri } = (e as CustomEvent).detail;
   const target = cleanUrl(url);
-  let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  let history = getHistory();
 
   const isVideo = /\.(mp4|webm|mov|mkv|m4v|3gp|flv)(\?|#|$)/i.test(path);
   const isAudio = /\.(mp3|wav|m4a|aac|flac|ogg|opus|weba)(\?|#|$)/i.test(path);
@@ -574,7 +583,7 @@ window.addEventListener("mori_file_saved", async (e: Event) => {
       const isValidThumb = (t: unknown) => typeof t === "string" && t.length > 0 && !t.startsWith("thumb_");
 
       if (!localThumbnail || !isValidThumb(localThumbnail)) {
-        history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+        history = getHistory();
         const found = history.find(
           (h: HistoryItem) => (target && cleanUrl(h.url) === target) || h.url === url,
         );
@@ -584,7 +593,7 @@ window.addEventListener("mori_file_saved", async (e: Event) => {
       }
 
       if (localThumbnail && isValidThumb(localThumbnail)) {
-        history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+        history = getHistory();
         history = history.map((item: HistoryItem) => {
           if ((target && cleanUrl(item.url) === target) || item.url === url) {
             const localFiles = item.localFiles || [];
@@ -618,7 +627,7 @@ window.addEventListener("mori_file_saved", async (e: Event) => {
 
 export function saveToHistory(result: ScrapeResult, url: string) {
   if (localStorage.getItem("mori_incognito") === "true") return;
-  let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  let history = getHistory();
 
   let cleanTitle = (result.title || "Content")
     .replace(/#[^\s#]+/g, "")
@@ -681,6 +690,7 @@ export function saveToHistory(result: ScrapeResult, url: string) {
   if (typeof renderHistory === "function") {
     renderHistory(onHistoryItemClick, onHistoryDeleteClick);
   }
+  return newItem;
 }
 
 // Drops entries older than the configured days, favorites are kept
@@ -691,7 +701,7 @@ export async function autoClearOldHistory() {
   const days = parseInt(daysVal, 10);
   if (isNaN(days) || days <= 0) return;
 
-  let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
+  let history = getHistory();
   const cutoffTime = days * 24 * 60 * 60 * 1000;
   const now = Date.now();
 
@@ -828,9 +838,7 @@ export function refreshAllVideoThumbnails() {
       }
 
       const itemIdx = pendingIndices[idxListIndex];
-      const currentHistory = JSON.parse(
-        localStorage.getItem("mori_history") || "[]",
-      );
+      const currentHistory = getHistory();
       if (!currentHistory[itemIdx]) {
         setTimeout(() => processNext(idxListIndex + 1), 300);
         return;

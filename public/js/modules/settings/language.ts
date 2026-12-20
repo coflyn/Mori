@@ -24,6 +24,68 @@ import {
 } from "./appearance.ts";
 import { updateDlStatsDisplay } from "./storage.ts";
 
+// Default value of each custom select, keyed by its storage key
+const SELECT_DEFAULTS: Record<string, string> = {
+  mori_filename: "title",
+  mori_user_agent: "default",
+  mori_request_timeout: "30",
+  mori_prefer_server: "ask",
+  mori_font: "display",
+  mori_history_limit: "unlimited",
+  mori_auto_clear_days: "off",
+  mori_auto_clear_cache_days: "off",
+  mori_lock_type: "none",
+  mori_lock_scope: "both",
+  mori_batch_photo_mode: "all",
+  mori_batch_format: "video",
+  mori_anim_speed: "normal",
+  mori_text_size: "small",
+  mori_concurrent: "1",
+  mori_overwrite: "rename",
+  mori_max_retry: "3",
+  mori_toast_dur: "3",
+  mori_glassmorphism: "subtle",
+  mori_ui_corner: "sharp",
+  mori_sound_pack: "chime",
+};
+
+// Element id prefix (<prefix>Select/Text/Menu) and storage key of each custom select
+const CUSTOM_SELECTS: [string, string][] = [
+  ["filename", "mori_filename"],
+  ["font", "mori_font"],
+  ["historyLimit", "mori_history_limit"],
+  ["autoClearDays", "mori_auto_clear_days"],
+  ["autoClearCacheDays", "mori_auto_clear_cache_days"],
+  ["preferServer", "mori_prefer_server"],
+  ["batchPhotoMode", "mori_batch_photo_mode"],
+  ["batchFormat", "mori_batch_format"],
+  ["userAgent", "mori_user_agent"],
+  ["requestTimeout", "mori_request_timeout"],
+  ["animSpeed", "mori_anim_speed"],
+  ["textSize", "mori_text_size"],
+  ["glass", "mori_glassmorphism"],
+  ["corner", "mori_ui_corner"],
+  ["soundPack", "mori_sound_pack"],
+  ["concurrent", "mori_concurrent"],
+  ["lockScope", "mori_lock_scope"],
+  ["overwrite", "mori_overwrite"],
+  ["maxRetry", "mori_max_retry"],
+  ["toastDur", "mori_toast_dur"],
+];
+
+const selectValue = (storageKey: string) =>
+  localStorage.getItem(storageKey) ||
+  (storageKey === "mori_lang" ? currentLang : SELECT_DEFAULTS[storageKey]);
+
+// Labels come from the selected item, which updateLanguageUI already translated via data-i18n
+function showSelectedLabel(storageKey: string, text: HTMLElement, menu: HTMLElement) {
+  const val = selectValue(storageKey);
+  const item =
+    menu.querySelector(`[data-value="${val}"]`) ||
+    menu.querySelector(".dropdown-item");
+  if (item) text.textContent = item.textContent.trim();
+}
+
 export function setupCustomSelect(
   selectId: string,
   storageKey: string,
@@ -35,44 +97,7 @@ export function setupCustomSelect(
   const menu = document.getElementById(menuId);
   if (!select || !text || !menu) return;
 
-  const defaultFallback =
-    storageKey === "mori_prefer_server"
-      ? "ask"
-      : storageKey === "mori_font"
-        ? "display"
-        : storageKey === "mori_anim_speed"
-          ? "normal"
-          : storageKey === "mori_text_size"
-            ? "small"
-            : storageKey === "mori_glassmorphism"
-              ? "subtle"
-              : storageKey === "mori_ui_corner"
-                ? "sharp"
-                : storageKey === "mori_sound_pack"
-                  ? "chime"
-                  : storageKey === "mori_concurrent"
-                    ? "1"
-                    : storageKey === "mori_overwrite"
-                      ? "rename"
-                      : storageKey === "mori_max_retry"
-                        ? "3"
-                        : storageKey === "mori_toast_dur"
-                            ? "3"
-                            : storageKey === "mori_batch_format"
-                              ? "video"
-                              : storageKey === "mori_lock_scope"
-                                ? "both"
-                                : storageKey === "mori_lang"
-                                  ? currentLang
-                                  : "default";
-  const currentVal = localStorage.getItem(storageKey) || defaultFallback;
-
-  const item =
-    menu.querySelector(`[data-value="${currentVal}"]`) ||
-    menu.querySelector(".dropdown-item");
-  if (item) {
-    text.textContent = item.textContent;
-  }
+  showSelectedLabel(storageKey, text, menu);
 
   select.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -103,7 +128,7 @@ export function setupCustomSelect(
       }
 
       // Ensure active item is visible in scrollable dropdown
-      const activeVal = localStorage.getItem(storageKey) || defaultFallback;
+      const activeVal = selectValue(storageKey);
       const activeItem = menu.querySelector(`[data-value="${activeVal}"]`);
       if (activeItem) {
         activeItem.scrollIntoView({ block: "nearest" });
@@ -161,20 +186,19 @@ export function setupCustomSelect(
 }
 
 export function updateCustomSelectsUI() {
-  const lang = translations[currentLang] || translations.en;
-
-  const currentFilename = localStorage.getItem("mori_filename") || "title";
-  const filenameText = document.getElementById("filenameText");
-  if (filenameText)
-    filenameText.textContent =
-      lang[`filename-${currentFilename}`] || currentFilename;
+  // lockType is wired up in authManager but its label still follows the language
+  for (const [id, key] of [...CUSTOM_SELECTS, ["lockType", "mori_lock_type"]]) {
+    const text = document.getElementById(`${id}Text`);
+    const menu = document.getElementById(`${id}Menu`);
+    if (text && menu) showSelectedLabel(key, text, menu);
+  }
 
   const customFilenameBox = document.getElementById("customFilenameBox");
   const customFilenameInput = document.getElementById(
     "customFilenameInput",
   ) as HTMLInputElement;
   if (customFilenameBox && customFilenameInput) {
-    if (currentFilename === "custom") {
+    if (localStorage.getItem("mori_filename") === "custom") {
       customFilenameBox.classList.remove("hidden");
       customFilenameInput.value =
         localStorage.getItem("mori_filename_custom") ||
@@ -183,133 +207,6 @@ export function updateCustomSelectsUI() {
       customFilenameBox.classList.add("hidden");
     }
   }
-
-  const currentUA = localStorage.getItem("mori_user_agent") || "default";
-  const userAgentText = document.getElementById("userAgentText");
-  if (userAgentText)
-    userAgentText.textContent = lang[`ua-${currentUA}`] || currentUA;
-
-  const currentTimeout = localStorage.getItem("mori_request_timeout") || "30";
-  const requestTimeoutText = document.getElementById("requestTimeoutText");
-  if (requestTimeoutText)
-    requestTimeoutText.textContent =
-      lang[`timeout-${currentTimeout}`] || `${currentTimeout}s`;
-
-  const currentServer = localStorage.getItem("mori_prefer_server") || "ask";
-  const preferServerText = document.getElementById("preferServerText");
-  if (preferServerText)
-    preferServerText.textContent =
-      lang[`server-${currentServer}`] || currentServer;
-
-  const currentFont = localStorage.getItem("mori_font") || "display";
-  const fontText = document.getElementById("fontText");
-  if (fontText)
-    fontText.textContent =
-      lang[`font-${currentFont}`] ||
-      (currentFont === "default"
-        ? lang["font-default"] || "Default"
-        : currentFont);
-
-  const currentLimit =
-    localStorage.getItem("mori_history_limit") || "unlimited";
-  const historyLimitText = document.getElementById("historyLimitText");
-  if (historyLimitText)
-    historyLimitText.textContent =
-      lang[`history-${currentLimit}`] || currentLimit;
-
-  const currentClearDays =
-    localStorage.getItem("mori_auto_clear_days") || "off";
-  const autoClearDaysText = document.getElementById("autoClearDaysText");
-  if (autoClearDaysText)
-    autoClearDaysText.textContent =
-      lang[`days-${currentClearDays}`] || currentClearDays;
-
-  const currentCacheDays =
-    localStorage.getItem("mori_auto_clear_cache_days") || "off";
-  const autoClearCacheDaysText = document.getElementById(
-    "autoClearCacheDaysText",
-  );
-  if (autoClearCacheDaysText)
-    autoClearCacheDaysText.textContent =
-      lang[`days-${currentCacheDays}`] || currentCacheDays;
-
-  const currentLock = localStorage.getItem("mori_lock_type") || "none";
-  const lockTypeText = document.getElementById("lockTypeText");
-  if (lockTypeText)
-    lockTypeText.textContent = lang[`lock-type-${currentLock}`] || currentLock;
-
-  const currentLockScope = localStorage.getItem("mori_lock_scope") || "both";
-  const lockScopeText = document.getElementById("lockScopeText");
-  if (lockScopeText)
-    lockScopeText.textContent =
-      lang[`lock-scope-${currentLockScope}`] || currentLockScope;
-
-  const currentBatchPhoto =
-    localStorage.getItem("mori_batch_photo_mode") || "all";
-  const batchPhotoModeText = document.getElementById("batchPhotoModeText");
-  if (batchPhotoModeText)
-    batchPhotoModeText.textContent =
-      lang[`batch-photo-${currentBatchPhoto}`] || currentBatchPhoto;
-
-  const currentBatchFormat =
-    localStorage.getItem("mori_batch_format") || "video";
-  const batchFormatText = document.getElementById("batchFormatText");
-  if (batchFormatText)
-    batchFormatText.textContent =
-      lang[`batch-format-${currentBatchFormat}`] || currentBatchFormat;
-
-  const currentAnimSpeed = localStorage.getItem("mori_anim_speed") || "normal";
-  const animSpeedText = document.getElementById("animSpeedText");
-  if (animSpeedText)
-    animSpeedText.textContent =
-      lang[`anim-${currentAnimSpeed}`] || currentAnimSpeed;
-
-  const currentTextSize = localStorage.getItem("mori_text_size") || "small";
-  const textSizeText = document.getElementById("textSizeText");
-  if (textSizeText)
-    textSizeText.textContent =
-      lang[`text-${currentTextSize}`] || currentTextSize;
-
-  const currentConcurrent = localStorage.getItem("mori_concurrent") || "1";
-  const concurrentText = document.getElementById("concurrentText");
-  if (concurrentText)
-    concurrentText.textContent =
-      lang[`concurrent-${currentConcurrent}`] || currentConcurrent;
-
-  const currentOverwrite = localStorage.getItem("mori_overwrite") || "rename";
-  const overwriteText = document.getElementById("overwriteText");
-  if (overwriteText)
-    overwriteText.textContent =
-      lang[`overwrite-${currentOverwrite}`] || currentOverwrite;
-
-  const currentMaxRetry = localStorage.getItem("mori_max_retry") || "3";
-  const maxRetryText = document.getElementById("maxRetryText");
-  if (maxRetryText)
-    maxRetryText.textContent =
-      lang[`retry-${currentMaxRetry}`] || `${currentMaxRetry} Attempts`;
-
-
-  const currentToastDur = localStorage.getItem("mori_toast_dur") || "3";
-  const toastDurText = document.getElementById("toastDurText");
-  if (toastDurText)
-    toastDurText.textContent =
-      lang[`toast-dur-${currentToastDur}`] || `${currentToastDur}s`;
-
-  const currentGlass = localStorage.getItem("mori_glassmorphism") || "subtle";
-  const glassText = document.getElementById("glassText");
-  if (glassText)
-    glassText.textContent = lang[`glass-${currentGlass}`] || currentGlass;
-
-  const currentCorner = localStorage.getItem("mori_ui_corner") || "sharp";
-  const cornerText = document.getElementById("cornerText");
-  if (cornerText)
-    cornerText.textContent = lang[`corner-${currentCorner}`] || currentCorner;
-
-  const currentSoundPack = localStorage.getItem("mori_sound_pack") || "chime";
-  const soundPackText = document.getElementById("soundPackText");
-  if (soundPackText)
-    soundPackText.textContent =
-      lang[`sound-${currentSoundPack}`] || currentSoundPack;
 
   updateDlStatsDisplay();
 }
@@ -394,26 +291,8 @@ export function switchLanguage(lang: string) {
 export function initLanguageAndNavigation() {
   // Dropdowns
   setupCustomSelect("languageSelect", "mori_lang", "currentLangDisplay", "languageMenu");
-  setupCustomSelect("filenameSelect", "mori_filename", "filenameText", "filenameMenu");
-  setupCustomSelect("fontSelect", "mori_font", "fontText", "fontMenu");
-  setupCustomSelect("historyLimitSelect", "mori_history_limit", "historyLimitText", "historyLimitMenu");
-  setupCustomSelect("autoClearDaysSelect", "mori_auto_clear_days", "autoClearDaysText", "autoClearDaysMenu");
-  setupCustomSelect("autoClearCacheDaysSelect", "mori_auto_clear_cache_days", "autoClearCacheDaysText", "autoClearCacheDaysMenu");
-  setupCustomSelect("preferServerSelect", "mori_prefer_server", "preferServerText", "preferServerMenu");
-  setupCustomSelect("batchPhotoModeSelect", "mori_batch_photo_mode", "batchPhotoModeText", "batchPhotoModeMenu");
-  setupCustomSelect("batchFormatSelect", "mori_batch_format", "batchFormatText", "batchFormatMenu");
-  setupCustomSelect("userAgentSelect", "mori_user_agent", "userAgentText", "userAgentMenu");
-  setupCustomSelect("requestTimeoutSelect", "mori_request_timeout", "requestTimeoutText", "requestTimeoutMenu");
-  setupCustomSelect("animSpeedSelect", "mori_anim_speed", "animSpeedText", "animSpeedMenu");
-  setupCustomSelect("textSizeSelect", "mori_text_size", "textSizeText", "textSizeMenu");
-  setupCustomSelect("glassSelect", "mori_glassmorphism", "glassText", "glassMenu");
-  setupCustomSelect("cornerSelect", "mori_ui_corner", "cornerText", "cornerMenu");
-  setupCustomSelect("soundPackSelect", "mori_sound_pack", "soundPackText", "soundPackMenu");
-  setupCustomSelect("concurrentSelect", "mori_concurrent", "concurrentText", "concurrentMenu");
-  setupCustomSelect("lockScopeSelect", "mori_lock_scope", "lockScopeText", "lockScopeMenu");
-  setupCustomSelect("overwriteSelect", "mori_overwrite", "overwriteText", "overwriteMenu");
-  setupCustomSelect("maxRetrySelect", "mori_max_retry", "maxRetryText", "maxRetryMenu");
-  setupCustomSelect("toastDurSelect", "mori_toast_dur", "toastDurText", "toastDurMenu");
+  for (const [id, key] of CUSTOM_SELECTS)
+    setupCustomSelect(`${id}Select`, key, `${id}Text`, `${id}Menu`);
 
   const customFilenameInput = document.getElementById("customFilenameInput");
   if (customFilenameInput) {

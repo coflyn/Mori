@@ -701,65 +701,30 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    // Byte arrays keep adult host names out of plain-text source.
+    private static final String SNIFF_R34_HOST = new String(new byte[]{114, 117, 108, 101, 51, 52, 46, 120, 120, 120});
+    private static final String[] SNIFF_MEDIA_HINTS = {
+        ".mp4", ".m3u8", ".webm", ".mov", ".mkv", ".m4v", ".mpd",
+        ".mp3", ".m4a", ".wav", ".aac", ".flac", ".opus", ".ogg",
+        "/video/tos/", "tiktokcdn.com", "byteoversea.com", "akamaized.net/video/",
+        "googlevideo.com/videoplayback", "video_versions", "player.vimeo.com/video",
+        "fbcdn.net/v/", "mime_type=video_mp4", "mime=video",
+        "wimg." + SNIFF_R34_HOST, "api-cdn." + SNIFF_R34_HOST,
+        new String(new byte[]{112, 104, 110, 99, 100, 110, 46, 99, 111, 109}),
+        new String(new byte[]{112, 111, 114, 110, 104, 117, 98, 46, 99, 111, 109})
+    };
+
+    // Cheap pre-filter so the badge counts media, not every request; ads and segments are dropped in JS.
     private static boolean isSnifferMedia(String url) {
-        if (url == null || url.isEmpty()) return false;
+        if (url == null) return false;
         String lower = url.toLowerCase();
-        if (lower.startsWith("data:") || lower.startsWith("javascript:")) return false;
-
-        // Discard web assets, ads, trackers, thumbnails, and preview clips
-        if (lower.contains(".css") || lower.contains(".woff") || lower.contains(".ttf") ||
-            lower.contains(".ico") || lower.contains("favicon") || lower.contains("analytics") ||
-            lower.contains("google-analytics") || lower.contains("doubleclick") ||
-            lower.contains("googlesyndication") || lower.contains("adservice") ||
-            lower.contains("scorecardresearch") || lower.contains("telemetry") ||
-            lower.contains("/thumbnails/") || lower.contains("thumbnail_") ||
-            lower.contains("preview.mp4") || lower.contains("short_preview") ||
-            lower.contains("storyboard") || lower.contains("trafficjunky") ||
-            lower.contains("exoclick") || lower.contains("juicyads") ||
-            lower.contains("tsyndicate") || lower.contains("ero-advertising") ||
-            lower.contains("popads") || lower.contains("adnxs") ||
-            lower.contains("stripchat") || lower.contains("chaturbate") ||
-            lower.contains("cam4") || lower.contains("livejasmin") ||
-            lower.contains("bongacams") || lower.contains("banner") ||
-            lower.contains("adtng") || lower.contains("adtng.com")) {
-            return false;
+        if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false;
+        for (String hint : SNIFF_MEDIA_HINTS) {
+            if (lower.contains(hint)) return true;
         }
-
-        // Discard fragmented HLS chunks (.ts segments like seg-1.ts, frag-1.ts, /hls/*.ts)
-        if (lower.contains(".ts") && (lower.contains("seg-") || lower.contains("frag-") ||
-            lower.contains("chunk") || lower.contains("/hls/") || lower.contains("slice-") ||
-            lower.contains(".ts?"))) {
-            return false;
-        }
-
-        // Standard playable video & stream formats
-        if (lower.contains(".mp4") || lower.contains(".m3u8") || lower.contains(".webm") ||
-            lower.contains(".mov") || lower.contains(".mkv") || lower.contains(".mpd") ||
-            lower.contains(".mp3") || lower.contains(".m4a") || lower.contains(".aac") ||
-            lower.contains(".flac") || lower.contains(".opus") || lower.contains(".ogg")) {
-            return true;
-        }
-
-        // Platform-specific media signatures (TikTok, YouTube, Facebook, Vimeo, Media CDNs)
-        if (lower.contains("/video/tos/") || lower.contains("tiktokcdn.com") ||
-            lower.contains("byteoversea.com") || lower.contains("akamaized.net/video/") ||
-            lower.contains("googlevideo.com/videoplayback") || lower.contains("video_versions") ||
-            lower.contains("player.vimeo.com/video") || lower.contains("fbcdn.net/v/") ||
-            lower.contains("wimg." + new String(new byte[]{114, 117, 108, 101, 51, 52, 46, 120, 120, 120})) ||
-            lower.contains("api-cdn." + new String(new byte[]{114, 117, 108, 101, 51, 52, 46, 120, 120, 120})) ||
-            lower.contains("mime_type=video_mp4") || lower.contains("mime=video") ||
-            lower.contains(new String(new byte[]{112, 104, 110, 99, 100, 110, 46, 99, 111, 109})) ||
-            lower.contains(new String(new byte[]{112, 111, 114, 110, 104, 117, 98, 46, 99, 111, 109}))) {
-            return true;
-        }
-
-        // Booru full image posts (only original images under /images/)
-        if ((lower.contains(new String(new byte[]{114, 117, 108, 101, 51, 52, 46, 120, 120, 120})) || lower.contains("booru")) && lower.contains("/images/") &&
-            (lower.contains(".jpeg") || lower.contains(".jpg") || lower.contains(".png") || lower.contains(".gif") || lower.contains(".webp"))) {
-            return true;
-        }
-
-        return false;
+        // Booru full-size posts live under /images/
+        return (lower.contains(SNIFF_R34_HOST) || lower.contains("booru")) && lower.contains("/images/") &&
+            (lower.contains(".jpeg") || lower.contains(".jpg") || lower.contains(".png") || lower.contains(".gif") || lower.contains(".webp"));
     }
 
     private void showSnifferBrowserDialog(String initialUrl) {

@@ -1201,379 +1201,126 @@ async function handleScrapeAndDownload(targetUrl, options) {
   }
 }
 
-async function handleSearchAndDownload(query, forcedType = null, options = {}) {
-  const scrapr = loadScraprEngine();
-  let provider = null;
+const SEARCH_KINDS = {
+  anime: { noun: "anime", none: "anime", unit: "episode", list: "getEpisodes", count: "episodes" },
+  comic: { noun: "comic", none: "comics", unit: "chapter", list: "getChapters", count: "available" },
+};
 
-  if (forcedType === "anime") {
-    const chosen = await p.select({
-      message: `Select Anime Provider for "${query}":`,
-      options: [
-        { value: "otakudesu", label: "Otakudesu (Indonesian Sub)" },
-        { value: "gogoanime", label: "Gogoanime (English Sub)" },
-      ],
-    });
-    if (p.isCancel(chosen)) return false;
-    provider = chosen;
-  } else if (forcedType === "comic") {
-    const chosen = await p.select({
-      message: `Select Comic Provider for "${query}":`,
-      options: [
-        { value: "komikindo", label: "Komikindo (Indonesian)" },
-        { value: "komiku", label: "Komiku (Indonesian)" },
-        { value: "asurascans", label: "Asura Scans (English / Manhwa)" },
-      ],
-    });
-    if (p.isCancel(chosen)) return false;
-    provider = chosen;
-  } else {
-    const chosen = await p.select({
-      message: `Search query "${query}":`,
-      options: [
-        { value: "otakudesu", label: "Anime • Otakudesu (Sub Indo)" },
-        { value: "gogoanime", label: "Anime • Gogoanime (Sub Eng)" },
-        { value: "komikindo", label: "Comic • Komikindo (Sub Indo)" },
-        { value: "komiku", label: "Comic • Komiku (Sub Indo)" },
-        { value: "asurascans", label: "Comic • Asura Scans (English)" },
-      ],
-    });
-    if (p.isCancel(chosen)) return false;
-    provider = chosen;
-  }
+// limit caps the list shown in the picker; Otakudesu never had one.
+const SEARCH_PROVIDERS = [
+  {
+    id: "otakudesu", kind: "anime", name: "Otakudesu",
+    label: "Otakudesu (Indonesian Sub)", menuLabel: "Anime • Otakudesu (Sub Indo)",
+    itemLabel: (it) => `${it.title} ${it.meta ? pc.dim(`(${it.meta})`) : ""}`,
+  },
+  {
+    id: "gogoanime", kind: "anime", name: "Gogoanime", limit: 100,
+    label: "Gogoanime (English Sub)", menuLabel: "Anime • Gogoanime (Sub Eng)",
+  },
+  {
+    id: "komikindo", kind: "comic", name: "Komikindo", limit: 100,
+    label: "Komikindo (Indonesian)", menuLabel: "Comic • Komikindo (Sub Indo)",
+  },
+  {
+    id: "komiku", kind: "comic", name: "Komiku", limit: 100,
+    label: "Komiku (Indonesian)", menuLabel: "Comic • Komiku (Sub Indo)",
+  },
+  {
+    id: "asurascans", kind: "comic", name: "Asura Scans", limit: 100,
+    label: "Asura Scans (English / Manhwa)", menuLabel: "Comic • Asura Scans (English)",
+    itemLabel: (it) => `${it.title} ${it.status ? pc.dim(`[${it.status}]`) : ""}`,
+  },
+];
 
+async function searchProvider(scrapr, prov, query, options) {
+  const k = SEARCH_KINDS[prov.kind];
+  const api = scrapr[prov.kind][prov.id];
+  const Noun = k.noun[0].toUpperCase() + k.noun.slice(1);
+  const Unit = k.unit[0].toUpperCase() + k.unit.slice(1);
   const s = p.spinner();
 
-  if (provider === "otakudesu") {
-    s.start(pc.dim(`Searching Otakudesu for "${query}"...`));
-    let searchRes;
-    try {
-      searchRes = await scrapr.anime.otakudesu.search(query);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Search failed: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Search complete."));
+  s.start(pc.dim(`Searching ${prov.name} for "${query}"...`));
+  let searchRes;
+  try {
+    searchRes = await api.search(query);
+  } catch (err) {
+    s.stop(pc.bold(`✕ Search failed: ${err.message}`));
+    return false;
+  }
+  s.stop(pc.dim("Search complete."));
 
-    const items = searchRes?.result || [];
-    if (items.length === 0) {
-      p.log.warn(`No anime found for "${query}" on Otakudesu.`);
-      return false;
-    }
-
-    const animeChoices = items.map((it) => ({
-      value: it.url,
-      label: `${it.title} ${it.meta ? pc.dim(`(${it.meta})`) : ""}`,
-    }));
-    animeChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenAnimeUrl = await p.select({
-      message: `Select Anime (${items.length} found):`,
-      options: animeChoices,
-    });
-    if (p.isCancel(chosenAnimeUrl) || chosenAnimeUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    s.start(pc.dim("Fetching episode list..."));
-    let epRes;
-    try {
-      epRes = await scrapr.anime.otakudesu.getEpisodes(chosenAnimeUrl);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Failed to fetch episodes: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Episodes fetched."));
-
-    const episodes = epRes?.result || [];
-    if (episodes.length === 0) {
-      p.log.warn("No episodes found for this anime.");
-      return false;
-    }
-
-    const epChoices = episodes.map((ep) => ({
-      value: ep.url,
-      label: ep.title,
-    }));
-    epChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenEpUrl = await p.select({
-      message: `Select Episode (${episodes.length} episodes):`,
-      options: epChoices,
-    });
-    if (p.isCancel(chosenEpUrl) || chosenEpUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    return await handleScrapeAndDownload(chosenEpUrl, options);
+  const items = searchRes?.result || [];
+  if (items.length === 0) {
+    p.log.warn(`No ${k.none} found for "${query}" on ${prov.name}.`);
+    return false;
   }
 
-  if (provider === "gogoanime") {
-    s.start(pc.dim(`Searching Gogoanime for "${query}"...`));
-    let searchRes;
-    try {
-      searchRes = await scrapr.anime.gogoanime.search(query);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Search failed: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Search complete."));
+  const itemChoices = items.map((it) => ({
+    value: it.url,
+    label: prov.itemLabel ? prov.itemLabel(it) : it.title,
+  }));
+  itemChoices.push({ value: "cancel", label: pc.dim("Cancel") });
 
-    const items = searchRes?.result || [];
-    if (items.length === 0) {
-      p.log.warn(`No anime found for "${query}" on Gogoanime.`);
-      return false;
-    }
-
-    const animeChoices = items.map((it) => ({
-      value: it.url,
-      label: it.title,
-    }));
-    animeChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenAnimeUrl = await p.select({
-      message: `Select Anime (${items.length} found):`,
-      options: animeChoices,
-    });
-    if (p.isCancel(chosenAnimeUrl) || chosenAnimeUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    s.start(pc.dim("Fetching episode list..."));
-    let epRes;
-    try {
-      epRes = await scrapr.anime.gogoanime.getEpisodes(chosenAnimeUrl);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Failed to fetch episodes: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Episodes fetched."));
-
-    const episodes = epRes?.result || [];
-    if (episodes.length === 0) {
-      p.log.warn("No episodes found for this anime.");
-      return false;
-    }
-
-    const epChoices = episodes.slice(0, 100).map((ep) => ({
-      value: ep.url,
-      label: ep.title,
-    }));
-    epChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenEpUrl = await p.select({
-      message: `Select Episode (${episodes.length} episodes):`,
-      options: epChoices,
-    });
-    if (p.isCancel(chosenEpUrl) || chosenEpUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    return await handleScrapeAndDownload(chosenEpUrl, options);
+  const chosenUrl = await p.select({
+    message: `Select ${Noun} (${items.length} found):`,
+    options: itemChoices,
+  });
+  if (p.isCancel(chosenUrl) || chosenUrl === "cancel") {
+    p.cancel("Cancelled.");
+    return false;
   }
 
-  if (provider === "komikindo") {
-    s.start(pc.dim(`Searching Komikindo for "${query}"...`));
-    let searchRes;
-    try {
-      searchRes = await scrapr.comic.komikindo.search(query);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Search failed: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Search complete."));
+  s.start(pc.dim(`Fetching ${k.unit} list...`));
+  let listRes;
+  try {
+    listRes = await api[k.list](chosenUrl);
+  } catch (err) {
+    s.stop(pc.bold(`✕ Failed to fetch ${k.unit}s: ${err.message}`));
+    return false;
+  }
+  s.stop(pc.dim(`${Unit}s fetched.`));
 
-    const items = searchRes?.result || [];
-    if (items.length === 0) {
-      p.log.warn(`No comics found for "${query}" on Komikindo.`);
-      return false;
-    }
-
-    const comicChoices = items.map((it) => ({
-      value: it.url,
-      label: it.title,
-    }));
-    comicChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenComicUrl = await p.select({
-      message: `Select Comic (${items.length} found):`,
-      options: comicChoices,
-    });
-    if (p.isCancel(chosenComicUrl) || chosenComicUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    s.start(pc.dim("Fetching chapter list..."));
-    let chRes;
-    try {
-      chRes = await scrapr.comic.komikindo.getChapters(chosenComicUrl);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Failed to fetch chapters: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Chapters fetched."));
-
-    const chapters = chRes?.result || [];
-    if (chapters.length === 0) {
-      p.log.warn("No chapters found for this comic.");
-      return false;
-    }
-
-    const chChoices = chapters.slice(0, 100).map((ch) => ({
-      value: ch.url,
-      label: ch.title,
-    }));
-    chChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenChUrl = await p.select({
-      message: `Select Chapter (${chapters.length} available):`,
-      options: chChoices,
-    });
-    if (p.isCancel(chosenChUrl) || chosenChUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    return await handleScrapeAndDownload(chosenChUrl, options);
+  const entries = listRes?.result || [];
+  if (entries.length === 0) {
+    p.log.warn(`No ${k.unit}s found for this ${k.noun}.`);
+    return false;
   }
 
-  if (provider === "komiku") {
-    s.start(pc.dim(`Searching Komiku for "${query}"...`));
-    let searchRes;
-    try {
-      searchRes = await scrapr.comic.komiku.search(query);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Search failed: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Search complete."));
+  const entryChoices = entries.slice(0, prov.limit).map((e) => ({
+    value: e.url,
+    label: e.title,
+  }));
+  entryChoices.push({ value: "cancel", label: pc.dim("Cancel") });
 
-    const items = searchRes?.result || [];
-    if (items.length === 0) {
-      p.log.warn(`No comics found for "${query}" on Komiku.`);
-      return false;
-    }
-
-    const comicChoices = items.map((it) => ({
-      value: it.url,
-      label: it.title,
-    }));
-    comicChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenComicUrl = await p.select({
-      message: `Select Comic (${items.length} found):`,
-      options: comicChoices,
-    });
-    if (p.isCancel(chosenComicUrl) || chosenComicUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    s.start(pc.dim("Fetching chapter list..."));
-    let chRes;
-    try {
-      chRes = await scrapr.comic.komiku.getChapters(chosenComicUrl);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Failed to fetch chapters: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Chapters fetched."));
-
-    const chapters = chRes?.result || [];
-    if (chapters.length === 0) {
-      p.log.warn("No chapters found for this comic.");
-      return false;
-    }
-
-    const chChoices = chapters.slice(0, 100).map((ch) => ({
-      value: ch.url,
-      label: ch.title,
-    }));
-    chChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenChUrl = await p.select({
-      message: `Select Chapter (${chapters.length} available):`,
-      options: chChoices,
-    });
-    if (p.isCancel(chosenChUrl) || chosenChUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    return await handleScrapeAndDownload(chosenChUrl, options);
+  const chosenEntryUrl = await p.select({
+    message: `Select ${Unit} (${entries.length} ${k.count}):`,
+    options: entryChoices,
+  });
+  if (p.isCancel(chosenEntryUrl) || chosenEntryUrl === "cancel") {
+    p.cancel("Cancelled.");
+    return false;
   }
 
-  if (provider === "asurascans") {
-    s.start(pc.dim(`Searching Asura Scans for "${query}"...`));
-    let searchRes;
-    try {
-      searchRes = await scrapr.comic.asurascans.search(query);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Search failed: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Search complete."));
+  return await handleScrapeAndDownload(chosenEntryUrl, options);
+}
 
-    const items = searchRes?.result || [];
-    if (items.length === 0) {
-      p.log.warn(`No comics found for "${query}" on Asura Scans.`);
-      return false;
-    }
+async function handleSearchAndDownload(query, forcedType = null, options = {}) {
+  const scrapr = loadScraprEngine();
+  const forced = forcedType === "anime" || forcedType === "comic";
+  const chosen = await p.select({
+    message: forced
+      ? `Select ${forcedType === "anime" ? "Anime" : "Comic"} Provider for "${query}":`
+      : `Search query "${query}":`,
+    options: SEARCH_PROVIDERS.filter((pr) => !forced || pr.kind === forcedType).map((pr) => ({
+      value: pr.id,
+      label: forced ? pr.label : pr.menuLabel,
+    })),
+  });
+  if (p.isCancel(chosen)) return false;
 
-    const comicChoices = items.map((it) => ({
-      value: it.url,
-      label: `${it.title} ${it.status ? pc.dim(`[${it.status}]`) : ""}`,
-    }));
-    comicChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenComicUrl = await p.select({
-      message: `Select Comic (${items.length} found):`,
-      options: comicChoices,
-    });
-    if (p.isCancel(chosenComicUrl) || chosenComicUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    s.start(pc.dim("Fetching chapter list..."));
-    let chRes;
-    try {
-      chRes = await scrapr.comic.asurascans.getChapters(chosenComicUrl);
-    } catch (err) {
-      s.stop(pc.bold(`✕ Failed to fetch chapters: ${err.message}`));
-      return false;
-    }
-    s.stop(pc.dim("Chapters fetched."));
-
-    const chapters = chRes?.result || [];
-    if (chapters.length === 0) {
-      p.log.warn("No chapters found for this comic.");
-      return false;
-    }
-
-    const chChoices = chapters.slice(0, 100).map((ch) => ({
-      value: ch.url,
-      label: ch.title,
-    }));
-    chChoices.push({ value: "cancel", label: pc.dim("Cancel") });
-
-    const chosenChUrl = await p.select({
-      message: `Select Chapter (${chapters.length} available):`,
-      options: chChoices,
-    });
-    if (p.isCancel(chosenChUrl) || chosenChUrl === "cancel") {
-      p.cancel("Cancelled.");
-      return false;
-    }
-
-    return await handleScrapeAndDownload(chosenChUrl, options);
-  }
-
-  return false;
+  const prov = SEARCH_PROVIDERS.find((pr) => pr.id === chosen);
+  if (!prov) return false;
+  return await searchProvider(scrapr, prov, query, options);
 }
 
 async function handleRollbackMori() {

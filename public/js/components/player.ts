@@ -3,6 +3,7 @@ import {
   Filesystem,
   showToast,
   currentLang,
+  toLocalMediaUrl,
 } from "../utils/index.ts";
 import { translations } from "../i18n/index.ts";
 
@@ -189,47 +190,13 @@ export function createVideoPlayer(
 
   if (isLocal && isNative) {
     playerContainer.classList.add("mori-loading");
-    let cleanPath = dl.rawUri || videoUrl || dl.rawPath || "";
-
-    if (cleanPath.startsWith("content://")) {
-      const capSrc = window.Capacitor?.convertFileSrc
-        ? window.Capacitor.convertFileSrc(cleanPath)
-        : cleanPath;
-      console.log("Loading content:// URI:", capSrc);
-      video.src = capSrc;
-      removeLoading();
-      tryAutoPlay();
-    } else {
-      if (cleanPath.includes("_capacitor_file_")) {
-        cleanPath = cleanPath.substring(
-          cleanPath.indexOf("_capacitor_file_") + 16,
-        );
-      }
-      if (cleanPath.startsWith("file://")) {
-        cleanPath = cleanPath.replace(/^file:\/\//, "");
-      }
-      try {
-        cleanPath = decodeURIComponent(cleanPath);
-      } catch (_) {}
-
-      let rawFileUrl;
-      if (cleanPath.startsWith("/")) {
-        rawFileUrl = "file://" + cleanPath;
-      } else {
-        const platform = window.Capacitor?.getPlatform?.();
-        if (platform === "android") {
-          rawFileUrl =
-            "file:///storage/emulated/0/" + cleanPath.replace(/^\//, "");
-        } else {
-          rawFileUrl = dl.rawUri || "file:///" + cleanPath.replace(/^\//, "");
-        }
-      }
-      const capSrc = window.Capacitor.convertFileSrc(rawFileUrl);
-
-      video.src = capSrc;
-      removeLoading();
-      tryAutoPlay();
-    }
+    const cleanPath = dl.rawUri || videoUrl || dl.rawPath || "";
+    // Video loads content:// through Capacitor's local server, not raw
+    video.src = cleanPath.startsWith("content://")
+      ? window.Capacitor?.convertFileSrc?.(cleanPath) || cleanPath
+      : toLocalMediaUrl(cleanPath);
+    removeLoading();
+    tryAutoPlay();
   }
 
   if (needsBypass) {
