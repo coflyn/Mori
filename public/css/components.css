@@ -440,3 +440,46 @@
   color: var(--text-secondary);
   font-weight: 700;
 }
+
+/* Small icon buttons get an invisible 44px hit area; the drawn size stays the same. */
+:where(
+  .dbd-close-btn,
+  .tiktok-avatar-dl-btn,
+  .delete-item-btn,
+  .modal-fav-btn,
+  .close-card,
+  .copy-caption-btn,
+  .slide-btn,
+  .hist-fav-btn,
+  .mori-player-fs-close,
+  .tool-view-back-btn,
+  .mori-icon-btn,
+  .back-btn-settings,
+  .sniffer-copy-btn
+) {
+  position: relative;
+}
+
+:is(
+  .dbd-close-btn,
+  .tiktok-avatar-dl-btn,
+  .delete-item-btn,
+  .modal-fav-btn,
+  .close-card,
+  .copy-caption-btn,
+  .slide-btn,
+  .hist-fav-btn,
+  .mori-player-fs-close,
+  .tool-view-back-btn,
+  .mori-icon-btn,
+  .back-btn-settings,
+  .sniffer-copy-btn
+)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}

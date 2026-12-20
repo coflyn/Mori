@@ -18,8 +18,7 @@ import {
   scrapeTeraBox,
   scrapeSoundCloud,
   scrapeWeibo,
-  resolveYouTubeDownload,
-  resolveSnapSaveRender,
+  resolveUrl,
 } from "./scrapers/index.ts";
 import { cleanUrl } from "./utils/urlUtils.ts";
 import { getRemoteSizeLabel } from "./downloader/size.ts";
@@ -30,21 +29,26 @@ import { translations, getInitialLanguage, t } from "./i18n/index.ts";
 import { safeSetHistory } from "./modules/history.ts";
 import { generateFileName, sanitizeTitle } from "./downloader/filename.ts";
 
+type Strings = Record<string, string>;
+type ServerOption = { id: string; name: string; sub: string };
+type Download = { url: string; type?: string; quality?: string; headers?: Record<string, string> };
+type ScrapeResult = { title?: string; thumbnail?: string; sourceUrl?: string; downloads?: Download[] };
+
 let currentLang = getInitialLanguage();
-let lang = translations[currentLang] || translations.en;
+let lang: Strings = (translations as unknown as Record<string, Strings>)[currentLang] || (translations.en as unknown as Strings);
 
 function applyShareLanguage() {
   currentLang = getInitialLanguage();
-  lang = translations[currentLang] || translations.en;
+  lang = (translations as unknown as Record<string, Strings>)[currentLang] || (translations.en as unknown as Strings);
   document.documentElement.lang = currentLang;
   document.documentElement.setAttribute(
     "dir",
     currentLang === "ar" || currentLang === "ckb" ? "rtl" : "ltr",
   );
 
-  const fallback = translations.en || {};
+  const fallback: Strings = (translations.en as unknown as Strings) || {};
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
+    const key = el.getAttribute("data-i18n")!;
     const val = lang?.[key] ?? fallback[key];
     if (val !== undefined) {
       el.textContent = val;
@@ -52,27 +56,27 @@ function applyShareLanguage() {
   });
 }
 
-const platformBadge = document.getElementById("platformBadge");
-const urlPreview = document.getElementById("urlPreview");
-const serverSection = document.getElementById("serverSection");
-const serverPills = document.getElementById("serverPills");
-const statusSection = document.getElementById("statusSection");
-const statusText = document.getElementById("statusText");
-const errorSection = document.getElementById("errorSection");
-const errorText = document.getElementById("errorText");
-const downloadListSection = document.getElementById("downloadListSection");
-const downloadList = document.getElementById("downloadList");
+const platformBadge = document.getElementById("platformBadge")!;
+const urlPreview = document.getElementById("urlPreview")!;
+const serverSection = document.getElementById("serverSection")!;
+const serverPills = document.getElementById("serverPills")!;
+const statusSection = document.getElementById("statusSection")!;
+const statusText = document.getElementById("statusText")!;
+const errorSection = document.getElementById("errorSection")!;
+const errorText = document.getElementById("errorText")!;
+const downloadListSection = document.getElementById("downloadListSection")!;
+const downloadList = document.getElementById("downloadList")!;
 const analyzeBtn = document.getElementById("analyzeBtn") as HTMLButtonElement;
 
 let targetUrl = "";
-let selectedServer = null;
-let currentPlatform = null;
-let activeResult = null;
+let selectedServer: string | null = null;
+let currentPlatform: string | null = null;
+let activeResult: ScrapeResult | null = null;
 let isAnalyzing = false;
 let analyzeCancelled = false;
-let statusTimer = null;
+let statusTimer: ReturnType<typeof setInterval> | null = null;
 
-const SERVERS = {
+const SERVERS: Record<string, ServerOption[]> = {
   tiktok: [
     { id: "tiktokio", name: "Server 1", sub: "TikTokIO (HD / MP3)" },
     {
@@ -142,11 +146,11 @@ function initUI() {
   }
 
   if (preferServer === "server1" || preferServer === "server2") {
-    window.startAnalyze();
+    window.startAnalyze!();
   }
 }
 
-function renderServerPills(list) {
+function renderServerPills(list: ServerOption[]) {
   serverPills.innerHTML = "";
   list.forEach((srv) => {
     const btn = document.createElement("button");
@@ -175,7 +179,7 @@ window.cancelOrDismiss = function () {
   if (isAnalyzing) {
     analyzeCancelled = true;
   } else {
-    window.dismissPanel();
+    window.dismissPanel!();
   }
 };
 
@@ -214,7 +218,7 @@ window.startAnalyze = async function () {
   serverSection.style.display = "none";
   statusSection.style.display = "block";
 
-  const phrases = lang["loader-phrases"] || [analyzingLabel];
+  const phrases = (lang["loader-phrases"] as unknown as string[]) || [analyzingLabel];
   let phraseIdx = 0;
   statusText.textContent = phrases[0];
 
@@ -276,8 +280,8 @@ window.startAnalyze = async function () {
 
     if (data && data.status) {
       activeResult = data.result;
-      saveHistory(activeResult, targetUrl);
-      renderDownloadList(activeResult);
+      saveHistory(activeResult!, targetUrl);
+      renderDownloadList(activeResult!);
     } else {
       showError(
         data?.message || lang["share-err-failed"] || "Failed to parse link.",
@@ -287,7 +291,7 @@ window.startAnalyze = async function () {
     if (!analyzeCancelled) {
       statusSection.style.display = "none";
       showError(
-        err.message ||
+        (err as Error).message ||
           lang["share-err-error"] ||
           "An error occurred during analysis.",
       );
@@ -310,20 +314,20 @@ window.startAnalyze = async function () {
     if (analyzeCancelled) {
       statusSection.style.display = "none";
       // Show server section again so user can retry
-      if (SERVERS[currentPlatform]) serverSection.style.display = "block";
+      if (SERVERS[currentPlatform!]) serverSection.style.display = "block";
     }
   }
 };
 
-function showError(msg) {
+function showError(msg: string) {
   errorText.textContent = msg;
   errorSection.style.display = "block";
-  if (SERVERS[currentPlatform]) {
+  if (SERVERS[currentPlatform!]) {
     serverSection.style.display = "block";
   }
 }
 
-function renderDownloadList(result) {
+function renderDownloadList(result: ScrapeResult) {
   downloadList.innerHTML = "";
   const downloads = result.downloads || [];
   if (downloads.length === 0) {
@@ -356,11 +360,11 @@ function renderDownloadList(result) {
       <div class="dl-badge" style="flex-shrink: 0;">${downloadBadgeText}</div>
     `;
     // label comes from scraper output (dl.type / dl.quality): never parse it as HTML
-    btn.querySelector(".dl-type").textContent = label;
+    btn.querySelector(".dl-type")!.textContent = label;
     // Few options only: one HEAD request per link (#52)
     if (downloads.length <= 10) {
       getRemoteSizeLabel(dl.url, result.sourceUrl, dl.headers).then((size) => {
-        if (size) btn.querySelector(".dl-type").textContent += ` · ${size}`;
+        if (size) btn.querySelector(".dl-type")!.textContent += ` · ${size}`;
       });
     }
 
@@ -372,7 +376,7 @@ function renderDownloadList(result) {
   analyzeBtn.style.display = "none";
 }
 
-async function triggerDownload(dlItem, title, idx) {
+async function triggerDownload(dlItem: Download, title: string, idx: number) {
   const btn = document.getElementById(`dl_btn_${idx}`);
   if (btn) {
     btn.classList.add("downloading");
@@ -383,164 +387,14 @@ async function triggerDownload(dlItem, title, idx) {
   const filename = generateFilename(title, dlItem.type, idx);
   const folder = getShareFolder(/mp3|audio|128k|48k|m4a|wav|flac/i.test(dlItem.type || ""));
 
-  let finalUrl = dlItem.url;
-
+  let finalUrl;
   try {
-    if (finalUrl.startsWith("applemusic_resolve:")) {
-      const payloadStr = finalUrl.replace("applemusic_resolve:", "");
-      const resRaw = window.MoriShareBridge.httpRequest(
-        JSON.stringify({
-          url: "https://aplmate.com/action/track",
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            "User-Agent":
-              "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36",
-            "X-Requested-With": "XMLHttpRequest",
-            Referer: "https://aplmate.com/",
-            Origin: "https://aplmate.com",
-          },
-          data: payloadStr,
-        }),
-      );
-      const res = JSON.parse(resRaw);
-      let dd = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
-      let dlHtml = (typeof dd === "object" ? dd?.data : dd) || "";
-      if (typeof dlHtml !== "string") dlHtml = JSON.stringify(dlHtml);
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(dlHtml, "text/html");
-      let foundLink = "";
-      doc.querySelectorAll("a").forEach((a) => {
-        const href = a.getAttribute("href");
-        const text = a.textContent.trim();
-        if (
-          href &&
-          (href.includes("/dl?token=") || a.classList.contains("abutton"))
-        ) {
-          if (
-            href.includes("ko-fi.com") ||
-            href.includes("premium.html") ||
-            text.toLowerCase().includes("another song") ||
-            text.toLowerCase().includes("cover") ||
-            href.includes("cover=")
-          )
-            return;
-          if (!foundLink)
-            foundLink = href.startsWith("http")
-              ? href
-              : "https://aplmate.com" + href;
-        }
-      });
-      if (foundLink) finalUrl = foundLink;
-      else throw new Error(t("err-resolve-download"));
-    } else if (finalUrl.startsWith("spotidown_resolve:")) {
-      const parts = finalUrl.replace("spotidown_resolve:", "").split("|||");
-      const payloadStr = parts[0];
-      const resRaw = window.MoriShareBridge.httpRequest(
-        JSON.stringify({
-          url: "https://spotidown.app/action/track",
-          method: "POST",
-          headers: {
-            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-            "User-Agent": getUserAgent(),
-            "X-Requested-With": "XMLHttpRequest",
-            Referer: "https://spotidown.app/",
-            Origin: "https://spotidown.app",
-          },
-          data: payloadStr,
-        }),
-      );
-      const res = JSON.parse(resRaw);
-      let dd = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
-      let dlHtml = (typeof dd === "object" ? dd?.data : dd) || "";
-      if (typeof dlHtml !== "string") dlHtml = JSON.stringify(dlHtml);
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(dlHtml, "text/html");
-      let foundLink = "";
-      doc.querySelectorAll("a").forEach((a) => {
-        const href = a.getAttribute("href");
-        const text = a.textContent.trim();
-        if (
-          href &&
-          href.startsWith("http") &&
-          !href.includes("premium.html") &&
-          !href.includes("ko-fi.com") &&
-          text !== "Download Another Song"
-        ) {
-          if (!foundLink) foundLink = href;
-        }
-      });
-      if (foundLink) finalUrl = foundLink;
-      else throw new Error(t("err-resolve-download"));
-    } else if (finalUrl.startsWith("soundloaders_resolve:")) {
-      const parts = finalUrl.replace("soundloaders_resolve:", "").split("|||");
-      const dataVal = parts[0];
-      const tokenVal = parts[1];
-      const baseVal = parts[2] ? decodeURIComponent(parts[2]) : "";
-      const BASE = "https://spotimate.app";
-      const boundary =
-        "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
-      const fields = {
-        data: dataVal,
-        token: tokenVal,
-        track_token: tokenVal,
-        ...(baseVal ? { base: baseVal } : {}),
-      };
-      let mpBody = "";
-      for (const [k, v] of Object.entries(fields)) {
-        if (v !== undefined && v !== null) {
-          mpBody += `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-        }
-      }
-      mpBody += `--${boundary}--\r\n`;
-
-      const resRaw = window.MoriShareBridge.httpRequest(
-        JSON.stringify({
-          url: BASE + "/action/track",
-          method: "POST",
-          headers: {
-            "Content-Type": `multipart/form-data; boundary=${boundary}`,
-            "User-Agent": getUserAgent(),
-            Referer: BASE + "/en1",
-            Origin: BASE,
-          },
-          data: mpBody,
-        }),
-      );
-      const res = JSON.parse(resRaw);
-      let dd = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
-      let dlHtml = (typeof dd === "object" ? dd?.html || dd?.data : dd) || "";
-      const match =
-        dlHtml.match(
-          /href=["'](https:\/\/(?:dl\.spotimate\.app|dl\.soundloaders\.app)[^"']+)["']/,
-        ) ||
-        dlHtml.match(
-          /href=["'](https:\/\/[^"']*(?:cdnv1|\/v1\?token=)[^"']+)["']/,
-        );
-      if (match && match[1]) finalUrl = match[1];
-      else throw new Error(t("err-resolve-download"));
-    } else if (
-      finalUrl.startsWith("youtube_resolve:") ||
-      finalUrl.startsWith("ytmp3gg_resolve:")
-    ) {
-      const raw = finalUrl.startsWith("youtube_resolve:")
-        ? finalUrl.replace("youtube_resolve:", "")
-        : finalUrl.replace("ytmp3gg_resolve:", "");
-      const parts = raw.split("|||");
-      const ytId = parts[0];
-      const format = parts[1] || "mp3";
-      const downloadUrl = await resolveYouTubeDownload(ytId, format, parts[2] || "128");
-
-      if (downloadUrl) finalUrl = downloadUrl;
-      else throw new Error(t("err-resolve-download"));
-    } else if (finalUrl.startsWith("snapsave_render:")) {
-      finalUrl = await resolveSnapSaveRender(finalUrl.replace("snapsave_render:", ""));
-    }
+    finalUrl = (await resolveUrl(dlItem.url))!;
   } catch (err) {
     if (window.onDownloadFailed) {
       window.onDownloadFailed(
         filename,
-        err.message || t("err-resolve-download"),
+        (err as Error).message || t("err-resolve-download"),
       );
     }
     return;
@@ -589,7 +443,7 @@ async function triggerDownload(dlItem, title, idx) {
 }
 
 // Same folder rules as the app (ui/nativeDownload.js), so Quick Save files land in the same place
-function getShareFolder(isAudio) {
+function getShareFolder(isAudio: boolean) {
   const defaultFolder = isAudio ? "Download/Mori/Music" : "Download/Mori";
   let folder =
     (localStorage.getItem(isAudio ? "mori_music_path" : "mori_download_path") || "").trim() ||
@@ -607,7 +461,7 @@ function getShareFolder(isAudio) {
   return folder;
 }
 
-function generateFilename(title, type, index) {
+function generateFilename(title: string, type: string | undefined, index: number) {
   const cleanTypeLabel = (type || "")
     .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP|Cover|Audio|Video)\]/gi, "")
     .trim();
@@ -653,7 +507,7 @@ function generateFilename(title, type, index) {
   );
 }
 
-function saveHistory(result, url) {
+function saveHistory(result: ScrapeResult, url: string) {
   if (localStorage.getItem("mori_incognito") === "true") return;
   try {
     let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
@@ -664,7 +518,7 @@ function saveHistory(result, url) {
     const targetClean = cleanUrl(url);
 
     const existingIdx = history.findIndex(
-      (h) => cleanUrl(h.url) === targetClean,
+      (h: { url: string }) => cleanUrl(h.url) === targetClean,
     );
     const existing = existingIdx !== -1 ? history[existingIdx] : null;
 
@@ -702,7 +556,7 @@ function saveHistory(result, url) {
   }
 }
 
-function updateHistorySavedFile(filename, savedPath) {
+function updateHistorySavedFile(filename: string, savedPath: string) {
   if (localStorage.getItem("mori_incognito") === "true" || !targetUrl) return;
   try {
     let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
@@ -714,7 +568,7 @@ function updateHistorySavedFile(filename, savedPath) {
     if (history.length > 0) {
       const first = history[0];
       const localFiles = first.localFiles || [];
-      if (!localFiles.find((f) => f.path === savedPath)) {
+      if (!localFiles.find((f: { path: string }) => f.path === savedPath)) {
         const trackTitle = filename
           ? filename.replace(/\.[^/.]+$/, "")
           : first.title;
@@ -739,7 +593,7 @@ function updateHistorySavedFile(filename, savedPath) {
 
 window.onDownloadComplete = function (filename, savedPath) {
   if (savedPath) updateHistorySavedFile(filename, savedPath);
-  window.showToast(`${lang["toast-saved"] || "Saved:"} ${filename}`);
+  window.showToast!(`${lang["toast-saved"] || "Saved:"} ${filename}`);
 
   const downloadBadgeText = (
     lang["label-download"] || "Download"
@@ -753,12 +607,12 @@ window.onDownloadComplete = function (filename, savedPath) {
   const isMulti =
     activeResult && activeResult.downloads && activeResult.downloads.length > 1;
   if (!isMulti) {
-    setTimeout(() => window.dismissPanel(), 1000);
+    setTimeout(() => window.dismissPanel!(), 1000);
   }
 };
 
 window.onDownloadFailed = function (filename, error) {
-  window.showToast(`${lang["toast-failed"] || "Failed:"} ${error}`);
+  window.showToast!(`${lang["toast-failed"] || "Failed:"} ${error}`);
   const downloadBadgeText = (
     lang["label-download"] || "Download"
   ).toUpperCase();

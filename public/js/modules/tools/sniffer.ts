@@ -1,5 +1,5 @@
 // sniffer.js — Web Media Sniffer: Deep media extraction engine
-import { scraperFetch } from "../../scrapers/httpHelper.ts";
+import { scraperFetch } from "../../scrapers/index.ts";
 import { getUserAgent } from "../../utils/index.ts";
 
 // Media format regex patterns
@@ -22,7 +22,7 @@ const VIDEO_IFRAME_REGEX =
   /(?:youtube(?:-nocookie)?\.com\/embed\/|player\.vimeo\.com\/video\/|dailymotion\.com\/embed\/|bilibili\.com\/player|facebook\.com\/plugins\/video)/i;
 
 // Unescapes \u0026, \/, &amp; and &quot; in URLs found in JSON/HTML
-export function cleanUnescapeUrl(raw) {
+export function cleanUnescapeUrl(raw: unknown) {
   if (!raw || typeof raw !== "string") return "";
   return raw
     .trim()
@@ -34,7 +34,7 @@ export function cleanUnescapeUrl(raw) {
     .replace(/\\/g, "");
 }
 
-function toAbsolute(relUrl, baseUrl) {
+function toAbsolute(relUrl: unknown, baseUrl: string) {
   if (!relUrl || typeof relUrl !== "string") return null;
   const cleaned = cleanUnescapeUrl(relUrl);
   if (
@@ -52,7 +52,7 @@ function toAbsolute(relUrl, baseUrl) {
   }
 }
 
-function getBestSrcFromSrcset(srcset, baseUrl) {
+function getBestSrcFromSrcset(srcset: unknown, baseUrl: string) {
   if (!srcset || typeof srcset !== "string") return null;
   const parts = srcset.split(",");
   let maxW = 0;
@@ -76,8 +76,17 @@ function getBestSrcFromSrcset(srcset, baseUrl) {
   return bestUrl ? toAbsolute(bestUrl, baseUrl) : null;
 }
 
+export type SniffedMedia = {
+  url: string;
+  type: string;
+  title: string;
+  poster?: string | null;
+  isEmbed?: boolean;
+  sourceUrl?: string;
+};
+
 // DOM parsing, then regex over scripts; returns media grouped as video, audio and image
-export async function sniffWebMedia(targetUrl) {
+export async function sniffWebMedia(targetUrl: unknown) {
   if (!targetUrl || typeof targetUrl !== "string") {
     throw new Error("Invalid URL");
   }
@@ -127,11 +136,11 @@ export async function sniffWebMedia(targetUrl) {
   }
 
   const seenUrls = new Set();
-  const videos = [];
-  const audios = [];
-  const images = [];
+  const videos: SniffedMedia[] = [];
+  const audios: SniffedMedia[] = [];
+  const images: SniffedMedia[] = [];
 
-  function addMedia(list, item) {
+  function addMedia(list: SniffedMedia[], item: Omit<SniffedMedia, "url"> & { url: string | null | undefined }) {
     if (!item?.url) return;
     const abs = toAbsolute(item.url, baseUrl);
     if (!abs || seenUrls.has(abs)) return;

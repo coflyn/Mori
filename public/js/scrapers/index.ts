@@ -3,14 +3,31 @@
 
 import * as utils from "../utils/index.ts";
 import * as urlUtils from "../utils/urlUtils.ts";
-import { scraperFetch } from "./httpHelper.ts";
 
-export * from "./httpHelper.ts";
+// The bundle is evaluated at runtime, so its exports are untyped here
+type CoreScrapers = Record<string, (...args: any[]) => Promise<any>>;
 
-// Expose deps to the bundled IIFE core
-window.__moriDeps = { utils, urlUtils };
+// Mirrors ScraperRequest in src-scrapers/httpHelper.ts
+export interface ScraperRequest {
+  url: string;
+  method?: string;
+  headers?: Record<string, string>;
+  data?: any;
+  params?: Record<string, string>;
+  responseType?: string;
+  rawResponse?: boolean;
+  parseJson?: boolean;
+}
 
-let _corePromise = null;
+export interface ProgressOptions<S> {
+  isCancelled?: () => boolean;
+  onStatus?: S;
+}
+
+// Every scrape wrapper takes an optional server choice; single-server cores ignore it
+type ScrapeArgs = [url: string, source?: string | null];
+
+let _corePromise: Promise<CoreScrapers> | null = null;
 
 async function fetchBundleText() {
   const urls = [
@@ -45,6 +62,8 @@ async function loadCoreScrapers() {
   if (_corePromise) return _corePromise;
   _corePromise = (async () => {
     try {
+      // The bundle reads these when it runs
+      window.__moriDeps = { utils, urlUtils };
       const scriptText = await fetchBundleText();
       const fn = new Function(
         scriptText +
@@ -59,7 +78,7 @@ async function loadCoreScrapers() {
     } catch (e) {
       console.error("[Mori] Fatal init error:", e);
       if (typeof window.showFatalErrorModal === "function") {
-        window.showFatalErrorModal(e.message || String(e));
+        window.showFatalErrorModal((e as Error).message || String(e));
       }
       throw e;
     }
@@ -67,22 +86,30 @@ async function loadCoreScrapers() {
   return _corePromise;
 }
 
-export async function scrapeTikTok(...args) { return (await loadCoreScrapers()).scrapeTikTok(...args); }
+// HTTP for app code too, so the app and the scrapers share one client
+export async function scraperFetch(...args: [options: ScraperRequest, serverName?: string]): Promise<any> { return (await loadCoreScrapers()).scraperFetch(...args); }
+export async function resolveUrl(
+  ...args: [url: string, opts?: ProgressOptions<(message: string, percent: number) => void>]
+): Promise<string | null> { return (await loadCoreScrapers()).resolveUrl(...args); }
 
-export async function scrapeYouTube(...args) { return (await loadCoreScrapers()).scrapeYouTube(...args); }
-export async function resolveYouTubeDownload(...args) { return (await loadCoreScrapers()).resolveYouTubeDownload(...args); }
+export async function scrapeTikTok(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeTikTok(...args); }
 
-export async function scrapeInstagram(...args) { return (await loadCoreScrapers()).scrapeInstagram(...args); }
+export async function scrapeYouTube(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeYouTube(...args); }
+export async function resolveYouTubeDownload(
+  ...args: [videoId: string, format?: string, quality?: string, opts?: ProgressOptions<(progress: number, total?: number) => void>]
+): Promise<any> { return (await loadCoreScrapers()).resolveYouTubeDownload(...args); }
 
-export async function scrapeTwitter(...args) { return (await loadCoreScrapers()).scrapeTwitter(...args); }
+export async function scrapeInstagram(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeInstagram(...args); }
 
-export async function scrapeSpotify(...args) { return (await loadCoreScrapers()).scrapeSpotify(...args); }
+export async function scrapeTwitter(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeTwitter(...args); }
 
-export async function scrapeBilibili(...args) { return (await loadCoreScrapers()).scrapeBilibili(...args); }
-export async function scrapePixiv(...args) { return (await loadCoreScrapers()).scrapePixiv(...args); }
-export async function scrapeRedNote(...args) { return (await loadCoreScrapers()).scrapeRedNote(...args); }
+export async function scrapeSpotify(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeSpotify(...args); }
 
-export async function scrapeDouyin(url, ...rest) {
+export async function scrapeBilibili(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeBilibili(...args); }
+export async function scrapePixiv(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapePixiv(...args); }
+export async function scrapeRedNote(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeRedNote(...args); }
+
+export async function scrapeDouyin(url: string, ...rest: [source?: string | null]) {
   const originalUrl = url;
   let targetUrl = url;
 
@@ -136,13 +163,15 @@ export async function scrapeDouyin(url, ...rest) {
   return res;
 }
 
-export async function scrapeThreads(...args) { return (await loadCoreScrapers()).scrapeThreads(...args); }
-export async function scrapePinterest(...args) { return (await loadCoreScrapers()).scrapePinterest(...args); }
-export async function scrapeAppleMusic(...args) { return (await loadCoreScrapers()).scrapeAppleMusic(...args); }
-export async function scrapeFacebook(...args) { return (await loadCoreScrapers()).scrapeFacebook(...args); }
-export async function resolveSnapSaveRender(...args) { return (await loadCoreScrapers()).resolveSnapSaveRender(...args); }
-export async function scrapeBandcamp(...args) { return (await loadCoreScrapers()).scrapeBandcamp(...args); }
-export async function scrapeReddit(...args) { return (await loadCoreScrapers()).scrapeReddit(...args); }
-export async function scrapeTeraBox(...args) { return (await loadCoreScrapers()).scrapeTeraBox(...args); }
-export async function scrapeSoundCloud(...args) { return (await loadCoreScrapers()).scrapeSoundCloud(...args); }
-export async function scrapeWeibo(...args) { return (await loadCoreScrapers()).scrapeWeibo(...args); }
+export async function scrapeThreads(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeThreads(...args); }
+export async function scrapePinterest(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapePinterest(...args); }
+export async function scrapeAppleMusic(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeAppleMusic(...args); }
+export async function scrapeFacebook(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeFacebook(...args); }
+export async function resolveSnapSaveRender(
+  ...args: [renderPath: string, opts?: ProgressOptions<(progress: number, total?: number) => void>]
+): Promise<any> { return (await loadCoreScrapers()).resolveSnapSaveRender(...args); }
+export async function scrapeBandcamp(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeBandcamp(...args); }
+export async function scrapeReddit(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeReddit(...args); }
+export async function scrapeTeraBox(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeTeraBox(...args); }
+export async function scrapeSoundCloud(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeSoundCloud(...args); }
+export async function scrapeWeibo(...args: ScrapeArgs): Promise<any> { return (await loadCoreScrapers()).scrapeWeibo(...args); }

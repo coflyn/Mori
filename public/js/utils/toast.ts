@@ -4,7 +4,7 @@ import { translations, t } from "../i18n/index.ts";
 import { triggerHaptic } from "./device.ts";
 
 export let currentLang = "en";
-export function setUtilsState(state) {
+export function setUtilsState(state: { currentLang?: string }) {
   if (state.currentLang) currentLang = state.currentLang;
 }
 
@@ -27,7 +27,7 @@ export function autoClearInputBox() {
   }
 }
 
-export async function showToast(message) {
+export async function showToast(message: string) {
   console.log("[TOAST]", message);
   triggerHaptic("light");
 
@@ -38,6 +38,9 @@ export async function showToast(message) {
   toastEl.className = "custom-toast";
   toastEl.textContent = message;
   document.body.appendChild(toastEl);
+  // A freshly inserted node is not reliably announced, so mirror it into a fixed live region.
+  const live = document.getElementById("toastLive");
+  if (live) live.textContent = message;
 
   requestAnimationFrame(() => {
     toastEl.classList.add("show");

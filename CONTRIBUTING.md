@@ -183,7 +183,7 @@ npm run cli
 
 - **Frontend**: Vanilla ES6 JavaScript with a modular CSS system under `public/`.
 - **Scraper Runtime**: Core scraping modules compile via esbuild into `public/js/scrapers/bundle.js` as a standalone IIFE bundle covering all supported platforms.
-- **HTTP Layer**: Requests flow through `public/js/scrapers/httpHelper.ts`, calling CapacitorHttp to bypass CORS without relying on third-party proxy servers.
+- **HTTP Layer**: Requests flow through `src-scrapers/httpHelper.ts` (shipped in the scraper bundle), calling CapacitorHttp to bypass CORS without relying on third-party proxy servers.
 
 The scraper source files are maintained under `src-scrapers/` and compiled to `public/js/scrapers/bundle.js`. If an endpoint breaks or requires algorithm updates, open an issue or draft PR describing the request flow and data structure.
 

@@ -1,9 +1,19 @@
 // usernameChecker.js — Multi-Platform Social Media & Domain Availability Checker
-import { scraperFetch } from "../../scrapers/httpHelper.ts";
+import { scraperFetch } from "../../scrapers/index.ts";
 import { getUserAgent } from "../../utils/index.ts";
 import { findTikTokUser } from "./tiktokFinder.ts";
 
-export function toDomainLabel(u) {
+type CheckerPlatform = {
+  id: string;
+  name: string;
+  category: string;
+  isDomain?: boolean;
+  tld?: string;
+  profileUrl: (u: string) => string;
+  check: (u: string) => Promise<boolean>;
+};
+
+export function toDomainLabel(u: unknown) {
   if (!u || typeof u !== "string") return "";
   return u
     .toLowerCase()
@@ -12,7 +22,7 @@ export function toDomainLabel(u) {
     .replace(/^-+|-+$/g, "");
 }
 
-async function checkDomainAvailability(u, tld) {
+async function checkDomainAvailability(u: string, tld: string) {
   const label = toDomainLabel(u);
   if (!label || label.length > 63) {
     throw new Error("Invalid domain label");
@@ -42,7 +52,7 @@ async function checkDomainAvailability(u, tld) {
 
 const DOMAIN_TLDS = ["com", "id", "net", "org", "io", "dev", "me", "xyz", "app"];
 
-const DOMAIN_CHECKS = DOMAIN_TLDS.map((tld) => ({
+const DOMAIN_CHECKS = DOMAIN_TLDS.map((tld): CheckerPlatform => ({
   id: `domain_${tld}`,
   name: `.${tld}`,
   category: "Domain",
@@ -52,7 +62,7 @@ const DOMAIN_CHECKS = DOMAIN_TLDS.map((tld) => ({
   check: (u) => checkDomainAvailability(u, tld),
 }));
 
-export const CHECKER_PLATFORMS = [
+export const CHECKER_PLATFORMS: CheckerPlatform[] = [
   {
     id: "tiktok",
     name: "TikTok",
@@ -437,7 +447,7 @@ export const CHECKER_PLATFORMS = [
   ...DOMAIN_CHECKS,
 ];
 
-export async function checkSinglePlatform(platform, username) {
+export async function checkSinglePlatform(platform: CheckerPlatform, username: string) {
   try {
     const isTaken = await platform.check(username);
     return {
@@ -460,7 +470,10 @@ export async function checkSinglePlatform(platform, username) {
   }
 }
 
-export async function checkAllUsernames(username, onItemResult = null) {
+export async function checkAllUsernames(
+  username: unknown,
+  onItemResult: ((result: Awaited<ReturnType<typeof checkSinglePlatform>>) => void) | null = null,
+) {
   if (!username || typeof username !== "string") {
     throw new Error("Invalid username provided.");
   }

@@ -78,27 +78,27 @@ initTools();
 if (batchToggleBtn) {
   batchToggleBtn.addEventListener("click", () => {
     setBatchMode(!isBatchMode);
-    const lang = translations[currentLang];
+    const lang = translations[currentLang as keyof typeof translations];
     if (isBatchMode) {
-      batchToggleBtn.classList.add("active");
+      batchToggleBtn!.classList.add("active");
       inputWrapper?.classList.add("batch-active");
       urlInput.classList.add("hidden");
       batchUrlInput.classList.remove("hidden");
       downloadBtn.textContent = lang["btn-analyze-batch"] || "Analyze batch";
       const isEmpty = batchUrlInput ? batchUrlInput.value === "" : true;
-      clearBtn.classList.toggle("hidden", isEmpty);
-      pasteBtn.classList.remove("hidden");
-      pasteBtn.classList.toggle("compact-fab", !isEmpty);
+      clearBtn!.classList.toggle("hidden", isEmpty);
+      pasteBtn!.classList.remove("hidden");
+      pasteBtn!.classList.toggle("compact-fab", !isEmpty);
     } else {
-      batchToggleBtn.classList.remove("active");
+      batchToggleBtn!.classList.remove("active");
       inputWrapper?.classList.remove("batch-active");
       urlInput.classList.remove("hidden");
       batchUrlInput.classList.add("hidden");
       downloadBtn.textContent = lang["btn-analyze"] || "Analyze";
       const isEmpty = urlInput.value === "";
-      clearBtn.classList.toggle("hidden", isEmpty);
-      pasteBtn.classList.remove("hidden");
-      pasteBtn.classList.toggle("compact-fab", !isEmpty);
+      clearBtn!.classList.toggle("hidden", isEmpty);
+      pasteBtn!.classList.remove("hidden");
+      pasteBtn!.classList.toggle("compact-fab", !isEmpty);
     }
   });
 }
@@ -169,6 +169,27 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// Div controls with an ARIA role need the keys a native button gets.
+document.addEventListener("keydown", (e) => {
+  const el = e.target as HTMLElement;
+  if (!el.matches?.('[role="button"], [role="option"], [role="combobox"]')) return;
+  if (el.matches("button, a, input, textarea, select")) return;
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    el.click();
+    // The option's menu closes on select, so keep focus on its select box.
+    if (el.getAttribute("role") === "option") el.closest<HTMLElement>('[role="combobox"]')?.focus();
+  } else if (e.key === "Escape") {
+    const box = el.closest<HTMLElement>('[role="combobox"]');
+    const menu = box?.querySelector('[role="listbox"]');
+    if (box && menu && !menu.classList.contains("hidden")) {
+      e.preventDefault();
+      box.click();
+      box.focus();
+    }
+  }
+});
+
 slidePrevBtn?.addEventListener("click", () => {
   if (currentSlideIndex > 0) {
     setCurrentSlideIndex(currentSlideIndex - 1);
@@ -207,7 +228,7 @@ const pages = ["home", "gallery", "tools", "history", "settings"];
 
 // Leave a locked page when the app goes to background
 window.addEventListener("mori_auto_locked", () => {
-  if (!getLockedPages().includes(document.body.dataset.page)) return;
+  if (!getLockedPages().includes(document.body.dataset.page as string)) return;
   const galleryViewer = document.querySelector<HTMLElement & { _close?: () => void }>(".gallery-viewer");
   if (galleryViewer) {
     if (typeof galleryViewer._close === "function") galleryViewer._close();
@@ -229,7 +250,7 @@ function getLockedPages() {
   return locked;
 }
 
-async function switchPage(pageId) {
+async function switchPage(pageId: string) {
   const lockedPages = getLockedPages();
 
   if (pageId === "gallery" && !isGalleryUnlocked) {
@@ -425,7 +446,7 @@ document.addEventListener(
     const activePages = ["home", "gallery", "tools", "history", "settings"];
 
     const currentPage = activeNavItem.getAttribute("data-page");
-    const currentIndex = activePages.indexOf(currentPage);
+    const currentIndex = activePages.indexOf(currentPage as string);
 
     if (diffX > 0 && currentIndex < activePages.length - 1) {
       switchPage(activePages[currentIndex + 1]);
@@ -530,7 +551,7 @@ if (
       App.exitApp();
     } else {
       lastBackPressTime = now;
-      const lang = translations[currentLang] || translations.en;
+      const lang = translations[currentLang as keyof typeof translations] || translations.en;
       showToast(lang["toast-press-back-exit"] || "Press back again to exit");
     }
   });

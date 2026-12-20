@@ -526,18 +526,80 @@ async function scrapeSnapSave(cleanUrl: string) {
   return null;
 }
 
+// Embed-fix proxies answer Discord bots with the media itself (kkinstagram) or a page with og:video/og:image (InstaFix)
+async function scrapeInstagramProxy(proxyUrl: string, igUrl: string) {
+  try {
+    const code = proxyUrl.match(/\/(?:p|reels?|tv)\/([\w-]+)/i)?.[1];
+    if (!code) return null;
+    const origin = new URL(proxyUrl).origin;
+    // /p/ makes kkinstagram redirect to the CDN; the 1-byte range keeps that redirect from downloading the file
+    const pageUrl = `${origin}/p/${code}/`;
+    const res = await scraperFetch(
+      {
+        url: pageUrl,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+          Range: "bytes=0-0",
+        },
+        rawResponse: true,
+      },
+      "Instagram Proxy",
+    );
+    const contentType = String(
+      Object.entries(res?.headers || {}).find(([k]) => k.toLowerCase() === "content-type")?.[1] || "",
+    );
+    const isMedia = /^(video|image)\//i.test(contentType);
+    const doc = new DOMParser().parseFromString(isMedia ? "" : String(res?.data || ""), "text/html");
+    const meta = (prop: string) =>
+      doc.querySelector(`meta[property="${prop}"]`)?.getAttribute("content")?.trim() || "";
+
+    const video = isMedia ? (contentType.startsWith("video") ? res.url : "") : meta("og:video");
+    const image = isMedia ? (contentType.startsWith("image") ? res.url : "") : meta("og:image");
+    const mediaUrl = video || image;
+    if (!mediaUrl) return null;
+    const absUrl = new URL(mediaUrl, pageUrl).href;
+    // A media reply still on the proxy host means no redirect URL to keep
+    if (isMedia && new URL(absUrl).origin === origin) return null;
+
+    const caption = meta("og:description");
+    return createScraperResult(true, {
+      title: caption
+        ? caption.length > 90 ? caption.substring(0, 87) + "..." : caption
+        : extractInstagramTitle(doc, igUrl),
+      thumbnail: absUrl,
+      downloads: [{ type: video ? "MP4" : "PHOTO", url: absUrl, thumbnail: absUrl }],
+      sourceUrl: igUrl,
+    });
+  } catch (err) {
+    console.warn("[Instagram Proxy] Failed:", err);
+  }
+  return null;
+}
+
 export async function scrapeInstagram(url: string, source?: string | null) {
   const src = source === undefined ? _igSource : source;
   _igSource = null;
   let currentStatus = null;
   try {
-    const cleanUrl = getCleanUrl(url).split("?")[0];
+    let cleanUrl = getCleanUrl(url).split("?")[0];
+
+    // Proxy links (kkinstagram etc.) try the proxy first; the servers only understand instagram.com
+    const proxyHost = cleanUrl.match(/^https?:\/\/(?:[\w-]+\.)?(\w+)instagram\.com\//i);
+    if (proxyHost) {
+      const proxyUrl = cleanUrl;
+      cleanUrl = cleanUrl.replace(/^https?:\/\/[^/]+/, "https://www.instagram.com");
+      if (["kk", "uu", "ee"].includes(proxyHost[1].toLowerCase())) {
+        const direct = await scrapeInstagramProxy(proxyUrl, cleanUrl);
+        if (direct) return direct;
+      }
+    }
+
     if (!src) return { requireSource: true };
 
     if (src === "savevid") {
       const fallbackResult = await scrapeFallbackServers(cleanUrl);
       if (fallbackResult) return fallbackResult;
-      return await scrapeInstagram(url, "indown");
+      return await scrapeInstagram(cleanUrl, "indown");
     }
 
     if (src === "indown") {

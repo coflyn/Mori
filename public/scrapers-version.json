@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 21,
-  "updatedAt": 1797730486275,
+  "scraperVersion": 22,
+  "updatedAt": 1797773423712,
   "minAppVersion": "4.3.0",
-  "sourceHash": "d1cb5d2b118ce9a8441cfd90f25751cf7f053905b332b4c2f60398b014e1db7e",
-  "changelog": "Internal cleanup of the native request helper. No change to how downloads work."
+  "sourceHash": "8aa96a3e19e0181d80dc55ab861ea1d193216c5d6a7ad3c3e9b199d9063e1146",
+  "changelog": "Proxy links (fxtwitter, vxtwitter, fixupx, kkinstagram) download directly, sensitive tweets included; one shared link resolver for app and CLI"
 }

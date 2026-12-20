@@ -1,7 +1,7 @@
-import { scraperFetch } from "../scrapers/httpHelper.ts";
+import { scraperFetch } from "../scrapers/index.ts";
 import { cleanDownloadUrl, buildDownloadHeaders } from "./headers.ts";
 
-export function formatBytes(bytes) {
+export function formatBytes(bytes: number) {
   if (!bytes || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
   let i = 0;
@@ -14,7 +14,11 @@ export function formatBytes(bytes) {
 }
 
 // HEAD only: hosts that refuse HEAD show no size; a Range probe could pull a whole file from hosts that ignore Range.
-export async function getRemoteSizeLabel(url, sourceUrl, headers) {
+export async function getRemoteSizeLabel(
+  url: string,
+  sourceUrl: string | null | undefined,
+  headers?: Record<string, string> | null,
+) {
   if (!/^https?:\/\//i.test(url || "")) return "";
   try {
     const clean = cleanDownloadUrl(url);

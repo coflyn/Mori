@@ -1,15 +1,15 @@
 // tiktokFinder.js — TikTok Account Intelligence
-import { scraperFetch } from "../../scrapers/httpHelper.ts";
+import { scraperFetch } from "../../scrapers/index.ts";
 import { getUserAgent } from "../../utils/index.ts";
 
 function generateRandomPublicIp() {
-  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const r = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
   const prefixes = [64, 72, 98, 104, 128, 134, 142, 151, 162, 172, 185, 198, 203, 209];
   const oct1 = prefixes[Math.floor(Math.random() * prefixes.length)];
   return `${oct1}.${r(10, 250)}.${r(1, 254)}.${r(1, 254)}`;
 }
 
-async function requestFinder(cleaned, retryCount = 0) {
+async function requestFinder(cleaned: string, retryCount = 0) {
   const queryUrl = `https://tikuserfinder.com/api/finder/resolve?input=${encodeURIComponent(
     cleaned,
   )}&kind=auto`;
@@ -54,7 +54,7 @@ async function requestFinder(cleaned, retryCount = 0) {
   return data;
 }
 
-export async function findTikTokUser(input) {
+export async function findTikTokUser(input: unknown) {
   if (!input || typeof input !== "string") {
     throw new Error("Invalid username or URL");
   }

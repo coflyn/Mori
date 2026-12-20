@@ -1004,29 +1004,6 @@ export function loadScraprEngine() {
   throw new Error("Scrapr Engine not installed. Use /engine to install.");
 }
 
-function getScraperFetch() {
-  try {
-    const s = loadScraperEngine();
-    if (s?.scraperFetch) return s.scraperFetch;
-  } catch (_) {}
-  return async function (opts) {
-    const res = await fetch(opts.url, {
-      method: opts.method || (opts.data ? "POST" : "GET"),
-      headers: opts.headers || {},
-      body: typeof opts.data === "object" ? JSON.stringify(opts.data) : opts.data,
-    });
-    const text = await res.text();
-    return opts.rawResponse
-      ? {
-          status: res.status,
-          headers: Object.fromEntries(res.headers.entries()),
-          data: text,
-          url: res.url,
-        }
-      : text;
-  };
-}
-
 // Platform detection
 export const SCRAPR_ONLY_PLATFORMS = new Set([
   "soundcloud",
@@ -1089,7 +1066,8 @@ export function detectPlatform(rawUrl) {
     /(?:^|[/.])x\.com(?:[/?#:]|$)/.test(url) ||
     url.includes("fxtwitter.com") ||
     url.includes("vxtwitter.com") ||
-    url.includes("fixupx.com")
+    url.includes("fixupx.com") ||
+    url.includes("fixvx.com")
   )
     return "twitter";
   if (url.includes("spotify.com")) return "spotify";
@@ -1727,314 +1705,24 @@ export async function scrapeUrl(
   }
 }
 
+const RESOLVE_LINK = /^(?:applemusic|spotidown|soundloaders|youtube|ytmp3gg)_resolve:|^snapsave_render:/;
+
+// The resolver ships in the engine bundle; a pinned engine from before it cannot resolve these links
 export async function resolveUrl(url, onStatus) {
-  const scraperFetch = getScraperFetch();
-
-  if (url.startsWith("applemusic_resolve:")) {
-    if (onStatus) onStatus("Resolving Apple Music direct stream...");
-    const payloadStr = url.replace("applemusic_resolve:", "");
-    const res = await scraperFetch({
-      method: "POST",
-      url: "https://aplmate.com/action/track",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": CHROME_UA,
-        "X-Requested-With": "XMLHttpRequest",
-        Referer: "https://aplmate.com/",
-        Origin: "https://aplmate.com",
-      },
-      data: payloadStr,
-    });
-    let dd = typeof res === "string" ? JSON.parse(res) : res;
-    let dlHtml = (typeof dd === "object" ? dd?.data : dd) || "";
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(dlHtml, "text/html");
-    let foundLink = "";
-    doc.querySelectorAll("a").forEach((a) => {
-      const href = a.getAttribute("href");
-      const text = a.textContent.trim();
-      if (
-        href &&
-        (href.includes("/dl?token=") || a.classList?.contains("abutton"))
-      ) {
-        if (
-          !href.includes("ko-fi.com") &&
-          !href.includes("premium.html") &&
-          !text.toLowerCase().includes("another song")
-        ) {
-          if (!foundLink)
-            foundLink = href.startsWith("http")
-              ? href
-              : "https://aplmate.com" + href;
-        }
-      }
-    });
-    if (!foundLink)
-      throw new Error("Could not resolve Apple Music download link.");
-    return foundLink;
+  let engine;
+  try {
+    engine = loadScraperEngine();
+  } catch (err) {
+    if (RESOLVE_LINK.test(url)) throw err;
+    return url;
   }
-
-  if (
-    url.startsWith("spotidown_resolve:") ||
-    url.startsWith("soundloaders_resolve:")
-  ) {
-    if (onStatus) onStatus("Resolving Spotify direct track...");
-    function createMultipartBody(fields) {
-      const boundary =
-        "----WebKitFormBoundary" + Math.random().toString(36).substring(2);
-      let body = "";
-      for (const [k, v] of Object.entries(fields)) {
-        if (v !== undefined && v !== null) {
-          body += `--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}\r\n`;
-        }
-      }
-      body += `--${boundary}--\r\n`;
-      return {
-        body,
-        contentType: `multipart/form-data; boundary=${boundary}`,
-      };
+  if (!engine.resolveUrl) {
+    if (RESOLVE_LINK.test(url)) {
+      throw new Error("This Mori Engine is too old to resolve this link. Run /update to get the latest engine.");
     }
-
-    const isSoundloaders = url.startsWith("soundloaders_resolve:");
-    const parts = url
-      .replace("spotidown_resolve:", "")
-      .replace("soundloaders_resolve:", "")
-      .split("|||");
-    let dataVal = parts[0] || "";
-    let tokenVal = parts[1] || "";
-    let baseVal = parts[2] ? decodeURIComponent(parts[2]) : "";
-    let cookiesStr = parts[3] ? decodeURIComponent(parts[3]) : "";
-
-    if (dataVal.includes("=") && (!tokenVal || !tokenVal.startsWith("http"))) {
-      try {
-        const sp = new URLSearchParams(dataVal);
-        if (sp.has("data")) dataVal = sp.get("data") || "";
-        if (sp.has("token")) tokenVal = sp.get("token") || "";
-        if (sp.has("base")) baseVal = sp.get("base") || "";
-        if (parts[1]) cookiesStr = decodeURIComponent(parts[1]);
-      } catch (_) {}
-    }
-
-    let foundLink = "";
-
-    // 1. If Soundloaders, try Spotimate first (if it doesn't fail with turnstile token)
-    if (isSoundloaders && !tokenVal.startsWith("bccpF:")) {
-      try {
-        if (!cookiesStr) {
-          try {
-            const rHome = await scraperFetch({
-              url: "https://spotimate.app/en1",
-              headers: { "User-Agent": CHROME_UA },
-              rawResponse: true,
-            });
-            let freshCookies = getCookiesFromHeaders(rHome.headers) || "";
-            const rVerify = await scraperFetch({
-              url: "https://spotimate.app/api/userverify",
-              method: "POST",
-              data: "url=" + encodeURIComponent(baseVal || "https://open.spotify.com"),
-              headers: {
-                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-                "User-Agent": CHROME_UA,
-                Referer: "https://spotimate.app/en1",
-                Origin: "https://spotimate.app",
-                ...(freshCookies ? { Cookie: freshCookies } : {}),
-              },
-              rawResponse: true,
-            });
-            const vCookies = getCookiesFromHeaders(rVerify.headers);
-            if (vCookies) freshCookies = freshCookies ? `${freshCookies}; ${vCookies}` : vCookies;
-            if (freshCookies) cookiesStr = freshCookies;
-          } catch (_) {}
-        }
-
-        const mp = createMultipartBody({
-          data: dataVal,
-          token: tokenVal,
-          track_token: tokenVal,
-          ...(baseVal ? { base: baseVal } : {}),
-        });
-        const slHeaders = {
-          "Content-Type": mp.contentType,
-          "User-Agent": CHROME_UA,
-          Referer: "https://spotimate.app/en1",
-          Origin: "https://spotimate.app",
-        };
-        if (cookiesStr) slHeaders["Cookie"] = cookiesStr;
-
-        const res = await scraperFetch({
-          url: "https://spotimate.app/action/track",
-          method: "POST",
-          headers: slHeaders,
-          data: mp.body,
-          rawResponse: true,
-        });
-        let dd = res?.data ?? res;
-        if (typeof dd === "string") {
-          try {
-            dd = JSON.parse(dd);
-          } catch (_) {}
-        }
-        let dlHtml = (typeof dd === "object" ? dd?.html || dd?.data : dd) || "";
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(dlHtml, "text/html");
-        doc.querySelectorAll("a").forEach((a) => {
-          const href = a.getAttribute("href")?.trim();
-          const text = a.textContent.trim();
-          if (
-            href &&
-            href.startsWith("http") &&
-            !href.includes("tunecable.com") &&
-            !href.includes("premium") &&
-            !text.toLowerCase().includes("cover") &&
-            !href.includes("scdn.co") &&
-            text !== "Download Another Song"
-          ) {
-            if (!foundLink) foundLink = href;
-          }
-        });
-        if (!foundLink) {
-          const match =
-            dlHtml.match(
-              /href=["'](https:\/\/(?:dl\.spotimate\.app|dl\.soundloaders\.app)[^"']+)["']/,
-            ) ||
-            dlHtml.match(
-              /href=["'](https:\/\/[^"']*(?:cdnv1|\/v1\?token=)[^"']+)["']/,
-            );
-          if (match && match[1]) {
-            foundLink = match[1];
-          }
-        }
-      } catch (_) {}
-    }
-
-    // 2. If SpotiDown or Spotimate fallback needed:
-    if (!foundLink && baseVal) {
-      let spData = dataVal;
-      let spToken = tokenVal;
-      let spBase = baseVal;
-      let spCookies = cookiesStr;
-
-      // If came from Soundloaders, we need genuine SpotiDown tokens
-      if (isSoundloaders || !spData || !spToken || spToken.startsWith("bccpF:")) {
-        try {
-          const rSession = await scraperFetch({
-            url: "https://spotidown.app/action",
-            method: "POST",
-            data: `url=${encodeURIComponent(baseVal)}&g-recaptcha-response=dummy_token`,
-            headers: {
-              "Content-Type":
-                "application/x-www-form-urlencoded; charset=UTF-8",
-              "User-Agent": CHROME_UA,
-              "X-Requested-With": "XMLHttpRequest",
-              Origin: "https://spotidown.app",
-              Referer: "https://spotidown.app/",
-            },
-            rawResponse: true,
-          });
-          const freshCookies = getCookiesFromHeaders(rSession.headers) || "";
-          if (freshCookies) spCookies = freshCookies;
-          let rData = rSession?.data;
-          if (typeof rData === "string") {
-            try {
-              rData = JSON.parse(rData);
-            } catch (_) {}
-          }
-          const html = rData?.data || rData?.html || "";
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(html, "text/html");
-          const form = doc.querySelector('form[name="submitspurl"]');
-          if (form) {
-            spData = form.querySelector('input[name="data"]')?.value || "";
-            spToken = form.querySelector('input[name="token"]')?.value || "";
-            spBase = form.querySelector('input[name="base"]')?.value || baseVal;
-          }
-        } catch (_) {}
-      }
-
-      if (spData && spToken) {
-        const mp = createMultipartBody({
-          data: spData,
-          base: spBase,
-          token: spToken,
-        });
-
-        const reqHeaders = {
-          "Content-Type": mp.contentType,
-          "User-Agent": CHROME_UA,
-          "X-Requested-With": "XMLHttpRequest",
-          Referer: "https://spotidown.app/",
-          Origin: "https://spotidown.app",
-        };
-        if (spCookies) reqHeaders["Cookie"] = spCookies;
-
-        const res = await scraperFetch({
-          url: "https://spotidown.app/action/track",
-          method: "POST",
-          headers: reqHeaders,
-          data: mp.body,
-          rawResponse: true,
-        });
-        let dd = res?.data ?? res;
-        if (typeof dd === "string") {
-          try {
-            dd = JSON.parse(dd);
-          } catch (_) {}
-        }
-        let dlHtml = (typeof dd === "object" ? dd?.data || dd?.html : dd) || "";
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(dlHtml, "text/html");
-        doc.querySelectorAll("a").forEach((a) => {
-          const href = a.getAttribute("href");
-          const text = a.textContent.trim();
-          if (
-            href &&
-            href.startsWith("http") &&
-            !href.includes("premium.html") &&
-            !href.includes("ko-fi.com") &&
-            text !== "Download Another Song"
-          ) {
-            if (!foundLink) foundLink = href;
-          }
-        });
-      }
-    }
-
-    if (!foundLink) throw new Error("Could not resolve Spotify download link.");
-    return foundLink;
+    return url;
   }
-
-  if (
-    url.startsWith("youtube_resolve:") ||
-    url.startsWith("ytmp3gg_resolve:")
-  ) {
-    if (onStatus) onStatus("Resolving YouTube audio via converter...");
-    const raw = url.startsWith("youtube_resolve:")
-      ? url.replace("youtube_resolve:", "")
-      : url.replace("ytmp3gg_resolve:", "");
-    const [ytId, format = "mp3", quality = "128"] = raw.split("|||");
-    const { resolveYouTubeDownload } = loadScraperEngine();
-    if (!resolveYouTubeDownload) {
-      throw new Error("This Mori Engine is too old to convert YouTube tracks. Run /update.");
-    }
-    const dlUrl = await resolveYouTubeDownload(ytId, format, quality, {
-      onStatus: (n, max) => onStatus?.(`Converting YouTube audio... (${n}/${max})`),
-    });
-    if (dlUrl) return dlUrl;
-    throw new Error("YouTube direct conversion timed out or failed.");
-  }
-
-  if (url.startsWith("snapsave_render:")) {
-    const { resolveSnapSaveRender } = loadScraperEngine();
-    if (!resolveSnapSaveRender) {
-      throw new Error("This Mori Engine is too old to render Facebook 1080p. Run /update.");
-    }
-    if (onStatus) onStatus("Rendering via SnapSave...");
-    return resolveSnapSaveRender(url.replace("snapsave_render:", ""), {
-      onStatus: (pct) => onStatus?.(`Rendering via SnapSave... ${pct}%`),
-    });
-  }
-
-  return url;
+  return engine.resolveUrl(url, { onStatus: onStatus && ((message) => onStatus(message)) });
 }
 
 // suffix (e.g. "_3") is added after the title is cut to length, so numbered items stay distinct.

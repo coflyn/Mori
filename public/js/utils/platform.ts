@@ -6,7 +6,7 @@ const PLATFORMS = [
   { id: "douyin", match: /douyin/ },
   { id: "instagram", match: /instagram|(^|\.)instagr\.am$/ },
   { id: "youtube", match: /youtube|(^|\.)youtu\.be$/ },
-  { id: "twitter", match: /twitter|fixupx|(^|\.)x\.com$/ },
+  { id: "twitter", match: /twitter|fixupx|fixvx|(^|\.)x\.com$/ },
   { id: "spotify", match: /spotify|(^|\.)spoti\.fi$/ },
   { id: "pinterest", match: /pinterest|(^|\.)pin\.it$/ },
   { id: "applemusic", match: /(^|\.)music\.apple\.com$/ },
@@ -26,7 +26,7 @@ const PLATFORMS = [
 ];
 
 // Returns a platform id such as "tiktok", or "unknown"
-export function detectPlatform(url) {
+export function detectPlatform(url: unknown) {
   const s = String(url || "").trim().toLowerCase();
   let host = s;
   try {

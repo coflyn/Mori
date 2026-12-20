@@ -3,7 +3,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { sanitizeFilename, getNonCollidingPath, downloadMediaFile, pingNetwork } from "../cli/engine.js";
+import {
+  sanitizeFilename,
+  getNonCollidingPath,
+  downloadMediaFile,
+  pingNetwork,
+  resolveUrl,
+  loadScraperEngine,
+} from "../cli/engine.js";
 
 // /ping host never reaches a shell or ping's option parser
 {
@@ -87,6 +94,23 @@ import { sanitizeFilename, getNonCollidingPath, downloadMediaFile, pingNetwork }
   assert.equal(trustedConverterUrl("javascript:alert(1)", isGamma), null);
   assert.equal(trustedConverterUrl("/d?u=1", (h) => h === "w.dev", "https://w.dev/"), "https://w.dev/d?u=1");
   assert.equal(trustedConverterUrl(undefined, isGamma), null);
+}
+
+// Resolve links go through the engine's resolver; an engine without one asks for /update
+{
+  assert.equal(await resolveUrl("https://cdn.example.com/a.mp4"), "https://cdn.example.com/a.mp4");
+  const realFetch = globalThis.fetch;
+  const html = '<a class="abutton" href="/dl?token=c">Download Cover</a><a href="/dl?token=abc">Download MP3</a>';
+  globalThis.fetch = async () => new Response(JSON.stringify({ data: html }));
+  try {
+    if (loadScraperEngine().resolveUrl) {
+      assert.equal(await resolveUrl("applemusic_resolve:x=1"), "https://aplmate.com/dl?token=abc");
+    } else {
+      await assert.rejects(resolveUrl("applemusic_resolve:x=1"), /\/update/);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 }
 
 console.log("All CLI engine tests passed!");

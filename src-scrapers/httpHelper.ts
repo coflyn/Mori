@@ -104,7 +104,7 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
   const nativeBridge = window.MoriMainBridge;
   const capHttp = window.Capacitor?.Plugins?.CapacitorHttp || CapacitorHttp;
 
-  if (nativeBridge?.httpRequestAsync && !isBypassSsl) {
+  if (nativeBridge?.httpRequestAsync) {
     let fetchUrl = options.url;
     if (options.params) {
       const q = new URLSearchParams(options.params).toString();
@@ -190,6 +190,8 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
       response = await capHttp.put(httpConfig);
     } else if (method === "DELETE") {
       response = await capHttp.delete(httpConfig);
+    } else if (method === "HEAD") {
+      response = await capHttp.request({ ...httpConfig, method });
     } else {
       response = await capHttp.get(httpConfig);
     }
@@ -254,9 +256,13 @@ export async function scraperFetch(options: ScraperRequest, serverName = "Server
       options.responseType === "arraybuffer"
         ? await res.arrayBuffer()
         : await res.text();
+    const resHeaders: Record<string, any> = Object.fromEntries(res.headers.entries());
+    // entries() keeps only the last Set-Cookie; getCookiesFromHeaders takes an array
+    const setCookies = res.headers.getSetCookie?.();
+    if (setCookies?.length) resHeaders["set-cookie"] = setCookies;
     response = {
       status: res.status,
-      headers: Object.fromEntries(res.headers.entries()),
+      headers: resHeaders,
       data: resData,
       url: res.url,
     };

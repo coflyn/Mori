@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -74,6 +75,7 @@ public class MainActivity extends BridgeActivity {
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static long lastRendererRecovery = 0;
     private String pendingFolderCallbackId = null;
 
     private void postToWebView(String js) {
@@ -1080,6 +1082,22 @@ public class MainActivity extends BridgeActivity {
                         }
                     }
                     return super.shouldOverrideUrlLoading(view, url);
+                }
+
+                @Override
+                public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                    // Returning false here makes Android kill the whole app when the WebView renderer dies
+                    if (super.onRenderProcessGone(view, detail)) return true;
+                    Log.e("Mori", "WebView renderer gone, crashed=" + detail.didCrash());
+                    long now = System.currentTimeMillis();
+                    // A renderer that dies again right after recovery would loop, so give up then
+                    if (now - lastRendererRecovery < 10000) {
+                        finish();
+                    } else {
+                        lastRendererRecovery = now;
+                        recreate();
+                    }
+                    return true;
                 }
             });
         }

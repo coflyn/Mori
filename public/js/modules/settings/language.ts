@@ -24,7 +24,12 @@ import {
 } from "./appearance.ts";
 import { updateDlStatsDisplay } from "./storage.ts";
 
-export function setupCustomSelect(selectId, storageKey, textId, menuId) {
+export function setupCustomSelect(
+  selectId: string,
+  storageKey: string,
+  textId: string,
+  menuId: string,
+) {
   const select = document.getElementById(selectId);
   const text = document.getElementById(textId);
   const menu = document.getElementById(menuId);
@@ -112,7 +117,7 @@ export function setupCustomSelect(selectId, storageKey, textId, menuId) {
   menu.querySelectorAll(".dropdown-item").forEach((item) => {
     item.addEventListener("click", (e) => {
       e.stopPropagation();
-      const val = item.getAttribute("data-value");
+      const val = item.getAttribute("data-value")!;
       localStorage.setItem(storageKey, val);
       syncSettingToNative(storageKey, val);
       text.textContent = item.textContent;
@@ -313,28 +318,28 @@ export function updateLanguageUI() {
   const lang = translations[currentLang] || translations["en"];
   const fallback = translations["en"] || {};
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
+    const key = el.getAttribute("data-i18n")!;
     const val = lang?.[key] ?? fallback[key];
     if (val !== undefined) el.textContent = val;
   });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach((el: HTMLInputElement) => {
-    const key = el.getAttribute("data-i18n-placeholder");
+  document.querySelectorAll<HTMLInputElement>("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder")!;
     const val = lang?.[key] ?? fallback[key];
     if (val !== undefined) el.placeholder = val;
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-    const key = el.getAttribute("data-i18n-aria");
+    const key = el.getAttribute("data-i18n-aria")!;
     const val = lang?.[key] ?? fallback[key];
     if (val !== undefined) el.setAttribute("aria-label", val);
   });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => {
-    const key = el.getAttribute("data-i18n-title");
+    const key = el.getAttribute("data-i18n-title")!;
     const val = lang?.[key] ?? fallback[key];
     if (val !== undefined) el.setAttribute("title", val);
   });
 
   if (currentLangDisplay) {
-    const langNames = {
+    const langNames: Record<string, string> = {
       en: "English",
       ckb: "کوردی",
       id: "Indonesia",
@@ -360,7 +365,7 @@ export function updateLanguageUI() {
   setUtilsState({ currentLang });
 }
 
-export function switchLanguage(lang) {
+export function switchLanguage(lang: string) {
   setCurrentLang(lang);
   localStorage.setItem("mori_lang", lang);
   syncSettingToNative("mori_lang", lang);
@@ -486,7 +491,19 @@ export function initLanguageAndNavigation() {
   }
 
   // Report bug and request feature (WhatsApp or GitHub issue)
-  const openFeedbackDialog = ({ title, desc, ghTitle, ghBody, waText }) => {
+  const openFeedbackDialog = ({
+    title,
+    desc,
+    ghTitle,
+    ghBody,
+    waText,
+  }: {
+    title: string;
+    desc: string;
+    ghTitle: string;
+    ghBody: string;
+    waText: string;
+  }) => {
     const lang = translations[currentLang] || translations.en;
     const confirmOverlay = document.getElementById(
       "confirmOverlay",

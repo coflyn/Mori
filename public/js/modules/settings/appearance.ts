@@ -7,7 +7,7 @@ import { syncSettingToNative } from "./nativeSync.ts";
 
 type CheckboxEvent = Event & { target: HTMLInputElement };
 
-function switchInstant(fn) {
+function switchInstant(fn: () => void) {
   const root = document.documentElement;
   root.classList.add("theme-switching");
   fn();
@@ -28,6 +28,7 @@ export function applyColorAccent() {
   document.documentElement.style.removeProperty("--primary");
   document.querySelectorAll<HTMLElement>(".palette-card[data-accent]").forEach((card) => {
     card.classList.toggle("active", card.dataset.accent === accent);
+    card.setAttribute("aria-checked", String(card.dataset.accent === accent));
   });
 }
 
@@ -56,7 +57,7 @@ export function applyAnimSpeed() {
 export function applyTextSize() {
   const size = localStorage.getItem("mori_text_size") || "small";
   const fontSizeMap = { small: "14px", medium: "16px", large: "18px" };
-  document.documentElement.style.fontSize = fontSizeMap[size] || "14px";
+  document.documentElement.style.fontSize = (fontSizeMap as Record<string, string>)[size] || "14px";
   document.body.classList.remove("text-small", "text-medium", "text-large");
   document.body.classList.add(`text-${size}`);
 }
@@ -81,7 +82,7 @@ export function applyUiCorner() {
   refreshLenses();
 }
 
-function setClassicNav(on) {
+function setClassicNav(on: boolean) {
   document.body.classList.toggle("nav-classic", on);
   const pasteBtn = document.getElementById("pasteBtn");
   const downloadBtn = document.getElementById("downloadBtn");
@@ -105,8 +106,8 @@ export function initAppearance() {
   document.documentElement.setAttribute("data-theme", savedTheme);
   if (darkModeToggle) darkModeToggle.checked = savedTheme === "dark";
 
-  darkModeToggle?.addEventListener("change", (e: CheckboxEvent) => {
-    const theme = e.target.checked ? "dark" : "light";
+  darkModeToggle?.addEventListener("change", (e) => {
+    const theme = (e as CheckboxEvent).target.checked ? "dark" : "light";
     switchInstant(() => {
       document.documentElement.setAttribute("data-theme", theme);
       localStorage.setItem("mori_theme", theme);
@@ -115,7 +116,7 @@ export function initAppearance() {
     });
     const lang = translations[currentLang] || translations.en;
     showToast(
-      e.target.checked
+      (e as CheckboxEvent).target.checked
         ? lang["toast-darkmode-on"] || "Dark mode enabled"
         : lang["toast-darkmode-off"] || "Light mode enabled",
     );
@@ -139,19 +140,19 @@ export function initAppearance() {
     compactModeToggle.checked =
       localStorage.getItem("mori_compact_mode") === "true";
     if (compactModeToggle.checked) document.body.classList.add("compact-mode");
-    compactModeToggle.addEventListener("change", (e: CheckboxEvent) => {
+    compactModeToggle.addEventListener("change", (e) => {
       localStorage.setItem(
         "mori_compact_mode",
-        e.target.checked as unknown as string,
+        (e as CheckboxEvent).target.checked as unknown as string,
       );
-      if (e.target.checked) {
+      if ((e as CheckboxEvent).target.checked) {
         document.body.classList.add("compact-mode");
       } else {
         document.body.classList.remove("compact-mode");
       }
       const lang = translations[currentLang] || translations.en;
       showToast(
-        e.target.checked
+        (e as CheckboxEvent).target.checked
           ? lang["toast-compact-on"] || "Compact mode enabled"
           : lang["toast-compact-off"] || "Compact mode disabled",
       );
@@ -166,12 +167,12 @@ export function initAppearance() {
   setClassicNav(isClassicNav);
   if (classicNavToggle) {
     classicNavToggle.checked = isClassicNav;
-    classicNavToggle.addEventListener("change", (e: CheckboxEvent) => {
+    classicNavToggle.addEventListener("change", (e) => {
       localStorage.setItem(
         "mori_classic_nav",
-        e.target.checked as unknown as string,
+        (e as CheckboxEvent).target.checked as unknown as string,
       );
-      setClassicNav(e.target.checked);
+      setClassicNav((e as CheckboxEvent).target.checked);
     });
   }
 

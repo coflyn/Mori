@@ -298,9 +298,8 @@ Mori/
 │   │   │   │   ├── videoCompressor.ts # Hardware-accelerated local video compressor
 │   │   │   │   └── index.ts           # Tools router
 │   │   │   └── update.ts       # GitHub release checker & in-app APK updater
-│   │   ├── scrapers/           # Scraper runtime loader & HTTP helper
+│   │   ├── scrapers/           # Scraper runtime loader
 │   │   │   ├── bundle.js       # Bundled scraper core (esbuild IIFE, 18 platforms)
-│   │   │   ├── httpHelper.ts   # HTTP engine with native bridge fallback
 │   │   │   └── index.ts        # Scraper bundle loader
 │   │   ├── ui/                 # UI presentation layer
 │   │   │   ├── downloadBubble.ts # Floating download bubble and dropup manager

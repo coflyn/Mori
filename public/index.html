@@ -39,7 +39,7 @@
           </button>
         </div>
         <div class="mori-title-row">
-          <h1 style="cursor: pointer;" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">Mori</h1>
+          <h1 style="cursor: pointer;" role="button" tabindex="0" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">Mori</h1>
           <span class="mori-header-spinner" aria-hidden="true"></span>
         </div>
         <p class="mori-header-sub" data-i18n="home-subtitle">Save anything, from anywhere.</p>
@@ -65,6 +65,8 @@
               />
               <textarea
                 id="batchUrlInput"
+                aria-label="Paste multiple links (one per line)..."
+                data-i18n-aria="placeholder-batch-link"
                 class="batch-url-textarea hidden"
                 placeholder="Paste multiple links (one per line)..."
                 autocomplete="off"
@@ -164,7 +166,7 @@
 
           <div id="resultSection" class="hidden">
             <div class="media-card">
-              <button id="closeResult" class="close-card">
+              <button id="closeResult" class="close-card" aria-label="Close" data-i18n-aria="btn-close">
                 <svg
                   viewBox="0 0 24 24"
                   width="20"
@@ -662,22 +664,22 @@
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
                 <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
               </svg>
-              <input type="text" class="gallery-search" placeholder="Search files..." data-i18n-placeholder="gallery-search-placeholder" autocomplete="off" />
+              <input type="text" class="gallery-search" aria-label="Search files..." data-i18n-aria="gallery-search-placeholder" placeholder="Search files..." data-i18n-placeholder="gallery-search-placeholder" autocomplete="off" />
             </div>
             <div class="gallery-toolbar-actions">
-              <div class="gallery-custom-select" id="gallerySortSelect">
+              <div class="gallery-custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="gallerySortText" id="gallerySortSelect">
                 <span class="gallery-sort-text" id="gallerySortText" data-i18n="gallery-sort-newest">Newest</span>
                 <div class="gallery-sort-arrow">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
                     <path d="M7 10l5 5 5-5z" />
                   </svg>
                 </div>
-                <div class="gallery-sort-menu hidden" id="gallerySortMenu">
-                  <div class="gallery-sort-item active" data-value="newest" data-i18n="gallery-sort-newest">Newest</div>
-                  <div class="gallery-sort-item" data-value="oldest" data-i18n="gallery-sort-oldest">Oldest</div>
-                  <div class="gallery-sort-item" data-value="name" data-i18n="gallery-sort-name">Name A-Z</div>
-                  <div class="gallery-sort-item" data-value="largest" data-i18n="gallery-sort-largest">Largest</div>
-                  <div class="gallery-sort-item" data-value="smallest" data-i18n="gallery-sort-smallest">Smallest</div>
+                <div class="gallery-sort-menu hidden" role="listbox" id="gallerySortMenu">
+                  <div class="gallery-sort-item active" role="option" tabindex="0" data-value="newest" data-i18n="gallery-sort-newest">Newest</div>
+                  <div class="gallery-sort-item" role="option" tabindex="0" data-value="oldest" data-i18n="gallery-sort-oldest">Oldest</div>
+                  <div class="gallery-sort-item" role="option" tabindex="0" data-value="name" data-i18n="gallery-sort-name">Name A-Z</div>
+                  <div class="gallery-sort-item" role="option" tabindex="0" data-value="largest" data-i18n="gallery-sort-largest">Largest</div>
+                  <div class="gallery-sort-item" role="option" tabindex="0" data-value="smallest" data-i18n="gallery-sort-smallest">Smallest</div>
                 </div>
               </div>
               <button class="gallery-rescan" aria-label="Rescan">
@@ -730,7 +732,7 @@
             </div>
 
             <div class="tools-grid">
-              <div class="tool-card" data-tool="compressor">
+              <div class="tool-card" role="button" tabindex="0" data-tool="compressor">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/>
@@ -747,7 +749,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="extractor">
+              <div class="tool-card" role="button" tabindex="0" data-tool="extractor">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
@@ -764,7 +766,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="fps">
+              <div class="tool-card" role="button" tabindex="0" data-tool="fps">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/>
@@ -781,7 +783,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="converter">
+              <div class="tool-card" role="button" tabindex="0" data-tool="converter">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
@@ -798,7 +800,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="pdf">
+              <div class="tool-card" role="button" tabindex="0" data-tool="pdf">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/>
@@ -815,7 +817,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="img2pdf">
+              <div class="tool-card" role="button" tabindex="0" data-tool="img2pdf">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71zM14 9c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z"/>
@@ -832,7 +834,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="pdf2img">
+              <div class="tool-card" role="button" tabindex="0" data-tool="pdf2img">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12zm-6.5-4.5l-2.5 3.01L9.5 13l-2.5 3.5h10l-3.5-4.5z"/>
@@ -849,7 +851,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="sniffer">
+              <div class="tool-card" role="button" tabindex="0" data-tool="sniffer">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
@@ -866,7 +868,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="anime">
+              <div class="tool-card" role="button" tabindex="0" data-tool="anime">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
@@ -883,7 +885,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="tiktok">
+              <div class="tool-card" role="button" tabindex="0" data-tool="tiktok">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm0 14c-2.03 0-4.43-.82-6.14-2.88C7.55 15.8 9.68 15 12 15s4.45.8 6.14 2.12C16.43 19.18 14.03 20 12 20z"/>
@@ -900,7 +902,7 @@
                 </div>
               </div>
 
-              <div class="tool-card" data-tool="username">
+              <div class="tool-card" role="button" tabindex="0" data-tool="username">
                 <div class="tool-card-icon">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/>
@@ -1058,7 +1060,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="converterDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="converterDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-image">Tap to choose image</p>
               <span class="dropzone-hint">WebP, JPG, PNG, GIF, BMP</span>
@@ -1088,7 +1090,7 @@
                   <span class="tool-config-label" data-i18n="label-quality">Quality</span>
                   <span id="converterQualityVal" class="tool-config-val">90%</span>
                 </div>
-                <input type="range" id="converterQualitySlider" min="10" max="100" value="90" step="5" class="tool-slider" />
+                <input type="range" id="converterQualitySlider" aria-label="Quality" data-i18n-aria="label-quality" min="10" max="100" value="90" step="5" class="tool-slider" />
               </div>
 
               <div class="tool-config-group">
@@ -1139,7 +1141,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="extractorDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="extractorDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
@@ -1207,7 +1209,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="pdfDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="pdfDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-pdf">Tap to choose PDF</p>
               <span class="dropzone-hint" data-i18n="hint-pdf">Standard PDF documents</span>
@@ -1271,7 +1273,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="img2pdfDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="img2pdfDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-img2pdf">Tap to choose images</p>
               <span class="dropzone-hint" data-i18n="hint-img2pdf">Select one or more JPG, PNG, WebP photos</span>
@@ -1333,7 +1335,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="pdf2imgDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="pdf2imgDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-pdf2img">Tap to choose PDF</p>
               <span class="dropzone-hint" data-i18n="hint-pdf2img">Extract all pages to JPG or PNG</span>
@@ -1445,7 +1447,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="fpsDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="fpsDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
@@ -1469,7 +1471,7 @@
                     <span class="fps-unit">FPS</span>
                   </div>
                 </div>
-                <input type="range" id="fpsCustomSlider" min="1" max="120" value="30" step="1" class="tool-slider" />
+                <input type="range" id="fpsCustomSlider" aria-label="Target Frame Rate (FPS)" data-i18n-aria="label-target-fps" min="1" max="120" value="30" step="1" class="tool-slider" />
                 <div class="tool-chip-group fps-presets-grid" id="fpsChips">
                   <button type="button" class="tool-chip" data-fps="15" data-i18n="fps-15">15 FPS</button>
                   <button type="button" class="tool-chip" data-fps="24" data-i18n="fps-24">24 FPS</button>
@@ -1523,7 +1525,7 @@
               </div>
             </div>
 
-            <div class="tool-file-dropzone" id="compressorDropzone">
+            <div class="tool-file-dropzone" role="button" tabindex="0" id="compressorDropzone">
               <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
@@ -1584,7 +1586,7 @@
                   <span class="tool-config-label" data-i18n="label-bitrate">Video Bitrate</span>
                   <span id="compressorBitrateVal" class="tool-config-val">2.2 Mbps</span>
                 </div>
-                <input type="range" id="compressorBitrateSlider" min="500" max="8000" value="2200" step="100" class="tool-slider" />
+                <input type="range" id="compressorBitrateSlider" aria-label="Video Bitrate" data-i18n-aria="label-bitrate" min="500" max="8000" value="2200" step="100" class="tool-slider" />
               </div>
 
               <label class="compressor-toggle-row">
@@ -1646,7 +1648,7 @@
             </div>
 
             <div class="settings-menu-list">
-              <div class="settings-menu-item" data-target="settingsGeneral">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsGeneral">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1669,7 +1671,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsAppearance">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsAppearance">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1692,7 +1694,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsDownloads">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsDownloads">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1715,7 +1717,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsStorage">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsStorage">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1738,7 +1740,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsNetwork">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsNetwork">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1761,7 +1763,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsDiagnostics">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsDiagnostics">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1784,7 +1786,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsAdvanced">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsAdvanced">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1807,7 +1809,7 @@
                 </div>
               </div>
 
-              <div class="settings-menu-item" data-target="settingsAbout">
+              <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsAbout">
                 <div class="menu-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -1863,9 +1865,9 @@
                       d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
                     />
                   </svg>
-                  <span data-i18n="label-language">Language</span>
+                  <span id="languageLabel" data-i18n="label-language">Language</span>
                 </div>
-                <div class="custom-select" id="languageSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="languageLabel currentLangDisplay" id="languageSelect">
                   <div class="selected-text" id="currentLangDisplay">
                     English
                   </div>
@@ -1879,79 +1881,79 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="languageMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="languageMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="en"
                       data-i18n="lang-en"
                     >
                       English
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ckb"
                       data-i18n="lang-ckb"
                     >
                       کوردی
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="id"
                       data-i18n="lang-id"
                     >
                       Indonesia
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ja"
                       data-i18n="lang-ja"
                     >
                       日本語
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ko"
                       data-i18n="lang-ko"
                     >
                       한국어
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="zh"
                       data-i18n="lang-zh"
                     >
                       中文 (简体)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ar"
                       data-i18n="lang-ar"
                     >
                       العربية
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ru"
                       data-i18n="lang-ru"
                     >
                       Русский
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="tl"
                       data-i18n="lang-tl"
                     >
                       Tagalog
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="hi"
                       data-i18n="lang-hi"
                     >
                       हिन्दी
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="es"
                       data-i18n="lang-es"
                     >
@@ -1973,9 +1975,9 @@
                       d="M12 2C9.24 2 7 4.24 7 7v3H6c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8c0-1.1-.9-2-2-2h-1V7c0-2.76-2.24-5-5-5zm3 8H9V7c0-1.66 1.34-3 3-3s3 1.34 3 3v3z"
                     />
                   </svg>
-                  <span data-i18n="label-lock-type">Lock Type</span>
+                  <span id="lockTypeLabel" data-i18n="label-lock-type">Lock Type</span>
                 </div>
-                <div class="custom-select" id="lockTypeSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="lockTypeLabel lockTypeText" id="lockTypeSelect">
                   <div class="selected-text" id="lockTypeText">None</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -1987,23 +1989,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="lockTypeMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="lockTypeMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="none"
                       data-i18n="lock-type-none"
                     >
                       None
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="biometric"
                       data-i18n="lock-type-biometric"
                     >
                       Biometric
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="pin"
                       data-i18n="lock-type-pin"
                     >
@@ -2045,9 +2047,9 @@
                       d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
                     />
                   </svg>
-                  <span data-i18n="label-lock-scope">Lock Scope</span>
+                  <span id="lockScopeLabel" data-i18n="label-lock-scope">Lock Scope</span>
                 </div>
-                <div class="custom-select" id="lockScopeSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="lockScopeLabel lockScopeText" id="lockScopeSelect">
                   <div class="selected-text" id="lockScopeText" data-i18n="lock-scope-both">
                     Gallery & History
                   </div>
@@ -2056,14 +2058,14 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="lockScopeMenu">
-                    <div class="dropdown-item" data-value="both" data-i18n="lock-scope-both">
+                  <div class="dropdown-menu hidden" role="listbox" id="lockScopeMenu">
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="both" data-i18n="lock-scope-both">
                       Gallery & History
                     </div>
-                    <div class="dropdown-item" data-value="gallery" data-i18n="lock-scope-gallery">
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="gallery" data-i18n="lock-scope-gallery">
                       Gallery Only
                     </div>
-                    <div class="dropdown-item" data-value="history" data-i18n="lock-scope-history">
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="history" data-i18n="lock-scope-history">
                       History Only
                     </div>
                   </div>
@@ -2217,7 +2219,7 @@
             <div class="settings-list">
               <!-- Live Background Nav Item -->
               <div
-                class="settings-item action-item"
+                class="settings-item action-item" role="button" tabindex="0"
                 data-target="settingsLiveBg"
               >
                 <div class="item-label">
@@ -2261,9 +2263,9 @@
                       d="M9.93 13.5h4.14L12 7.98zM20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-4.05 16.5l-1.14-3H9.17l-1.12 3H5.96l5.11-13h1.86l5.11 13h-2.09z"
                     />
                   </svg>
-                  <span data-i18n="label-font">App Font</span>
+                  <span id="fontLabel" data-i18n="label-font">App Font</span>
                 </div>
-                <div class="custom-select" id="fontSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="fontLabel fontText" id="fontSelect">
                   <div class="selected-text" id="fontText">Display Bold</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -2275,37 +2277,37 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="fontMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="fontMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="default"
                       data-i18n="font-default"
                     >
                       Inter
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="jakarta"
                       data-i18n="font-jakarta"
                     >
                       Plus Jakarta Sans
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="serif"
                       data-i18n="font-serif"
                     >
                       Classic Serif
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="mono"
                       data-i18n="font-mono"
                     >
                       Modern Mono
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="display"
                       data-i18n="font-display"
                     >
@@ -2325,9 +2327,9 @@
                   >
                     <path d="M9 4v3h5v12h3V7h5V4H9zm-6 8h3v7h3v-7h3V9H3v3z" />
                   </svg>
-                  <span data-i18n="label-text-size">Text Size</span>
+                  <span id="textSizeLabel" data-i18n="label-text-size">Text Size</span>
                 </div>
-                <div class="custom-select" id="textSizeSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="textSizeLabel textSizeText" id="textSizeSelect">
                   <div class="selected-text" id="textSizeText" data-i18n="text-small">Small</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -2339,23 +2341,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="textSizeMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="textSizeMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="small"
                       data-i18n="text-small"
                     >
                       Small
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="medium"
                       data-i18n="text-medium"
                     >
                       Medium
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="large"
                       data-i18n="text-large"
                     >
@@ -2377,9 +2379,9 @@
                       d="M13 2.05v2.02c3.95.49 7 3.85 7 7.93s-3.05 7.44-7 7.93v2.02c5.05-.5 9-4.76 9-9.95s-3.95-9.45-9-9.95zM11 2.05C5.95 2.55 2 6.81 2 12s3.95 9.45 9 9.95v-2.02C7.05 19.44 4 16.08 4 12s3.05-7.44 7-7.93V2.05zM12 6l-5 9h4v3l5-9h-4z"
                     />
                   </svg>
-                  <span data-i18n="label-anim-speed">Animation Speed</span>
+                  <span id="animSpeedLabel" data-i18n="label-anim-speed">Animation Speed</span>
                 </div>
-                <div class="custom-select" id="animSpeedSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="animSpeedLabel animSpeedText" id="animSpeedSelect">
                   <div class="selected-text" id="animSpeedText">Normal</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -2391,30 +2393,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="animSpeedMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="animSpeedMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="off"
                       data-i18n="anim-off"
                     >
                       Off
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="slow"
                       data-i18n="anim-slow"
                     >
                       Slow
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="normal"
                       data-i18n="anim-normal"
                     >
                       Normal
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="fast"
                       data-i18n="anim-fast"
                     >
@@ -2436,9 +2438,9 @@
                       d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zm-10-7h8v2h-8zm0-4h8v2h-8zm0 8h8v2h-8zM5 8h4v8H5z"
                     />
                   </svg>
-                  <span data-i18n="label-glassmorphism">Glassmorphism</span>
+                  <span id="glassLabel" data-i18n="label-glassmorphism">Glassmorphism</span>
                 </div>
-                <div class="custom-select" id="glassSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="glassLabel glassText" id="glassSelect">
                   <div
                     class="selected-text"
                     id="glassText"
@@ -2456,30 +2458,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="glassMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="glassMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="off"
                       data-i18n="glass-off"
                     >
                       Off (Solid)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="subtle"
                       data-i18n="glass-subtle"
                     >
                       Subtle
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="deep"
                       data-i18n="glass-deep"
                     >
                       Deep Frosted
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="liquid"
                       data-i18n="glass-liquid"
                     >
@@ -2501,9 +2503,9 @@
                       d="M19 19H5V5h14v14zM5 3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5z"
                     />
                   </svg>
-                  <span data-i18n="label-ui-corner">Corner Style</span>
+                  <span id="cornerLabel" data-i18n="label-ui-corner">Corner Style</span>
                 </div>
-                <div class="custom-select" id="cornerSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="cornerLabel cornerText" id="cornerSelect">
                   <div
                     class="selected-text"
                     id="cornerText"
@@ -2521,23 +2523,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="cornerMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="cornerMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="sharp"
                       data-i18n="corner-sharp"
                     >
                       Sharp (4px)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="modern"
                       data-i18n="corner-modern"
                     >
                       Modern (10px)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="round"
                       data-i18n="corner-round"
                     >
@@ -2559,9 +2561,9 @@
                       d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
                     />
                   </svg>
-                  <span data-i18n="label-toast-duration">Toast Duration</span>
+                  <span id="toastDurLabel" data-i18n="label-toast-duration">Toast Duration</span>
                 </div>
-                <div class="custom-select" id="toastDurSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="toastDurLabel toastDurText" id="toastDurSelect">
                   <div class="selected-text" id="toastDurText">3 seconds</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -2573,30 +2575,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="toastDurMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="toastDurMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="1"
                       data-i18n="toast-dur-1"
                     >
                       1 second
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="2"
                       data-i18n="toast-dur-2"
                     >
                       2 seconds
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="3"
                       data-i18n="toast-dur-3"
                     >
                       3 seconds
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="5"
                       data-i18n="toast-dur-5"
                     >
@@ -2611,56 +2613,56 @@
               Color palette
             </div>
             <div class="palette-grid" role="radiogroup" aria-label="Color Palette">
-              <button type="button" class="palette-card" data-accent="default" aria-label="Default">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="default" aria-label="Default">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#1a1917"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#ede8dc"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#6e6a64"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="mint" aria-label="Sage Mint">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="mint" aria-label="Sage Mint">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#76d2b6"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#cee9de"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#698b9e"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="olive" aria-label="Olive Lime">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="olive" aria-label="Olive Lime">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#a7c454"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#bcf0b2"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#4f9478"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="rose" aria-label="Mint Rose">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="rose" aria-label="Mint Rose">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#63d4b0"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#fbd7df"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#bf6c72"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="ocean" aria-label="Ocean Blue">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="ocean" aria-label="Ocean Blue">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#4f9ad8"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#cfe6f7"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#3a6b8c"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="lavender" aria-label="Soft Lavender">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="lavender" aria-label="Soft Lavender">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#8b7ad8"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#e3defa"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#5b4e8f"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="amber" aria-label="Warm Sand">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="amber" aria-label="Warm Sand">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#d4894a"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#fae3cc"/>
                   <path d="M20,20 L38,20 A18,18 0 0,1 20,38 Z" fill="#8f5c38"/>
                 </svg>
               </button>
-              <button type="button" class="palette-card" data-accent="slate" aria-label="Cool Slate">
+              <button type="button" class="palette-card" role="radio" aria-checked="false" data-accent="slate" aria-label="Cool Slate">
                 <svg viewBox="0 0 40 40" width="40" height="40">
                   <path d="M2,20 A18,18 0 0,1 38,20 Z" fill="#6d7d8a"/>
                   <path d="M2,20 L20,20 L20,38 A18,18 0 0,1 2,20 Z" fill="#dde4ea"/>
@@ -2783,9 +2785,9 @@
                       d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"
                     />
                   </svg>
-                  <span data-i18n="label-sound-pack">Sound Theme</span>
+                  <span id="soundPackLabel" data-i18n="label-sound-pack">Sound Theme</span>
                 </div>
-                <div class="custom-select" id="soundPackSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="soundPackLabel soundPackText" id="soundPackSelect">
                   <div
                     class="selected-text"
                     id="soundPackText"
@@ -2803,30 +2805,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="soundPackMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="soundPackMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="chime"
                       data-i18n="sound-chime"
                     >
                       Modern Chime
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="zen"
                       data-i18n="sound-zen"
                     >
                       Zen Bell
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="droplet"
                       data-i18n="sound-droplet"
                     >
                       Water Droplet
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="pop"
                       data-i18n="sound-pop"
                     >
@@ -3221,6 +3223,8 @@
                     step="5"
                     value="150"
                     id="bgBrightnessSlider"
+                    aria-label="Brightness"
+                    data-i18n-aria="label-brightness"
                     class="bg-range-slider"
                   />
                 </div>
@@ -3253,6 +3257,8 @@
                     step="5"
                     value="100"
                     id="bgSpeedSlider"
+                    aria-label="Speed"
+                    data-i18n-aria="label-speed"
                     class="bg-range-slider"
                   />
                 </div>
@@ -3280,7 +3286,7 @@
             <div class="settings-list">
               <!-- All Files Access (Android) -->
               <div
-                class="settings-item action-item"
+                class="settings-item action-item" role="button" tabindex="0"
                 id="allFilesAccessItem"
                 style="display: none"
               >
@@ -3319,7 +3325,7 @@
               </div>
               <!-- Video Path -->
               <div
-                class="settings-item action-item path-setting-item"
+                class="settings-item action-item path-setting-item" role="button" tabindex="0"
                 id="changePathBtn"
               >
                 <div class="path-item-header">
@@ -3366,7 +3372,7 @@
               </div>
               <!-- Music Path -->
               <div
-                class="settings-item action-item path-setting-item"
+                class="settings-item action-item path-setting-item" role="button" tabindex="0"
                 id="changeMusicPathBtn"
               >
                 <div class="path-item-header">
@@ -3463,7 +3469,7 @@
                 </div>
               </div>
               <!-- Clear Cache -->
-              <div class="settings-item action-item" id="clearCacheBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="clearCacheBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -3480,7 +3486,7 @@
                 <span class="action-label" data-i18n="btn-clear">Clear</span>
               </div>
               <!-- Wipe All Data -->
-              <div class="settings-item action-item" id="wipeDataBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="wipeDataBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -3531,9 +3537,9 @@
                       d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"
                     />
                   </svg>
-                  <span data-i18n="label-filename-template">Filename</span>
+                  <span id="filenameLabel" data-i18n="label-filename-template">Filename</span>
                 </div>
-                <div class="custom-select" id="filenameSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="filenameLabel filenameText" id="filenameSelect">
                   <div
                     class="selected-text"
                     id="filenameText"
@@ -3551,58 +3557,58 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="filenameMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="filenameMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="title"
                       data-i18n="filename-title"
                     >
                       Title Only
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="title-platform"
                       data-i18n="filename-title-platform"
                     >
                       Title + Platform
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="title-date"
                       data-i18n="filename-title-date"
                     >
                       Title + Date
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="platform_date_number"
                       data-i18n="filename-platform_date_number"
                     >
                       Platform + Date + Number
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="platform_time_number"
                       data-i18n="filename-platform_time_number"
                     >
                       Platform + Time + Number
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="platform_quality_number"
                       data-i18n="filename-platform_quality_number"
                     >
                       Platform + Quality + Number
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="platform_date_time_quality_number"
                       data-i18n="filename-platform_date_time_quality_number"
                     >
                       Platform + Date + Time + Quality + Number
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="custom"
                       data-i18n="filename-custom"
                     >
@@ -3614,6 +3620,8 @@
                   <input
                     type="text"
                     id="customFilenameInput"
+                    aria-label="Custom Template"
+                    data-i18n-aria="filename-custom"
                     placeholder="{platform}_{date}_{num}"
                     style="width: 100%; box-sizing: border-box; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-lg, 10px); font-size: 13px;"
                   />
@@ -3635,9 +3643,9 @@
                       d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"
                     />
                   </svg>
-                  <span data-i18n="label-overwrite-files">Duplicate Files</span>
+                  <span id="overwriteLabel" data-i18n="label-overwrite-files">Duplicate Files</span>
                 </div>
-                <div class="custom-select" id="overwriteSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="overwriteLabel overwriteText" id="overwriteSelect">
                   <div class="selected-text" id="overwriteText">
                     Auto-Rename
                   </div>
@@ -3651,23 +3659,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="overwriteMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="overwriteMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="rename"
                       data-i18n="overwrite-rename"
                     >
                       Auto-Rename (e.g. _1, _2)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="overwrite"
                       data-i18n="overwrite-overwrite"
                     >
                       Overwrite Existing
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="skip"
                       data-i18n="overwrite-skip"
                     >
@@ -3689,11 +3697,11 @@
                       d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
                     />
                   </svg>
-                  <span data-i18n="label-concurrent-downloads"
+                  <span id="concurrentLabel" data-i18n="label-concurrent-downloads"
                     >Concurrent Downloads</span
                   >
                 </div>
-                <div class="custom-select" id="concurrentSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="concurrentLabel concurrentText" id="concurrentSelect">
                   <div class="selected-text" id="concurrentText">
                     1 (Sequential)
                   </div>
@@ -3707,44 +3715,44 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="concurrentMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="concurrentMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="1"
                       data-i18n="concurrent-1"
                     >
                       1 (Sequential)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="2"
                       data-i18n="concurrent-2"
                     >
                       2 at once
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="3"
                       data-i18n="concurrent-3"
                     >
                       3 at once
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="5"
                       data-i18n="concurrent-5"
                     >
                       5 at once
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="10"
                       data-i18n="concurrent-10"
                     >
                       10 at once
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="20"
                       data-i18n="concurrent-20"
                     >
@@ -3764,11 +3772,11 @@
                   >
                     <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" />
                   </svg>
-                  <span data-i18n="label-batch-photo-mode"
+                  <span id="batchPhotoModeLabel" data-i18n="label-batch-photo-mode"
                     >Batch Photo Mode</span
                   >
                 </div>
-                <div class="custom-select" id="batchPhotoModeSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="batchPhotoModeLabel batchPhotoModeText" id="batchPhotoModeSelect">
                   <div class="selected-text" id="batchPhotoModeText">
                     Download All Photos
                   </div>
@@ -3782,23 +3790,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="batchPhotoModeMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="batchPhotoModeMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="all"
                       data-i18n="batch-photo-all"
                     >
                       Download All Photos
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="pdf"
                       data-i18n="batch-photo-pdf"
                     >
                       Combine into Single PDF
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="first"
                       data-i18n="batch-photo-first"
                     >
@@ -3820,11 +3828,11 @@
                       d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
                     />
                   </svg>
-                  <span data-i18n="label-batch-format-mode"
+                  <span id="batchFormatLabel" data-i18n="label-batch-format-mode"
                     >Batch Media Format</span
                   >
                 </div>
-                <div class="custom-select" id="batchFormatSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="batchFormatLabel batchFormatText" id="batchFormatSelect">
                   <div class="selected-text" id="batchFormatText">
                     Video (Best Available)
                   </div>
@@ -3838,16 +3846,16 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="batchFormatMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="batchFormatMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="video"
                       data-i18n="batch-format-video"
                     >
                       Video (Best Available)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="audio"
                       data-i18n="batch-format-audio"
                     >
@@ -3951,9 +3959,9 @@
                       d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
                     />
                   </svg>
-                  <span data-i18n="label-max-retry">Max Retry Count</span>
+                  <span id="maxRetryLabel" data-i18n="label-max-retry">Max Retry Count</span>
                 </div>
-                <div class="custom-select" id="maxRetrySelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="maxRetryLabel maxRetryText" id="maxRetrySelect">
                   <div class="selected-text" id="maxRetryText">3 Attempts</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -3965,30 +3973,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="maxRetryMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="maxRetryMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="1"
                       data-i18n="retry-1"
                     >
                       1 (No Retry)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="2"
                       data-i18n="retry-2"
                     >
                       2 Attempts
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="3"
                       data-i18n="retry-3"
                     >
                       3 Attempts
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="5"
                       data-i18n="retry-5"
                     >
@@ -4113,11 +4121,11 @@
                       d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zm-1 5h-2v-2h2v2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zm-1 5h-2V6h2v2z"
                     />
                   </svg>
-                  <span data-i18n="label-prefer-server"
+                  <span id="preferServerLabel" data-i18n="label-prefer-server"
                     >Prefer Scraper Server</span
                   >
                 </div>
-                <div class="custom-select" id="preferServerSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="preferServerLabel preferServerText" id="preferServerSelect">
                   <div class="selected-text" id="preferServerText">
                     Ask / Auto
                   </div>
@@ -4131,23 +4139,23 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="preferServerMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="preferServerMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="ask"
                       data-i18n="server-ask"
                     >
                       Ask / Auto Choice
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="server1"
                       data-i18n="server-1"
                     >
                       Server 1 (Default)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="server2"
                       data-i18n="server-2"
                     >
@@ -4170,9 +4178,9 @@
                       d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
                     />
                   </svg>
-                  <span data-i18n="label-user-agent">User-Agent</span>
+                  <span id="userAgentLabel" data-i18n="label-user-agent">User-Agent</span>
                 </div>
-                <div class="custom-select" id="userAgentSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="userAgentLabel userAgentText" id="userAgentSelect">
                   <div class="selected-text" id="userAgentText">Default</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -4184,30 +4192,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="userAgentMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="userAgentMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="default"
                       data-i18n="ua-default"
                     >
                       Default (Scraper)
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="chrome"
                       data-i18n="ua-chrome"
                     >
                       Mobile Chrome
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="safari"
                       data-i18n="ua-safari"
                     >
                       iOS Safari
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="desktop"
                       data-i18n="ua-desktop"
                     >
@@ -4229,9 +4237,9 @@
                       d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
                     />
                   </svg>
-                  <span data-i18n="label-request-timeout">Timeout Limit</span>
+                  <span id="requestTimeoutLabel" data-i18n="label-request-timeout">Timeout Limit</span>
                 </div>
-                <div class="custom-select" id="requestTimeoutSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="requestTimeoutLabel requestTimeoutText" id="requestTimeoutSelect">
                   <div class="selected-text" id="requestTimeoutText">
                     30 Seconds
                   </div>
@@ -4245,30 +4253,30 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="requestTimeoutMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="requestTimeoutMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="15"
                       data-i18n="timeout-15"
                     >
                       15 Seconds
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="30"
                       data-i18n="timeout-30"
                     >
                       30 Seconds
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="60"
                       data-i18n="timeout-60"
                     >
                       60 Seconds
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="120"
                       data-i18n="timeout-120"
                     >
@@ -4278,7 +4286,7 @@
                 </div>
               </div>
               <!-- Private DNS (Android system setting) -->
-              <div class="settings-item action-item hidden" id="privateDnsBtn">
+              <div class="settings-item action-item hidden" role="button" tabindex="0" id="privateDnsBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4294,7 +4302,7 @@
                 </div>
               </div>
               <!-- Check Server Latency -->
-              <div class="settings-item action-item" id="testLatencyBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="testLatencyBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4521,7 +4529,7 @@
               Endpoint checks
             </div>
             <div class="settings-list">
-              <div class="settings-item action-item" id="runDiagCheckBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="runDiagCheckBtn">
                 <div class="item-label">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
@@ -4552,7 +4560,7 @@
                 </div>
                 <div id="diagErrorList" class="hidden" style="width:100%;font-size:0.75rem;color:var(--text-secondary);line-height:1.45;word-break:break-word;"></div>
               </div>
-              <div class="settings-item action-item" id="copyDiagReportBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="copyDiagReportBtn">
                 <div class="item-label">
                   <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                     <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
@@ -4595,9 +4603,9 @@
                       d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
                     />
                   </svg>
-                  <span data-i18n="label-history-limit">History Limit</span>
+                  <span id="historyLimitLabel" data-i18n="label-history-limit">History Limit</span>
                 </div>
-                <div class="custom-select" id="historyLimitSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="historyLimitLabel historyLimitText" id="historyLimitSelect">
                   <div class="selected-text" id="historyLimitText">
                     Unlimited
                   </div>
@@ -4611,17 +4619,17 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="historyLimitMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="historyLimitMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="unlimited"
                       data-i18n="history-unlimited"
                     >
                       Unlimited
                     </div>
-                    <div class="dropdown-item" data-value="50">50</div>
-                    <div class="dropdown-item" data-value="100">100</div>
-                    <div class="dropdown-item" data-value="200">200</div>
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="50">50</div>
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="100">100</div>
+                    <div class="dropdown-item" role="option" tabindex="0" data-value="200">200</div>
                   </div>
                 </div>
               </div>
@@ -4638,11 +4646,11 @@
                       d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
                     />
                   </svg>
-                  <span data-i18n="label-autoclear-history"
+                  <span id="autoClearDaysLabel" data-i18n="label-autoclear-history"
                     >Auto-Clear History</span
                   >
                 </div>
-                <div class="custom-select" id="autoClearDaysSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="autoClearDaysLabel autoClearDaysText" id="autoClearDaysSelect">
                   <div class="selected-text" id="autoClearDaysText">Off</div>
                   <div class="dropdown-arrow">
                     <svg
@@ -4654,37 +4662,37 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="autoClearDaysMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="autoClearDaysMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="off"
                       data-i18n="days-off"
                     >
                       Off
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="1"
                       data-i18n="days-1"
                     >
                       1 Day
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="7"
                       data-i18n="days-7"
                     >
                       7 Days
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="30"
                       data-i18n="days-30"
                     >
                       30 Days
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="90"
                       data-i18n="days-90"
                     >
@@ -4706,11 +4714,11 @@
                       d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
                     />
                   </svg>
-                  <span data-i18n="label-autoclear-cache"
+                  <span id="autoClearCacheDaysLabel" data-i18n="label-autoclear-cache"
                     >Auto Clear Cache</span
                   >
                 </div>
-                <div class="custom-select" id="autoClearCacheDaysSelect">
+                <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="autoClearCacheDaysLabel autoClearCacheDaysText" id="autoClearCacheDaysSelect">
                   <div class="selected-text" id="autoClearCacheDaysText">
                     Off
                   </div>
@@ -4724,37 +4732,37 @@
                       <path d="M7 10l5 5 5-5z" />
                     </svg>
                   </div>
-                  <div class="dropdown-menu hidden" id="autoClearCacheDaysMenu">
+                  <div class="dropdown-menu hidden" role="listbox" id="autoClearCacheDaysMenu">
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="off"
                       data-i18n="days-off"
                     >
                       Off
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="1"
                       data-i18n="days-1"
                     >
                       1 Day
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="7"
                       data-i18n="days-7"
                     >
                       7 Days
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="30"
                       data-i18n="days-30"
                     >
                       30 Days
                     </div>
                     <div
-                      class="dropdown-item"
+                      class="dropdown-item" role="option" tabindex="0"
                       data-value="90"
                       data-i18n="days-90"
                     >
@@ -4806,7 +4814,7 @@
               </div>
 
               <!-- Reset Settings to Default -->
-              <div class="settings-item action-item" id="resetSettingsBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="resetSettingsBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4845,7 +4853,7 @@
               <h3 data-i18n="menu-about-title">About & Help</h3>
             </div>
             <div class="settings-list">
-              <div class="settings-item action-item" id="checkUpdateBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="checkUpdateBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4880,7 +4888,7 @@
                 </div>
                 <span class="info-val" id="platformVal">Android</span>
               </div>
-              <div class="settings-item action-item" id="howToUseBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="howToUseBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4896,7 +4904,7 @@
                 </div>
                 <span class="action-label" data-i18n="btn-view">View</span>
               </div>
-              <div class="settings-item action-item" id="aboutAppBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="aboutAppBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4912,7 +4920,7 @@
                 </div>
                 <span class="action-label" data-i18n="btn-view">View</span>
               </div>
-              <div class="settings-item action-item" id="shareAppBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="shareAppBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4928,7 +4936,7 @@
                 </div>
                 <span class="action-label" data-i18n="btn-share">Share</span>
               </div>
-              <div class="settings-item action-item" id="reportBugBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="reportBugBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -4944,7 +4952,7 @@
                 </div>
                 <span class="action-label" data-i18n="btn-report">Report</span>
               </div>
-              <div class="settings-item action-item" id="requestFeatureBtn">
+              <div class="settings-item action-item" role="button" tabindex="0" id="requestFeatureBtn">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -5082,7 +5090,7 @@
 
       <!-- Modal -->
       <div id="modalOverlay" class="modal-overlay hidden">
-        <div class="modal-content">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
           <div class="modal-header">
             <h3 id="modalTitle" data-i18n="modal-history-title">
               History Detail
@@ -5287,7 +5295,7 @@
       </nav>
       <!-- Custom Info Modal -->
       <div id="infoOverlay" class="modal-overlay hidden">
-        <div class="modal-content info-modal">
+        <div class="modal-content info-modal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
           <div class="modal-header">
             <h3 id="infoTitle" data-i18n="modal-info-title">Info</h3>
             <button id="closeInfoModal" aria-label="Close info">
@@ -5321,9 +5329,9 @@
 
       <!-- User Guide Modal -->
       <div id="guideOverlay" class="modal-overlay hidden">
-        <div class="modal-content guide-modal">
+        <div class="modal-content guide-modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
           <div class="guide-header">
-            <h2 data-i18n="guide-title">User guide</h2>
+            <h2 id="guideTitle" data-i18n="guide-title">User guide</h2>
           </div>
           <div class="guide-body">
             <div class="guide-item">
@@ -5415,7 +5423,7 @@
                 very slowly or fail due to mobile memory and single-request limits.
               </div>
             </div>
-            <div class="guide-item guide-channel-item" id="guideWaChannelBtn" style="cursor: pointer;">
+            <div class="guide-item guide-channel-item" role="button" tabindex="0" id="guideWaChannelBtn" style="cursor: pointer;">
               <div class="guide-icon" style="color: #25D366;">
                 <svg
                   viewBox="0 0 24 24"
@@ -5462,7 +5470,7 @@
 
       <!-- Custom Confirm Modal -->
       <div id="confirmOverlay" class="modal-overlay hidden">
-        <div class="modal-content confirm-modal">
+        <div class="modal-content confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
           <div class="confirm-body">
             <h2 id="confirmTitle" data-i18n="confirm-title-default">
               Confirm Action
@@ -5488,7 +5496,7 @@
 
       <!-- PIN Code Entry Modal -->
       <div id="pinModalOverlay" class="modal-overlay hidden">
-        <div class="modal-content pin-modal">
+        <div class="modal-content pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
           <div class="pin-header">
             <h3 id="pinModalTitle" data-i18n="pin-enter-title">
               Enter 4-Digit PIN
@@ -5521,7 +5529,7 @@
 
       <!-- Batch Download Progress Modal -->
       <div id="batchModalOverlay" class="modal-overlay hidden">
-        <div class="modal-content batch-modal">
+        <div class="modal-content batch-modal" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
           <div class="batch-header">
             <h3 id="batchModalTitle" data-i18n="batch-modal-title">
               Batch Download Queue
@@ -5555,6 +5563,7 @@
         </div>
       </div>
     </div>
+    <div id="toastLive" class="sr-only" role="status" aria-live="polite"></div>
     <script type="module" src="dist/app.js"></script>
   </body>
 </html>

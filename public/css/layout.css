@@ -421,6 +421,9 @@ body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::afte
   position: absolute;
   top: 7px;
   right: 7px;
+  /* Overrides the centered 44px hit area that .mori-icon-btn puts on ::after */
+  left: auto;
+  transform: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;

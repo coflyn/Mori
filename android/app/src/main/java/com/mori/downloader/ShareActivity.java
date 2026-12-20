@@ -10,6 +10,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -117,6 +118,14 @@ public class ShareActivity extends AppCompatActivity {
                 // The JS bridges are exposed to any page shown here, so stay on the bundled share page
                 String target = request.getUrl().toString();
                 return !target.startsWith("file:///android_asset/public/");
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // Close the overlay instead of letting Android kill the app process
+                Log.e("Mori", "Share WebView renderer gone, crashed=" + detail.didCrash());
+                finish();
+                return true;
             }
         });
 

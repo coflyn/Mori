@@ -39,15 +39,44 @@ async function fetchTweetMetadata(cleanUrl: string) {
           ? `@${data.tweet.author.screen_name}`
           : "",
         thumbnail: mediaThumb,
+        media: (data.tweet.media?.all || []) as any[],
       };
     }
+  } catch (_) {}
+  // FxTwitter returns 404 for tweets marked sensitive; vxTwitter still serves them
+  try {
+    const id = cleanUrl.match(/status(?:es)?\/(\d+)/i)?.[1];
+    if (!id) return null;
+    const res = await scraperFetch(
+      { url: `https://api.vxtwitter.com/i/status/${id}`, rawResponse: true },
+      "vxTwitter Meta",
+    );
+    const data = tryParseJson(res?.data ?? res);
+    if (!Array.isArray(data?.media_extended)) return null;
+    const media: any[] = data.media_extended.map((m: any) => {
+      const dims = m.url?.match(/\/(\d+)x(\d+)\//);
+      return {
+        type: m.type === "image" ? "photo" : m.type,
+        url: m.url,
+        thumbnail_url: m.thumbnail_url,
+        width: dims ? +dims[1] : m.size?.width,
+        height: dims ? +dims[2] : m.size?.height,
+      };
+    });
+    return {
+      text: data.text || "",
+      author: data.user_name || "",
+      handle: data.user_screen_name ? `@${data.user_screen_name}` : "",
+      thumbnail: media[0]?.thumbnail_url || null,
+      media,
+    };
   } catch (_) {}
   return null;
 }
 
 function resolveTwitterTitle(
   meta: Awaited<ReturnType<typeof fetchTweetMetadata>>,
-  doc2: Document,
+  doc2: Document | null,
   cleanUrl: string,
 ) {
   let title = "";
@@ -118,6 +147,27 @@ export async function scrapeTwitter(url: string, source?: string | null) {
   let currentStatus = null;
   try {
     const cleanUrl = getCleanUrl(url).split("?")[0];
+
+    // Proxy links take media straight from the FxTwitter API, so no server choice is needed
+    if (/^https?:\/\/(?:[\w-]+\.)?(?:fxtwitter|vxtwitter|fixupx|fixvx)\.com\//i.test(cleanUrl)) {
+      const meta = await fetchTweetMetadata(cleanUrl);
+      const downloads = (meta?.media || [])
+        .filter((m) => m?.url)
+        .map((m) => ({
+          type: m.type === "photo" ? "PHOTO" : m.width ? `${m.width}x${m.height}` : "MP4",
+          url: m.url,
+          thumbnail: m.thumbnail_url || m.url,
+        }));
+      if (meta && downloads.length > 0) {
+        return createScraperResult(true, {
+          title: resolveTwitterTitle(meta, null, cleanUrl),
+          thumbnail: meta.thumbnail || downloads[0].thumbnail,
+          downloads,
+          sourceUrl: url,
+        });
+      }
+    }
+
     if (!src) return { requireSource: true };
 
     const formatResolutionLabel = (rawText: string, qualityText: string, url = "") => {
@@ -160,7 +210,7 @@ export async function scrapeTwitter(url: string, source?: string | null) {
 
     if (src === "tvd") {
       const twitterUrl = cleanUrl.replace(
-        /https:\/\/(x|fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
+        /https:\/\/(?:[\w-]+\.)?(?:x|fixupx|fixvx|fxtwitter|vxtwitter|nitter)\.com/g,
         "https://twitter.com",
       );
       const r1 = await scraperFetch(
@@ -292,7 +342,7 @@ export async function scrapeTwitter(url: string, source?: string | null) {
 
     if (src === "savetwt") {
       const twitterUrl = cleanUrl.replace(
-        /https:\/\/(fixupx|fxtwitter|vxtwitter|nitter)\.com/g,
+        /https:\/\/(?:[\w-]+\.)?(?:fixupx|fixvx|fxtwitter|vxtwitter|nitter)\.com/g,
         "https://x.com",
       );
       const r1 = await scraperFetch(
