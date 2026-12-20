@@ -1,6 +1,6 @@
 // result.js — result section rendering, slider UI, PDF gallery export
 import { translations, t } from "../i18n/index.js";
-import { createVideoPlayer } from "../components/player.js";
+import { createVideoPlayer } from "../components/player.ts";
 import {
   truncate,
   showToast,
@@ -181,7 +181,8 @@ export function renderMediaSlides(container, items, resultThumbnail) {
         slide.appendChild(audioPlaceholder);
       }
 
-      const audio = document.createElement("audio");
+      const audio: HTMLAudioElement & { _isStopped?: boolean } =
+        document.createElement("audio");
       audio.controls = true;
       audio.style.width = "100%";
       const autoPlaySetting = localStorage.getItem("mori_autoplay") !== "false";
@@ -554,8 +555,8 @@ export function updateSliderUI() {
     : [];
   const sliderItems = slideData.filter((dl) => !dl.isMirror);
   const slideIndicator = document.getElementById("slideIndicator");
-  const slidePrevBtn = document.getElementById("slidePrevBtn");
-  const slideNextBtn = document.getElementById("slideNextBtn");
+  const slidePrevBtn = document.getElementById("slidePrevBtn") as HTMLButtonElement;
+  const slideNextBtn = document.getElementById("slideNextBtn") as HTMLButtonElement;
 
   slides.forEach((slide, index) => {
     const media = slide.querySelector("video, audio");
@@ -629,7 +630,7 @@ export function renderResult(result, originalUrl) {
   const resultTitle = document.getElementById("resultTitle");
   const downloadList = document.getElementById("downloadList");
   const resultSection = document.getElementById("resultSection");
-  const urlInput = document.getElementById("urlInput");
+  const urlInput = document.getElementById("urlInput") as HTMLInputElement;
 
   if (!slidesWrapper) return;
   stopAllMedia(slidesWrapper);
@@ -731,7 +732,7 @@ export function renderResult(result, originalUrl) {
           window.Capacitor?.isNativePlatform?.()
         ) {
           img.dataset.retry = "1";
-          img.onerror();
+          (img.onerror as () => void)();
           return;
         }
         img.dataset.retry = "1";
@@ -760,7 +761,7 @@ export function renderResult(result, originalUrl) {
                 : `data:image/jpeg;base64,${res.data}`;
             } else if (res?.data instanceof Blob) {
               const reader = new FileReader();
-              reader.onloadend = () => (img.src = reader.result);
+              reader.onloadend = () => (img.src = reader.result as string);
               reader.readAsDataURL(res.data);
             }
           })
@@ -1094,7 +1095,7 @@ export function renderResult(result, originalUrl) {
 
                 if (dlResult && dlResult.success) {
                   if (targetBtn) {
-                    const b = targetBtn.querySelector(".dl-badge");
+                    const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
                     if (b) {
                       b.textContent = t("status-saved");
                       b.style.backgroundColor = "";
@@ -1105,7 +1106,7 @@ export function renderResult(result, originalUrl) {
                   hasChunkError = true;
                   currentFailedIndices.push(i);
                   if (targetBtn) {
-                    const b = targetBtn.querySelector(".dl-badge");
+                    const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
                     if (b) {
                       b.textContent = t("status-failed");
                       b.style.backgroundColor = "var(--color-danger, #ef4444)";
@@ -1418,7 +1419,10 @@ export async function exportGalleryToPdf(
               res.headers["Content-Type"] &&
               res.headers["Content-Type"].includes("png"));
 
-          const compressImage = async (bytes, isOriginalPng) => {
+          const compressImage = async (
+            bytes,
+            isOriginalPng,
+          ): Promise<{ bytes: Uint8Array; isJpeg: boolean }> => {
             return new Promise((resolve) => {
               const blob = new Blob([bytes], {
                 type: isOriginalPng ? "image/png" : "image/jpeg",
@@ -1609,7 +1613,7 @@ export async function exportGalleryToPdf(
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
       const reader = new FileReader();
       reader.onloadend = async () => {
-        const base64 = reader.result.split(",")[1];
+        const base64 = (reader.result as string).split(",")[1];
         try {
           await Filesystem.writeFile({
             path: targetPdfPath,

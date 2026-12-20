@@ -10,8 +10,8 @@ import { translations } from "../../i18n/index.js";
 import { showConfirm } from "../modals.js";
 import { renderHistory } from "../../ui.js";
 import { onHistoryItemClick, onHistoryDeleteClick } from "../history.js";
-import { invalidateGalleryCache } from "../gallery.js";
-import { clearToolsTempCache } from "../tools/index.js";
+import { invalidateGalleryCache } from "../gallery.ts";
+import { clearToolsTempCache } from "../tools/index.ts";
 import {
   currentLang,
   pathVal,

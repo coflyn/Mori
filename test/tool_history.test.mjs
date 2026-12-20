@@ -43,25 +43,25 @@ assert.match(
   "saveBlobToMori must dispatch mori_file_saved custom event"
 );
 
-// Verify tools/index.js passes tool metadata
+// Verify tools/index.ts passes tool metadata
 const toolsIndexContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/tools/index.js"),
+  path.join(rootDir, "public/js/modules/tools/index.ts"),
   "utf8"
 );
 assert.match(
   toolsIndexContent,
   /image-converter/,
-  "tools/index.js must pass image-converter tool metadata"
+  "tools/index.ts must pass image-converter tool metadata"
 );
 assert.match(
   toolsIndexContent,
   /audio-extractor/,
-  "tools/index.js must pass audio-extractor tool metadata"
+  "tools/index.ts must pass audio-extractor tool metadata"
 );
 assert.match(
   toolsIndexContent,
   /pdf-compressor/,
-  "tools/index.js must pass pdf-compressor tool metadata"
+  "tools/index.ts must pass pdf-compressor tool metadata"
 );
 assert.match(
   toolsIndexContent,

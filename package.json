@@ -11,7 +11,7 @@
     "test": "node test/runner.js && node test/history_pin.test.mjs",
     "compile:scrapers": "node scripts/compile-scrapers.mjs",
     "check:scrapers": "node scripts/compile-scrapers.mjs --check",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p tsconfig.app.json",
     "build:web": "node scripts/build-web.mjs",
     "capacitor:copy:before": "npm run build:web",
     "cli": "node cli/index.js",

@@ -26,9 +26,17 @@ import {
 } from "./usernameChecker.js";
 import { saveBlobToMori } from "./storageHelper.js";
 
+type CheckerPlatform = {
+  id: string;
+  name: string;
+  category: string;
+  isDomain?: boolean;
+  tld?: string;
+};
+
 let activeToolSubView = null;
 const toolCleanups = [];
-const activeObjectUrls = new Set();
+const activeObjectUrls = new Set<string>();
 
 export function trackObjectUrl(url) {
   if (url && typeof url === "string" && url.startsWith("blob:")) {
@@ -169,10 +177,14 @@ function capitalize(s) {
 }
 
 function initSnifferController() {
-  const input = document.getElementById("snifferUrlInput");
-  const pasteBtn = document.getElementById("snifferPasteBtn");
-  const runBtn = document.getElementById("snifferRunBtn");
-  const liveBtn = document.getElementById("snifferLiveBtn");
+  const input = document.getElementById("snifferUrlInput") as HTMLInputElement;
+  const pasteBtn = document.getElementById(
+    "snifferPasteBtn",
+  ) as HTMLButtonElement;
+  const runBtn = document.getElementById("snifferRunBtn") as HTMLButtonElement;
+  const liveBtn = document.getElementById(
+    "snifferLiveBtn",
+  ) as HTMLButtonElement;
   const loader = document.getElementById("snifferLoader");
   const resultsContainer = document.getElementById("snifferResults");
   const filterChipsWrap = document.getElementById("snifferFilterChips");
@@ -465,7 +477,7 @@ function initSnifferController() {
         .querySelector(".sniffer-dl-btn")
         ?.addEventListener("click", async (e) => {
           triggerHaptic("medium");
-          const btn = e.currentTarget;
+          const btn = e.currentTarget as HTMLButtonElement;
           btn.disabled = true;
           const dlType =
             item.type === "VIDEO"
@@ -507,22 +519,32 @@ function initSnifferController() {
     filterChipsWrap?.classList.add("hidden");
     if (resultsContainer) {
       pauseAllMedia(resultsContainer);
-      resultsContainer.querySelectorAll("video, audio, img").forEach((el) => {
-        if (el.src && el.src.startsWith("blob:")) {
-          try {
-            URL.revokeObjectURL(el.src);
-          } catch (_) {}
-        }
-      });
+      resultsContainer
+        .querySelectorAll<HTMLMediaElement | HTMLImageElement>(
+          "video, audio, img",
+        )
+        .forEach((el) => {
+          if (el.src && el.src.startsWith("blob:")) {
+            try {
+              URL.revokeObjectURL(el.src);
+            } catch (_) {}
+          }
+        });
     }
   });
 }
 
 // TikTok User Finder controller
 function initTiktokFinderController() {
-  const input = document.getElementById("tiktokFinderInput");
-  const pasteBtn = document.getElementById("tiktokFinderPasteBtn");
-  const runBtn = document.getElementById("tiktokFinderRunBtn");
+  const input = document.getElementById(
+    "tiktokFinderInput",
+  ) as HTMLInputElement;
+  const pasteBtn = document.getElementById(
+    "tiktokFinderPasteBtn",
+  ) as HTMLButtonElement;
+  const runBtn = document.getElementById(
+    "tiktokFinderRunBtn",
+  ) as HTMLButtonElement;
   const loader = document.getElementById("tiktokFinderLoader");
   const resultContainer = document.getElementById("tiktokFinderResult");
 
@@ -751,7 +773,7 @@ function initTiktokFinderController() {
       .getElementById("tiktokDownloadAvatarBtn")
       ?.addEventListener("click", async (e) => {
         triggerHaptic("medium");
-        const btn = e.currentTarget;
+        const btn = e.currentTarget as HTMLButtonElement;
         btn.style.opacity = "0.5";
         btn.style.pointerEvents = "none";
         showToast(t("toast-downloading-avatar"));
@@ -789,11 +811,17 @@ function initTiktokFinderController() {
 
 // Anime Scene Search controller (trace.moe)
 function initAnimeSearchController() {
-  const urlInput = document.getElementById("animeUrlInput");
-  const pasteBtn = document.getElementById("animePasteBtn");
-  const fileInput = document.getElementById("animeFileInput");
-  const uploadBtn = document.getElementById("animeUploadBtn");
-  const runBtn = document.getElementById("animeRunBtn");
+  const urlInput = document.getElementById("animeUrlInput") as HTMLInputElement;
+  const pasteBtn = document.getElementById(
+    "animePasteBtn",
+  ) as HTMLButtonElement;
+  const fileInput = document.getElementById(
+    "animeFileInput",
+  ) as HTMLInputElement;
+  const uploadBtn = document.getElementById(
+    "animeUploadBtn",
+  ) as HTMLButtonElement;
+  const runBtn = document.getElementById("animeRunBtn") as HTMLButtonElement;
   const loader = document.getElementById("animeLoader");
   const resultsContainer = document.getElementById("animeResults");
 
@@ -823,7 +851,7 @@ function initAnimeSearchController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       selectedFile = file;
       if (urlInput) urlInput.value = file.name;
@@ -959,7 +987,7 @@ function initAnimeSearchController() {
         .querySelector(".anime-dl-clip-btn")
         ?.addEventListener("click", async (e) => {
           triggerHaptic("medium");
-          const btn = e.currentTarget;
+          const btn = e.currentTarget as HTMLButtonElement;
           const videoUrl = btn.getAttribute("data-video");
           const title = btn.getAttribute("data-title") || "anime_clip";
           btn.style.opacity = "0.5";
@@ -993,13 +1021,17 @@ function initAnimeSearchController() {
     if (fileInput) fileInput.value = "";
     if (resultsContainer) {
       pauseAllMedia(resultsContainer);
-      resultsContainer.querySelectorAll("video, audio, img").forEach((el) => {
-        if (el.src && el.src.startsWith("blob:")) {
-          try {
-            URL.revokeObjectURL(el.src);
-          } catch (_) {}
-        }
-      });
+      resultsContainer
+        .querySelectorAll<HTMLMediaElement | HTMLImageElement>(
+          "video, audio, img",
+        )
+        .forEach((el) => {
+          if (el.src && el.src.startsWith("blob:")) {
+            try {
+              URL.revokeObjectURL(el.src);
+            } catch (_) {}
+          }
+        });
     }
   });
 }
@@ -1038,26 +1070,38 @@ function formatBytes(bytes) {
 // Image Converter controller
 function initConverterController() {
   const dropzone = document.getElementById("converterDropzone");
-  const fileInput = document.getElementById("converterFileInput");
+  const fileInput = document.getElementById(
+    "converterFileInput",
+  ) as HTMLInputElement;
   const optionsCard = document.getElementById("converterOptionsCard");
-  const previewImg = document.getElementById("converterPreviewImg");
+  const previewImg = document.getElementById(
+    "converterPreviewImg",
+  ) as HTMLImageElement;
   const origName = document.getElementById("converterOrigName");
   const origDetails = document.getElementById("converterOrigDetails");
   const formatChips = document.querySelectorAll(
     "#converterFormatChips .tool-chip",
   );
   const qualityGroup = document.getElementById("converterQualityGroup");
-  const qualitySlider = document.getElementById("converterQualitySlider");
+  const qualitySlider = document.getElementById(
+    "converterQualitySlider",
+  ) as HTMLInputElement;
   const qualityVal = document.getElementById("converterQualityVal");
   const scaleChips = document.querySelectorAll(
     "#converterScaleChips .tool-chip",
   );
-  const runBtn = document.getElementById("converterRunBtn");
+  const runBtn = document.getElementById(
+    "converterRunBtn",
+  ) as HTMLButtonElement;
   const resultCard = document.getElementById("converterResultCard");
-  const resultImg = document.getElementById("converterResultImg");
+  const resultImg = document.getElementById(
+    "converterResultImg",
+  ) as HTMLImageElement;
   const resultSize = document.getElementById("converterResultSize");
   const resultDiff = document.getElementById("converterResultDiff");
-  const saveBtn = document.getElementById("converterSaveBtn");
+  const saveBtn = document.getElementById(
+    "converterSaveBtn",
+  ) as HTMLButtonElement;
 
   let selectedFile = null;
   let targetFormat = "image/jpeg";
@@ -1084,7 +1128,7 @@ function initConverterController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       handleFileSelected(file);
     }
@@ -1094,7 +1138,7 @@ function initConverterController() {
     selectedFile = file;
     const reader = new FileReader();
     reader.onload = (e) => {
-      if (previewImg) previewImg.src = e.target.result;
+      if (previewImg) previewImg.src = e.target.result as string;
       const img = new Image();
       img.onload = () => {
         if (origName) origName.textContent = file.name;
@@ -1106,7 +1150,7 @@ function initConverterController() {
         optionsCard?.classList.remove("hidden");
         resultCard?.classList.add("hidden");
       };
-      img.src = e.target.result;
+      img.src = e.target.result as string;
     };
     reader.readAsDataURL(file);
   }
@@ -1126,7 +1170,7 @@ function initConverterController() {
   });
 
   qualitySlider?.addEventListener("input", (e) => {
-    const val = e.target.value;
+    const val = (e.target as HTMLInputElement).value;
     targetQuality = parseInt(val, 10) / 100;
     if (qualityVal) qualityVal.textContent = `${val}%`;
   });
@@ -1217,20 +1261,30 @@ function initConverterController() {
 // Video to Audio Extractor controller
 function initExtractorController() {
   const dropzone = document.getElementById("extractorDropzone");
-  const fileInput = document.getElementById("extractorFileInput");
+  const fileInput = document.getElementById(
+    "extractorFileInput",
+  ) as HTMLInputElement;
   const optionsCard = document.getElementById("extractorOptionsCard");
-  const previewVideo = document.getElementById("extractorPreviewVideo");
+  const previewVideo = document.getElementById(
+    "extractorPreviewVideo",
+  ) as HTMLVideoElement;
   const videoName = document.getElementById("extractorVideoName");
   const videoDetails = document.getElementById("extractorVideoDetails");
   const channelChips = document.querySelectorAll(
     "#extractorChannelChips .tool-chip",
   );
-  const runBtn = document.getElementById("extractorRunBtn");
+  const runBtn = document.getElementById(
+    "extractorRunBtn",
+  ) as HTMLButtonElement;
   const loader = document.getElementById("extractorLoader");
   const resultCard = document.getElementById("extractorResultCard");
-  const resultAudio = document.getElementById("extractorResultAudio");
+  const resultAudio = document.getElementById(
+    "extractorResultAudio",
+  ) as HTMLAudioElement;
   const resultDetails = document.getElementById("extractorResultDetails");
-  const saveBtn = document.getElementById("extractorSaveBtn");
+  const saveBtn = document.getElementById(
+    "extractorSaveBtn",
+  ) as HTMLButtonElement;
 
   let selectedVideoFile = null;
   let selectedChannels = "stereo";
@@ -1254,7 +1308,7 @@ function initExtractorController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       handleVideoSelected(file);
     }
@@ -1362,18 +1416,18 @@ function initExtractorController() {
 // PDF Compressor controller
 function initPdfCompressorController() {
   const dropzone = document.getElementById("pdfDropzone");
-  const fileInput = document.getElementById("pdfFileInput");
+  const fileInput = document.getElementById("pdfFileInput") as HTMLInputElement;
   const optionsCard = document.getElementById("pdfOptionsCard");
   const fileNameEl = document.getElementById("pdfFileName");
   const fileDetailsEl = document.getElementById("pdfFileDetails");
   const levelChips = document.querySelectorAll("#pdfLevelChips .tool-chip");
-  const runBtn = document.getElementById("pdfRunBtn");
+  const runBtn = document.getElementById("pdfRunBtn") as HTMLButtonElement;
   const loader = document.getElementById("pdfLoader");
   const loaderText = document.getElementById("pdfLoaderText");
   const resultCard = document.getElementById("pdfResultCard");
   const resultSizeEl = document.getElementById("pdfResultSize");
   const resultDiffEl = document.getElementById("pdfResultDiff");
-  const saveBtn = document.getElementById("pdfSaveBtn");
+  const saveBtn = document.getElementById("pdfSaveBtn") as HTMLButtonElement;
 
   let selectedPdfFile = null;
   let selectedLevel = "medium";
@@ -1400,7 +1454,7 @@ function initPdfCompressorController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       handlePdfSelected(file);
     }
@@ -1497,9 +1551,15 @@ function initPdfCompressorController() {
 
 // Username Checker controller
 function initUsernameCheckerController() {
-  const input = document.getElementById("usernameCheckerInput");
-  const pasteBtn = document.getElementById("usernameCheckerPasteBtn");
-  const runBtn = document.getElementById("usernameCheckerRunBtn");
+  const input = document.getElementById(
+    "usernameCheckerInput",
+  ) as HTMLInputElement;
+  const pasteBtn = document.getElementById(
+    "usernameCheckerPasteBtn",
+  ) as HTMLButtonElement;
+  const runBtn = document.getElementById(
+    "usernameCheckerRunBtn",
+  ) as HTMLButtonElement;
   const summaryCard = document.getElementById("usernameCheckerSummary");
   const targetLabel = document.getElementById("usernameCheckerTarget");
   const takenBadge = document.getElementById("usernameCheckerTakenBadge");
@@ -1542,7 +1602,7 @@ function initUsernameCheckerController() {
     // Pre-populate grid with checking state
     if (grid) {
       grid.innerHTML = "";
-      CHECKER_PLATFORMS.forEach((p) => {
+      CHECKER_PLATFORMS.forEach((p: CheckerPlatform) => {
         const card = document.createElement("div");
         card.className = "username-card";
         card.id = `userCheck_${p.id}`;
@@ -1620,21 +1680,29 @@ function initUsernameCheckerController() {
 // Video FPS Converter controller
 function initFpsConverterController() {
   const dropzone = document.getElementById("fpsDropzone");
-  const fileInput = document.getElementById("fpsFileInput");
+  const fileInput = document.getElementById("fpsFileInput") as HTMLInputElement;
   const optionsCard = document.getElementById("fpsOptionsCard");
-  const previewVideo = document.getElementById("fpsPreviewVideo");
+  const previewVideo = document.getElementById(
+    "fpsPreviewVideo",
+  ) as HTMLVideoElement;
   const videoName = document.getElementById("fpsVideoName");
   const videoDetails = document.getElementById("fpsVideoDetails");
   const fpsChips = document.querySelectorAll("#fpsChips .tool-chip");
-  const fpsCustomSlider = document.getElementById("fpsCustomSlider");
-  const fpsCustomInput = document.getElementById("fpsCustomInput");
-  const runBtn = document.getElementById("fpsRunBtn");
+  const fpsCustomSlider = document.getElementById(
+    "fpsCustomSlider",
+  ) as HTMLInputElement;
+  const fpsCustomInput = document.getElementById(
+    "fpsCustomInput",
+  ) as HTMLInputElement;
+  const runBtn = document.getElementById("fpsRunBtn") as HTMLButtonElement;
   const loader = document.getElementById("fpsLoader");
   const loaderText = document.getElementById("fpsLoaderText");
   const resultCard = document.getElementById("fpsResultCard");
-  const resultVideo = document.getElementById("fpsResultVideo");
+  const resultVideo = document.getElementById(
+    "fpsResultVideo",
+  ) as HTMLVideoElement;
   const resultDetails = document.getElementById("fpsResultDetails");
-  const saveBtn = document.getElementById("fpsSaveBtn");
+  const saveBtn = document.getElementById("fpsSaveBtn") as HTMLButtonElement;
 
   let selectedVideoFile = null;
   let selectedFps = 30;
@@ -1644,8 +1712,8 @@ function initFpsConverterController() {
   function setFps(targetVal) {
     const val = Math.max(1, Math.min(120, parseInt(targetVal, 10) || 30));
     selectedFps = val;
-    if (fpsCustomSlider) fpsCustomSlider.value = val;
-    if (fpsCustomInput) fpsCustomInput.value = val;
+    if (fpsCustomSlider) fpsCustomSlider.value = String(val);
+    if (fpsCustomInput) fpsCustomInput.value = String(val);
 
     fpsChips.forEach((chip) => {
       const chipFps = parseInt(chip.getAttribute("data-fps"), 10);
@@ -1675,7 +1743,7 @@ function initFpsConverterController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       handleVideoSelected(file);
     }
@@ -1710,11 +1778,11 @@ function initFpsConverterController() {
   });
 
   fpsCustomSlider?.addEventListener("input", (e) => {
-    setFps(e.target.value);
+    setFps((e.target as HTMLInputElement).value);
   });
 
   fpsCustomInput?.addEventListener("input", (e) => {
-    const val = parseInt(e.target.value, 10);
+    const val = parseInt((e.target as HTMLInputElement).value, 10);
     if (!isNaN(val)) {
       setFps(val);
     }
@@ -1811,9 +1879,13 @@ function initFpsConverterController() {
 // Video Compressor controller
 function initVideoCompressorController() {
   const dropzone = document.getElementById("compressorDropzone");
-  const fileInput = document.getElementById("compressorFileInput");
+  const fileInput = document.getElementById(
+    "compressorFileInput",
+  ) as HTMLInputElement;
   const optionsCard = document.getElementById("compressorOptionsCard");
-  const previewVideo = document.getElementById("compressorPreviewVideo");
+  const previewVideo = document.getElementById(
+    "compressorPreviewVideo",
+  ) as HTMLVideoElement;
   const videoName = document.getElementById("compressorVideoName");
   const videoDetails = document.getElementById("compressorVideoDetails");
   const levelChips = document.querySelectorAll(
@@ -1829,16 +1901,26 @@ function initVideoCompressorController() {
     "#compressorScaleChips .tool-chip",
   );
   const scaleVal = document.getElementById("compressorScaleVal");
-  const bitrateSlider = document.getElementById("compressorBitrateSlider");
+  const bitrateSlider = document.getElementById(
+    "compressorBitrateSlider",
+  ) as HTMLInputElement;
   const bitrateVal = document.getElementById("compressorBitrateVal");
-  const muteAudioCheckbox = document.getElementById("compressorMuteAudio");
-  const runBtn = document.getElementById("compressorRunBtn");
+  const muteAudioCheckbox = document.getElementById(
+    "compressorMuteAudio",
+  ) as HTMLInputElement;
+  const runBtn = document.getElementById(
+    "compressorRunBtn",
+  ) as HTMLButtonElement;
   const loader = document.getElementById("compressorLoader");
   const loaderText = document.getElementById("compressorLoaderText");
   const resultCard = document.getElementById("compressorResultCard");
-  const resultVideo = document.getElementById("compressorResultVideo");
+  const resultVideo = document.getElementById(
+    "compressorResultVideo",
+  ) as HTMLVideoElement;
   const resultDetails = document.getElementById("compressorResultDetails");
-  const saveBtn = document.getElementById("compressorSaveBtn");
+  const saveBtn = document.getElementById(
+    "compressorSaveBtn",
+  ) as HTMLButtonElement;
 
   let selectedFile = null;
   let selectedLevel = "medium";
@@ -1886,7 +1968,7 @@ function initVideoCompressorController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) {
       handleVideoSelected(file);
     }
@@ -1937,7 +2019,7 @@ function initVideoCompressorController() {
   });
 
   bitrateSlider?.addEventListener("input", (e) => {
-    const kbps = parseInt(e.target.value, 10);
+    const kbps = parseInt((e.target as HTMLInputElement).value, 10);
     customBitrate = kbps * 1000;
     if (bitrateVal) bitrateVal.textContent = `${(kbps / 1000).toFixed(1)} Mbps`;
     refreshEstimate();
@@ -2042,17 +2124,21 @@ function initVideoCompressorController() {
 // Images to PDF controller
 function initImg2pdfController() {
   const dropzone = document.getElementById("img2pdfDropzone");
-  const fileInput = document.getElementById("img2pdfFileInput");
+  const fileInput = document.getElementById(
+    "img2pdfFileInput",
+  ) as HTMLInputElement;
   const optionsCard = document.getElementById("img2pdfOptionsCard");
   const summaryEl = document.getElementById("img2pdfFileSummary");
   const listEl = document.getElementById("img2pdfFileList");
   const fitChips = document.querySelectorAll("#img2pdfFitChips .tool-chip");
-  const runBtn = document.getElementById("img2pdfRunBtn");
+  const runBtn = document.getElementById("img2pdfRunBtn") as HTMLButtonElement;
   const loader = document.getElementById("img2pdfLoader");
   const loaderText = document.getElementById("img2pdfLoaderText");
   const resultCard = document.getElementById("img2pdfResultCard");
   const resultMetaEl = document.getElementById("img2pdfResultMeta");
-  const saveBtn = document.getElementById("img2pdfSaveBtn");
+  const saveBtn = document.getElementById(
+    "img2pdfSaveBtn",
+  ) as HTMLButtonElement;
 
   let selectedFiles = [];
   let selectedFit = "fit";
@@ -2076,7 +2162,7 @@ function initImg2pdfController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const files = Array.from(e.target.files || []).filter(
+    const files = Array.from((e.target as HTMLInputElement).files || []).filter(
       (f) =>
         f.type.startsWith("image/") ||
         /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name),
@@ -2180,7 +2266,9 @@ function initImg2pdfController() {
 // PDF to Images controller
 function initPdf2imgController() {
   const dropzone = document.getElementById("pdf2imgDropzone");
-  const fileInput = document.getElementById("pdf2imgFileInput");
+  const fileInput = document.getElementById(
+    "pdf2imgFileInput",
+  ) as HTMLInputElement;
   const optionsCard = document.getElementById("pdf2imgOptionsCard");
   const fileNameEl = document.getElementById("pdf2imgFileName");
   const fileDetailsEl = document.getElementById("pdf2imgFileDetails");
@@ -2188,13 +2276,15 @@ function initPdf2imgController() {
     "#pdf2imgFormatChips .tool-chip",
   );
   const scaleChips = document.querySelectorAll("#pdf2imgScaleChips .tool-chip");
-  const runBtn = document.getElementById("pdf2imgRunBtn");
+  const runBtn = document.getElementById("pdf2imgRunBtn") as HTMLButtonElement;
   const loader = document.getElementById("pdf2imgLoader");
   const loaderText = document.getElementById("pdf2imgLoaderText");
   const resultCard = document.getElementById("pdf2imgResultCard");
   const resultMetaEl = document.getElementById("pdf2imgResultMeta");
   const pagesContainer = document.getElementById("pdf2imgPagesContainer");
-  const saveAllBtn = document.getElementById("pdf2imgSaveAllBtn");
+  const saveAllBtn = document.getElementById(
+    "pdf2imgSaveAllBtn",
+  ) as HTMLButtonElement;
 
   let selectedPdfFile = null;
   let selectedFormat = "image/jpeg";
@@ -2220,7 +2310,7 @@ function initPdf2imgController() {
   });
 
   fileInput?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
+    const file = (e.target as HTMLInputElement).files?.[0];
     if (file) handlePdfSelected(file);
   });
 

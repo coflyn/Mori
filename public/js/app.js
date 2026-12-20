@@ -64,13 +64,13 @@ import "./modules/intents.js";
 import "./modules/download.js";
 import "./ui/downloadBubble.js";
 import { initBgAnimation } from "./modules/bgAnimation.js";
-import { refreshGalleryPage } from "./modules/gallery.js";
+import { refreshGalleryPage } from "./modules/gallery.ts";
 import {
   initTools,
   isInsideToolSubView,
   closeCurrentToolSubView,
   clearToolsTempCache,
-} from "./modules/tools/index.js";
+} from "./modules/tools/index.ts";
 
 initBgAnimation();
 initTools();

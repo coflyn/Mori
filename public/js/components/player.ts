@@ -7,7 +7,12 @@ import {
 import { translations } from "../i18n/index.js";
 
 export function createVideoPlayer(dl, index, resultThumbnail) {
-  const playerContainer = document.createElement("div");
+  const playerContainer = document.createElement("div") as HTMLDivElement & {
+    _tryAutoPlay?: () => void;
+    _blobUrl?: string;
+    _exitFullscreen?: () => void;
+    _cleanup?: () => void;
+  };
   playerContainer.className = "mori-player-container";
   playerContainer.style.backgroundColor = "black";
   playerContainer.style.display = "flex";
@@ -65,7 +70,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   }
 
   // Use <audio> for audio-only files on all platforms to prevent video placeholder artifacts
-  const video = isAudioOnly
+  const video = (isAudioOnly
     ? (() => {
         const audio = document.createElement("audio");
         audio.setAttribute("referrerpolicy", "no-referrer");
@@ -79,7 +84,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
         v.poster =
           "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'/>";
         return v;
-      })();
+      })()) as HTMLVideoElement & { _isStopped?: boolean };
 
   const isBilibili =
     /bilibili|bilivideo|akamaized/i.test(videoUrl) ||
@@ -594,19 +599,19 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   fsTop.appendChild(fsCloseBtn);
   playerContainer.appendChild(fsTop);
 
-  const playBtn = controls.querySelector(".play-toggle");
+  const playBtn = controls.querySelector<HTMLElement>(".play-toggle");
   const playIcon = playBtn.querySelector(".play-icon");
   const pauseIcon = playBtn.querySelector(".pause-icon");
   const curDisplay = controls.querySelector(".mori-player-cur");
   const durDisplay = controls.querySelector(".mori-player-dur");
-  const prog = controls.querySelector(".mori-player-progress");
-  const progInner = controls.querySelector(".mori-player-progress-inner");
+  const prog = controls.querySelector<HTMLElement>(".mori-player-progress");
+  const progInner = controls.querySelector<HTMLElement>(".mori-player-progress-inner");
 
-  const volumeBtn = controls.querySelector(".volume-toggle");
+  const volumeBtn = controls.querySelector<HTMLElement>(".volume-toggle");
   unmuteIcon = volumeBtn?.querySelector(".unmute-icon");
   muteIcon = volumeBtn?.querySelector(".mute-icon");
 
-  const fsBtn = controls.querySelector(".fs-toggle");
+  const fsBtn = controls.querySelector<HTMLElement>(".fs-toggle");
   const fsEnterIcon = fsBtn?.querySelector(".fs-enter-icon");
   const fsExitIcon = fsBtn?.querySelector(".fs-exit-icon");
 

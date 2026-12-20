@@ -9,7 +9,7 @@ import {
   Filesystem,
 } from "../utils/index.js";
 import { currentLang } from "../modules/core.js";
-import { renderMediaSlides } from "./result.js";
+import { renderMediaSlides } from "./result.ts";
 
 export function detectMediaType(pathOrUrl, explicitType) {
   const upper = (explicitType || "").toUpperCase();

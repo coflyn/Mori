@@ -106,6 +106,7 @@ export async function getVideoThumbnail(videoUri) {
 }
 
 // Pauses playback without clearing src
+/** @param {ParentNode} [rootEl] */
 export function pauseAllMedia(rootEl = document) {
   if (!rootEl) return;
   try {
@@ -122,6 +123,7 @@ export function pauseAllMedia(rootEl = document) {
 }
 
 // Stops playback, revokes object URLs and runs container cleanup hooks
+/** @param {ParentNode} [rootEl] */
 export function stopAllMedia(rootEl = document) {
   if (!rootEl) return;
 

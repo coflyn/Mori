@@ -108,12 +108,12 @@ assert.ok(
 
 // Verify tools index.js exports clearToolsTempCache
 const toolsContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/tools/index.js"),
+  path.join(rootDir, "public/js/modules/tools/index.ts"),
   "utf8"
 );
 assert.ok(
   toolsContent.includes("export async function clearToolsTempCache"),
-  "tools/index.js must export clearToolsTempCache"
+  "tools/index.ts must export clearToolsTempCache"
 );
 
 // Verify i18n locales

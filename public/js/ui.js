@@ -399,7 +399,7 @@ export {
   updateSliderUI,
   renderResult,
   renderMediaSlides,
-} from "./ui/result.js";
+} from "./ui/result.ts";
 export { showModal } from "./ui/resultModal.js";
 export { escapeHtml };
 export {

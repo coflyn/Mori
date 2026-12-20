@@ -20,7 +20,8 @@
       "@mori/urlUtils": [
         "./public/js/utils/urlUtils.js"
       ]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src-scrapers/**/*.ts",

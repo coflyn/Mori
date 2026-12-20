@@ -9,7 +9,7 @@ import {
 } from "../utils/index.js";
 import { showConfirm } from "./modals.js";
 import { t } from "../i18n/index.js";
-import { createVideoPlayer } from "../components/player.js";
+import { createVideoPlayer } from "../components/player.ts";
 
 const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v)$/i;
 const AUDIO_EXT = /\.(mp3|m4a|aac|opus|flac|wav|ogg)$/i;
@@ -1052,7 +1052,7 @@ function buildItem(item) {
   });
 
   card.addEventListener("click", (e) => {
-    if (e.target.closest(".gallery-card-del-btn")) return;
+    if ((e.target as HTMLElement).closest(".gallery-card-del-btn")) return;
     if (isLongPress) {
       e.preventDefault();
       e.stopPropagation();
@@ -1186,7 +1186,7 @@ function renderGallery(resetLimit = false) {
   grid.appendChild(frag);
 
   // Setup infinite scroll sentinel
-  let sentinel = grid.querySelector(".gallery-scroll-sentinel");
+  let sentinel = grid.querySelector<HTMLElement>(".gallery-scroll-sentinel");
   if (items.length > galleryRenderLimit) {
     if (!sentinel) {
       sentinel = document.createElement("div");
@@ -1242,7 +1242,7 @@ export function renderGalleryToolbar() {
       sortText.textContent = item.textContent.trim();
     }
   });
-  const searchInput = page.querySelector(".gallery-search");
+  const searchInput = page.querySelector<HTMLInputElement>(".gallery-search");
   if (searchInput && searchInput.value !== galleryQuery) {
     searchInput.value = galleryQuery;
   }
@@ -1443,7 +1443,7 @@ function renderPdfInViewer(body, item, overlay, header) {
         (entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
-              const wrap = entry.target;
+              const wrap = entry.target as HTMLElement;
               const pNum = parseInt(wrap.dataset.page, 10);
               const c = wrap.querySelector("canvas");
               if (c) renderPage(pNum, c, wrap);
@@ -1518,7 +1518,7 @@ function renderAudioInViewer(body, item, mediaUrl) {
   titleEl.textContent = item.name ? item.name.replace(/\.[^.]+$/, "") : "Audio";
   card.appendChild(titleEl);
 
-  const audio = document.createElement("audio");
+  const audio = document.createElement("audio") as HTMLAudioElement & { _blobUrl?: string };
   audio.controls = true;
   audio.style.width = "100%";
   const autoPlaySetting = localStorage.getItem("mori_autoplay") !== "false";
@@ -1538,6 +1538,7 @@ function renderAudioInViewer(body, item, mediaUrl) {
   if (autoPlaySetting) audio.play().catch(() => {});
 
   let audioRetried = false;
+  const cleanPath = mediaUrl || "";
   audio.onerror = async () => {
     if (
       !audioRetried &&
@@ -1586,7 +1587,11 @@ function renderAudioInViewer(body, item, mediaUrl) {
 
 function openGalleryViewer(item) {
   pauseAllMedia(document);
-  const overlay = document.createElement("div");
+  const overlay = document.createElement("div") as HTMLDivElement & {
+    _close?: () => void;
+    _pdfCleanup?: () => void;
+    _onKeyRemove?: () => void;
+  };
   overlay.className = "gallery-viewer";
 
   const header = document.createElement("div");
@@ -1628,7 +1633,7 @@ function openGalleryViewer(item) {
   } else if (item.category === "audio") {
     renderAudioInViewer(body, item, mediaUrl);
   } else {
-    const player = createVideoPlayer(
+    const player: HTMLDivElement & { _tryAutoPlay?: () => void } = createVideoPlayer(
       {
         url: mediaUrl,
         rawUri: item.path,
@@ -1666,9 +1671,9 @@ function openGalleryViewer(item) {
   const close = () => {
     overlay._pdfCleanup?.();
     pauseAllMedia(overlay);
-    const player = overlay.querySelector(".mori-player-container");
+    const player = overlay.querySelector<HTMLElement & { _cleanup?: () => void }>(".mori-player-container");
     if (player && typeof player._cleanup === "function") player._cleanup();
-    overlay.querySelectorAll("video, audio").forEach((el) => {
+    overlay.querySelectorAll<HTMLMediaElement & { _isStopped?: boolean }>("video, audio").forEach((el) => {
       try {
         el._isStopped = true;
         el.pause();
@@ -1729,7 +1734,7 @@ export function invalidateGalleryCache() {
 }
 
 export function initGallery() {
-  const page = document.getElementById("galleryPage");
+  const page = document.getElementById("galleryPage") as HTMLElement & { _galleryInit?: boolean };
   if (!page || page._galleryInit) return;
   page._galleryInit = true;
 
@@ -1789,7 +1794,7 @@ export function initGallery() {
     }
   });
 
-  const searchInput = page.querySelector(".gallery-search");
+  const searchInput = page.querySelector<HTMLInputElement>(".gallery-search");
   searchInput?.addEventListener("input", () => {
     clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
