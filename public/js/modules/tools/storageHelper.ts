@@ -7,17 +7,17 @@ type SaveBlobMeta = {
   url?: string;
   sourceUrl?: string;
   title?: string;
-  thumbnail?: string;
+  thumbnail?: string | null;
   type?: string;
 };
 
-export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", meta: SaveBlobMeta = {}) {
+export async function saveBlobToMori(blob: Blob, fileName: string, folder = "Download/Mori", meta: SaveBlobMeta = {}) {
   if (!blob) {
     showToast(t("toast-no-data"));
     return { success: false, error: "No blob data" };
   }
 
-  const notifyFileSaved = (savedPath, savedUri) => {
+  const notifyFileSaved = (savedPath: string, savedUri: string) => {
     const isAudio = /\.(mp3|wav|m4a|aac|flac|ogg|opus|weba)(\?|#|$)/i.test(fileName);
     const isPdf = /\.pdf(\?|#|$)/i.test(fileName);
     const isImage = /\.(jpe?g|png|webp|gif|svg|avif|bmp)(\?|#|$)/i.test(fileName);
@@ -56,7 +56,7 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     });
   } catch (err) {
     showToast(t("toast-process-failed"));
-    return { success: false, error: err.message };
+    return { success: false, error: (err as Error).message };
   }
 
   // Android bridge first, it is the most reliable
@@ -140,6 +140,6 @@ export async function saveBlobToMori(blob, fileName, folder = "Download/Mori", m
     return { success: true, path: fileName, uri: url };
   } catch (err) {
     showToast(t("toast-save-failed"));
-    return { success: false, error: err.message };
+    return { success: false, error: (err as Error).message };
   }
 }

@@ -3,7 +3,7 @@
 import { firstHttpUrl, parseShareText } from "./shareLink.ts";
 
 // Pulls a clean URL out of share text; cloud-drive captions keep their extraction code
-export function extractCleanUrl(text) {
+export function extractCleanUrl(text: unknown) {
   if (!text || typeof text !== "string") return "";
   const share = parseShareText(text);
   if (share) return share.url;
@@ -21,11 +21,11 @@ export function extractCleanUrl(text) {
 }
 
 // Backwards-compatible alias for extractCleanUrl
-export function getCleanUrl(text) {
+export function getCleanUrl(text: unknown) {
   return extractCleanUrl(text);
 }
 
-export function cleanUrl(url) {
+export function cleanUrl(url: string | null | undefined) {
   if (!url) return "";
   try {
     const u = new URL(url);
@@ -57,7 +57,7 @@ export function cleanUrl(url) {
       if (u.hostname.includes("youtube.com") && u.searchParams.has("v")) {
         const v = u.searchParams.get("v");
         u.search = "";
-        u.searchParams.set("v", v);
+        u.searchParams.set("v", v!);
       }
     } else if (
       u.hostname.includes("xiaohongshu.com") ||

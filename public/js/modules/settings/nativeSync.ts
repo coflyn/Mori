@@ -2,7 +2,7 @@
 import { platformVal } from "../core.ts";
 
 // Copies one setting to Android SharedPreferences for background and share activities
-export function syncSettingToNative(key, val) {
+export function syncSettingToNative(key: string, val: unknown) {
   if (window.MoriMainBridge?.saveSetting) {
     try {
       window.MoriMainBridge.saveSetting(key, String(val));

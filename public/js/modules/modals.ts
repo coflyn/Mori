@@ -7,14 +7,14 @@ const confirmOverlay = document.getElementById(
 ) as HTMLElement & {
   _onDismissOutside?: (() => void) | null;
 };
-const confirmTitle = document.getElementById("confirmTitle");
-const confirmMessage = document.getElementById("confirmMessage");
-const okConfirmBtn = document.getElementById("okConfirmBtn");
-const cancelConfirmBtn = document.getElementById("cancelConfirmBtn");
+const confirmTitle = document.getElementById("confirmTitle")!;
+const confirmMessage = document.getElementById("confirmMessage")!;
+const okConfirmBtn = document.getElementById("okConfirmBtn")!;
+const cancelConfirmBtn = document.getElementById("cancelConfirmBtn")!;
 const infoOverlay = document.getElementById("infoOverlay");
-const infoTitle = document.getElementById("infoTitle");
-const infoMessage = document.getElementById("infoMessage");
-const closeInfoModal = document.getElementById("closeInfoModal");
+const infoTitle = document.getElementById("infoTitle")!;
+const infoMessage = document.getElementById("infoMessage")!;
+const closeInfoModal = document.getElementById("closeInfoModal")!;
 const infoDontShowAgain = document.getElementById("infoDontShowAgain");
 const infoDontShowCheckbox = document.getElementById(
   "infoDontShowCheckbox",
@@ -40,7 +40,12 @@ export const hideConfirm = () => {
   }
 };
 
-export function showConfirm(title, message, onConfirm, onCancel = null) {
+export function showConfirm(
+  title: string,
+  message: string,
+  onConfirm: () => void,
+  onCancel: (() => void) | null = null,
+) {
   try {
     window.getSelection()?.removeAllRanges();
   } catch (_) {}
@@ -69,8 +74,8 @@ export function showConfirm(title, message, onConfirm, onCancel = null) {
 }
 
 export function showInfoModal(
-  title,
-  message,
+  title: string,
+  message: string,
   options: {
     showDontShow?: boolean;
     dontShowLabel?: string;

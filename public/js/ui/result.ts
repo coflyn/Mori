@@ -1,6 +1,7 @@
 // result.js — result section rendering, slider UI, PDF gallery export
 import { translations, t } from "../i18n/index.ts";
 import { createVideoPlayer } from "../components/player.ts";
+import type { PlayerSource } from "../components/player.ts";
 import {
   truncate,
   showToast,
@@ -27,11 +28,36 @@ import { escapeHtml } from "../ui.ts";
 import { saveToHistory } from "../modules/history.ts";
 import { ensurePdfLib } from "../utils/pdfHelper.ts";
 
-export function renderMediaSlides(container, items, resultThumbnail) {
+// One preview or download entry from a scraper result or a history item
+export type MediaItem = PlayerSource & {
+  url: string;
+  quality?: string;
+  isMirror?: boolean;
+  isLive?: boolean;
+  file?: { path?: string; uri?: string };
+};
+
+type ScraperResult = {
+  title?: string;
+  thumbnail?: string;
+  sourceUrl?: string;
+  downloads: MediaItem[];
+};
+
+type PlayerContainer = HTMLElement & {
+  _tryAutoPlay?: () => void;
+  _cleanup?: () => void;
+};
+
+export function renderMediaSlides(
+  container: HTMLElement,
+  items: MediaItem[],
+  resultThumbnail?: string | null,
+) {
   if (!container) return;
 
   // Cleanup old players before clearing
-  container.querySelectorAll(".mori-player-container").forEach((pc) => {
+  container.querySelectorAll<PlayerContainer>(".mori-player-container").forEach((pc) => {
     if (pc._cleanup) pc._cleanup();
   });
   container.innerHTML = "";
@@ -45,7 +71,9 @@ export function renderMediaSlides(container, items, resultThumbnail) {
     const rawUrl =
       typeof dl.url === "string"
         ? dl.url
-        : dl.url?.url || dl.url?.src || String(dl.url || "");
+        : (dl.url as { url?: string; src?: string } | undefined)?.url ||
+          (dl.url as { url?: string; src?: string } | undefined)?.src ||
+          String(dl.url || "");
     const lowerUrl = rawUrl.toLowerCase();
     const upperType = dl.type ? dl.type.toUpperCase() : "";
 
@@ -279,7 +307,7 @@ export function renderMediaSlides(container, items, resultThumbnail) {
                 byteArr[i] = byteChars.charCodeAt(i);
               }
               const rawTarget = dl.rawPath || cleanPath || "";
-              const ext = rawTarget.split(".").pop().toLowerCase();
+              const ext = rawTarget.split(".").pop()!.toLowerCase();
               const mimeMap = {
                 wav: "audio/wav",
                 mp3: "audio/mpeg",
@@ -290,7 +318,7 @@ export function renderMediaSlides(container, items, resultThumbnail) {
                 opus: "audio/opus",
                 weba: "audio/webm",
               };
-              const audioMime = mimeMap[ext] || "audio/mpeg";
+              const audioMime = mimeMap[ext as keyof typeof mimeMap] || "audio/mpeg";
               const blob = new Blob([byteArr], { type: audioMime });
               audio.src = URL.createObjectURL(blob);
               audio.load();
@@ -383,7 +411,11 @@ export function renderMediaSlides(container, items, resultThumbnail) {
 }
 
 // Image loader with proxy and referer bypass
-export function setupImageLoading(img, src, resultThumbnail) {
+export function setupImageLoading(
+  img: HTMLImageElement,
+  src: string,
+  resultThumbnail?: string | null,
+) {
   let fallbackThumb = resultThumbnail || "";
   const isIndownAsset =
     fallbackThumb.includes("indown.io") &&
@@ -426,9 +458,9 @@ export function setupImageLoading(img, src, resultThumbnail) {
           cleanPath = cleanPath.replace(/^file:\/\//, "");
         }
         Filesystem.readFile({ path: cleanPath })
-          .then((res) => {
+          .then((res: { data?: string }) => {
             if (res && res.data) {
-              const ext = cleanPath.split(".").pop().toLowerCase();
+              const ext = cleanPath.split(".").pop()!.toLowerCase();
               const mime =
                 ext === "png"
                   ? "image/png"
@@ -464,7 +496,7 @@ export function setupImageLoading(img, src, resultThumbnail) {
         originalSrc.includes("sinaimg") || originalSrc.includes("weibo");
       if (isWeiboImg && window.Capacitor?.isNativePlatform?.()) {
         img.dataset.retry = "1";
-        img.onerror();
+        (img.onerror as () => void)();
         return;
       }
       img.dataset.retry = "1";
@@ -527,14 +559,14 @@ export function setupImageLoading(img, src, resultThumbnail) {
               "Mozilla/5.0 (iPhone; CPU iPhone OS 16_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.5 Mobile/15E148 Safari/604.1",
           },
         })
-          .then((res) => {
+          .then((res: { data?: string | Blob }) => {
             if (typeof res?.data === "string" && res.data) {
               img.src = res.data.startsWith("data:")
                 ? res.data
                 : `data:image/jpeg;base64,${res.data}`;
             } else if (res?.data instanceof Blob) {
               const reader = new FileReader();
-              reader.onloadend = () => (img.src = reader.result);
+              reader.onloadend = () => (img.src = reader.result as string);
               reader.readAsDataURL(res.data);
             }
           })
@@ -559,8 +591,8 @@ export function updateSliderUI() {
   const slideNextBtn = document.getElementById("slideNextBtn") as HTMLButtonElement;
 
   slides.forEach((slide, index) => {
-    const media = slide.querySelector("video, audio");
-    const playerContainer = slide.querySelector(".mori-player-container");
+    const media = slide.querySelector<HTMLMediaElement>("video, audio");
+    const playerContainer = slide.querySelector<PlayerContainer>(".mori-player-container");
     if (index === currentSlideIndex) {
       slide.classList.add("active");
       if (
@@ -621,7 +653,7 @@ export function updateSliderUI() {
     slideNextBtn.disabled = currentSlideIndex === sliderItems.length - 1;
 }
 
-export function renderResult(result, originalUrl) {
+export function renderResult(result: ScraperResult, originalUrl: string) {
   setSlideData(result.downloads);
   setCurrentSlideIndex(0);
 
@@ -754,7 +786,7 @@ export function renderResult(result, originalUrl) {
           responseType: "blob",
           headers: { Referer: referer },
         })
-          .then((res) => {
+          .then((res: { data?: string | Blob }) => {
             if (typeof res?.data === "string" && res.data) {
               img.src = res.data.startsWith("data:")
                 ? res.data
@@ -783,7 +815,9 @@ export function renderResult(result, originalUrl) {
     const rawUrl =
       typeof item.url === "string"
         ? item.url
-        : item.url?.url || item.url?.src || String(item.url || "");
+        : (item.url as { url?: string; src?: string } | undefined)?.url ||
+          (item.url as { url?: string; src?: string } | undefined)?.src ||
+          String(item.url || "");
     const url = rawUrl.toLowerCase();
     const isImage =
       type.includes("PAGE") ||
@@ -871,7 +905,10 @@ export function renderResult(result, originalUrl) {
           const next = input.value.trim();
           if (!cancelled && next && next !== original) {
             result.title = next;
-            saveToHistory(result, originalUrl || result.sourceUrl);
+            saveToHistory(
+              result as Parameters<typeof saveToHistory>[0],
+              (originalUrl || result.sourceUrl) as string,
+            );
             showToast(t("toast-title-renamed"));
           }
           resultTitle.textContent = truncate(
@@ -923,8 +960,8 @@ export function renderResult(result, originalUrl) {
     });
     const isMultiPhoto = photoDownloads.length > 1;
 
-    let failedIndices = [];
-    let allBtn = null;
+    let failedIndices: number[] = [];
+    let allBtn: HTMLButtonElement | null = null;
     let titleText = "";
     let countText = "";
 
@@ -947,13 +984,19 @@ export function renderResult(result, originalUrl) {
           translations[currentLang]["label-photos-count"] ||
           translations[currentLang]["label-items-count"] ||
           "${count} Photos";
-        countText = rawPhotoCount.replace("${count}", result.downloads.length);
+        countText = rawPhotoCount.replace(
+          "${count}",
+          result.downloads.length as unknown as string,
+        );
       } else {
         titleText =
           translations[currentLang]["btn-download-all-title"] || "Download All";
         const rawCountText =
           translations[currentLang]["label-items-count"] || "${count} Items";
-        countText = rawCountText.replace("${count}", result.downloads.length);
+        countText = rawCountText.replace(
+          "${count}",
+          result.downloads.length as unknown as string,
+        );
       }
 
       allBtn.innerHTML = `
@@ -985,7 +1028,7 @@ export function renderResult(result, originalUrl) {
         playlistCancelled = false;
         window._moriDownloadCancelled = false;
         window._moriPlaylistDownloading = true;
-        allBtn.disabled = false; // keep enabled to act as Cancel
+        allBtn!.disabled = false; // keep enabled to act as Cancel
 
         // Keep screen awake throughout playlist download
         await requestWakeLock(true);
@@ -995,8 +1038,8 @@ export function renderResult(result, originalUrl) {
           translations[currentLang]["downloading-progress"] || "Downloading...";
         const cancelLabel = translations[currentLang]["btn-cancel"] || "Cancel";
 
-        const titleSpan = allBtn.querySelector(".dl-all-title");
-        const badgeEl = allBtn.querySelector(".dl-all-badge");
+        const titleSpan = allBtn!.querySelector(".dl-all-title");
+        const badgeEl = allBtn!.querySelector<HTMLElement>(".dl-all-badge");
 
         // Retry only the failed items when there are any
         const isRetryMode = failedIndices.length > 0;
@@ -1011,7 +1054,7 @@ export function renderResult(result, originalUrl) {
           badgeEl.style.color = "";
         }
 
-        let currentFailedIndices = [];
+        let currentFailedIndices: number[] = [];
 
         // Start Foreground Service notification
         if (window.MoriMainBridge?.startDownloadService) {
@@ -1045,7 +1088,7 @@ export function renderResult(result, originalUrl) {
                 if (playlistCancelled) return;
 
                 const item = result.downloads[i];
-                const itemBtns = downloadList.querySelectorAll(
+                const itemBtns = downloadList.querySelectorAll<HTMLButtonElement>(
                   ".dl-item:not(.dl-all-btn)",
                 );
                 const targetBtn = itemBtns[i] || null;
@@ -1068,7 +1111,7 @@ export function renderResult(result, originalUrl) {
                   }
                   dlResult = await startNativeDownload(
                     item.url,
-                    item.type,
+                    item.type as string,
                     trackTitle,
                     targetBtn,
                     result.sourceUrl || originalUrl,
@@ -1077,7 +1120,7 @@ export function renderResult(result, originalUrl) {
                   );
                 } catch (err) {
                   console.error("Download track error:", err);
-                  dlResult = { success: false, error: err?.message };
+                  dlResult = { success: false, error: (err as Error)?.message };
                 }
 
                 completedCount++;
@@ -1137,7 +1180,7 @@ export function renderResult(result, originalUrl) {
 
         failedIndices = currentFailedIndices;
         isDownloadingAll = false;
-        allBtn.disabled = false;
+        allBtn!.disabled = false;
 
         if (playlistCancelled) {
           showToast(
@@ -1160,7 +1203,7 @@ export function renderResult(result, originalUrl) {
             const completeMsg = (
               translations[currentLang]["download-all-complete"] ||
               "All ${count} items downloaded!"
-            ).replace("${count}", total);
+            ).replace("${count}", total as unknown as string);
             showToast(completeMsg);
 
             if (
@@ -1187,9 +1230,9 @@ export function renderResult(result, originalUrl) {
               translations[currentLang]["download-partial-complete"] ||
               "Downloaded ${success}/${total} items (${failed} failed)";
             const summaryMsg = partialTemplate
-              .replace("${success}", successfulTotal)
-              .replace("${total}", total)
-              .replace("${failed}", failedCount);
+              .replace("${success}", successfulTotal as unknown as string)
+              .replace("${total}", total as unknown as string)
+              .replace("${failed}", failedCount as unknown as string);
             showToast(summaryMsg);
 
             const retryTitleTemplate =
@@ -1197,7 +1240,7 @@ export function renderResult(result, originalUrl) {
               "Retry Failed (${count})";
             const retryTitle = retryTitleTemplate.replace(
               "${count}",
-              failedCount,
+              failedCount as unknown as string,
             );
 
             if (titleSpan) titleSpan.textContent = retryTitle;
@@ -1226,7 +1269,7 @@ export function renderResult(result, originalUrl) {
         `${imageItems.length} ${translations[currentLang]["pdf-pages"]}`;
       const infoText =
         imageItems.length === sliderItems.length
-          ? rawPageCount.replace("${count}", imageItems.length)
+          ? rawPageCount.replace("${count}", imageItems.length as unknown as string)
           : `${imageItems.length} ${translations[currentLang]["pdf-images-detected"]}`;
 
       pdfBtn.innerHTML = `
@@ -1282,9 +1325,9 @@ export function renderResult(result, originalUrl) {
         }
         const res = await startNativeDownload(
           dl.url,
-          dl.type,
+          dl.type as string,
           itemTitle,
-          e.currentTarget,
+          e.currentTarget as HTMLButtonElement,
           result.sourceUrl || originalUrl,
           true,
           { headers: dl.headers },
@@ -1293,7 +1336,7 @@ export function renderResult(result, originalUrl) {
           failedIndices = failedIndices.filter((idx) => idx !== index);
           if (allBtn) {
             const titleSpan = allBtn.querySelector(".dl-all-title");
-            const badgeEl = allBtn.querySelector(".dl-all-badge");
+            const badgeEl = allBtn.querySelector<HTMLElement>(".dl-all-badge");
             if (failedIndices.length === 0) {
               if (titleSpan) titleSpan.textContent = titleText;
               if (badgeEl) {
@@ -1308,7 +1351,7 @@ export function renderResult(result, originalUrl) {
                   "Retry Failed (${count})";
                 titleSpan.textContent = retryTitleTemplate.replace(
                   "${count}",
-                  failedIndices.length,
+                  failedIndices.length as unknown as string,
                 );
               }
             }
@@ -1325,10 +1368,10 @@ export function renderResult(result, originalUrl) {
   return { slideData, currentSlideIndex };
 }
 export async function exportGalleryToPdf(
-  title,
-  items,
-  sourceUrl = null,
-  thumbnail = null,
+  title: string | undefined,
+  items: MediaItem[],
+  sourceUrl: string | null | undefined = null,
+  thumbnail: string | null | undefined = null,
 ) {
   const pdfDlId = `pdf_${Date.now()}`;
   let pdfCancelled = false;
@@ -1383,7 +1426,7 @@ export async function exportGalleryToPdf(
             connectTimeout: 30000,
             readTimeout: 60000,
             headers: { Referer: referer, "User-Agent": CHROME_UA },
-          }).catch((err) => ({ status: 0, error: err }));
+          }).catch((err: unknown) => ({ status: 0, error: err }));
         } else {
           return fetch(item.url, { headers: { Referer: referer } })
             .then((res) => res.arrayBuffer())
@@ -1420,8 +1463,8 @@ export async function exportGalleryToPdf(
               res.headers["Content-Type"].includes("png"));
 
           const compressImage = async (
-            bytes,
-            isOriginalPng,
+            bytes: Uint8Array<ArrayBuffer>,
+            isOriginalPng: boolean,
           ): Promise<{ bytes: Uint8Array; isJpeg: boolean }> => {
             return new Promise((resolve) => {
               const blob = new Blob([bytes], {
@@ -1442,7 +1485,7 @@ export async function exportGalleryToPdf(
                 const canvas = document.createElement("canvas");
                 canvas.width = width;
                 canvas.height = height;
-                const ctx = canvas.getContext("2d", { alpha: false });
+                const ctx = canvas.getContext("2d", { alpha: false })!;
                 ctx.fillStyle = "#FFFFFF";
                 ctx.fillRect(0, 0, width, height);
                 ctx.drawImage(img, 0, 0, width, height);
@@ -1660,7 +1703,7 @@ export async function exportGalleryToPdf(
           showToast(translations[currentLang]["toast-storage-error"]);
           downloadBubble.failDownload(
             pdfDlId,
-            fsErr?.message || "Storage error",
+            (fsErr as Error)?.message || "Storage error",
           );
         }
       };
@@ -1700,18 +1743,18 @@ export async function exportGalleryToPdf(
     }
   } catch (err) {
     console.error("PDF Export failed", err);
-    downloadBubble.failDownload(pdfDlId, err?.message || "Failed");
+    downloadBubble.failDownload(pdfDlId, (err as Error)?.message || "Failed");
     showToast(
       translations[currentLang]["label-error"] +
         ": " +
-        (err.message.includes("memory") ? "Out of memory" : err.message),
+        ((err as Error).message.includes("memory") ? "Out of memory" : (err as Error).message),
     );
     if (
       localStorage.getItem("mori_notifications") !== "false" &&
       window.MoriMainBridge?.showFailedNotification
     ) {
       try {
-        window.MoriMainBridge.showFailedNotification("PDF Export", err.message);
+        window.MoriMainBridge.showFailedNotification("PDF Export", (err as Error).message);
       } catch (e) {}
     }
   } finally {

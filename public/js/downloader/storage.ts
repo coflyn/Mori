@@ -3,7 +3,13 @@ import { Filesystem, CapacitorHttp } from "../utils/index.ts";
 import { translations } from "../i18n/index.ts";
 import { currentLang } from "../modules/core.ts";
 
-export async function cleanupTempFiles(fullPath, targetName, directoriesToTry) {
+export type SavedFile = { path: string; uri?: string };
+
+export type SaveResult =
+  | { savedFile: SavedFile; successfulDir: string; cancelled: false }
+  | { savedFile: null; successfulDir: string; cancelled: true };
+
+export async function cleanupTempFiles(fullPath: string, targetName: string, directoriesToTry: string[]) {
   if (!Filesystem || !targetName) return;
   const tempName = targetName.endsWith(".tmp") ? targetName : `${targetName}.tmp`;
   for (const dir of directoriesToTry) {
@@ -14,7 +20,7 @@ export async function cleanupTempFiles(fullPath, targetName, directoriesToTry) {
   }
 }
 
-export async function deleteSavedFile(savedFile, directoriesToTry) {
+export async function deleteSavedFile(savedFile: SavedFile | null | undefined, directoriesToTry: string[]) {
   if (!Filesystem || !savedFile?.path) return;
   for (const dir of directoriesToTry) {
     await Filesystem.deleteFile({
@@ -24,7 +30,7 @@ export async function deleteSavedFile(savedFile, directoriesToTry) {
   }
 }
 
-function base64ToBytes(b64) {
+function base64ToBytes(b64: string) {
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {
@@ -33,16 +39,16 @@ function base64ToBytes(b64) {
   return bytes;
 }
 
-function bytesToBase64(bytes) {
+function bytesToBase64(bytes: Uint8Array) {
   const CHUNK = 0x8000;
   let bin = "";
   for (let i = 0; i < bytes.length; i += CHUNK) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK) as unknown as number[]);
   }
   return btoa(bin);
 }
 
-async function fetchHlsText(url, headers) {
+async function fetchHlsText(url: string, headers: Record<string, string>): Promise<string> {
   if (CapacitorHttp) {
     const res = await CapacitorHttp.get({
       url,
@@ -57,7 +63,7 @@ async function fetchHlsText(url, headers) {
   return await resp.text();
 }
 
-async function fetchHlsBytes(url, headers) {
+async function fetchHlsBytes(url: string, headers: Record<string, string>) {
   if (CapacitorHttp) {
     const res = await CapacitorHttp.get({
       url,
@@ -74,11 +80,16 @@ async function fetchHlsBytes(url, headers) {
   return new Uint8Array(await resp.arrayBuffer());
 }
 
-async function downloadHlsAudio(hlsUrl, headers, checkCancelled, onProgress) {
+async function downloadHlsAudio(
+  hlsUrl: string,
+  headers: Record<string, string>,
+  checkCancelled?: () => boolean,
+  onProgress?: (pct: number) => void,
+) {
   let playlistUrl = hlsUrl;
   let text = await fetchHlsText(playlistUrl, headers);
-  const parsePlaylist = (body, base) => {
-    const urls = [];
+  const parsePlaylist = (body: string, base: string) => {
+    const urls: string[] = [];
     const mapMatch = body.match(/#EXT-X-MAP:URI=["']([^"']+)["']/i);
     if (mapMatch && mapMatch[1]) {
       urls.push(new URL(mapMatch[1], base).href);
@@ -101,7 +112,7 @@ async function downloadHlsAudio(hlsUrl, headers, checkCancelled, onProgress) {
     throw new Error("Empty HLS playlist.");
   }
 
-  const chunks = [];
+  const chunks: Uint8Array[] = [];
   let totalLen = 0;
   for (let i = 0; i < partUrls.length; i++) {
     if (checkCancelled?.()) return null;
@@ -131,8 +142,18 @@ export async function saveToStorage({
   checkCancelled,
   onProgress,
   onSaving,
-}) {
-  let savedFile = null;
+}: {
+  actualDownloadUrl: string;
+  fileName: string;
+  fullPath: string;
+  targetFolder: string;
+  downloadHeaders: Record<string, string>;
+  directoriesToTry: string[];
+  checkCancelled: () => boolean;
+  onProgress?: (pct: number) => void;
+  onSaving?: () => void;
+}): Promise<SaveResult> {
+  let savedFile: SavedFile | null = null;
   let successfulDir = "EXTERNAL_STORAGE";
   let attempts = 0;
 
@@ -249,7 +270,7 @@ export async function saveToStorage({
                   throw new Error(`Downloaded file is an HTML error page (${stat.size} bytes), CDN access denied`);
                 }
               } catch (readErr) {
-                if (readErr.message?.includes("CDN access denied")) throw readErr;
+                if ((readErr as Error).message?.includes("CDN access denied")) throw readErr;
               }
             }
 

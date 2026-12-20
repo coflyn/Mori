@@ -17,7 +17,7 @@ interface Window {
   _moriDownloadCancelled?: boolean;
   _moriActiveSimInterval?: any;
   _moriActiveDownloadsCount?: number;
-  _moriActiveDownloadUrl?: string;
+  _moriActiveDownloadUrl?: string | null;
   _moriIsModalOpen?: boolean;
   _moriCancelDownload?: (...args: any[]) => any;
   // Functions modules expose for native callbacks and for each other
@@ -43,4 +43,13 @@ interface Navigator {
   connection?: any;
   mozConnection?: any;
   webkitConnection?: any;
+}
+
+// Expando fields set on media elements and player containers
+interface HTMLMediaElement {
+  _isStopped?: boolean;
+}
+
+interface HTMLElement {
+  _cleanup?: () => void;
 }

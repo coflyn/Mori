@@ -10,6 +10,12 @@ import tl from "./locales/tl.ts";
 import hi from "./locales/hi.ts";
 import es from "./locales/es.ts";
 
+// Two keys hold string arrays; every other value is a string
+export type Locale = Record<string, string> & {
+  "howtouse-steps": string[];
+  "loader-phrases": string[];
+};
+
 export const translations = {
   en,
   ckb,
@@ -22,7 +28,7 @@ export const translations = {
   tl,
   hi,
   es,
-};
+} as unknown as Record<string, Locale>;
 
 // Device language mapped to a supported locale, 'en' if none matches
 export function detectSystemLanguage() {
@@ -64,7 +70,7 @@ export function getInitialLanguage() {
 }
 
 // Falls back to English, then to the key; params replace ${name} placeholders
-export function t(key, params = {}, lang = null) {
+export function t(key: string, params: Record<string, unknown> = {}, lang: string | null = null) {
   const activeLang = lang || getInitialLanguage();
   let text =
     translations[activeLang]?.[key] ?? translations["en"]?.[key] ?? key;

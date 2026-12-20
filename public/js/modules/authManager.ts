@@ -10,7 +10,7 @@ import {
   setGalleryUnlocked,
 } from "./core.ts";
 
-export async function hashPin(pin) {
+export async function hashPin(pin: string) {
   if (window.crypto?.subtle) {
     const buf = await crypto.subtle.digest(
       "SHA-256",
@@ -74,11 +74,11 @@ export function syncRecentsPrivacy() {
 }
 
 export function showPinModal(mode = "verify", currentLang = "en") {
-  return new Promise((resolve) => {
+  return new Promise<boolean>((resolve) => {
     const pinOverlay = document.getElementById(
       "pinModalOverlay",
     ) as HTMLElement & { _close?: (() => void) | null };
-    const pinTitle = document.getElementById("pinModalTitle");
+    const pinTitle = document.getElementById("pinModalTitle")!;
     const pinDots = document.getElementById("pinDots");
     const pinCancelBtn = document.getElementById("pinCancelBtn");
     const pinBackspaceBtn = document.getElementById("pinBackspaceBtn");
@@ -125,7 +125,7 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       window.removeEventListener("keydown", handleKeyDown);
     };
 
-    const closePinModal = (result) => {
+    const closePinModal = (result: boolean) => {
       if (closed) return;
       closed = true;
       cleanup();
@@ -135,12 +135,12 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       resolve(result);
     };
 
-    const showLockedToast = (waitMs) => {
+    const showLockedToast = (waitMs: number) => {
       const langDict = translations[currentLang] || translations["en"];
       const template =
         langDict["toast-pin-locked"] ||
         "Too many wrong PINs. Try again in ${seconds}s";
-      showToast(template.replace("${seconds}", Math.ceil(waitMs / 1000)));
+      showToast(template.replace("${seconds}", Math.ceil(waitMs / 1000) as unknown as string));
     };
 
     const processPin = async () => {
@@ -197,8 +197,8 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       }
     };
 
-    const handleKeyClick = (e) => {
-      const btn = e.target.closest(".pin-key");
+    const handleKeyClick = (e: Event) => {
+      const btn = (e.target as Element).closest(".pin-key");
       if (!btn) return;
 
       const key = btn.getAttribute("data-key");
@@ -224,7 +224,7 @@ export function showPinModal(mode = "verify", currentLang = "en") {
       closePinModal(false);
     };
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (/^[0-9]$/.test(e.key)) {
@@ -409,7 +409,7 @@ export function initAuthListeners(currentLang = "en") {
           }
         }
 
-        localStorage.setItem("mori_lock_type", type);
+        localStorage.setItem("mori_lock_type", type!);
         if (lockTypeText) lockTypeText.textContent = item.textContent;
 
         if (type !== "none") {
@@ -450,7 +450,7 @@ export function initAuthListeners(currentLang = "en") {
   if (window.Capacitor?.Plugins?.App) {
     window.Capacitor.Plugins.App.addListener(
       "appStateChange",
-      ({ isActive }) => {
+      ({ isActive }: { isActive: boolean }) => {
         if (!isActive) handleAutoLock();
       },
     );

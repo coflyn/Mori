@@ -29,7 +29,7 @@ export async function triggerHaptic(type = "medium") {
   }
 }
 
-export async function copyToClipboard(text) {
+export async function copyToClipboard(text: string) {
   try {
     if (window.Capacitor?.isNativePlatform?.() && Clipboard) {
       await Clipboard.write({ string: text });
@@ -105,7 +105,7 @@ export async function checkWifiOnlyGuard() {
   return true;
 }
 
-let wakeLockSentinel = null;
+let wakeLockSentinel: WakeLockSentinel | null = null;
 export async function requestWakeLock(force = false) {
   if (
     (force || localStorage.getItem("mori_keep_awake") === "true") &&
@@ -137,7 +137,7 @@ export async function pickNativeFolder() {
       const callbackId = "folder_" + Date.now();
       window.__moriFolderCallback = window.__moriFolderCallback || {};
       window.__moriFolderCallback[callbackId] = (folderPath) => {
-        delete window.__moriFolderCallback[callbackId];
+        delete window.__moriFolderCallback![callbackId];
         resolve(folderPath || null);
       };
       window.MoriMainBridge.pickFolder(callbackId);
@@ -147,7 +147,7 @@ export async function pickNativeFolder() {
   return null;
 }
 
-export async function openNativeFolder(targetPath) {
+export async function openNativeFolder(targetPath: string | null | undefined) {
   if (!targetPath) return false;
 
   if (window.MoriMainBridge?.openFolder) {
@@ -169,7 +169,7 @@ export async function openNativeFolder(targetPath) {
 }
 
 // Path normalization helpers for cross-platform storage paths
-export function normalizeSavedPath(p) {
+export function normalizeSavedPath(p: string | null | undefined) {
   if (!p) return "";
   let trimmed = p.trim();
   const isAndroid = window.Capacitor?.getPlatform?.() === "android";
@@ -181,7 +181,7 @@ export function normalizeSavedPath(p) {
   return trimmed;
 }
 
-export function normalizePathInput(val) {
+export function normalizePathInput(val: string | null | undefined) {
   if (!val) return "";
   let trimmed = val.trim();
   const isAndroid = window.Capacitor?.getPlatform?.() === "android";

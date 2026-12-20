@@ -18,7 +18,7 @@ export function getSupportedVideoMime() {
 }
 
 // MediaRecorder writes fragmented MP4 with a 0 or 1 s duration, so Android shows 00:01; patch mvhd, tkhd and mdhd
-export async function patchMp4Duration(blob, durationSec) {
+export async function patchMp4Duration(blob: Blob, durationSec: number) {
   if (!blob || !blob.type || !blob.type.includes("mp4") || durationSec <= 0) {
     return blob;
   }
@@ -27,7 +27,7 @@ export async function patchMp4Duration(blob, durationSec) {
     const view = new DataView(buffer);
     let movieTimescale = 1000;
 
-    function findAndPatchBoxes(offset, endOffset) {
+    function findAndPatchBoxes(offset: number, endOffset: number) {
       while (offset < endOffset - 8) {
         const boxSize = view.getUint32(offset);
         if (boxSize < 8 || offset + boxSize > endOffset) break;
@@ -89,7 +89,7 @@ export async function patchMp4Duration(blob, durationSec) {
   }
 }
 
-export async function patchMediaDuration(blob, durationSec) {
+export async function patchMediaDuration(blob: Blob, durationSec: number) {
   if (!blob || durationSec <= 0) return blob;
   if (blob.type.includes("mp4")) {
     return patchMp4Duration(blob, durationSec);
@@ -101,7 +101,7 @@ export async function patchMediaDuration(blob, durationSec) {
 }
 
 // MediaRecorder WebM has no Duration in Info, so players show an unknown length; insert one
-export async function injectWebmDuration(blob, durationSec) {
+export async function injectWebmDuration(blob: Blob, durationSec: number) {
   if (!blob || !blob.type || !blob.type.includes("webm") || durationSec <= 0) {
     return blob;
   }
@@ -197,7 +197,7 @@ export async function injectWebmDuration(blob, durationSec) {
 // Resolves { duration, width, height, size }
 type VideoInfo = { duration: number; width: number; height: number; size: number };
 
-export async function getVideoInfo(file): Promise<VideoInfo> {
+export async function getVideoInfo(file: unknown): Promise<VideoInfo> {
   if (!file || !(file instanceof Blob || file instanceof File)) {
     throw new Error("Invalid video file provided.");
   }
@@ -231,7 +231,7 @@ export async function getVideoInfo(file): Promise<VideoInfo> {
 
 // Re-encodes at targetFps via canvas captureStream + MediaRecorder; onProgress gets 0-100, signal aborts
 export async function convertVideoFps(
-  file,
+  file: unknown,
   {
     targetFps = 30,
     onProgress = null,
@@ -289,10 +289,10 @@ export async function convertVideoFps(
 
     let isTerminated = false;
     let isStopped = false;
-    let audioCtx = null;
-    let recorder = null;
-    let animFrameId = null;
-    let renderIntervalId = null;
+    let audioCtx: AudioContext | null = null;
+    let recorder: MediaRecorder | null = null;
+    let animFrameId: number | null = null;
+    let renderIntervalId: ReturnType<typeof setInterval> | null = null;
 
     const cleanup = () => {
       isTerminated = true;
@@ -384,7 +384,7 @@ export async function convertVideoFps(
         };
 
         recorder = new MediaRecorder(stream, recorderOptions);
-        const chunks = [];
+        const chunks: Blob[] = [];
 
         recorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) {
@@ -446,7 +446,7 @@ export async function convertVideoFps(
           }
         };
 
-        const rafLoop = (now) => {
+        const rafLoop = (now: number) => {
           if (isTerminated || isStopped) return;
           renderFrame(now);
           animFrameId = requestAnimationFrame(rafLoop);

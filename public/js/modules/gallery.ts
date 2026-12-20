@@ -16,16 +16,28 @@ const AUDIO_EXT = /\.(mp3|m4a|aac|opus|flac|wav|ogg)$/i;
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|bmp)$/i;
 const PDF_EXT = /\.(pdf)$/i;
 
-let galleryItems = [];
+// A media file found on disk by scanGallery
+type GalleryItem = {
+  name: string;
+  path: string;
+  directory: string;
+  category: string;
+  size: number;
+  mtime: number;
+  folder: null;
+};
+type ThumbTask = (onDone: () => void) => void;
+
+let galleryItems: GalleryItem[] = [];
 let galleryFilter = "all";
 let gallerySort = localStorage.getItem("mori_gallery_sort") || "newest";
 let galleryQuery = "";
-let activeScanPromise = null;
-let searchDebounceTimer = null;
+let activeScanPromise: Promise<GalleryItem[]> | null = null;
+let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 const cardCache = new Map();
 let galleryNeedsRescan = false;
 
-function fileCategory(name) {
+function fileCategory(name: string) {
   if (VIDEO_EXT.test(name)) return "video";
   if (AUDIO_EXT.test(name)) return "audio";
   if (IMAGE_EXT.test(name)) return "image";
@@ -33,7 +45,7 @@ function fileCategory(name) {
   return null;
 }
 
-function formatBytes(bytes) {
+function formatBytes(bytes: number) {
   if (!bytes || bytes <= 0) return "";
   const units = ["B", "KB", "MB", "GB"];
   let i = 0;
@@ -45,7 +57,7 @@ function formatBytes(bytes) {
   return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
-function toLocalMediaUrl(pathOrUri) {
+function toLocalMediaUrl(pathOrUri: string | null | undefined) {
   if (!pathOrUri) return "";
   const raw = String(pathOrUri);
   if (
@@ -79,8 +91,8 @@ function toLocalMediaUrl(pathOrUri) {
 }
 
 export function getGalleryScanFolders() {
-  const folders = [];
-  const add = (path) => {
+  const folders: string[] = [];
+  const add = (path: string | null) => {
     if (path && typeof path === "string") {
       const trimmed = path.trim();
       if (trimmed && !folders.includes(trimmed)) folders.push(trimmed);
@@ -101,11 +113,11 @@ export async function scanGallery(force = false) {
   activeScanPromise = (async () => {
     try {
       const folders = getGalleryScanFolders();
-      const items = [];
+      const items: GalleryItem[] = [];
       const seen = new Set();
 
       // Recursively collect files from directories (handles nested music folders)
-      async function collectRecursive(dirPath, directory) {
+      async function collectRecursive(dirPath: string, directory: string) {
         try {
           const res = await Filesystem.readdir({ path: dirPath, directory });
           for (const file of res.files || []) {
@@ -166,14 +178,14 @@ export async function scanGallery(force = false) {
   return activeScanPromise;
 }
 
-let cachedHistoryList = null;
+let cachedHistoryList: unknown[] | null = null;
 let lastHistoryLoadTime = 0;
-let lastHistoryRaw = null;
+let lastHistoryRaw: string | null = null;
 let historyPathMap = new Map();
 let historyNameMap = new Map();
 let historyBaseMap = new Map();
 
-function buildHistoryIndices(history) {
+function buildHistoryIndices(history: unknown) {
   historyPathMap = new Map();
   historyNameMap = new Map();
   historyBaseMap = new Map();
@@ -183,7 +195,7 @@ function buildHistoryIndices(history) {
     const h = history[i];
     if (!h) continue;
 
-    const addIndex = (rawP, rawN) => {
+    const addIndex = (rawP: unknown, rawN: unknown) => {
       if (rawP) {
         const p = String(rawP).toLowerCase().trim();
         if (p) {
@@ -247,7 +259,10 @@ function getCachedHistory() {
   return cachedHistoryList;
 }
 
-function findHistoryRecord(item, historyList = null) {
+function findHistoryRecord(
+  item: GalleryItem,
+  historyList: unknown[] | null = null,
+) {
   if (!item) return null;
   getCachedHistory();
 
@@ -276,7 +291,7 @@ function findHistoryRecord(item, historyList = null) {
   return null;
 }
 
-function sortItems(items) {
+function sortItems(items: GalleryItem[]) {
   const history = getCachedHistory();
   const favInfoMap = new Map();
   for (const item of items) {
@@ -317,7 +332,7 @@ function sortItems(items) {
   });
 }
 
-let filteredCache = null;
+let filteredCache: { key: unknown[]; items: GalleryItem[] } | null = null;
 function filteredItems() {
   const key = [galleryItems, galleryFilter, galleryQuery, gallerySort, getCachedHistory()];
   if (filteredCache?.key.every((v, i) => v === key[i])) return filteredCache.items;
@@ -337,7 +352,7 @@ function filteredItems() {
   return filteredCache.items;
 }
 
-function galleryFallbackIcon(category) {
+function galleryFallbackIcon(category: string) {
   const placeholder = document.createElement("div");
   placeholder.className = "gallery-media-icon";
   const icons = {
@@ -347,7 +362,7 @@ function galleryFallbackIcon(category) {
       '<path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>',
     doc: '<path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/>',
   };
-  placeholder.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">${icons[category] || icons.doc}</svg>`;
+  placeholder.innerHTML = `<svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">${icons[category as keyof typeof icons] || icons.doc}</svg>`;
   return placeholder;
 }
 
@@ -381,8 +396,8 @@ function loadPersistentThumbs() {
 }
 loadPersistentThumbs();
 
-let saveThumbTimeout = null;
-function persistThumb(path, dataUrl) {
+let saveThumbTimeout: ReturnType<typeof setTimeout> | null = null;
+function persistThumb(path: string, dataUrl: string) {
   if (!path || !dataUrl) return;
   memoryThumbCache.delete(path);
   memoryThumbCache.set(path, dataUrl);
@@ -408,7 +423,7 @@ function persistThumb(path, dataUrl) {
   }, 500);
 }
 
-function isValidThumb(t) {
+function isValidThumb(t: unknown): t is string {
   return (
     typeof t === "string" &&
     t.length > 0 &&
@@ -416,7 +431,7 @@ function isValidThumb(t) {
   );
 }
 
-function getThumbFromHistory(item) {
+function getThumbFromHistory(item: GalleryItem) {
   if (!item) return null;
   try {
     const h = findHistoryRecord(item);
@@ -452,7 +467,7 @@ function getThumbFromHistory(item) {
 }
 
 // "file:///storage/emulated/0/Download/x.mp4" and "Download/x.mp4" compare equal
-function normalizeStoragePath(p) {
+function normalizeStoragePath(p: string | undefined) {
   let s = String(p || "");
   try {
     s = decodeURIComponent(s);
@@ -465,7 +480,7 @@ function normalizeStoragePath(p) {
     .toLowerCase();
 }
 
-export async function deleteGalleryItem(item) {
+export async function deleteGalleryItem(item: GalleryItem) {
   if (!item) return false;
   let deleted = false;
 
@@ -534,12 +549,13 @@ export async function deleteGalleryItem(item) {
       const hist = JSON.parse(rawHist);
       let changed = false;
       const itemPath = normalizeStoragePath(item.path);
-      const isSameFile = (p) => !!itemPath && normalizeStoragePath(p) === itemPath;
+      const isSameFile = (p: string | undefined) => !!itemPath && normalizeStoragePath(p) === itemPath;
       for (const h of hist) {
         if (Array.isArray(h.localFiles)) {
           const prevLen = h.localFiles.length;
           h.localFiles = h.localFiles.filter(
-            (f) => !(isSameFile(f.path) || isSameFile(f.uri)),
+            (f: { path?: string; uri?: string }) =>
+              !(isSameFile(f.path) || isSameFile(f.uri)),
           );
           if (h.localFiles.length !== prevLen) changed = true;
         }
@@ -562,7 +578,10 @@ export async function deleteGalleryItem(item) {
   return deleted;
 }
 
-export function confirmDeleteGalleryItem(item, onDeleted = null) {
+export function confirmDeleteGalleryItem(
+  item: GalleryItem,
+  onDeleted: (() => void) | null = null,
+) {
   if (!item) return;
   const title = t("gallery-delete-title") || t("btn-delete") || "Delete File";
   const msg =
@@ -582,11 +601,11 @@ export function confirmDeleteGalleryItem(item, onDeleted = null) {
 }
 
 // Queue for asynchronous native / canvas thumbnail extraction
-const thumbQueue = [];
+const thumbQueue: ThumbTask[] = [];
 let activeThumbWorkers = 0;
 const MAX_CONCURRENT_THUMBS = 2;
 
-function enqueueThumbTask(workFn) {
+function enqueueThumbTask(workFn: ThumbTask) {
   thumbQueue.push(workFn);
   processNextThumbTask();
 }
@@ -594,7 +613,7 @@ function enqueueThumbTask(workFn) {
 function processNextThumbTask() {
   while (activeThumbWorkers < MAX_CONCURRENT_THUMBS && thumbQueue.length > 0) {
     activeThumbWorkers++;
-    const workFn = thumbQueue.shift();
+    const workFn = thumbQueue.shift()!;
     let doneCalled = false;
     const onDone = () => {
       if (doneCalled) return;
@@ -610,7 +629,7 @@ function processNextThumbTask() {
   }
 }
 
-function extractCanvasThumb(mediaUrl, onData) {
+function extractCanvasThumb(mediaUrl: string, onData: (dataUrl: string) => void) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -619,7 +638,7 @@ function extractCanvasThumb(mediaUrl, onData) {
   video.setAttribute("playsinline", "");
 
   let done = false;
-  let timer = null;
+  let timer: ReturnType<typeof setTimeout> | null = null;
   const cleanup = () => {
     if (done) return;
     done = true;
@@ -645,7 +664,7 @@ function extractCanvasThumb(mediaUrl, onData) {
         );
         canvas.width = Math.round(video.videoWidth * scale);
         canvas.height = Math.round(video.videoHeight * scale);
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d")!;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
         onData(dataUrl);
@@ -676,7 +695,7 @@ function extractCanvasThumb(mediaUrl, onData) {
   video.src = canFragment ? `${mediaUrl}#t=0.5` : mediaUrl;
 }
 
-function loadVideoThumbnailAsync(item, img) {
+function loadVideoThumbnailAsync(item: GalleryItem, img: HTMLImageElement) {
   // Order: memory cache, history cover, native bridge, canvas capture
   const cached =
     memoryThumbCache.get(item.path) || memoryThumbCache.get(item.name);
@@ -720,7 +739,7 @@ function loadVideoThumbnailAsync(item, img) {
   });
 }
 
-function createVideoThumb(item) {
+function createVideoThumb(item: GalleryItem) {
   const img = document.createElement("img");
   img.className = "gallery-video-thumb";
   img.alt = item.name || "video";
@@ -751,7 +770,7 @@ function defaultPdfThumbHTML() {
   `;
 }
 
-let pdfjsLibPromise = null;
+let pdfjsLibPromise: Promise<unknown> | null = null;
 async function ensurePdfJs() {
   if (window.pdfjsLib) return window.pdfjsLib;
   if (!pdfjsLibPromise) {
@@ -769,7 +788,7 @@ async function ensurePdfJs() {
   return pdfjsLibPromise;
 }
 
-async function generatePdfCoverThumbnail(item) {
+async function generatePdfCoverThumbnail(item: GalleryItem) {
   try {
     await ensurePdfJs();
     if (!window.pdfjsLib) return null;
@@ -803,7 +822,7 @@ async function generatePdfCoverThumbnail(item) {
   }
 }
 
-function createPdfThumb(item) {
+function createPdfThumb(item: GalleryItem) {
   const wrap = document.createElement("div");
   wrap.className = "gallery-pdf-thumb";
 
@@ -862,7 +881,7 @@ function createPdfThumb(item) {
   return wrap;
 }
 
-function createAudioThumb(item) {
+function createAudioThumb(item: GalleryItem) {
   const wrap = document.createElement("div");
   wrap.className = "gallery-audio-thumb";
 
@@ -911,7 +930,7 @@ function createAudioThumb(item) {
   return wrap;
 }
 
-function buildItem(item) {
+function buildItem(item: GalleryItem) {
   const card = document.createElement("div");
   card.className = `gallery-item cat-${item.category}`;
   card.setAttribute("data-name", item.name);
@@ -1000,12 +1019,12 @@ function buildItem(item) {
     confirmDeleteGalleryItem(item);
   });
 
-  let pressTimer = null;
+  let pressTimer: ReturnType<typeof setTimeout> | null = null;
   let isLongPress = false;
   let startX = 0;
   let startY = 0;
 
-  const startPress = (e) => {
+  const startPress = (e: Partial<TouchEvent>) => {
     isLongPress = false;
     if (e.touches && e.touches[0]) {
       startX = e.touches[0].clientX;
@@ -1028,7 +1047,7 @@ function buildItem(item) {
     }
   };
 
-  const movePress = (e) => {
+  const movePress = (e: TouchEvent) => {
     if (e.touches && e.touches[0]) {
       const dx = Math.abs(e.touches[0].clientX - startX);
       const dy = Math.abs(e.touches[0].clientY - startY);
@@ -1065,7 +1084,7 @@ function buildItem(item) {
   return card;
 }
 
-function syncCardFavoriteState(card, item) {
+function syncCardFavoriteState(card: HTMLElement, item: GalleryItem) {
   const hRecord = findHistoryRecord(item);
   const isFav = !!hRecord?.favorite;
   card.classList.toggle("is-favorite", isFav);
@@ -1092,9 +1111,9 @@ function syncCardFavoriteState(card, item) {
 
 const BATCH_SIZE = 24;
 let galleryRenderLimit = BATCH_SIZE;
-let galleryScrollObserver = null;
+let galleryScrollObserver: IntersectionObserver | null = null;
 
-function setupGalleryInfiniteScroll(sentinel) {
+function setupGalleryInfiniteScroll(sentinel: HTMLElement) {
   if (galleryScrollObserver) {
     galleryScrollObserver.disconnect();
   }
@@ -1248,7 +1267,7 @@ export function renderGalleryToolbar() {
   }
 }
 
-function openFileExternal(item) {
+function openFileExternal(item: GalleryItem) {
   const rawPath = item.path || "";
   if (window.MoriMainBridge?.openFile) {
     try {
@@ -1261,7 +1280,7 @@ function openFileExternal(item) {
   }
 }
 
-async function fetchPdfBytes(item) {
+async function fetchPdfBytes(item: GalleryItem) {
 
   const url = toLocalMediaUrl(item.path);
   if (url) {
@@ -1303,7 +1322,19 @@ async function fetchPdfBytes(item) {
   throw new Error("Unable to read PDF file data");
 }
 
-function renderPdfInViewer(body, item, overlay, header) {
+// pdf.js document, loaded at runtime as an untyped global
+type PdfDocument = {
+  numPages: number;
+  getPage: (pageNum: number) => Promise<any>;
+  destroy: () => void;
+};
+
+function renderPdfInViewer(
+  body: HTMLElement,
+  item: GalleryItem,
+  overlay: HTMLElement & { _pdfCleanup?: () => void },
+  header: HTMLElement,
+) {
   body.classList.add("pdf-mode");
 
   const extBtn = document.createElement("button");
@@ -1340,8 +1371,8 @@ function renderPdfInViewer(body, item, overlay, header) {
   body.appendChild(container);
 
   let isDestroyed = false;
-  let pdfDoc = null;
-  let observer = null;
+  let pdfDoc: PdfDocument | null = null;
+  let observer: IntersectionObserver | null = null;
 
   overlay._pdfCleanup = () => {
     isDestroyed = true;
@@ -1375,7 +1406,7 @@ function renderPdfInViewer(body, item, overlay, header) {
         cMapPacked: true,
       });
 
-      pdfDoc = await loadingTask.promise;
+      pdfDoc = (await loadingTask.promise) as PdfDocument;
       if (isDestroyed) {
         pdfDoc.destroy();
         return;
@@ -1405,11 +1436,15 @@ function renderPdfInViewer(body, item, overlay, header) {
         container.appendChild(wrap);
       }
 
-      const renderPage = async (pageNum, canvas, wrap) => {
+      const renderPage = async (
+        pageNum: number,
+        canvas: HTMLCanvasElement & { _rendered?: boolean; _rendering?: boolean },
+        wrap: HTMLElement,
+      ) => {
         if (canvas._rendered || canvas._rendering || isDestroyed) return;
         canvas._rendering = true;
         try {
-          const page = await pdfDoc.getPage(pageNum);
+          const page = await pdfDoc!.getPage(pageNum);
           if (isDestroyed) return;
 
           const containerWidth =
@@ -1444,7 +1479,7 @@ function renderPdfInViewer(body, item, overlay, header) {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
               const wrap = entry.target as HTMLElement;
-              const pNum = parseInt(wrap.dataset.page, 10);
+              const pNum = parseInt(wrap.dataset.page!, 10);
               const c = wrap.querySelector("canvas");
               if (c) renderPage(pNum, c, wrap);
             }
@@ -1454,7 +1489,7 @@ function renderPdfInViewer(body, item, overlay, header) {
       );
 
       container.querySelectorAll(".gallery-pdf-page-wrap").forEach((wrap) => {
-        observer.observe(wrap);
+        observer!.observe(wrap);
       });
     } catch (err) {
       if (isDestroyed) return;
@@ -1482,7 +1517,7 @@ function renderPdfInViewer(body, item, overlay, header) {
   })();
 }
 
-function renderAudioInViewer(body, item, mediaUrl) {
+function renderAudioInViewer(body: HTMLElement, item: GalleryItem, mediaUrl: string) {
   body.classList.add("audio-mode");
 
   const card = document.createElement("div");
@@ -1585,7 +1620,7 @@ function renderAudioInViewer(body, item, mediaUrl) {
   body.appendChild(card);
 }
 
-function openGalleryViewer(item) {
+function openGalleryViewer(item: GalleryItem) {
   pauseAllMedia(document);
   const overlay = document.createElement("div") as HTMLDivElement & {
     _close?: () => void;
@@ -1686,11 +1721,11 @@ function openGalleryViewer(item) {
   };
 
   overlay._close = close;
-  header.querySelector(".gallery-viewer-back").addEventListener("click", close);
+  header.querySelector(".gallery-viewer-back")!.addEventListener("click", close);
   overlay.addEventListener("click", (e) => {
     if (e.target === overlay) close();
   });
-  const onKey = (e) => {
+  const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") close();
   };
   document.addEventListener("keydown", onKey);
@@ -1703,7 +1738,7 @@ function openGalleryViewer(item) {
   };
 }
 
-function areItemsEqual(a, b) {
+function areItemsEqual(a: GalleryItem[], b: GalleryItem[]) {
   if (!a || !b || a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
     if (
@@ -1796,7 +1831,8 @@ export function initGallery() {
 
   const searchInput = page.querySelector<HTMLInputElement>(".gallery-search");
   searchInput?.addEventListener("input", () => {
-    clearTimeout(searchDebounceTimer);
+    // clearTimeout(null) is a no-op
+    clearTimeout(searchDebounceTimer as ReturnType<typeof setTimeout>);
     searchDebounceTimer = setTimeout(() => {
       galleryQuery = searchInput.value.trim();
       renderGallery(true);

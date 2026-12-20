@@ -1,6 +1,6 @@
 import { CapacitorHttp } from "../utils/index.ts";
 
-let pdfLibPromise = null;
+let pdfLibPromise: Promise<any> | null = null;
 
 export async function ensurePdfLib() {
   if (window.PDFLib?.PDFDocument) return window.PDFLib;
@@ -20,7 +20,7 @@ export async function ensurePdfLib() {
 }
 
 // Combines image URLs into one PDF (Uint8Array) with pdf-lib
-export async function convertImagesToPdf(imageUrls) {
+export async function convertImagesToPdf(imageUrls: string[]) {
   if (!imageUrls || imageUrls.length === 0) {
     throw new Error("No images provided for PDF generation.");
   }
@@ -73,7 +73,7 @@ export async function convertImagesToPdf(imageUrls) {
               const canvas = document.createElement("canvas");
               canvas.width = img.naturalWidth || img.width || 800;
               canvas.height = img.naturalHeight || img.height || 1000;
-              const ctx = canvas.getContext("2d");
+              const ctx = canvas.getContext("2d")!;
               ctx.fillStyle = "#FFFFFF";
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               ctx.drawImage(img, 0, 0);

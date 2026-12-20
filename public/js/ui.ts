@@ -10,7 +10,7 @@ import {
   setSlideData,
 } from "./modules/core.ts";
 
-export const selectedHistoryUrls = new Set();
+export const selectedHistoryUrls = new Set<string>();
 
 export function updateDeleteSelectedBtn() {
   const btn = document.getElementById("deleteSelectedHistoryBtn");
@@ -31,7 +31,30 @@ export function clearHistorySelection() {
 
 // State lives in core.js (shared across modules)
 
-export function setUIState(state) {
+type UIState = {
+  currentLang?: string;
+  isEditingHistory?: boolean;
+  currentSlideIndex?: number;
+  slideData?: unknown[];
+};
+
+// Parsed from localStorage "mori_history"
+type HistoryLocalFile = { type?: string; path?: string; uri?: string; thumbnail?: string };
+type HistoryItem = {
+  id?: string | number;
+  url: string;
+  sourceUrl?: string;
+  title: string;
+  timestamp: number;
+  favorite?: boolean;
+  favTimestamp?: number;
+  thumbnail?: string;
+  localThumbnail?: string;
+  localUri?: string;
+  localFiles?: HistoryLocalFile[];
+};
+
+export function setUIState(state: UIState) {
   if (state.currentLang) setCurrentLang(state.currentLang);
   if (state.isEditingHistory !== undefined)
     setIsEditingHistory(state.isEditingHistory);
@@ -40,15 +63,15 @@ export function setUIState(state) {
   if (state.slideData !== undefined) setSlideData(state.slideData);
 }
 
-let historyObserver = null;
+let historyObserver: IntersectionObserver | null = null;
 const BATCH_SIZE = 25;
 
 export function createHistoryCard(
-  item,
-  activeUrl,
-  isEditingHistory,
-  onItemClick,
-  onDeleteClick,
+  item: HistoryItem,
+  activeUrl: string | null,
+  isEditingHistory: boolean,
+  onItemClick: (item: HistoryItem) => void,
+  onDeleteClick: (key: string) => void,
 ) {
   const card = document.createElement("div");
   card.className = `history-item ${item.favorite ? "is-favorite" : ""}`;
@@ -63,10 +86,10 @@ export function createHistoryCard(
   const defaultPlaceholder =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23888'%3E%3Cpath d='M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z'/%3E%3C/svg%3E";
   const isDataSaver = localStorage.getItem("mori_data_saver") === "true";
-  let thumbSrc = isDataSaver ? defaultPlaceholder : null;
+  let thumbSrc: string | null | undefined = isDataSaver ? defaultPlaceholder : null;
 
   if (!isDataSaver) {
-    const isValidThumb = (t) =>
+    const isValidThumb = (t: unknown): t is string =>
       typeof t === "string" &&
       t.length > 0 &&
       (!t.startsWith("thumb_") || t.includes("/"));
@@ -125,7 +148,7 @@ export function createHistoryCard(
 
   // Only trust image-like schemes for the fallback; scraped thumbnails are untrusted input.
   const fallbackUrl = /^(https?:|data:image\/|capacitor:)/i.test(item.thumbnail || "")
-    ? item.thumbnail
+    ? item.thumbnail!
     : defaultPlaceholder;
 
   const itemKey = String(item.id ?? item.url);
@@ -176,12 +199,12 @@ export function createHistoryCard(
   }
 
   if (!isEditingHistory) {
-    let pressTimer = null;
+    let pressTimer: ReturnType<typeof setTimeout> | null = null;
     let isLongPress = false;
     let startX = 0;
     let startY = 0;
 
-    const startPress = (e) => {
+    const startPress = (e: { target: EventTarget | null; touches?: TouchList }) => {
       if ((e.target as Element).closest(".hist-fav-btn, .delete-item-btn")) return;
       isLongPress = false;
       try {
@@ -208,7 +231,7 @@ export function createHistoryCard(
       }
     };
 
-    const movePress = (e) => {
+    const movePress = (e: TouchEvent) => {
       if (e.touches && e.touches[0]) {
         const dx = Math.abs(e.touches[0].clientX - startX);
         const dy = Math.abs(e.touches[0].clientY - startY);
@@ -270,13 +293,16 @@ export function createHistoryCard(
   return card;
 }
 
-export function renderHistory(onItemClick, onDeleteClick) {
+export function renderHistory(
+  onItemClick: (item: HistoryItem) => void,
+  onDeleteClick: (key: string) => void,
+) {
   if (typeof window.checkAndMergePendingHistorySync === "function") {
     window.checkAndMergePendingHistorySync();
   }
   const rawHistory = JSON.parse(localStorage.getItem("mori_history") || "[]");
   // Sort favorites to the top (most recently favorited first), then non-favorites
-  const history = [...rawHistory].sort((a, b) => {
+  const history = [...rawHistory].sort((a: HistoryItem, b: HistoryItem) => {
     if (a.favorite && !b.favorite) return -1;
     if (!a.favorite && b.favorite) return 1;
     if (a.favorite && b.favorite) {
@@ -341,7 +367,7 @@ export function renderHistory(onItemClick, onDeleteClick) {
   list.className = "history-list";
 
   let renderedIndex = 0;
-  let sentinel = null;
+  let sentinel: HTMLDivElement | null = null;
 
   const renderBatch = () => {
     const end = Math.min(renderedIndex + BATCH_SIZE, history.length);

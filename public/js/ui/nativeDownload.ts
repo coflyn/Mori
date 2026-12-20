@@ -32,7 +32,11 @@ export function cancelCurrentDownload() {
 // Expose globally so cancellation can be called from anywhere
 window._moriCancelDownload = cancelCurrentDownload;
 
-function handleCancelCleanup(btn, originalContent, progressContainer) {
+function handleCancelCleanup(
+  btn: HTMLButtonElement | null,
+  originalContent: string,
+  progressContainer: HTMLElement | null,
+) {
   if (btn) {
     btn.disabled = false;
     btn.innerHTML = originalContent;
@@ -44,7 +48,7 @@ type NativeDownloadMeta = {
   cancelToken?: { cancelled: boolean };
   headers?: Record<string, string>;
   title?: string;
-  thumbnail?: string;
+  thumbnail?: string | null;
   type?: string;
 };
 
@@ -53,7 +57,7 @@ type NativeDownloadArgs =
 
 export async function startNativeDownload(...args: NativeDownloadArgs) {
   // Holds the filename this download reserved, so it is freed however the download ends.
-  const reservation = { key: null };
+  const reservation: { key: string | null } = { key: null };
   try {
     return await runNativeDownload(reservation, ...args);
   } finally {
@@ -62,12 +66,12 @@ export async function startNativeDownload(...args: NativeDownloadArgs) {
 }
 
 async function runNativeDownload(
-  reservation,
-  url,
-  type,
-  title,
-  btn,
-  sourceUrl,
+  reservation: { key: string | null },
+  url: string,
+  type: string,
+  title: string | null | undefined,
+  btn: HTMLButtonElement | null,
+  sourceUrl: string | null | undefined,
   resetCancelFlag = true,
   meta: NativeDownloadMeta = {},
 ) {
@@ -274,7 +278,11 @@ async function runNativeDownload(
 
   let currentProgressVal = 0;
   let lastNotifUpdate = 0;
-  const updateProgress = (pct, statusText?, badgeText = null) => {
+  const updateProgress = (
+    pct: number,
+    statusText?: string,
+    badgeText: string | null = null,
+  ) => {
     if (typeof pct === "number" && !isNaN(pct)) {
       const maxCap = pct >= 100 ? 100 : 99;
       const targetPct = Math.min(
@@ -316,7 +324,7 @@ async function runNativeDownload(
       badgeText,
     );
     if (btn) {
-      const b = btn.querySelector(".dl-badge");
+      const b = btn.querySelector<HTMLElement>(".dl-badge");
       if (b) {
         if (currentProgressVal >= 100) {
           b.textContent = t("status-saved");
@@ -365,7 +373,12 @@ async function runNativeDownload(
 
     let lastDataTime = Date.now();
 
-    const onRealProgress = (progress) => {
+    const onRealProgress = (progress: {
+      url?: string;
+      bytes?: number;
+      bytesWritten?: number;
+      contentLength?: number;
+    }) => {
       if (!progress) return;
       if (isCancelled() || itemCancelled) return;
       if (progress.url && progress.url !== progressUrl) return;
@@ -392,7 +405,7 @@ async function runNativeDownload(
 
       let pct = 0;
       let statusText = "Downloading...";
-      let badgeText = null;
+      let badgeText: string | null = null;
 
       if (contentLength > 0) {
         pct = Math.min(99, Math.floor((bytes / contentLength) * 100));
@@ -493,7 +506,7 @@ async function runNativeDownload(
           path: fullPath,
           directory: dir,
           recursive: true,
-        }).catch((e) => {
+        }).catch((e: unknown) => {
           console.warn(`Mkdir on ${dir} failed or exists:`, e);
         });
       }
@@ -563,7 +576,7 @@ async function runNativeDownload(
       downloadHeaders,
       directoriesToTry,
       checkCancelled,
-      onProgress: (pct) => updateProgress(pct),
+      onProgress: (pct: number) => updateProgress(pct),
       onSaving: () => {
         const savingText =
           translations[currentLang]?.["label-saving"] || "Saving...";
@@ -586,7 +599,7 @@ async function runNativeDownload(
     downloadBubble.completeDownload(dlId, t("status-saved"));
 
     if (btn) {
-      const b = btn.querySelector(".dl-badge");
+      const b = btn.querySelector<HTMLElement>(".dl-badge");
       if (b) {
         b.textContent = t("status-saved");
         b.style.backgroundColor = "";
@@ -617,7 +630,7 @@ async function runNativeDownload(
       window._moriActiveSimInterval = null;
     }
 
-    let errorMsg = err?.message || "Download failed";
+    let errorMsg = (err as Error)?.message || "Download failed";
     if (
       errorMsg.includes("Network") ||
       errorMsg.includes("timeout") ||
@@ -646,7 +659,7 @@ async function runNativeDownload(
 
     if (btn) {
       btn.disabled = false;
-      const b = btn.querySelector(".dl-badge");
+      const b = btn.querySelector<HTMLElement>(".dl-badge");
       if (b) {
         if (window._moriPlaylistDownloading) {
           b.textContent = t("status-failed");

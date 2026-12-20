@@ -27,13 +27,33 @@ import {
 } from "./core.ts";
 import { clearCacheSilently, updateStorageInfo } from "./settings/storage.ts";
 
+type LocalFile = { path?: string; uri?: string; name?: string; type?: string; title?: string; thumbnail?: string | null };
+type HistoryDownload = { localUrl?: string; localSrc?: string; localPath?: string; path?: string; uri?: string };
+type HistoryItem = {
+  id?: string | number;
+  title?: string;
+  url: string;
+  sourceUrl?: string;
+  thumbnail?: string | null;
+  localThumbnail?: string | null;
+  localFiles?: LocalFile[];
+  localUri?: string | null;
+  downloads?: HistoryDownload[];
+  favorite?: boolean;
+  favTimestamp?: number;
+  timestamp?: number;
+  date?: string;
+  thumbVersion?: number;
+};
+type ScrapeResult = { title?: string; thumbnail?: string | null; sourceUrl?: string; downloads?: HistoryDownload[] };
+
 export function sanitizeHistoryStorage() {
   try {
     const raw = localStorage.getItem("mori_history");
     if (raw && (raw.includes("data:image/") || raw.length > 300000)) {
       const history = JSON.parse(raw);
       let changed = false;
-      const cleaned = history.map((item) => {
+      const cleaned = history.map((item: HistoryItem) => {
         const copy = { ...item };
         if (
           typeof copy.thumbnail === "string" &&
@@ -77,7 +97,7 @@ export function sanitizeHistoryStorage() {
 sanitizeHistoryStorage();
 
 // Under quota pressure, older non-favorites drop remote download links (they expire) but keep saved-file ones
-function compactOldDownloads(items) {
+function compactOldDownloads(items: HistoryItem[]) {
   return items.map((item, idx) => {
     if (idx < 20 || item.favorite || !Array.isArray(item.downloads)) return item;
     return {
@@ -89,16 +109,16 @@ function compactOldDownloads(items) {
   });
 }
 
-function notifyHistoryTrimmed(before, after) {
+function notifyHistoryTrimmed(before: number, after: number) {
   const removed = before - after;
   if (removed <= 0) return;
   const template =
-    translations[currentLang]?.["toast-history-trimmed"] ||
+    translations[currentLang as keyof typeof translations]?.["toast-history-trimmed"] ||
     "Storage full: removed ${count} oldest history entries";
-  showToast(template.replace("${count}", removed));
+  showToast(template.replace("${count}", removed as unknown as string));
 }
 
-export function safeSetHistory(history) {
+export function safeSetHistory(history: HistoryItem[]) {
   if (!Array.isArray(history)) return false;
   const sanitized = history.map((item) => {
     let copy = item;
@@ -277,7 +297,7 @@ export function safeSetHistory(history) {
 }
 window.safeSetMoriHistory = safeSetHistory;
 
-async function deleteHistoryThumbs(items) {
+async function deleteHistoryThumbs(items: HistoryItem[]) {
   if (!Filesystem) return;
   const thumbs = [];
   for (const item of items) {
@@ -320,13 +340,13 @@ document
         const history = JSON.parse(
           localStorage.getItem("mori_history") || "[]",
         );
-        const keyOf = (h) => String(h.id ?? h.url);
-        const toDelete = history.filter((h) =>
+        const keyOf = (h: HistoryItem) => String(h.id ?? h.url);
+        const toDelete = history.filter((h: HistoryItem) =>
           selectedHistoryUrls.has(keyOf(h)),
         );
         await deleteHistoryThumbs(toDelete);
         const remaining = history.filter(
-          (h) => !selectedHistoryUrls.has(keyOf(h)),
+          (h: HistoryItem) => !selectedHistoryUrls.has(keyOf(h)),
         );
         safeSetHistory(remaining);
         clearHistorySelection();
@@ -339,8 +359,8 @@ document
 
 clearAllBtn?.addEventListener("click", () => {
   showConfirm(
-    translations[currentLang]["btn-clear-all"] || "Clear all",
-    translations[currentLang]["msg-clear-all-confirm"] ||
+    translations[currentLang as keyof typeof translations]["btn-clear-all"] || "Clear all",
+    translations[currentLang as keyof typeof translations]["msg-clear-all-confirm"] ||
       "Are you sure you want to delete all download history?",
     async () => {
       const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
@@ -356,23 +376,23 @@ clearAllBtn?.addEventListener("click", () => {
 });
 
 // History Callbacks
-export function onHistoryItemClick(item) {
-  showModal(item, (url) => {
+export function onHistoryItemClick(item: HistoryItem) {
+  showModal(item, (url: string) => {
     switchToSingleMode(url);
     document.querySelector<HTMLElement>('.nav-item[data-page="home"]')?.click();
     downloadBtn.click();
   });
 }
 
-export async function onHistoryDeleteClick(itemKey) {
+export async function onHistoryDeleteClick(itemKey: string) {
   showConfirm(
-    translations[currentLang]["btn-delete"] || "Delete",
-    translations[currentLang]["msg-delete-item-confirm"] ||
+    translations[currentLang as keyof typeof translations]["btn-delete"] || "Delete",
+    translations[currentLang as keyof typeof translations]["msg-delete-item-confirm"] ||
       "Remove this item from history?",
     async () => {
       let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
       const target = String(itemKey);
-      const index = history.findIndex((h) => String(h.id ?? h.url) === target);
+      const index = history.findIndex((h: HistoryItem) => String(h.id ?? h.url) === target);
       if (index === -1) return;
       const itemToDelete = history[index];
 
@@ -386,12 +406,12 @@ export async function onHistoryDeleteClick(itemKey) {
   );
 }
 
-export function toggleFavorite(url) {
+export function toggleFavorite(url: string) {
   if (!url) return false;
   let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
   const target = cleanUrl(url);
   const index = history.findIndex(
-    (h) =>
+    (h: HistoryItem) =>
       h.url === url ||
       (h.sourceUrl && h.sourceUrl === url) ||
       cleanUrl(h.url) === target ||
@@ -409,7 +429,7 @@ export function toggleFavorite(url) {
   if (isNowFav) {
     history.unshift(item);
   } else {
-    const firstNonFavIdx = history.findIndex((h) => !h.favorite);
+    const firstNonFavIdx = history.findIndex((h: HistoryItem) => !h.favorite);
     if (firstNonFavIdx === -1) {
       history.push(item);
     } else {
@@ -436,13 +456,13 @@ if (localStorage.getItem("mori_unread_history") === "true") {
   document.body?.classList.add("has-unread-history");
 }
 
-window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
+window.addEventListener("mori_file_saved", async (e: Event) => {
   if (localStorage.getItem("mori_incognito") === "true") return;
   if (document.body?.dataset?.page !== "history") {
     document.body?.classList.add("has-unread-history");
     localStorage.setItem("mori_unread_history", "true");
   }
-  const { url, path, uri } = e.detail;
+  const { url, path, uri } = (e as CustomEvent).detail;
   const target = cleanUrl(url);
   let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
 
@@ -451,11 +471,11 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
   const isImage = /\.(jpe?g|png|webp|gif|svg|avif|bmp)(\?|#|$)/i.test(path);
   const isPdf = /\.pdf(\?|#|$)/i.test(path);
   const fileType =
-    e.detail.type ||
+    (e as CustomEvent).detail.type ||
     (isVideo ? "VIDEO" : isAudio ? "MP3" : isPdf ? "PDF" : isImage ? "IMAGE" : "FILE");
   const fileUri = uri || path;
 
-  let itemThumb = e.detail.thumbnail || null;
+  let itemThumb = (e as CustomEvent).detail.thumbnail || null;
   if (
     typeof itemThumb === "string" &&
     itemThumb.startsWith("data:") &&
@@ -464,10 +484,10 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
     itemThumb = null;
   }
   const itemTitle =
-    e.detail.title || (path ? path.split("/").pop() : "") || "Downloaded Media";
+    (e as CustomEvent).detail.title || (path ? path.split("/").pop() : "") || "Downloaded Media";
 
   let matched = false;
-  history = history.map((item, index) => {
+  history = history.map((item: HistoryItem, index: number) => {
     const itemClean = cleanUrl(item.url);
     const sourceClean = item.sourceUrl ? cleanUrl(item.sourceUrl) : "";
     const isUrlMatch =
@@ -482,9 +502,9 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
     if (!matched && isUrlMatch) {
       matched = true;
       const localFiles = item.localFiles || [];
-      const trackTitle = e.detail.title;
+      const trackTitle = (e as CustomEvent).detail.title;
       const thumb = item.thumbnail || item.localThumbnail || itemThumb;
-      if (!localFiles.find((f) => f.path === path)) {
+      if (!localFiles.find((f: LocalFile) => f.path === path)) {
         localFiles.push({
           path,
           uri: fileUri,
@@ -516,7 +536,7 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
       title: itemTitle,
       thumbnail: itemThumb,
       url: url,
-      sourceUrl: e.detail.sourceUrl || url,
+      sourceUrl: (e as CustomEvent).detail.sourceUrl || url,
       timestamp: Date.now(),
       downloads: [],
       localFiles: [fileItem],
@@ -551,12 +571,12 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
         localThumbnail = await getVideoThumbnail(videoSrc).catch(() => null);
       }
 
-      const isValidThumb = (t) => typeof t === "string" && t.length > 0 && !t.startsWith("thumb_");
+      const isValidThumb = (t: unknown) => typeof t === "string" && t.length > 0 && !t.startsWith("thumb_");
 
       if (!localThumbnail || !isValidThumb(localThumbnail)) {
         history = JSON.parse(localStorage.getItem("mori_history") || "[]");
         const found = history.find(
-          (h) => (target && cleanUrl(h.url) === target) || h.url === url,
+          (h: HistoryItem) => (target && cleanUrl(h.url) === target) || h.url === url,
         );
         if (found?.thumbnail && isValidThumb(found.thumbnail)) {
           localThumbnail = found.thumbnail;
@@ -565,7 +585,7 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
 
       if (localThumbnail && isValidThumb(localThumbnail)) {
         history = JSON.parse(localStorage.getItem("mori_history") || "[]");
-        history = history.map((item) => {
+        history = history.map((item: HistoryItem) => {
           if ((target && cleanUrl(item.url) === target) || item.url === url) {
             const localFiles = item.localFiles || [];
             localFiles.forEach((f) => {
@@ -596,7 +616,7 @@ window.addEventListener("mori_file_saved", async (e: CustomEvent) => {
   updateStorageInfo();
 });
 
-export function saveToHistory(result, url) {
+export function saveToHistory(result: ScrapeResult, url: string) {
   if (localStorage.getItem("mori_incognito") === "true") return;
   let history = JSON.parse(localStorage.getItem("mori_history") || "[]");
 
@@ -607,7 +627,7 @@ export function saveToHistory(result, url) {
 
   // Match existing entries by cleaned URL
   const targetUrl = cleanUrl(url);
-  const existingIndex = history.findIndex((h) => cleanUrl(h.url) === targetUrl);
+  const existingIndex = history.findIndex((h: HistoryItem) => cleanUrl(h.url) === targetUrl);
   const existingItem = existingIndex !== -1 ? history[existingIndex] : null;
 
   let thumb = result.thumbnail;
@@ -641,7 +661,7 @@ export function saveToHistory(result, url) {
   if (newItem.favorite) {
     history.unshift(newItem);
   } else {
-    const firstNonFavIdx = history.findIndex((h) => !h.favorite);
+    const firstNonFavIdx = history.findIndex((h: HistoryItem) => !h.favorite);
     if (firstNonFavIdx === -1) {
       history.unshift(newItem);
     } else {
@@ -675,7 +695,7 @@ export async function autoClearOldHistory() {
   const cutoffTime = days * 24 * 60 * 60 * 1000;
   const now = Date.now();
 
-  const filtered = history.filter((item) => {
+  const filtered = history.filter((item: HistoryItem) => {
     if (item.favorite) return true;
     const time =
       item.timestamp || (item.date ? new Date(item.date).getTime() : 0);
@@ -693,12 +713,12 @@ export async function autoClearOldHistory() {
 
     // Delete orphaned thumbnail files to prevent storage bloat
     if (Filesystem) {
-      const removed = history.filter((item) => !filtered.includes(item));
+      const removed = history.filter((item: HistoryItem) => !filtered.includes(item));
       for (const item of removed) {
         const thumbs = [
           item.thumbnail,
           item.localThumbnail,
-          ...(item.localFiles || []).map((f) => f.thumbnail),
+          ...(item.localFiles || []).map((f: LocalFile) => f.thumbnail),
         ];
         for (const t of thumbs) {
           if (t && t.startsWith("thumb_") && Filesystem) {
@@ -759,13 +779,13 @@ export function refreshAllVideoThumbnails() {
     if (!raw) return;
     let history = JSON.parse(raw);
 
-    const pendingIndices = [];
+    const pendingIndices: number[] = [];
     for (let i = 0; i < history.length; i++) {
       const item = history[i];
       const hasVideo =
         (item.localFiles &&
           item.localFiles.some(
-            (f) =>
+            (f: LocalFile) =>
               f.type === "VIDEO" ||
               /\.(mp4|mov|mkv|webm)/i.test(f.path || f.name || ""),
           )) ||
@@ -790,7 +810,7 @@ export function refreshAllVideoThumbnails() {
 
     isRefreshingThumbnails = true;
 
-    const processNext = async (idxListIndex) => {
+    const processNext = async (idxListIndex: number) => {
       const currentModal = document.getElementById("modalOverlay");
       if (
         window._moriIsModalOpen ||
@@ -820,7 +840,7 @@ export function refreshAllVideoThumbnails() {
       let videoPath = null;
       if (item.localFiles && item.localFiles.length > 0) {
         const vf = item.localFiles.find(
-          (f) =>
+          (f: LocalFile) =>
             f.type === "VIDEO" ||
             /\.(mp4|mov|mkv|webm)/i.test(f.path || f.name || ""),
         );
@@ -836,7 +856,7 @@ export function refreshAllVideoThumbnails() {
 
       if (videoPath) {
         try {
-          let freshThumb = null;
+          let freshThumb: string | null = null;
           if (window.MoriMainBridge?.getVideoThumbnailAsync) {
             freshThumb = await getNativeVideoThumbnail(videoPath);
           }
@@ -846,7 +866,7 @@ export function refreshAllVideoThumbnails() {
               item.thumbnail = freshThumb;
             }
             if (item.localFiles) {
-              item.localFiles.forEach((f) => {
+              item.localFiles.forEach((f: LocalFile) => {
                 if (f.path === videoPath || f.uri === videoPath)
                   f.thumbnail = freshThumb;
               });

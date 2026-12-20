@@ -4,8 +4,13 @@ import { ensurePdfJs } from "./pdfCompressor.ts";
 
 // Returns { pages: [{ pageNum, blob, width, height }], numPages, totalSize }; scale 1.5 = standard, 2 = HD
 export async function pdfToImages(
-  file,
-  { format = "image/jpeg", scale = 1.5, quality = 0.92, onProgress = null } = {},
+  file: unknown,
+  {
+    format = "image/jpeg",
+    scale = 1.5,
+    quality = 0.92,
+    onProgress = null,
+  }: { format?: string; scale?: number; quality?: number; onProgress?: ((current: number, total: number) => void) | null } = {},
 ) {
   if (!file || !(file instanceof Blob || file instanceof File)) {
     throw new Error("Invalid PDF file provided.");
@@ -52,7 +57,7 @@ export async function pdfToImages(
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(viewport.width));
     canvas.height = Math.max(1, Math.round(viewport.height));
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d")!;
 
     if (format === "image/jpeg") {
       ctx.fillStyle = "#FFFFFF";

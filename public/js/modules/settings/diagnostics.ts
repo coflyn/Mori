@@ -4,7 +4,7 @@ import { copyToClipboard, showToast } from "../../utils/index.ts";
 import { APP_VERSION } from "../core.ts";
 
 const MAX_ERRORS = 10;
-const recentErrors = [];
+const recentErrors: { time: string; source: string; message: string }[] = [];
 let lastCheckResults = {};
 
 const ENDPOINTS = [
@@ -34,8 +34,8 @@ const ENDPOINTS = [
   { key: "weibo", label: "Weibo", url: "https://m.weibo.cn/", mode: "no-cors" },
 ];
 
-function recordDiagError(source, err) {
-  const raw = err?.message || String(err || "Unknown error");
+function recordDiagError(source: string, err: unknown) {
+  const raw = (err as { message?: string } | null | undefined)?.message || String(err || "Unknown error");
   recentErrors.unshift({
     time: new Date().toLocaleTimeString([], { hour12: false }),
     source,
@@ -65,7 +65,7 @@ function getStorageStats() {
   let totalBytes = 0;
   try {
     for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
+      const k = localStorage.key(i)!;
       const v = localStorage.getItem(k) || "";
       totalBytes += (k.length + v.length) * 2;
     }
@@ -140,12 +140,12 @@ export function refreshDiagnostics() {
   renderDiagErrors();
 }
 
-async function probeEndpoint({ url, mode }) {
+async function probeEndpoint({ url, mode }: { url: string; mode: string }) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 4500);
   const start = performance.now();
   try {
-    await fetch(url, { mode, cache: "no-store", signal: ctrl.signal });
+    await fetch(url, { mode: mode as RequestMode, cache: "no-store", signal: ctrl.signal });
     return { ok: true, ms: Math.round(performance.now() - start) };
   } catch (_) {
     return { ok: false, ms: null };
@@ -195,7 +195,7 @@ export function initDiagnostics() {
             if (el) {
               el.textContent = res.ok ? `OK · ${res.ms} ms` : t("status-failed");
             }
-            return [ep.key, res];
+            return [ep.key, res] as const;
           }),
         );
         entries.push(...resChunk);

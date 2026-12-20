@@ -2,9 +2,9 @@
 import { triggerHaptic, showToast } from "../utils/index.ts";
 import { t } from "./core.ts";
 
-let canvas = null;
-let ctx = null;
-let animFrameId = null;
+let canvas: HTMLCanvasElement | null = null;
+let ctx: CanvasRenderingContext2D = null!;
+let animFrameId: number | null = null;
 let width = window.innerWidth;
 let height = window.innerHeight;
 let dpr = window.devicePixelRatio || 1;
@@ -26,20 +26,20 @@ const touchPos = {
   active: false,
 };
 
-function isInteractiveTarget(e) {
-  return !!e.target?.closest?.(
+function isInteractiveTarget(e: Event) {
+  return !!(e.target as Element | null)?.closest?.(
     "input, textarea, button, a, select, label, .modal-content, .settings-item",
   );
 }
 
-function onPointerMove(e) {
+function onPointerMove(e: PointerEvent) {
   if (isInteractiveTarget(e)) return;
   touchPos.x = e.clientX;
   touchPos.y = e.clientY;
   touchPos.active = true;
 }
 
-function onPointerDown(e) {
+function onPointerDown(e: PointerEvent) {
   if (isInteractiveTarget(e)) return;
   touchPos.x = e.clientX;
   touchPos.y = e.clientY;
@@ -56,7 +56,7 @@ function onPointerUp() {
   touchPos.y = -9999;
 }
 
-function applyTouchRepel(particle, radius = 95, forcePower = 2.8) {
+function applyTouchRepel(particle: { x: number; y: number }, radius = 95, forcePower = 2.8) {
   if (!touchPos.active) return;
   const dx = particle.x - touchPos.x;
   const dy = particle.y - touchPos.y;
@@ -96,7 +96,7 @@ class StarNode {
     this.twinkleSpeed = Math.random() * 0.03 + 0.015;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.x += this.vx * s;
     this.y += this.vy * s;
@@ -112,7 +112,7 @@ class StarNode {
     if (this.y > height + margin) this.y = -margin;
   }
 
-  draw(colorRGB, brightnessFactor) {
+  draw(colorRGB: string, brightnessFactor: number) {
     const alpha = Math.max(
       0.1,
       Math.min(
@@ -163,7 +163,7 @@ class Bubble {
     this.alpha = Math.random() * 0.35 + 0.3;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.y += this.vy * s;
     this.wobblePhase += this.wobbleSpeed * s;
@@ -176,7 +176,7 @@ class Bubble {
     }
   }
 
-  draw(colorRGB, brightnessFactor) {
+  draw(colorRGB: string, brightnessFactor: number) {
     const a = this.alpha * brightnessFactor;
 
     // Outer Bubble Ring
@@ -236,7 +236,7 @@ class AmbientOrb {
     this.baseAlpha = Math.random() * 0.35 + 0.25;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.x += this.vx * s;
     this.y += this.vy * s;
@@ -251,7 +251,7 @@ class AmbientOrb {
     if (this.y > height + margin) this.y = -margin;
   }
 
-  draw(colorRGB, brightnessFactor) {
+  draw(colorRGB: string, brightnessFactor: number) {
     const currentRadius =
       this.baseRadius * (1 + 0.15 * Math.sin(this.pulsePhase));
     const alpha =
@@ -317,7 +317,7 @@ class SakuraPetal {
     this.swayAmp = Math.random() * 1.6 + 0.9;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.y += this.vy * s;
     this.swayPhase += this.swaySpeed * s;
@@ -333,7 +333,7 @@ class SakuraPetal {
     }
   }
 
-  draw(isDark, brightnessFactor) {
+  draw(isDark: boolean, brightnessFactor: number) {
     const alpha = Math.min(1, this.baseAlpha * brightnessFactor);
     const scaleY = Math.sin(this.flipY); // 3D flip effect
 
@@ -395,7 +395,7 @@ class RainDrop {
     this.splashY = height - Math.random() * 50;
   }
 
-  update(speed, onSplash) {
+  update(speed: number, onSplash: (x: number, y: number) => void) {
     const s = speed || 1;
     this.x += this.vx * s;
     this.y += this.vy * s;
@@ -409,7 +409,7 @@ class RainDrop {
     }
   }
 
-  draw(isDark, brightnessFactor) {
+  draw(isDark: boolean, brightnessFactor: number) {
     const a = Math.min(1, this.alpha * brightnessFactor);
     const color = isDark
       ? `rgba(180, 220, 255, ${a * 0.85})`
@@ -433,7 +433,7 @@ class WaterRipple {
   declare growSpeed: number;
   declare dead: boolean;
 
-  constructor(x, y) {
+  constructor(x: number, y: number) {
     this.x = x;
     this.y = y;
     this.radius = 2;
@@ -443,7 +443,7 @@ class WaterRipple {
     this.dead = false;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.radius += this.growSpeed * s;
     this.alpha -= 0.016 * s;
@@ -452,7 +452,7 @@ class WaterRipple {
     }
   }
 
-  draw(isDark, brightnessFactor) {
+  draw(isDark: boolean, brightnessFactor: number) {
     if (this.dead || this.alpha <= 0) return;
     const a = Math.max(0, Math.min(1, this.alpha * brightnessFactor));
     const color = isDark
@@ -502,7 +502,7 @@ class SnowFlake {
     this.swayAmp = Math.random() * 1.3 + 0.6;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     this.y += this.vy * s;
     this.swayPhase += this.swaySpeed * s;
@@ -515,7 +515,7 @@ class SnowFlake {
     }
   }
 
-  draw(isDark, brightnessFactor) {
+  draw(isDark: boolean, brightnessFactor: number) {
     const alpha = Math.min(1, this.baseAlpha * brightnessFactor);
     const rgb = isDark ? "255, 255, 255" : "90, 125, 160";
 
@@ -564,7 +564,7 @@ class Firefly {
     this.baseAlpha = Math.random() * 0.4 + 0.5;
   }
 
-  update(speed) {
+  update(speed: number) {
     const s = speed || 1;
     // Organic wandering
     this.wanderAngle += (Math.random() - 0.5) * 0.25 * s;
@@ -593,7 +593,7 @@ class Firefly {
     if (this.y > height + margin) this.y = -margin;
   }
 
-  draw(isDark, brightnessFactor) {
+  draw(isDark: boolean, brightnessFactor: number) {
     // Pulsing alpha (breathing glow from 0.15 to 1.0)
     const pulse = Math.sin(this.pulsePhase);
     const alpha = Math.max(
@@ -633,16 +633,16 @@ class Firefly {
   }
 }
 
-let starNodes = [];
-let bubbles = [];
-let ambientOrbs = [];
-let sakuraPetals = [];
-let rainDrops = [];
-let waterRipples = [];
-let snowFlakes = [];
-let fireflies = [];
+let starNodes: StarNode[] = [];
+let bubbles: Bubble[] = [];
+let ambientOrbs: AmbientOrb[] = [];
+let sakuraPetals: SakuraPetal[] = [];
+let rainDrops: RainDrop[] = [];
+let waterRipples: WaterRipple[] = [];
+let snowFlakes: SnowFlake[] = [];
+let fireflies: Firefly[] = [];
 
-function spawnRainRipple(x, y) {
+function spawnRainRipple(x: number, y: number) {
   if (waterRipples.length < 35) {
     waterRipples.push(new WaterRipple(x, y));
   }
@@ -702,7 +702,7 @@ function initElements() {
   }
 }
 
-function drawFlowingWaves(colorRGB, brightnessFactor) {
+function drawFlowingWaves(colorRGB: string, brightnessFactor: number) {
   const waveLayers = [
     { baseHeight: 0.3, amp: 45, freq: 0.0035, speed: 0.015, alpha: 0.18 },
     { baseHeight: 0.5, amp: 55, freq: 0.0028, speed: 0.011, alpha: 0.24 },
@@ -751,7 +751,7 @@ function drawFlowingWaves(colorRGB, brightnessFactor) {
   }
 }
 
-function drawConstellationLines(colorRGB, brightnessFactor) {
+function drawConstellationLines(colorRGB: string, brightnessFactor: number) {
   const maxDist = 110;
   const maxDistSq = maxDist * maxDist;
 
@@ -882,7 +882,7 @@ export function stopAnimation() {
   }
 }
 
-export function setAnimatedBgEnabled(enabled) {
+export function setAnimatedBgEnabled(enabled: boolean) {
   isEnabled = !!enabled;
   localStorage.setItem("mori_bg_animated", isEnabled ? "true" : "false");
   if (isEnabled) {
@@ -892,7 +892,7 @@ export function setAnimatedBgEnabled(enabled) {
   }
 }
 
-export function setAnimatedBgShape(shape) {
+export function setAnimatedBgShape(shape: string) {
   currentShape = shape;
   localStorage.setItem("mori_bg_shape", shape);
   initElements();
@@ -910,9 +910,9 @@ export function setAnimatedBgSpeed(value: string) {
 }
 
 export function initBgAnimation() {
-  canvas = document.getElementById("bgAnimationCanvas");
+  canvas = document.getElementById("bgAnimationCanvas") as HTMLCanvasElement | null;
   if (!canvas) return;
-  ctx = canvas.getContext("2d");
+  ctx = canvas.getContext("2d")!;
 
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
@@ -993,7 +993,7 @@ export function initBgAnimation() {
       triggerHaptic();
       shapeCards.forEach((c) => c.classList.remove("active"));
       card.classList.add("active");
-      setAnimatedBgShape(shape);
+      setAnimatedBgShape(shape!);
     });
   });
 

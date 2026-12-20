@@ -3,7 +3,12 @@
 const LENS_TARGETS =
   ".bottom-nav, .liquid-drop, #navDropupBtn, #navDropupMenu, #pasteBtn, .download-bubble-btn";
 
-export function lensPixels(w, h, radius, { depth, shift, zoom }) {
+export function lensPixels(
+  w: number,
+  h: number,
+  radius: number,
+  { depth, shift, zoom }: { depth: number; shift: number; zoom: number },
+) {
   const r = Math.min(radius, w / 2, h / 2);
   const max = shift + (zoom * Math.max(w, h)) / 2;
   const data = new Uint8ClampedArray(w * h * 4);
@@ -34,10 +39,10 @@ export function lensPixels(w, h, radius, { depth, shift, zoom }) {
   return { data, scale: max * 2 };
 }
 
-let defs;
+let defs: Element | undefined;
 let lensCount = 0;
 
-function applyLens(el) {
+function applyLens(el: HTMLElement) {
   const w = el.offsetWidth;
   const h = el.offsetHeight;
   const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
@@ -56,11 +61,11 @@ function applyLens(el) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext("2d").putImageData(new ImageData(data, w, h), 0, 0);
+  canvas.getContext("2d")!.putImageData(new ImageData(data, w, h), 0, 0);
 
   const id = (el.dataset.lensId ||= `liquidLens${++lensCount}`);
   document.getElementById(id)?.remove();
-  defs.insertAdjacentHTML(
+  defs!.insertAdjacentHTML(
     "beforeend",
     `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB">
       <feImage href="${canvas.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>
@@ -70,25 +75,25 @@ function applyLens(el) {
   el.style.setProperty("--lens", `url(#${id})`);
 }
 
-function initDrop(nav) {
+function initDrop(nav: HTMLElement) {
   const drop = document.createElement("span");
   drop.className = "liquid-drop";
   drop.setAttribute("aria-hidden", "true");
   nav.append(drop);
 
-  const items = [...nav.querySelectorAll(".nav-item")];
+  const items = [...nav.querySelectorAll<HTMLElement>(".nav-item")];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let x = 0;
   let vx = 0;
   let target = 0;
   let lift = 0;
   let vLift = 0;
-  let pointer = null;
+  let pointer: number | null = null;
   let frame = 0;
   let last = 0;
   let skipClick = false;
 
-  const center = (el) => el.offsetLeft + el.offsetWidth / 2;
+  const center = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2;
   const activeItem = () => items.find((i) => i.classList.contains("active"));
   const draw = () => {
     const stretch = Math.min(Math.abs(vx) / 2600, 0.35);
@@ -96,7 +101,7 @@ function initDrop(nav) {
     drop.style.transform = `translateX(${x - drop.offsetWidth / 2}px) scale(${size * (1 + stretch)}, ${size * (1 - stretch * 0.6)})`;
   };
 
-  const tick = (now) => {
+  const tick = (now: number) => {
     let left = Math.min((now - last) / 1000, 0.05);
     last = now;
     const liftTarget = pointer === null ? 0 : 1;
@@ -122,7 +127,7 @@ function initDrop(nav) {
     frame = resting ? 0 : requestAnimationFrame(tick);
   };
 
-  const moveTo = (next, jump = false) => {
+  const moveTo = (next: number, jump = false) => {
     target = next;
     if (jump || reduceMotion.matches || document.body.classList.contains("anim-off")) {
       x = next;
@@ -139,7 +144,7 @@ function initDrop(nav) {
     const item = activeItem();
     if (item?.offsetWidth) moveTo(center(item), jump);
   };
-  const follow = (e) => {
+  const follow = (e: PointerEvent) => {
     const box = nav.getBoundingClientRect();
     const min = center(items[0]);
     const max = center(items[items.length - 1]);
@@ -203,7 +208,7 @@ function initDrop(nav) {
 // Corner Style changes the shape but not the size, so the resize observer does not see it
 export function refreshLenses() {
   if (!defs) return;
-  document.querySelectorAll(LENS_TARGETS).forEach(async (el) => {
+  document.querySelectorAll<HTMLElement>(LENS_TARGETS).forEach(async (el) => {
     const transitions = el.getAnimations().filter((a) => a instanceof CSSTransition);
     await Promise.allSettled(transitions.map((a) => a.finished));
     applyLens(el);
@@ -211,7 +216,7 @@ export function refreshLenses() {
 }
 
 export function initLiquid() {
-  const nav = document.querySelector(".bottom-nav");
+  const nav = document.querySelector<HTMLElement>(".bottom-nav");
   if (!nav || nav.querySelector(".liquid-drop")) return;
   initDrop(nav);
 
@@ -221,9 +226,9 @@ export function initLiquid() {
     "beforeend",
     '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs></defs></svg>',
   );
-  defs = document.body.lastElementChild.firstElementChild;
+  defs = document.body.lastElementChild!.firstElementChild!;
   const observer = new ResizeObserver((entries) =>
-    entries.forEach((entry) => applyLens(entry.target)),
+    entries.forEach((entry) => applyLens(entry.target as HTMLElement)),
   );
   document.querySelectorAll(LENS_TARGETS).forEach((el) => observer.observe(el));
 }

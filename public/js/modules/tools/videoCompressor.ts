@@ -8,8 +8,8 @@ export { getVideoInfo };
 
 // Returns { estimatedBytes, percentReduction, widthScale, targetBitrate }
 export function estimateCompressedSize(
-  originalSizeBytes,
-  durationSec,
+  originalSizeBytes: number,
+  durationSec: number,
   level = "medium",
   customOpts: { scale?: number; bitrate?: number; muteAudio?: boolean } = {},
 ) {
@@ -55,7 +55,7 @@ export function estimateCompressedSize(
 
 // Downscales and caps bitrate; level is low, medium, high or custom; scale 0.25-1; onProgress gets 0-100
 export async function compressVideo(
-  file,
+  file: unknown,
   {
     level = "medium",
     scale = 0.75,
@@ -63,6 +63,13 @@ export async function compressVideo(
     muteAudio = false,
     onProgress = null,
     signal = null,
+  }: {
+    level?: string;
+    scale?: number;
+    targetBitrate?: number | null;
+    muteAudio?: boolean;
+    onProgress?: ((percent: number) => void) | null;
+    signal?: AbortSignal | null;
   } = {},
 ) {
   if (!file || !(file instanceof Blob || file instanceof File)) {
@@ -106,9 +113,9 @@ export async function compressVideo(
 
     let isTerminated = false;
     let isStopped = false;
-    let audioCtx = null;
-    let recorder = null;
-    let animFrameId = null;
+    let audioCtx: AudioContext | null = null;
+    let recorder: MediaRecorder | null = null;
+    let animFrameId: number | null = null;
 
     const cleanup = () => {
       isTerminated = true;
@@ -219,7 +226,7 @@ export async function compressVideo(
         };
 
         recorder = new MediaRecorder(stream, recorderOptions);
-        const chunks = [];
+        const chunks: Blob[] = [];
 
         recorder.ondataavailable = (e) => {
           if (e.data && e.data.size > 0) {
@@ -288,7 +295,7 @@ export async function compressVideo(
           }
         };
 
-        const rafLoop = (now) => {
+        const rafLoop = (now: number) => {
           if (isTerminated || isStopped) return;
           renderFrame(now);
           animFrameId = requestAnimationFrame(rafLoop);

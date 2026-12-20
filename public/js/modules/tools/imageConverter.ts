@@ -12,7 +12,7 @@ type ConvertedImage = {
 };
 
 export async function convertImage(
-  file,
+  file: unknown,
   { format = "image/jpeg", quality = 0.9, scale = 1.0 } = {},
 ): Promise<ConvertedImage> {
   if (!file || !(file instanceof Blob || file instanceof File)) {
@@ -31,7 +31,7 @@ export async function convertImage(
       const canvas = document.createElement("canvas");
       canvas.width = targetW;
       canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d")!;
 
       if (format === "image/jpeg") {
         ctx.fillStyle = "#FFFFFF";
@@ -84,7 +84,7 @@ export async function convertImage(
       const canvas = document.createElement("canvas");
       canvas.width = targetW;
       canvas.height = targetH;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d")!;
 
       if (format === "image/jpeg") {
         ctx.fillStyle = "#FFFFFF";

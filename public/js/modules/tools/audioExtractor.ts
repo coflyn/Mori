@@ -1,5 +1,5 @@
 // audioExtractor.js — Video to Audio Extractor (Web Audio API -> Lossless 16-bit PCM WAV)
-export function audioBufferToWav(audioBuffer, isStereo = true) {
+export function audioBufferToWav(audioBuffer: AudioBuffer, isStereo = true) {
   const numChannels = isStereo && audioBuffer.numberOfChannels >= 2 ? 2 : 1;
   const sampleRate = audioBuffer.sampleRate;
 
@@ -24,7 +24,7 @@ export function audioBufferToWav(audioBuffer, isStereo = true) {
   const wavBuffer = new ArrayBuffer(44 + dataSize);
   const view = new DataView(wavBuffer);
 
-  function writeString(offset, str) {
+  function writeString(offset: number, str: string) {
     for (let i = 0; i < str.length; i++) {
       view.setUint8(offset + i, str.charCodeAt(i));
     }
@@ -54,7 +54,7 @@ export function audioBufferToWav(audioBuffer, isStereo = true) {
 }
 
 export async function extractAudioFromVideoFile(
-  file,
+  file: unknown,
   { channels = "stereo" } = {},
 ) {
   if (!file || !(file instanceof Blob || file instanceof File)) {
@@ -92,7 +92,7 @@ export async function extractAudioFromVideoFile(
       ext: "wav",
     };
   } catch (err) {
-    if (err.message?.includes("too large")) throw err;
+    if ((err as Error).message?.includes("too large")) throw err;
     throw new Error(
       "Could not extract audio track from this video file. It may be silent or use an unsupported audio codec.",
     );

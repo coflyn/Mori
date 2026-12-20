@@ -26,11 +26,11 @@ export const batchCloseBtn = document.getElementById("batchCloseBtn");
 export const inputWrapper = document.getElementById("inputWrapper");
 
 export let isBatchMode = false;
-export function setBatchMode(v) {
+export function setBatchMode(v: boolean) {
   isBatchMode = v;
 }
 
-export function decodeHtmlEntities(str) {
+export function decodeHtmlEntities(str: unknown) {
   if (!str || typeof str !== "string") return "";
   const txt = document.createElement("textarea");
   txt.innerHTML = str;
@@ -48,19 +48,19 @@ export const slidePrevBtn = document.getElementById("slidePrevBtn");
 export const slideNextBtn = document.getElementById("slideNextBtn");
 export const slideIndicator = document.getElementById("slideIndicator");
 export let currentSlideIndex = 0;
-export function setCurrentSlideIndex(v) {
+export function setCurrentSlideIndex(v: number) {
   currentSlideIndex = v;
 }
-export let slideData = [];
-export function setSlideData(v) {
+export let slideData: any[] = [];
+export function setSlideData(v: any[]) {
   slideData = v;
 }
 export let lastHandledLinkTime = 0; // To prevent clipboard overwriting shared links
 export let isIntentPending = false; // Flag to block auto-paste during resume share
-export function setLastHandledLinkTime(v) {
+export function setLastHandledLinkTime(v: number) {
   lastHandledLinkTime = v;
 }
-export function setIntentPending(v) {
+export function setIntentPending(v: boolean) {
   isIntentPending = v;
 }
 
@@ -96,7 +96,7 @@ export const editHistoryBtn = document.getElementById("editHistoryBtn");
 export const clearAllBtn = document.getElementById("clearAllBtn");
 export const doneEditBtn = document.getElementById("doneEditBtn");
 export let isEditingHistory = false;
-export function setIsEditingHistory(v) {
+export function setIsEditingHistory(v: boolean) {
   isEditingHistory = v;
 }
 
@@ -105,13 +105,13 @@ export const lockTypeSelect = document.getElementById("lockTypeSelect");
 export let isHistoryUnlocked = false; // Session-based unlock state
 export let isSettingsUnlocked = false; // Session-based settings lock state
 export let isGalleryUnlocked = false; // Session-based gallery lock state
-export function setHistoryUnlocked(v) {
+export function setHistoryUnlocked(v: boolean) {
   isHistoryUnlocked = v;
 }
-export function setSettingsUnlocked(v) {
+export function setSettingsUnlocked(v: boolean) {
   isSettingsUnlocked = v;
 }
-export function setGalleryUnlocked(v) {
+export function setGalleryUnlocked(v: boolean) {
   isGalleryUnlocked = v;
 }
 
@@ -151,14 +151,14 @@ export const closeGuideBtn = document.getElementById("closeGuideBtn");
 export const guideToSettingsBtn = document.getElementById("guideToSettingsBtn");
 
 export let currentLang = getInitialLanguage();
-export function setCurrentLang(v) {
+export function setCurrentLang(v: string) {
   currentLang = v;
 }
 
-export const t = (key) =>
+export const t = (key: string) =>
   (translations[currentLang] || translations.en)[key] || key;
 
-export function openExternalUrl(targetUrl) {
+export function openExternalUrl(targetUrl: string) {
   try {
     if (window.Capacitor?.isNativePlatform?.()) {
       window.open(targetUrl, "_system");
@@ -176,7 +176,7 @@ export function openExternalUrl(targetUrl) {
   }
 }
 
-export function switchToSingleMode(url) {
+export function switchToSingleMode(url: string) {
   if (isBatchMode) {
     setBatchMode(false);
     batchToggleBtn?.classList.remove("active");

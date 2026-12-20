@@ -3,14 +3,14 @@
 import { Filesystem } from "./plugins.ts";
 
 // Android native thumbnail off the UI thread; resolves null when unavailable
-export function getNativeVideoThumbnail(path) {
+export function getNativeVideoThumbnail(path: string): Promise<string | null> {
   const bridge = typeof window !== "undefined" ? window.MoriMainBridge : null;
   if (!path || !bridge?.getVideoThumbnailAsync) return Promise.resolve(null);
   return new Promise((resolve) => {
     const id = "vt_" + Math.random().toString(36).slice(2, 11) + "_" + Date.now();
     if (!window.__moriNativeCallbacks) window.__moriNativeCallbacks = {};
     const timer = setTimeout(() => {
-      delete window.__moriNativeCallbacks[id];
+      delete window.__moriNativeCallbacks![id];
       resolve(null);
     }, 20000);
     window.__moriNativeCallbacks[id] = (val) => {
@@ -21,8 +21,8 @@ export function getNativeVideoThumbnail(path) {
   });
 }
 
-export async function getVideoThumbnail(videoUri) {
-  return new Promise((resolve, reject) => {
+export async function getVideoThumbnail(videoUri: string) {
+  return new Promise<string>((resolve, reject) => {
     const video = document.createElement("video");
     let isCleanedUp = false;
 
@@ -71,7 +71,7 @@ export async function getVideoThumbnail(videoUri) {
         const scale = Math.min(maxDim / vw, maxDim / vh, 1.0);
         canvas.width = Math.max(1, Math.round(vw * scale));
         canvas.height = Math.max(1, Math.round(vh * scale));
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d")!;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
@@ -110,7 +110,7 @@ export function pauseAllMedia(rootEl: ParentNode = document) {
   if (!rootEl) return;
   try {
     const mediaElements = rootEl.querySelectorAll
-      ? rootEl.querySelectorAll("video, audio")
+      ? rootEl.querySelectorAll<HTMLMediaElement>("video, audio")
       : [];
     mediaElements.forEach((el) => {
       try {
@@ -127,7 +127,7 @@ export function stopAllMedia(rootEl: ParentNode = document) {
 
   try {
     const mediaElements = rootEl.querySelectorAll
-      ? rootEl.querySelectorAll("video, audio")
+      ? rootEl.querySelectorAll<HTMLMediaElement>("video, audio")
       : [];
 
     mediaElements.forEach((el) => {
@@ -147,7 +147,7 @@ export function stopAllMedia(rootEl: ParentNode = document) {
     });
 
     const cleanupElements = rootEl.querySelectorAll
-      ? rootEl.querySelectorAll("*")
+      ? rootEl.querySelectorAll<HTMLElement>("*")
       : [];
     cleanupElements.forEach((el) => {
       if (typeof el._cleanup === "function") {

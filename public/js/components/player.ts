@@ -6,7 +6,28 @@ import {
 } from "../utils/index.ts";
 import { translations } from "../i18n/index.ts";
 
-export function createVideoPlayer(dl, index, resultThumbnail) {
+// One media entry: a scraper download or a local gallery file
+export type PlayerSource = {
+  url?: string;
+  type?: string;
+  filename?: string;
+  title?: string;
+  thumbnail?: string | null;
+  headers?: Record<string, string>;
+  isLocal?: boolean;
+  rawUri?: string;
+  rawPath?: string;
+  remoteUrl?: string | null;
+};
+
+// Mouse and touch events share one drag handler
+type DragPointerEvent = Partial<MouseEvent> & Partial<TouchEvent>;
+
+export function createVideoPlayer(
+  dl: PlayerSource,
+  index: number,
+  resultThumbnail?: string | null,
+) {
   const playerContainer = document.createElement("div") as HTMLDivElement & {
     _tryAutoPlay?: () => void;
     _blobUrl?: string;
@@ -106,8 +127,8 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     removeFallbackImg();
   };
   let userPaused = false;
-  let unmuteIcon = null;
-  let muteIcon = null;
+  let unmuteIcon: Element | null | undefined = null;
+  let muteIcon: Element | null | undefined = null;
   let isTransitioningFs = false;
   let isDragging = false;
   let syncVolumeUI = () => {};
@@ -244,7 +265,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
           Range: "bytes=0-3145728",
         },
       })
-        .then((res) => {
+        .then((res: { status: number; data?: any }) => {
           if (
             res.status >= 200 &&
             res.status < 300 &&
@@ -260,7 +281,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
             throw new Error(`Invalid response (Status ${res.status})`);
           }
         })
-        .catch((err) => {
+        .catch((err: unknown) => {
           console.error("Native preview fetch failed, falling back:", err);
           video.src = videoUrl;
           removeLoading();
@@ -599,19 +620,19 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   fsTop.appendChild(fsCloseBtn);
   playerContainer.appendChild(fsTop);
 
-  const playBtn = controls.querySelector<HTMLElement>(".play-toggle");
-  const playIcon = playBtn.querySelector(".play-icon");
-  const pauseIcon = playBtn.querySelector(".pause-icon");
+  const playBtn = controls.querySelector<HTMLElement>(".play-toggle")!;
+  const playIcon = playBtn.querySelector(".play-icon")!;
+  const pauseIcon = playBtn.querySelector(".pause-icon")!;
   const curDisplay = controls.querySelector(".mori-player-cur");
   const durDisplay = controls.querySelector(".mori-player-dur");
-  const prog = controls.querySelector<HTMLElement>(".mori-player-progress");
-  const progInner = controls.querySelector<HTMLElement>(".mori-player-progress-inner");
+  const prog = controls.querySelector<HTMLElement>(".mori-player-progress")!;
+  const progInner = controls.querySelector<HTMLElement>(".mori-player-progress-inner")!;
 
-  const volumeBtn = controls.querySelector<HTMLElement>(".volume-toggle");
+  const volumeBtn = controls.querySelector<HTMLElement>(".volume-toggle")!;
   unmuteIcon = volumeBtn?.querySelector(".unmute-icon");
   muteIcon = volumeBtn?.querySelector(".mute-icon");
 
-  const fsBtn = controls.querySelector<HTMLElement>(".fs-toggle");
+  const fsBtn = controls.querySelector<HTMLElement>(".fs-toggle")!;
   const fsEnterIcon = fsBtn?.querySelector(".fs-enter-icon");
   const fsExitIcon = fsBtn?.querySelector(".fs-exit-icon");
 
@@ -664,7 +685,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     syncVolumeUI();
   };
 
-  const handleKeydown = (e) => {
+  const handleKeydown = (e: KeyboardEvent) => {
     if (!playerContainer.classList.contains("mori-fullscreen")) return;
     if (e.key === "Escape") {
       exitCustomFullscreen();
@@ -682,7 +703,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   };
 
   const StatusBar = window.Capacitor?.Plugins?.StatusBar;
-  let fsPlaceholder = null;
+  let fsPlaceholder: HTMLDivElement | null = null;
 
   const enterCustomFullscreen = () => {
     if (playerContainer.classList.contains("mori-fullscreen")) return;
@@ -772,7 +793,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     exitCustomFullscreen();
   };
 
-  const formatTime = (s) => {
+  const formatTime = (s: number) => {
     if (!s || isNaN(s)) return "0:00";
     const min = Math.floor(s / 60);
     const sec = Math.floor(s % 60);
@@ -808,7 +829,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     unmuteBadge.classList.add("hidden");
   };
 
-  const togglePlay = (e) => {
+  const togglePlay = (e?: Event) => {
     if (e) e.stopPropagation();
     if (video.paused) {
       userPaused = false;
@@ -852,7 +873,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
   let dragTargetTime = 0;
   let wasPausedBeforeDrag = false;
 
-  const seekToPos = (clientX, commit = false) => {
+  const seekToPos = (clientX: number, commit = false) => {
     const rect = prog.getBoundingClientRect();
     if (!rect.width) return;
     let pos = (clientX - rect.left) / rect.width;
@@ -865,7 +886,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     }
   };
 
-  const startDrag = (e) => {
+  const startDrag = (e: DragPointerEvent) => {
     isDragging = true;
     wasPausedBeforeDrag = video.paused;
     const clientX = e.clientX ?? e.touches?.[0]?.clientX;
@@ -874,7 +895,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     }
   };
 
-  const doDrag = (e) => {
+  const doDrag = (e: DragPointerEvent) => {
     if (isDragging) {
       const clientX = e.clientX ?? e.touches?.[0]?.clientX;
       if (clientX !== undefined) {
@@ -883,7 +904,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     }
   };
 
-  const stopDrag = (e) => {
+  const stopDrag = (e?: DragPointerEvent) => {
     if (!isDragging) return;
     isDragging = false;
     const clientX = e?.clientX ?? e?.changedTouches?.[0]?.clientX;
@@ -964,7 +985,7 @@ export function createVideoPlayer(dl, index, resultThumbnail) {
     { passive: false },
   );
 
-  let hideTimeout;
+  let hideTimeout: ReturnType<typeof setTimeout> | undefined;
   const showControls = () => {
     if (!playerContainer.classList.contains("touching")) {
       lastShowTime = Date.now();

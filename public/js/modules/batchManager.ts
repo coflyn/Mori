@@ -55,7 +55,7 @@ export const SERVERS = {
 };
 
 // Watch links are reduced to the bare video; playlist links stay as they are
-export function youtubeTarget(url) {
+export function youtubeTarget(url: string) {
   const playlistMatch = url.match(/[?&]list=([^"&?\/\s]+)/i);
   const videoMatch = url.match(
     /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts|live)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i,
@@ -72,7 +72,7 @@ export function youtubeTarget(url) {
 }
 
 // Returns unique http(s) URLs from text split by newlines, spaces or commas
-function shareKeptMessage(share) {
+function shareKeptMessage(share: NonNullable<ReturnType<typeof parseShareText>>) {
   const code = share.password
     ? t("toast-share-code", { code: share.password })
     : "";
@@ -82,7 +82,7 @@ function shareKeptMessage(share) {
   });
 }
 
-export function extractBatchUrls(rawText) {
+export function extractBatchUrls(rawText: unknown) {
   if (!rawText || typeof rawText !== "string") return [];
 
   const urlRegex = /https?:\/\/[^\s,]+/gi;
@@ -92,7 +92,7 @@ export function extractBatchUrls(rawText) {
     found.push({ index: match.index, length: match[0].length });
   }
 
-  const validUrls = [];
+  const validUrls: string[] = [];
   for (let i = 0; i < found.length; i++) {
     const previousEnd =
       i === 0 ? 0 : found[i - 1].index + found[i - 1].length;
@@ -116,7 +116,7 @@ export function extractBatchUrls(rawText) {
 }
 
 // Analyzes one URL with no prompts; preferServer is "server1", "server2" or "auto"
-export async function analyzeUrlSilent(url, preferServer = "auto") {
+export async function analyzeUrlSilent(url: string, preferServer = "auto") {
   // Batch mode skips playlist and album links
   const isPlaylistOrAlbumUrl = (() => {
     if (url.includes("youtube.com") || url.includes("youtu.be")) {
@@ -152,8 +152,8 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
     }
 
     const platform = detectPlatform(url);
-    const scrape = SCRAPERS[platform];
-    const servers = SERVERS[platform];
+    const scrape = (SCRAPERS as Record<string, (typeof SCRAPERS)[keyof typeof SCRAPERS] | undefined>)[platform];
+    const servers = (SERVERS as Record<string, string[] | undefined>)[platform];
     if (!scrape) {
       data = { status: false, message: "URL not supported yet." };
     } else if (!servers) {
@@ -178,6 +178,6 @@ export async function analyzeUrlSilent(url, preferServer = "auto") {
 
     return data;
   } catch (err) {
-    return { status: false, message: err.message || "Scraping failed." };
+    return { status: false, message: (err as Error).message || "Scraping failed." };
   }
 }

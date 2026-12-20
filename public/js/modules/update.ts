@@ -14,9 +14,18 @@ import {
   shareAppBtn,
 } from "./core.ts";
 
-export function isNewerVersion(latest, current) {
+type ReleaseAsset = { name?: string; size?: number; browser_download_url?: string };
+type Release = {
+  tag_name?: string;
+  body?: string;
+  published_at?: string;
+  html_url?: string;
+  assets?: ReleaseAsset[];
+};
+
+export function isNewerVersion(latest: string, current: string) {
   if (!latest || !current) return false;
-  const parse = (v) => v.split(".").map((n) => parseInt(n, 10) || 0);
+  const parse = (v: string) => v.split(".").map((n) => parseInt(n, 10) || 0);
   const l = parse(latest);
   const c = parse(current);
   for (let i = 0; i < Math.max(l.length, c.length); i++) {
@@ -46,7 +55,12 @@ async function fetchLatestRelease() {
   return data;
 }
 
-function formatChangelog(raw, latest, publishedAt, lang = {}) {
+function formatChangelog(
+  raw: string | undefined,
+  latest: string,
+  publishedAt: string | undefined,
+  lang: Record<string, string> = {},
+) {
   const badgeText = lang["label-latest"] || "Latest";
   const pubDate = publishedAt ? new Date(publishedAt) : new Date();
   const dateStr = !isNaN(pubDate.getTime())
@@ -58,7 +72,7 @@ function formatChangelog(raw, latest, publishedAt, lang = {}) {
     : "";
 
   const lines = (raw || "").replace(/\r\n/g, "\n").split("\n");
-  let items = [];
+  let items: { title: string; desc: string; isSub: boolean }[] = [];
   for (const rawLine of lines) {
     const isSub = /^\s{2,}[-*+]\s+/.test(rawLine);
     const line = rawLine.trim();
@@ -127,7 +141,11 @@ function formatChangelog(raw, latest, publishedAt, lang = {}) {
   `;
 }
 
-async function downloadAndInstallApk(apkAsset, latest, btn) {
+async function downloadAndInstallApk(
+  apkAsset: ReleaseAsset,
+  latest: string,
+  btn: HTMLButtonElement | null,
+) {
   const isAndroid =
     window.Capacitor?.isNativePlatform?.() &&
     window.Capacitor?.getPlatform?.() === "android";
@@ -140,7 +158,7 @@ async function downloadAndInstallApk(apkAsset, latest, btn) {
   const lang = translations[currentLang] || {};
   const apkFileName = apkAsset.name || `Mori-v${latest}.apk`;
   const targetPath = `Download/Mori/${apkFileName}`;
-  let progressListener = null;
+  let progressListener: { remove: () => Promise<void> } | null = null;
 
   const dlPrefix = (
     lang["downloading-progress"] || "Downloading..."
@@ -153,7 +171,7 @@ async function downloadAndInstallApk(apkAsset, latest, btn) {
     }
 
     if (Filesystem.addListener) {
-      progressListener = await Filesystem.addListener("progress", (p) => {
+      progressListener = await Filesystem.addListener("progress", (p: { bytes: number; contentLength: number }) => {
         if (p && p.contentLength > 0 && btn) {
           const pct = Math.min(
             99,
@@ -223,7 +241,7 @@ async function downloadAndInstallApk(apkAsset, latest, btn) {
   }
 }
 
-function showUpdateModal(data, latest, isManual = false) {
+function showUpdateModal(data: Release, latest: string, isManual = false) {
   const lang = translations[currentLang] || {};
   const title = lang["label-update-available"] || "Update Available";
 
@@ -285,7 +303,7 @@ function showUpdateModal(data, latest, isManual = false) {
   });
 
   setTimeout(() => {
-    const updateBtn = document.getElementById("inAppUpdateBtn");
+    const updateBtn = document.getElementById("inAppUpdateBtn") as HTMLButtonElement | null;
     const repoLink = document.getElementById("manualRepoLink");
 
     if (updateBtn) {
@@ -323,13 +341,13 @@ export async function checkUpdate() {
       if (actionLabel) actionLabel.textContent = translations[currentLang]["btn-update"];
       showUpdateModal(data, latest, true);
     } else {
-      if (actionLabel) actionLabel.textContent = origText;
+      if (actionLabel) actionLabel.textContent = origText!;
       const lang = translations[currentLang] || {};
       showInfoModal(lang["label-update"] || "Update", `${lang["label-up-to-date"] || "App is up to date."}`);
     }
   } catch (e) {
     console.error("Update check failed:", e);
-    if (actionLabel) actionLabel.textContent = origText;
+    if (actionLabel) actionLabel.textContent = origText!;
     const lang = translations[currentLang] || {};
     showInfoModal(
       lang["label-check-failed"] || "Check Failed",

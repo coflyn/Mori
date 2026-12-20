@@ -2,7 +2,7 @@
 import { t } from "../i18n/index.ts";
 import { detectPlatform as detectPlatformId } from "../utils/platform.ts";
 
-export function resolveExtension(type, url) {
+export function resolveExtension(type: string, url: string) {
   const isAudio = /mp3|audio|128k|48k|m4a|wav|flac/i.test(type);
   const isImage =
     /image|photo|jpg|jpeg|png|webp/i.test(type) ||
@@ -47,7 +47,7 @@ export function resolveExtension(type, url) {
   return ext.toLowerCase();
 }
 
-export function sanitizeTitle(title, type) {
+export function sanitizeTitle(title: string | null | undefined, type: string | null | undefined) {
   const cleanTypeLabel = (type || "")
     .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
     .trim();
@@ -85,7 +85,7 @@ export function sanitizeTitle(title, type) {
   return sanitized || "Mori_Media";
 }
 
-const PLATFORM_LABELS = {
+const PLATFORM_LABELS: Record<string, string> = {
   tiktok: "TikTok",
   douyin: "TikTok",
   instagram: "Instagram",
@@ -106,11 +106,11 @@ const PLATFORM_LABELS = {
   terabox: "TeraBox",
 };
 
-export function detectPlatform(sourceUrl, url) {
+export function detectPlatform(sourceUrl: string | null | undefined, url: string | null | undefined) {
   return PLATFORM_LABELS[detectPlatformId(sourceUrl || url)] || "Media";
 }
 
-export function extractQuality(type, url) {
+export function extractQuality(type: string | null | undefined, url: string | null | undefined) {
   const raw = `${type || ""} ${url || ""}`;
   const resMatch = raw.match(
     /(?:^|[^a-z0-9])(2160p|1440p|1080p|720p|480p|360p|240p|144p|8k|4k|2k|hd|sd)(?:[^a-z0-9]|$)/i,
@@ -125,7 +125,7 @@ export function extractQuality(type, url) {
   return "na";
 }
 
-export function getNextPlatformCounter(platform) {
+export function getNextPlatformCounter(platform: string | null | undefined) {
   const p = (platform || "media").toLowerCase();
   const key = `mori_counter_${p}`;
   let count = parseInt(localStorage.getItem(key) || "0", 10);
@@ -135,7 +135,7 @@ export function getNextPlatformCounter(platform) {
   return String(count).padStart(3, "0");
 }
 
-export const FILENAME_PRESETS = {
+export const FILENAME_PRESETS: Record<string, string> = {
   title: "{title}",
   "title-platform": "{title}_{platform}",
   "title-date": "{title}_{date}",
@@ -146,7 +146,13 @@ export const FILENAME_PRESETS = {
   platform_date_time_quality_number: "{platform}_{date}_{time}_{quality}_{num}",
 };
 
-export function generateFileName(sanitizedTitle, ext, sourceUrl, url, type) {
+export function generateFileName(
+  sanitizedTitle: string,
+  ext: string,
+  sourceUrl: string | null | undefined,
+  url: string | null | undefined,
+  type: string | null | undefined,
+) {
   let templateSetting = localStorage.getItem("mori_filename") || "title";
   let template = FILENAME_PRESETS[templateSetting];
 
@@ -171,7 +177,7 @@ export function generateFileName(sanitizedTitle, ext, sourceUrl, url, type) {
 
   const platform = detectPlatform(sourceUrl, url);
   const now = new Date();
-  const pad2 = (n) => String(n).padStart(2, "0");
+  const pad2 = (n: number) => String(n).padStart(2, "0");
   const dateStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
   const timeStr = `${pad2(now.getHours())}-${pad2(now.getMinutes())}-${pad2(now.getSeconds())}`;
   const quality = extractQuality(type, url);
@@ -200,29 +206,29 @@ export function generateFileName(sanitizedTitle, ext, sourceUrl, url, type) {
   return `${baseName}.${cleanExt}`;
 }
 
-export function detectPlatformFolder(sourceUrl, url) {
+export function detectPlatformFolder(sourceUrl: string | null | undefined, url: string | null | undefined) {
   const p = detectPlatform(sourceUrl, url);
   return p === "Media" ? "Other" : p;
 }
 
 // Names reserved by unfinished downloads, so parallel workers never pick the same name.
-const inFlightNames = new Set();
+const inFlightNames = new Set<string>();
 
-export function releaseFileName(reservedKey) {
+export function releaseFileName(reservedKey: string | null | undefined) {
   if (reservedKey) inFlightNames.delete(reservedKey);
 }
 
 export async function resolveUniqueFileName(
-  fullPath,
-  fileName,
-  ext,
-  directoriesToTry,
-  Filesystem,
-  btn,
-) {
+  fullPath: string,
+  fileName: string,
+  ext: string,
+  directoriesToTry: string[],
+  Filesystem: { stat: (opts: { path: string; directory: string }) => Promise<unknown> },
+  btn: HTMLElement | null,
+): Promise<{ skipped: boolean; fileName: string; path?: string; reservedKey?: string }> {
   const overwriteMode = localStorage.getItem("mori_overwrite") || "rename";
 
-  const existsOnDisk = async (name) => {
+  const existsOnDisk = async (name: string) => {
     for (const dir of directoriesToTry) {
       const hit = await Filesystem.stat({
         path: fullPath + "/" + name,
@@ -232,9 +238,9 @@ export async function resolveUniqueFileName(
     }
     return false;
   };
-  const keyFor = (name) => fullPath + "/" + name;
+  const keyFor = (name: string) => fullPath + "/" + name;
   // Call right after an await: the in-flight check and the reservation run back to back.
-  const tryReserve = (name, onDisk) => {
+  const tryReserve = (name: string, onDisk: boolean) => {
     const key = keyFor(name);
     if (onDisk || inFlightNames.has(key)) return null;
     inFlightNames.add(key);

@@ -6,7 +6,7 @@ const TEXT_PASSWORD =
 const PASSWORD_PARAM = /^(?:pwd|pass|passcode|password)$/i;
 
 // First http(s) URL in text, without trailing punctuation
-export function firstHttpUrl(text) {
+export function firstHttpUrl(text: unknown) {
   if (!text || typeof text !== "string") return "";
   const match = text.match(/https?:\/\/[^\s]+/i);
   if (!match) return "";
@@ -19,7 +19,7 @@ export function firstHttpUrl(text) {
   return url;
 }
 
-function captionPassword(text, url) {
+function captionPassword(text: string, url: string) {
   const at = text.indexOf(url);
   if (at < 0) {
     const match = text.match(TEXT_PASSWORD);
@@ -35,7 +35,7 @@ function captionPassword(text, url) {
   return beforeMatch ? beforeMatch[1] : "";
 }
 
-function existingPassword(urlObject) {
+function existingPassword(urlObject: URL) {
   let found = "";
   urlObject.searchParams.forEach((value, key) => {
     if (!found && PASSWORD_PARAM.test(key)) found = value;
@@ -44,7 +44,7 @@ function existingPassword(urlObject) {
 }
 
 // Parses a cloud-drive share caption into { platform, shareId, password, url }, or null; url keeps the extraction code
-export function parseShareText(text) {
+export function parseShareText(text: unknown) {
   if (!text || typeof text !== "string") return null;
   const rawUrl = firstHttpUrl(text);
   if (!rawUrl) return null;
@@ -79,14 +79,14 @@ export function parseShareText(text) {
 }
 
 // URL for the input box; share links keep their extraction code
-export function normalizeLooseUrl(text) {
+export function normalizeLooseUrl(text: unknown) {
   if (!text || typeof text !== "string") return "";
   const share = parseShareText(text);
   if (share) return share.url;
   return firstHttpUrl(text);
 }
 
-function identifyShare(host, rawUrl) {
+function identifyShare(host: string, rawUrl: string) {
   let match = rawUrl.match(
     /115(?:cdn|rc)?\.com\/(sw[A-Za-z0-9]{8,})-([A-Za-z0-9]{4,8})/i,
   );

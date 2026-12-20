@@ -10,8 +10,46 @@ import {
 } from "../utils/index.ts";
 import { currentLang } from "../modules/core.ts";
 import { renderMediaSlides } from "./result.ts";
+import type { MediaItem } from "./result.ts";
 
-export function detectMediaType(pathOrUrl, explicitType) {
+// History item as stored in localStorage "mori_history"
+type ModalLocalFile = {
+  path?: string;
+  uri?: string;
+  type?: string;
+  title?: string;
+  thumbnail?: string | null;
+};
+type ModalDownload = {
+  url?: string;
+  src?: string;
+  type?: string;
+  title?: string;
+  thumbnail?: string;
+  localUrl?: string;
+  localSrc?: string;
+  localPath?: string;
+  localUri?: string;
+  path?: string;
+  uri?: string;
+};
+type ModalItem = {
+  url: string;
+  title?: string;
+  type?: string;
+  thumbnail?: string | null;
+  localThumbnail?: string | null;
+  localUri?: string | null;
+  filePath?: string;
+  favorite?: boolean;
+  localFiles?: ModalLocalFile[];
+  downloads?: ModalDownload[];
+};
+
+export function detectMediaType(
+  pathOrUrl: string | null | undefined,
+  explicitType?: string,
+) {
   const upper = (explicitType || "").toUpperCase();
   if (upper.includes("PDF")) return "PDF";
   if (upper.includes("VIDEO") || upper.includes("MP4")) return "VIDEO";
@@ -35,7 +73,11 @@ export function detectMediaType(pathOrUrl, explicitType) {
   return "IMAGE";
 }
 
-export function getCleanDirectoryPath(item, rawFile, itemType) {
+export function getCleanDirectoryPath(
+  item: ModalItem,
+  rawFile: string,
+  itemType?: string,
+) {
   let p = rawFile || "";
   if (!p) {
     if (item?.localFiles && item.localFiles.length > 0) {
@@ -140,7 +182,10 @@ export function getCleanDirectoryPath(item, rawFile, itemType) {
 
 let modalCurrentSlide = 0;
 
-export async function showModal(item, onRedownload) {
+export async function showModal(
+  item: ModalItem,
+  onRedownload: (url: string) => void,
+) {
   try {
     if (!item) return;
     window._moriIsModalOpen = true;
@@ -168,9 +213,9 @@ export async function showModal(item, onRedownload) {
     modalCurrentSlide = 0;
 
     const localFiles = item.localFiles || [];
-    const displayItems = [];
+    const displayItems: MediaItem[] = [];
 
-    const toRawFileUrl = (pathOrUri) => {
+    const toRawFileUrl = (pathOrUri: string | undefined) => {
       if (!pathOrUri) return "";
       if (
         pathOrUri.startsWith("http://") ||
@@ -202,7 +247,7 @@ export async function showModal(item, onRedownload) {
         : "file://" + (full.startsWith("/") ? full : "/" + full);
     };
 
-    const toCapacitorUrl = (pathOrUri) => {
+    const toCapacitorUrl = (pathOrUri: string | undefined) => {
       if (!pathOrUri) return "";
       if (
         pathOrUri.startsWith("http://") ||
@@ -264,7 +309,7 @@ export async function showModal(item, onRedownload) {
       } else if (item.downloads && item.downloads.length > 0) {
         item.downloads.forEach((dl) => {
           if (dl && (dl.localUrl || dl.localSrc)) {
-            const localUrl = dl.localUrl || dl.localSrc;
+            const localUrl = (dl.localUrl || dl.localSrc)!;
             const mediaType = detectMediaType(localUrl, dl.type);
             const isImg = mediaType === "IMAGE";
             displayItems.push({
@@ -292,7 +337,7 @@ export async function showModal(item, onRedownload) {
         photoDownloads.forEach((dl) => {
           const photoUrl = dl.url || dl.src;
           displayItems.push({
-            url: photoUrl,
+            url: photoUrl as string,
             type: "IMAGE",
             thumbnail: dl.thumbnail || photoUrl || item.thumbnail,
             title: dl.title || item.title,
@@ -587,10 +632,10 @@ export async function showModal(item, onRedownload) {
     if (modalFavBtn) {
       let isFav = !!item.favorite;
       const hist = JSON.parse(localStorage.getItem("mori_history") || "[]");
-      const found = hist.find((h) => h.url === item.url);
+      const found = hist.find((h: ModalItem) => h.url === item.url);
       if (found) isFav = !!found.favorite;
 
-      const updateFavUI = (active) => {
+      const updateFavUI = (active: boolean) => {
         modalFavBtn.classList.toggle("active", active);
         const icon = modalFavBtn.querySelector(".heart-icon");
         if (icon) {
@@ -609,7 +654,7 @@ export async function showModal(item, onRedownload) {
         }
       };
 
-      const onFavSync = (e) => {
+      const onFavSync = (e: CustomEvent) => {
         if (
           e.detail &&
           (e.detail.url === item.url ||
@@ -619,7 +664,7 @@ export async function showModal(item, onRedownload) {
           updateFavUI(e.detail.favorite);
         }
       };
-      window.addEventListener("mori_favorite_toggled", onFavSync, {
+      window.addEventListener("mori_favorite_toggled", onFavSync as EventListener, {
         once: true,
       });
     }
@@ -645,7 +690,7 @@ export async function showModal(item, onRedownload) {
   } catch (err) {
     console.error("showModal error:", err);
     showToast(
-      translations[currentLang]["label-modal-error"] + ": " + err.message,
+      translations[currentLang]["label-modal-error"] + ": " + (err as Error).message,
     );
   }
 }

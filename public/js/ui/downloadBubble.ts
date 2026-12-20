@@ -3,7 +3,7 @@ import { t } from "../i18n/index.ts";
 import { triggerHaptic } from "../utils/device.ts";
 import { escapeHtml } from "../utils/http.ts";
 
-const truncateTitle = (s, max = 22) => {
+const truncateTitle = (s: string, max = 22) => {
   const str = String(s || "").trim();
   if (str.length <= max) return str;
   return str.slice(0, max).trim() + "...";
@@ -150,7 +150,7 @@ class DownloadBubbleManager {
     this.emptyStateEl = this.container.querySelector<HTMLElement>("#dbdEmpty");
     this.iconWrap = this.container.querySelector<HTMLElement>("#dbIconWrap");
 
-    this.bubbleBtn.addEventListener("click", (e) => {
+    this.bubbleBtn!.addEventListener("click", (e) => {
       e.stopPropagation();
       this.toggleDropup();
     });
@@ -164,7 +164,7 @@ class DownloadBubbleManager {
     }
 
     document.addEventListener("click", (e) => {
-      if (this.isOpen && !this.container.contains(e.target as Node)) {
+      if (this.isOpen && !this.container!.contains(e.target as Node)) {
         this.closeDropup();
       }
     });
@@ -191,7 +191,19 @@ class DownloadBubbleManager {
     this.dropupEl?.classList.remove("open");
   }
 
-  addDownload({ id, title, platform, type, onCancel }) {
+  addDownload({
+    id,
+    title,
+    platform,
+    type,
+    onCancel,
+  }: {
+    id: string;
+    title?: string;
+    platform?: string;
+    type?: string;
+    onCancel?: () => void;
+  }) {
     this.ensureMounted();
 
     const cleanTitle = (title || "Media").replace(/[<>]/g, "").trim();
@@ -199,7 +211,7 @@ class DownloadBubbleManager {
       .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
       .trim();
 
-    const dl = {
+    const dl: BubbleDownload = {
       id,
       title: cleanTitle,
       displayTitle: truncateTitle(cleanTitle, 22),
@@ -217,7 +229,7 @@ class DownloadBubbleManager {
     return id;
   }
 
-  renderItem(dl) {
+  renderItem(dl: BubbleDownload) {
     const itemEl = document.createElement("div");
     itemEl.className = "dbd-item";
     itemEl.id = `dbd-item-${dl.id}`;
@@ -248,10 +260,15 @@ class DownloadBubbleManager {
     });
 
     dl.element = itemEl;
-    this.listEl.prepend(itemEl);
+    this.listEl!.prepend(itemEl);
   }
 
-  updateProgress(id, pct, statusText, customPct = null) {
+  updateProgress(
+    id: string,
+    pct: number,
+    statusText?: string,
+    customPct: string | null = null,
+  ) {
     const dl = this.activeDownloads.get(id);
     if (!dl) return;
 
@@ -270,7 +287,7 @@ class DownloadBubbleManager {
     this.updateOverallProgress();
   }
 
-  completeDownload(id, message = null) {
+  completeDownload(id: string, message: string | null = null) {
     const dl = this.activeDownloads.get(id);
     if (!dl) return;
 
@@ -304,7 +321,7 @@ class DownloadBubbleManager {
     }, 2000);
   }
 
-  failDownload(id, errorText = null) {
+  failDownload(id: string, errorText: string | null = null) {
     const dl = this.activeDownloads.get(id);
     if (!dl) return;
 
@@ -326,7 +343,7 @@ class DownloadBubbleManager {
     }, 2500);
   }
 
-  cancelDownload(id) {
+  cancelDownload(id: string) {
     const dl = this.activeDownloads.get(id);
     if (!dl) return;
 
@@ -359,12 +376,12 @@ class DownloadBubbleManager {
     }
   }
 
-  removeItem(id) {
+  removeItem(id: string) {
     const dl = this.activeDownloads.get(id);
     if (dl?.element) {
       dl.element.classList.add("removing");
       setTimeout(() => {
-        dl.element.remove();
+        dl.element!.remove();
       }, 250);
     }
     this.activeDownloads.delete(id);

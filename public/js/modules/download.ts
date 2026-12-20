@@ -48,7 +48,10 @@ import {
   cancelConfirmBtn,
 } from "./core.ts";
 
-let loaderTimeout = null;
+type MediaItem = { url: string; type: string; isMirror?: boolean };
+type BatchEntry = { url: string; data: Awaited<ReturnType<typeof analyzeUrlSilent>>; selected: boolean };
+
+let loaderTimeout: ReturnType<typeof setTimeout> | null = null;
 
 function clearLoaderTimeout() {
   if (loaderTimeout) {
@@ -58,10 +61,10 @@ function clearLoaderTimeout() {
 }
 
 // Server picker; tapping outside picks server 1
-function askServer(descKey, server1, server2) {
-  confirmTitle.textContent =
-    translations[currentLang]["label-choose-server"] || "Choose server";
-  confirmMessage.textContent = t(descKey);
+function askServer(descKey: string, server1: string, server2: string) {
+  confirmTitle!.textContent =
+    translations[currentLang as keyof typeof translations]["label-choose-server"] || "Choose server";
+  confirmMessage!.textContent = t(descKey);
   if (cancelConfirmBtn) {
     cancelConfirmBtn.textContent = t("btn-server-2");
     cancelConfirmBtn.style.color = "";
@@ -73,15 +76,15 @@ function askServer(descKey, server1, server2) {
   }
   confirmOverlay.classList.remove("hidden");
   confirmOverlay.style.display = "flex";
-  return new Promise((resolve) => {
-    const pick = (server) => {
+  return new Promise<string>((resolve) => {
+    const pick = (server: string) => {
       confirmOverlay._onDismissOutside = null;
       hideConfirm();
       resolve(server);
     };
     confirmOverlay._onDismissOutside = () => pick(server1);
-    okConfirmBtn.onclick = () => pick(server1);
-    cancelConfirmBtn.onclick = () => pick(server2);
+    okConfirmBtn!.onclick = () => pick(server1);
+    cancelConfirmBtn!.onclick = () => pick(server2);
   });
 }
 
@@ -113,7 +116,7 @@ async function enforceNetworkGuards() {
       const confirmed = await new Promise((resolve) => {
         showConfirm(
           t("title-cellular-warning"),
-          translations[currentLang]["msg-cellular-warning"] ||
+          translations[currentLang as keyof typeof translations]["msg-cellular-warning"] ||
             "You are connected to Cellular Data. Proceed with media download?",
           () => resolve(true),
           () => resolve(false),
@@ -134,7 +137,7 @@ downloadBtn.addEventListener("click", async () => {
 
     if (batchUrls.length === 0) {
       showToast(
-        translations[currentLang]["toast-no-batch-urls"] ||
+        translations[currentLang as keyof typeof translations]["toast-no-batch-urls"] ||
           "No valid URLs found in text",
       );
       return;
@@ -157,8 +160,8 @@ downloadBtn.addEventListener("click", async () => {
       if (retryFailedBtn) retryFailedBtn.classList.add("hidden");
       batchModalOverlay.classList.remove("hidden");
 
-      const batchResults = [];
-      let failedIndices = [];
+      const batchResults: BatchEntry[] = [];
+      let failedIndices: number[] = [];
       let completedCount = 0;
 
       const updateBatchActionButtons = () => {
@@ -168,7 +171,7 @@ downloadBtn.addEventListener("click", async () => {
           ).length;
           if (batchResults.length > 0) {
             const dlAllText =
-              translations[currentLang]["batch-download-all"] || "Download all";
+              translations[currentLang as keyof typeof translations]["batch-download-all"] || "Download all";
             batchDownloadAllBtn.textContent = `${dlAllText} (${selectedCount})`;
             batchDownloadAllBtn.disabled = selectedCount === 0;
             batchDownloadAllBtn.classList.remove("hidden");
@@ -181,7 +184,7 @@ downloadBtn.addEventListener("click", async () => {
         }
       };
 
-      const attachBatchCheckbox = (itemEl, resultEntry) => {
+      const attachBatchCheckbox = (itemEl: HTMLElement | null, resultEntry: BatchEntry) => {
         if (!itemEl || itemEl.querySelector(".batch-item-check")) return;
         const check = document.createElement("span");
         check.className = "batch-item-check checked";
@@ -199,7 +202,7 @@ downloadBtn.addEventListener("click", async () => {
         };
       };
 
-      const analyzeBatchItem = async (i) => {
+      const analyzeBatchItem = async (i: number) => {
         const bUrl = batchUrls[i];
         const itemEl = document.getElementById(`batchItem_${i}`);
         const statusEl = itemEl?.querySelector(".batch-item-status");
@@ -284,12 +287,12 @@ downloadBtn.addEventListener("click", async () => {
           </div>
           <div class="batch-item-status pending">Pending</div>
         `;
-        batchProgressList.appendChild(itemEl);
+        batchProgressList!.appendChild(itemEl);
       });
 
       let batchCancelled = false;
       for (let i = 0; i < batchUrls.length; i++) {
-        if (batchModalOverlay.classList.contains("hidden")) {
+        if (batchModalOverlay!.classList.contains("hidden")) {
           batchCancelled = true;
           break;
         }
@@ -309,7 +312,7 @@ downloadBtn.addEventListener("click", async () => {
           if (batchDownloadAllBtn) batchDownloadAllBtn.disabled = true;
           completedCount = Math.max(0, completedCount - toRetry.length);
           for (const idx of toRetry) {
-            if (batchModalOverlay.classList.contains("hidden")) break;
+            if (batchModalOverlay!.classList.contains("hidden")) break;
             await analyzeBatchItem(idx);
           }
           updateBatchActionButtons();
@@ -322,7 +325,7 @@ downloadBtn.addEventListener("click", async () => {
             (r) => r.selected !== false,
           );
           if (
-            batchModalOverlay.classList.contains("hidden") ||
+            batchModalOverlay!.classList.contains("hidden") ||
             selectedItems.length === 0
           )
             return;
@@ -344,12 +347,12 @@ downloadBtn.addEventListener("click", async () => {
             cancelDlBtn = document.createElement("button");
             cancelDlBtn.id = "batchCancelDownloadBtn";
             cancelDlBtn.textContent =
-              translations[currentLang]["btn-cancel-download"] ||
+              translations[currentLang as keyof typeof translations]["btn-cancel-download"] ||
               "Cancel download";
           }
           if (batchCloseBtn) {
             batchCloseBtn.style.display = "none";
-            batchCloseBtn.parentNode.insertBefore(cancelDlBtn, batchCloseBtn);
+            batchCloseBtn.parentNode!.insertBefore(cancelDlBtn, batchCloseBtn);
           }
           cancelDlBtn.onclick = () => {
             batchDownloadCancelled = true;
@@ -361,7 +364,7 @@ downloadBtn.addEventListener("click", async () => {
           };
           window._moriDownloadCancelled = false;
 
-          async function downloadBatchItem(item, idx) {
+          async function downloadBatchItem(item: BatchEntry, idx: number) {
             if (batchDownloadCancelled) {
               const statusEl = document.querySelector(
                 `#batchItem_${idx} .batch-item-status`,
@@ -382,7 +385,7 @@ downloadBtn.addEventListener("click", async () => {
             }
 
             let itemFailed = false;
-            const batchDl = async (url, type, title, btn, src, reset) => {
+            const batchDl = async (url: string, type: string, title: string, btn: HTMLButtonElement | null, src: string, reset: boolean) => {
               const res = await startNativeDownload(url, type, title, btn, src, reset, {
                 cancelToken: batchCancelToken,
               });
@@ -399,19 +402,19 @@ downloadBtn.addEventListener("click", async () => {
                 localStorage.getItem("mori_batch_format") || "video";
 
               const photoItems = downloadsList.filter(
-                (d) =>
+                (d: MediaItem) =>
                   /photo|image/i.test(d.type) ||
                   /\.(jpg|jpeg|png|webp)(\?|$)/i.test(d.url),
               );
 
               const isAudioPost = downloadsList.every(
-                (d) =>
+                (d: MediaItem) =>
                   /audio|mp3|m4a|wav|flac/i.test(d.type) ||
                   /\.(mp3|m4a|wav|flac)(\?|$)/i.test(d.url),
               );
 
               const videoItems = downloadsList.filter(
-                (d) =>
+                (d: MediaItem) =>
                   (/video/i.test(d.type) ||
                     /\.mp4/i.test(d.url) ||
                     d.type === "MP4" ||
@@ -423,7 +426,7 @@ downloadBtn.addEventListener("click", async () => {
                 photoItems.length === 0 &&
                 downloadsList.length > 1 &&
                 downloadsList.some(
-                  (d) =>
+                  (d: MediaItem) =>
                     /\b\d{3,4}p\b/i.test(d.type) ||
                     d.isMirror ||
                     /^(hd|sd)$/i.test(d.type),
@@ -464,7 +467,7 @@ downloadBtn.addEventListener("click", async () => {
                 const targetMedia =
                   batchFormat === "audio"
                     ? (downloadsList.find(
-                        (d) =>
+                        (d: MediaItem) =>
                           /audio|mp3/i.test(d.type) ||
                           /\.(mp3|m4a)(\?|$)/i.test(d.url),
                       ) || downloadsList[0])
@@ -526,7 +529,7 @@ downloadBtn.addEventListener("click", async () => {
                   } else if (batchPhotoMode === "pdf") {
                     if (photoItems.length > 1) {
                       try {
-                        const imageUrls = photoItems.map((img) => img.url);
+                        const imageUrls = photoItems.map((img: MediaItem) => img.url);
                         const pdfBuffer = await convertImagesToPdf(imageUrls);
 
                         if (batchDownloadCancelled) {
@@ -551,7 +554,7 @@ downloadBtn.addEventListener("click", async () => {
                         ) {
                           const base64Pdf = btoa(
                             pdfBuffer.reduce(
-                              (acc, byte) => acc + String.fromCharCode(byte),
+                              (acc: string, byte: number) => acc + String.fromCharCode(byte),
                               "",
                             ),
                           );
@@ -768,13 +771,13 @@ downloadBtn.addEventListener("click", async () => {
 
   if (!(await enforceNetworkGuards())) return;
 
-  const phrases = translations[currentLang]["loader-phrases"];
+  const phrases = translations[currentLang as keyof typeof translations]["loader-phrases"];
   const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
-  const loaderText = loader.querySelector("p");
+  const loaderText = loader!.querySelector("p");
   if (loaderText) loaderText.textContent = randomPhrase;
 
   const supportedSection = document.querySelector(".supported-section");
-  resultSection.classList.add("hidden");
+  resultSection!.classList.add("hidden");
   if (supportedSection) supportedSection.classList.add("hidden");
 
   stopAllMedia(document);
@@ -782,7 +785,7 @@ downloadBtn.addEventListener("click", async () => {
   showLoader();
   downloadBtn.disabled = false; // Keep enabled so it acts as Cancel
   downloadBtn.classList.add("is-cancelling");
-  downloadBtn.textContent = translations[currentLang]["btn-cancel"] || "Cancel";
+  downloadBtn.textContent = translations[currentLang as keyof typeof translations]["btn-cancel"] || "Cancel";
 
   let analyzeCancelled = false;
   const cancelAnalyzeHandler = () => {
@@ -790,7 +793,7 @@ downloadBtn.addEventListener("click", async () => {
     downloadBtn.classList.remove("is-cancelling");
     downloadBtn.disabled = false;
     downloadBtn.textContent =
-      translations[currentLang]["btn-analyze"] || "Analyze";
+      translations[currentLang as keyof typeof translations]["btn-analyze"] || "Analyze";
     hideLoader();
     if (supportedSection) supportedSection.classList.remove("hidden");
   };
@@ -799,13 +802,13 @@ downloadBtn.addEventListener("click", async () => {
   try {
     let data;
     const preferServer = localStorage.getItem("mori_prefer_server") || "ask";
-    const pickServer = (server1, server2) =>
+    const pickServer = (server1: string, server2: string) =>
       preferServer === "server1" ? server1 : preferServer === "server2" ? server2 : null;
     if (analyzeCancelled)
       throw Object.assign(new Error("cancelled"), { _isCancelled: true });
     const platform = detectPlatform(url);
-    const scrape = SCRAPERS[platform];
-    const servers = SERVERS[platform];
+    const scrape = SCRAPERS[platform as keyof typeof SCRAPERS];
+    const servers = SERVERS[platform as keyof typeof SERVERS];
     if (!scrape) {
       data = { status: false, message: "URL not supported yet." };
     } else if (!servers) {
@@ -837,11 +840,11 @@ downloadBtn.addEventListener("click", async () => {
       downloadBtn.removeEventListener("click", cancelAnalyzeHandler);
       const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
       const existing = history.find(
-        (item) => cleanUrl(item.url) === cleanUrl(url),
+        (item: { url: string }) => cleanUrl(item.url) === cleanUrl(url),
       );
       if (existing && existing.localFiles && existing.localFiles.length > 0) {
         for (const dl of data.result.downloads) {
-          const match = existing.localFiles.find((lf) => lf.type === dl.type);
+          const match = existing.localFiles.find((lf: { type?: string; path: string }) => lf.type === dl.type);
           if (match && Filesystem) {
             try {
               const uriObj = await Filesystem.getUri({
@@ -885,22 +888,22 @@ downloadBtn.addEventListener("click", async () => {
       handleScrapeError(data, data?.statusCode);
       if (loaderText)
         loaderText.textContent =
-          translations[currentLang]["label-error"] + ": " + errMsg;
+          translations[currentLang as keyof typeof translations]["label-error"] + ": " + errMsg;
       hideLoader(3000);
       if (supportedSection) supportedSection.classList.remove("hidden");
       autoClearInputBox();
     }
   } catch (err) {
     downloadBtn.removeEventListener("click", cancelAnalyzeHandler);
-    if (err._isCancelled) {
+    if ((err as { _isCancelled?: boolean })._isCancelled) {
       // Silent cancel — already handled by cancelAnalyzeHandler
     } else {
       console.error("[CRITICAL] Download Flow Error:", err);
       if (loaderText)
         loaderText.textContent =
-          translations[currentLang]["label-fatal"] + ": " + err.message;
+          translations[currentLang as keyof typeof translations]["label-fatal"] + ": " + (err as Error).message;
       showToast(
-        translations[currentLang]["label-fatal-error"] + ": " + err.message,
+        translations[currentLang as keyof typeof translations]["label-fatal-error"] + ": " + (err as Error).message,
       );
       hideLoader(5000);
       if (supportedSection) supportedSection.classList.remove("hidden");
@@ -910,5 +913,5 @@ downloadBtn.addEventListener("click", async () => {
 
   downloadBtn.classList.remove("is-cancelling");
   downloadBtn.disabled = false;
-  downloadBtn.textContent = translations[currentLang]["btn-analyze"];
+  downloadBtn.textContent = translations[currentLang as keyof typeof translations]["btn-analyze"];
 });

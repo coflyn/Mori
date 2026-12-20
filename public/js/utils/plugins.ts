@@ -1,6 +1,6 @@
 // Capacitor Native Plugins Registry & Auto-Sync
 
-const win = typeof window !== "undefined" ? window : globalThis;
+const win = typeof window !== "undefined" ? window : (globalThis as unknown as Window);
 
 export let CapacitorHttp = win.Capacitor?.Plugins?.CapacitorHttp;
 export let Filesystem = win.Capacitor?.Plugins?.Filesystem;

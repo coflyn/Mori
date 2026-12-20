@@ -4,8 +4,12 @@ import { ensurePdfLib } from "../../utils/pdfHelper.ts";
 
 // Returns { blob, numPages, size }; pageSize "fit" keeps image size, "a4" fits to A4; onProgress(current, total)
 export async function imagesToPdf(
-  files,
-  { pageSize = "fit", quality = 0.9, onProgress = null } = {},
+  files: unknown[],
+  {
+    pageSize = "fit",
+    quality = 0.9,
+    onProgress = null,
+  }: { pageSize?: string; quality?: number; onProgress?: ((current: number, total: number) => void) | null } = {},
 ) {
   if (!files || !Array.isArray(files) || files.length === 0) {
     throw new Error("No image files provided.");
@@ -37,7 +41,7 @@ export async function imagesToPdf(
   const A4_HEIGHT = 841.89;
 
   for (let i = 0; i < total; i++) {
-    const file = files[i];
+    const file = files[i] as Blob;
     onProgress?.(i + 1, total);
 
     // Yield to UI rendering loop
@@ -71,7 +75,7 @@ export async function imagesToPdf(
           const canvas = document.createElement("canvas");
           canvas.width = img.naturalWidth || img.width || 800;
           canvas.height = img.naturalHeight || img.height || 1000;
-          const ctx = canvas.getContext("2d");
+          const ctx = canvas.getContext("2d")!;
           ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0);

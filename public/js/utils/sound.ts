@@ -2,7 +2,7 @@
 
 import { triggerHaptic } from "./device.ts";
 
-let unlockedAudioCtx = null;
+let unlockedAudioCtx: AudioContext | null = null;
 
 export function unlockAudioContext() {
   try {
@@ -25,7 +25,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("touchstart", unlock, { once: true, passive: true });
 }
 
-function playProceduralChime(ctx, now) {
+function playProceduralChime(ctx: AudioContext, now: number) {
   try {
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
@@ -126,7 +126,7 @@ export function playSynthesizedSound(packName = "chime") {
   }
 }
 
-export function previewSound(packName) {
+export function previewSound(packName: string | null | undefined) {
   playSynthesizedSound(packName || "chime");
 }
 

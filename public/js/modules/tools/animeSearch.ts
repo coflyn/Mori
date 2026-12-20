@@ -1,14 +1,14 @@
 // animeSearch.js — Anime Scene Search via trace.moe API
 const TRACE_API_BASE = "https://api.trace.moe/search";
 
-export function formatTimestamp(seconds) {
+export function formatTimestamp(seconds: unknown) {
   if (typeof seconds !== "number" || isNaN(seconds) || seconds < 0) return "00:00";
   const m = Math.floor(seconds / 60);
   const s = Math.floor(seconds % 60);
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-export async function searchAnimeScene(input) {
+export async function searchAnimeScene(input: unknown) {
   if (!input) {
     throw new Error("Please provide an image URL or upload an image file.");
   }
@@ -58,7 +58,7 @@ export async function searchAnimeScene(input) {
     throw new Error(res.error);
   }
 
-  const rawResults = Array.isArray(res?.result) ? res.result : [];
+  const rawResults: any[] = Array.isArray(res?.result) ? res.result : [];
   if (rawResults.length === 0) {
     return {
       status: true,

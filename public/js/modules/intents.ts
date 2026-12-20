@@ -109,9 +109,9 @@ pasteBtn?.addEventListener("click", () => handlePasteFromClipboard());
 urlInput.addEventListener("input", () => {
   if (!isBatchMode) {
     const isEmpty = urlInput.value === "";
-    clearBtn.classList.toggle("hidden", isEmpty);
-    pasteBtn.classList.remove("hidden");
-    pasteBtn.classList.toggle("compact-fab", !isEmpty);
+    clearBtn!.classList.toggle("hidden", isEmpty);
+    pasteBtn!.classList.remove("hidden");
+    pasteBtn!.classList.toggle("compact-fab", !isEmpty);
   }
 });
 
@@ -136,20 +136,20 @@ urlInput.addEventListener("paste", () => {
 batchUrlInput?.addEventListener("input", () => {
   if (isBatchMode) {
     const isEmpty = batchUrlInput.value === "";
-    clearBtn.classList.toggle("hidden", isEmpty);
-    pasteBtn.classList.remove("hidden");
-    pasteBtn.classList.toggle("compact-fab", !isEmpty);
+    clearBtn!.classList.toggle("hidden", isEmpty);
+    pasteBtn!.classList.remove("hidden");
+    pasteBtn!.classList.toggle("compact-fab", !isEmpty);
   }
 });
 
-clearBtn.addEventListener("click", () => {
+clearBtn!.addEventListener("click", () => {
   if (isBatchMode) {
     if (batchUrlInput) batchUrlInput.value = "";
   } else {
     urlInput.value = "";
   }
-  clearBtn.classList.add("hidden");
-  pasteBtn.classList.remove("hidden", "compact-fab");
+  clearBtn!.classList.add("hidden");
+  pasteBtn!.classList.remove("hidden", "compact-fab");
   if (isBatchMode && batchUrlInput) {
     batchUrlInput.focus();
   } else {
@@ -162,13 +162,13 @@ closeResult?.addEventListener("click", () => {
   if (slidesWrapper) {
     stopAllMedia(slidesWrapper);
   }
-  resultSection.classList.add("hidden");
+  resultSection!.classList.add("hidden");
   const supportedSection = document.querySelector(".supported-section");
   if (supportedSection) supportedSection.classList.remove("hidden");
 });
 
 if (App && typeof App.addListener === "function") {
-  App.addListener("appUrlOpen", (data) => {
+  App.addListener("appUrlOpen", (data: { url?: string }) => {
     if (data.url) {
       setIntentPending(false);
       setLastHandledLinkTime(Date.now());
@@ -179,7 +179,7 @@ if (App && typeof App.addListener === "function") {
   });
 
   if (typeof App.getLaunchUrl === "function") {
-    App.getLaunchUrl().then((data) => {
+    App.getLaunchUrl().then((data: { url?: string } | undefined) => {
       if (data && data.url) {
         setLastHandledLinkTime(Date.now());
         urlInput.value = data.url;
@@ -189,7 +189,7 @@ if (App && typeof App.addListener === "function") {
     });
   }
 
-  App.addListener("appStateChange", ({ isActive }) => {
+  App.addListener("appStateChange", ({ isActive }: { isActive: boolean }) => {
     if (isActive) {
       try {
         checkAndMergePendingHistory();
@@ -241,7 +241,7 @@ export function mergePendingHistorySync() {
       if (!newItem || !newItem.title) return;
       const targetClean = cleanUrl(newItem.url);
       const existingIdx = history.findIndex(
-        (h) => cleanUrl(h.url) === targetClean,
+        (h: { url: string }) => cleanUrl(h.url) === targetClean,
       );
       if (existingIdx !== -1) {
         const existing = history[existingIdx];

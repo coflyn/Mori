@@ -11,7 +11,7 @@ export const CHROME_MOBILE_UA =
 export const CHROME_UA =
   "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36";
 
-export const UA_PRESETS = {
+export const UA_PRESETS: Record<string, string> = {
   default: CHROME_UA,
   chrome: CHROME_UA,
   safari: CHROME_MOBILE_UA,
@@ -25,7 +25,7 @@ export function getUserAgent() {
   return UA_PRESETS[mode] || UA_PRESETS.default;
 }
 
-export function getCookiesFromHeaders(headers) {
+export function getCookiesFromHeaders(headers: Record<string, string | string[] | undefined>) {
   const raw = headers["Set-Cookie"] || headers["set-cookie"] || "";
   if (!raw) return "";
   if (Array.isArray(raw)) return raw.map((c) => c.split(";")[0]).join("; ");
@@ -36,13 +36,13 @@ export function getCookiesFromHeaders(headers) {
     .join("; ");
 }
 
-export function serializeData(obj) {
+export function serializeData(obj: Record<string, string | number | boolean>) {
   return Object.keys(obj)
     .map((key) => encodeURIComponent(key) + "=" + encodeURIComponent(obj[key]))
     .join("&");
 }
 
-export function decodeSnapSave(data) {
+export function decodeSnapSave(data: string) {
   try {
     const regex =
       /eval\(function\(h,u,n,t,e,r\)\{.*?\}\("(.*?)",(\d+),"(.*?)",(\d+),(\d+),(\d+)\)\)/;
@@ -71,7 +71,7 @@ export function decodeSnapSave(data) {
   }
 }
 
-export function extractFinalUrl(input) {
+export function extractFinalUrl(input: string | null | undefined) {
   if (!input) return null;
   let raw = input.trim().replace(/^["'\\]+|["'\\]+$/g, ""),
     isRender = false;
@@ -98,7 +98,7 @@ export function extractFinalUrl(input) {
 }
 
 // Escape HTML to prevent XSS from scraped titles
-export function escapeHtml(str) {
+export function escapeHtml(str: unknown) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -107,12 +107,12 @@ export function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-export function truncate(str, num = 80) {
+export function truncate(str: string | null | undefined, num = 80) {
   if (!str) return "";
   return str.length > num ? str.slice(0, num) + "..." : str;
 }
 
-export function handleScrapeError(err, status = null) {
+export function handleScrapeError(err: { message?: string }, status: number | null = null) {
   let msg = "Something went wrong.";
   if (status === 403 || status === 429) {
     msg = "IP Blocked! Please use a VPN or mobile data.";
@@ -137,7 +137,7 @@ export function handleScrapeError(err, status = null) {
 export async function cleanupOrphanedTempFiles() {
   if (!Filesystem) return;
   const directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
-  const normalize = (val, fallback) => {
+  const normalize = (val: string | null, fallback: string) => {
     const raw = (val || fallback).trim().replace(/^\/+/, "");
     if (raw === "Mori") return "Download/Mori";
     if (raw === "Mori/Music") return "Download/Mori/Music";

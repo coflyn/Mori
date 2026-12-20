@@ -23,7 +23,7 @@ import {
   wipeDataBtn,
 } from "../core.ts";
 
-export function formatPathDisplay(pathStr) {
+export function formatPathDisplay(pathStr: string) {
   if (!pathStr) return "/";
   if (pathStr.startsWith("/") || /^[a-zA-Z]:[/\\]/.test(pathStr)) {
     return pathStr;
@@ -60,7 +60,7 @@ export function updateDlStatsDisplay() {
   if (historyEl) historyEl.textContent = history.length.toLocaleString();
 }
 
-export async function getFolderSize(path, directory) {
+export async function getFolderSize(path: string, directory: string): Promise<number> {
   let size = 0;
   try {
     const readdir = await Filesystem.readdir({ path, directory });
@@ -111,10 +111,10 @@ export async function clearCacheSilently() {
     const history = JSON.parse(localStorage.getItem("mori_history") || "[]");
     const activeThumbs = new Set(
       history
-        .map((item) => item.thumbnail)
-        .filter((t) => t && t.startsWith("thumb_")),
+        .map((item: { thumbnail?: string }) => item.thumbnail)
+        .filter((t: string | undefined) => t && t.startsWith("thumb_")),
     );
-    history.forEach((item) => {
+    history.forEach((item: { localThumbnail?: string }) => {
       if (item.localThumbnail && item.localThumbnail.startsWith("thumb_")) {
         activeThumbs.add(item.localThumbnail);
       }
@@ -347,7 +347,7 @@ export function initStorageSettings() {
       chips.forEach((chip) => {
         chip.addEventListener("click", () => {
           if (input) {
-            input.value = chip.getAttribute("data-path");
+            input.value = chip.getAttribute("data-path")!;
             updateActiveChips();
             input.focus();
           }
@@ -476,7 +476,7 @@ export function initStorageSettings() {
       chips.forEach((chip) => {
         chip.addEventListener("click", () => {
           if (input) {
-            input.value = chip.getAttribute("data-path");
+            input.value = chip.getAttribute("data-path")!;
             updateActiveChips();
             input.focus();
           }

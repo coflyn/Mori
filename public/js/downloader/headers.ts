@@ -2,7 +2,7 @@
 import { getUserAgent } from "../utils/index.ts";
 
 // Unwraps download URLs hidden in a query param (e.g. pindown.io)
-export function cleanDownloadUrl(actualDownloadUrl) {
+export function cleanDownloadUrl(actualDownloadUrl: string) {
   if (
     actualDownloadUrl.includes("pindown.io") &&
     actualDownloadUrl.includes("file=")
@@ -19,7 +19,12 @@ export function cleanDownloadUrl(actualDownloadUrl) {
   return actualDownloadUrl;
 }
 
-export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHeaders = {}) {
+export function buildDownloadHeaders(
+  actualDownloadUrl: string,
+  sourceUrl: string | null | undefined,
+  url: string | null | undefined,
+  customHeaders: Record<string, string> | null | undefined = {},
+) {
   const isYtmp3GG =
     actualDownloadUrl.includes("ytmp3.gg") ||
     actualDownloadUrl.includes("convert1s.com") ||
@@ -49,7 +54,7 @@ export function buildDownloadHeaders(actualDownloadUrl, sourceUrl, url, customHe
     (url &&
       (url.includes("twitter") || /(?:^|[/.])x\.com(?:[/?#:]|$)/i.test(url)));
 
-  const downloadHeaders = {
+  const downloadHeaders: Record<string, string> = {
     "User-Agent": getUserAgent(),
     "Accept-Encoding": "identity",
   };

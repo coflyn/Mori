@@ -9,7 +9,7 @@ import {
   escapeHtml as esc,
 } from "../../utils/index.ts";
 import { startNativeDownload } from "../../ui/nativeDownload.ts";
-import { sniffWebMedia } from "./sniffer.ts";
+import { sniffWebMedia, type SniffedMedia } from "./sniffer.ts";
 import { findTikTokUser } from "./tiktokFinder.ts";
 import { searchAnimeScene, formatTimestamp } from "./animeSearch.ts";
 import { convertImage } from "./imageConverter.ts";
@@ -34,11 +34,11 @@ type CheckerPlatform = {
   tld?: string;
 };
 
-let activeToolSubView = null;
-const toolCleanups = [];
+let activeToolSubView: HTMLElement | null = null;
+const toolCleanups: (() => void)[] = [];
 const activeObjectUrls = new Set<string>();
 
-export function trackObjectUrl(url) {
+export function trackObjectUrl(url: string) {
   if (url && typeof url === "string" && url.startsWith("blob:")) {
     activeObjectUrls.add(url);
   }
@@ -116,7 +116,7 @@ async function readTextFromClipboard() {
   }
 }
 
-function formatNumber(num) {
+function formatNumber(num: number | null | undefined) {
   if (num === null || num === undefined) return "-";
   if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + "M";
   if (num >= 1_000) return (num / 1_000).toFixed(1) + "K";
@@ -171,7 +171,7 @@ export function initTools() {
   initUsernameCheckerController();
 }
 
-function capitalize(s) {
+function capitalize(s: unknown) {
   if (!s || typeof s !== "string") return "";
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 }
@@ -190,7 +190,7 @@ function initSnifferController() {
   const filterChipsWrap = document.getElementById("snifferFilterChips");
   const filterChips = document.querySelectorAll(".sniffer-filter-chip");
 
-  let lastSniffData = null;
+  let lastSniffData: Awaited<ReturnType<typeof sniffWebMedia>> | null = null;
   let activeFilter = "all";
 
   // Live In-App Browser callback bridge
@@ -201,9 +201,9 @@ function initSnifferController() {
       const rawUrls = Array.isArray(data?.urls) ? data.urls : [];
 
       const seen = new Set();
-      const videos = [];
-      const audios = [];
-      const images = [];
+      const videos: SniffedMedia[] = [];
+      const audios: SniffedMedia[] = [];
+      const images: SniffedMedia[] = [];
 
       const VIDEO_EXT = /\.(mp4|webm|mov|mkv|m4v|3gp|avi|flv)(\?|#|$)/i;
       const STREAM_EXT = /\.(m3u8|mpd)(\?|#|$)/i;
@@ -364,7 +364,7 @@ function initSnifferController() {
         resultsContainer.innerHTML = `
           <div class="tool-error-card">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-            <p>${esc(err.message || t("err-sniff-failed"))}</p>
+            <p>${esc((err as Error).message || t("err-sniff-failed"))}</p>
           </div>
         `;
       }
@@ -386,7 +386,7 @@ function initSnifferController() {
     });
   });
 
-  function renderSnifferResults(data, filter) {
+  function renderSnifferResults(data: Awaited<ReturnType<typeof sniffWebMedia>>, filter: string) {
     if (!resultsContainer) return;
     resultsContainer.innerHTML = "";
     filterChipsWrap?.classList.toggle("hidden", !(data?.total > 0));
@@ -586,7 +586,7 @@ function initTiktokFinderController() {
         resultContainer.innerHTML = `
           <div class="tool-error-card">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-            <p>${esc(err.message || t("err-tiktok-lookup"))}</p>
+            <p>${esc((err as Error).message || t("err-tiktok-lookup"))}</p>
           </div>
         `;
       }
@@ -596,10 +596,10 @@ function initTiktokFinderController() {
     }
   });
 
-  function renderTiktokProfile(p, quota) {
+  function renderTiktokProfile(p: any, quota: unknown) {
     if (!resultContainer) return;
 
-    function formatTiktokDate(isoStr) {
+    function formatTiktokDate(isoStr: string) {
       if (!isoStr) return t("label-never");
       try {
         const d = new Date(isoStr);
@@ -825,7 +825,7 @@ function initAnimeSearchController() {
   const loader = document.getElementById("animeLoader");
   const resultsContainer = document.getElementById("animeResults");
 
-  let selectedFile = null;
+  let selectedFile: File | null = null;
 
   pasteBtn?.addEventListener("click", async () => {
     triggerHaptic("light");
@@ -893,7 +893,7 @@ function initAnimeSearchController() {
         resultsContainer.innerHTML = `
           <div class="tool-error-card">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-            <p>${esc(err.message || t("err-anime-search"))}</p>
+            <p>${esc((err as Error).message || t("err-anime-search"))}</p>
           </div>
         `;
       }
@@ -903,7 +903,7 @@ function initAnimeSearchController() {
     }
   });
 
-  function renderAnimeResults(data) {
+  function renderAnimeResults(data: Awaited<ReturnType<typeof searchAnimeScene>>) {
     if (!resultsContainer) return;
 
     if (!data.results || data.results.length === 0) {
@@ -994,11 +994,11 @@ function initAnimeSearchController() {
           btn.style.pointerEvents = "none";
           showToast(t("toast-downloading-clip"));
           await startNativeDownload(
-            videoUrl,
+            videoUrl!,
             "MP4",
             title,
             null,
-            videoUrl,
+            videoUrl!,
             true,
             {
               thumbnail: item.imageUrl || null,
@@ -1036,7 +1036,7 @@ function initAnimeSearchController() {
   });
 }
 
-function categoryLabel(category) {
+function categoryLabel(category: string) {
   const keys = {
     Domain: "cat-domain",
     "Social Video": "cat-social-video",
@@ -1052,10 +1052,10 @@ function categoryLabel(category) {
     Blog: "cat-blog",
     Design: "cat-design",
   };
-  return keys[category] ? t(keys[category]) : category;
+  return keys[category as keyof typeof keys] ? t(keys[category as keyof typeof keys]) : category;
 }
 
-function formatBytes(bytes) {
+function formatBytes(bytes: number) {
   if (!bytes || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB"];
   let i = 0;
@@ -1103,11 +1103,11 @@ function initConverterController() {
     "converterSaveBtn",
   ) as HTMLButtonElement;
 
-  let selectedFile = null;
+  let selectedFile: File | null = null;
   let targetFormat = "image/jpeg";
   let targetQuality = 0.9;
   let targetScale = 1.0;
-  let convertedBlob = null;
+  let convertedBlob: Blob | null = null;
   let convertedExt = "jpg";
 
   dropzone?.addEventListener("click", () => {
@@ -1134,11 +1134,11 @@ function initConverterController() {
     }
   });
 
-  function handleFileSelected(file) {
+  function handleFileSelected(file: File) {
     selectedFile = file;
     const reader = new FileReader();
     reader.onload = (e) => {
-      if (previewImg) previewImg.src = e.target.result as string;
+      if (previewImg) previewImg.src = e.target!.result as string;
       const img = new Image();
       img.onload = () => {
         if (origName) origName.textContent = file.name;
@@ -1150,7 +1150,7 @@ function initConverterController() {
         optionsCard?.classList.remove("hidden");
         resultCard?.classList.add("hidden");
       };
-      img.src = e.target.result as string;
+      img.src = e.target!.result as string;
     };
     reader.readAsDataURL(file);
   }
@@ -1219,7 +1219,7 @@ function initConverterController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-image-converted"));
     } catch (err) {
-      showToast(err.message || t("err-convert-image"));
+      showToast((err as Error).message || t("err-convert-image"));
     } finally {
       runBtn.disabled = false;
       runBtn.innerHTML = `<span>${t("btn-convert-image") || "Convert Image"}</span>`;
@@ -1286,9 +1286,9 @@ function initExtractorController() {
     "extractorSaveBtn",
   ) as HTMLButtonElement;
 
-  let selectedVideoFile = null;
+  let selectedVideoFile: File | null = null;
   let selectedChannels = "stereo";
-  let extractedAudioBlob = null;
+  let extractedAudioBlob: Blob | null = null;
 
   dropzone?.addEventListener("click", () => {
     triggerHaptic("light");
@@ -1314,7 +1314,7 @@ function initExtractorController() {
     }
   });
 
-  function handleVideoSelected(file) {
+  function handleVideoSelected(file: File) {
     selectedVideoFile = file;
     const url = trackObjectUrl(URL.createObjectURL(file));
     if (previewVideo) {
@@ -1362,7 +1362,7 @@ function initExtractorController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-audio-extracted"));
     } catch (err) {
-      showToast(err.message || t("err-extract-audio"));
+      showToast((err as Error).message || t("err-extract-audio"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -1429,9 +1429,9 @@ function initPdfCompressorController() {
   const resultDiffEl = document.getElementById("pdfResultDiff");
   const saveBtn = document.getElementById("pdfSaveBtn") as HTMLButtonElement;
 
-  let selectedPdfFile = null;
+  let selectedPdfFile: File | null = null;
   let selectedLevel = "medium";
-  let compressedPdfBlob = null;
+  let compressedPdfBlob: Blob | null = null;
 
   dropzone?.addEventListener("click", () => {
     triggerHaptic("light");
@@ -1460,7 +1460,7 @@ function initPdfCompressorController() {
     }
   });
 
-  function handlePdfSelected(file) {
+  function handlePdfSelected(file: File) {
     selectedPdfFile = file;
     if (fileNameEl) fileNameEl.textContent = file.name;
     if (fileDetailsEl) fileDetailsEl.textContent = formatBytes(file.size);
@@ -1516,7 +1516,7 @@ function initPdfCompressorController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-pdf-compressed"));
     } catch (err) {
-      showToast(err.message || t("err-compress-pdf"));
+      showToast((err as Error).message || t("err-compress-pdf"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -1669,7 +1669,7 @@ function initUsernameCheckerController() {
         }),
       );
     } catch (err) {
-      showToast(err.message || t("err-username-check"));
+      showToast((err as Error).message || t("err-username-check"));
     } finally {
       runBtn.disabled = false;
       runBtn.innerHTML = `<span>${t("btn-check-username") || "Check Availability"}</span>`;
@@ -1704,19 +1704,19 @@ function initFpsConverterController() {
   const resultDetails = document.getElementById("fpsResultDetails");
   const saveBtn = document.getElementById("fpsSaveBtn") as HTMLButtonElement;
 
-  let selectedVideoFile = null;
+  let selectedVideoFile: File | null = null;
   let selectedFps = 30;
-  let convertedVideoBlob = null;
+  let convertedVideoBlob: Blob | null = null;
   let convertedExt = "mp4";
 
-  function setFps(targetVal) {
-    const val = Math.max(1, Math.min(120, parseInt(targetVal, 10) || 30));
+  function setFps(targetVal: string | number | null) {
+    const val = Math.max(1, Math.min(120, parseInt(targetVal as string, 10) || 30));
     selectedFps = val;
     if (fpsCustomSlider) fpsCustomSlider.value = String(val);
     if (fpsCustomInput) fpsCustomInput.value = String(val);
 
     fpsChips.forEach((chip) => {
-      const chipFps = parseInt(chip.getAttribute("data-fps"), 10);
+      const chipFps = parseInt(chip.getAttribute("data-fps") as string, 10);
       if (chipFps === val) {
         chip.classList.add("active");
       } else {
@@ -1749,7 +1749,7 @@ function initFpsConverterController() {
     }
   });
 
-  async function handleVideoSelected(file) {
+  async function handleVideoSelected(file: File) {
     selectedVideoFile = file;
     const url = trackObjectUrl(URL.createObjectURL(file));
     if (previewVideo) {
@@ -1824,7 +1824,7 @@ function initFpsConverterController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-fps-converted"));
     } catch (err) {
-      showToast(err.message || t("err-convert-fps"));
+      showToast((err as Error).message || t("err-convert-fps"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -1922,12 +1922,12 @@ function initVideoCompressorController() {
     "compressorSaveBtn",
   ) as HTMLButtonElement;
 
-  let selectedFile = null;
+  let selectedFile: File | null = null;
   let selectedLevel = "medium";
   let customScale = 0.75;
   let customBitrate = 2_200_000;
   let videoDuration = 1;
-  let compressedBlob = null;
+  let compressedBlob: Blob | null = null;
   let compressedExt = "mp4";
 
   function refreshEstimate() {
@@ -1974,7 +1974,7 @@ function initVideoCompressorController() {
     }
   });
 
-  async function handleVideoSelected(file) {
+  async function handleVideoSelected(file: File) {
     selectedFile = file;
     const url = trackObjectUrl(URL.createObjectURL(file));
     if (previewVideo) previewVideo.src = url;
@@ -2066,7 +2066,7 @@ function initVideoCompressorController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-video-compressed"));
     } catch (err) {
-      showToast(err.message || t("err-compress-video"));
+      showToast((err as Error).message || t("err-compress-video"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -2140,9 +2140,9 @@ function initImg2pdfController() {
     "img2pdfSaveBtn",
   ) as HTMLButtonElement;
 
-  let selectedFiles = [];
+  let selectedFiles: File[] = [];
   let selectedFit = "fit";
-  let generatedPdfBlob = null;
+  let generatedPdfBlob: Blob | null = null;
 
   dropzone?.addEventListener("click", () => {
     triggerHaptic("light");
@@ -2170,7 +2170,7 @@ function initImg2pdfController() {
     if (files.length > 0) handleFilesSelected(files);
   });
 
-  function handleFilesSelected(files) {
+  function handleFilesSelected(files: File[]) {
     selectedFiles = files;
     const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
     if (summaryEl) {
@@ -2230,7 +2230,7 @@ function initImg2pdfController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-img2pdf-done"));
     } catch (err) {
-      showToast(err.message || t("err-img2pdf"));
+      showToast((err as Error).message || t("err-img2pdf"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -2286,10 +2286,10 @@ function initPdf2imgController() {
     "pdf2imgSaveAllBtn",
   ) as HTMLButtonElement;
 
-  let selectedPdfFile = null;
+  let selectedPdfFile: File | null = null;
   let selectedFormat = "image/jpeg";
   let selectedScale = 1.5;
-  let extractedPages = [];
+  let extractedPages: Awaited<ReturnType<typeof pdfToImages>>["pages"] = [];
 
   dropzone?.addEventListener("click", () => {
     triggerHaptic("light");
@@ -2314,7 +2314,7 @@ function initPdf2imgController() {
     if (file) handlePdfSelected(file);
   });
 
-  function handlePdfSelected(file) {
+  function handlePdfSelected(file: File) {
     selectedPdfFile = file;
     if (fileNameEl) fileNameEl.textContent = file.name;
     if (fileDetailsEl) fileDetailsEl.textContent = formatBytes(file.size);
@@ -2336,7 +2336,7 @@ function initPdf2imgController() {
       triggerHaptic("light");
       scaleChips.forEach((c) => c.classList.remove("active"));
       chip.classList.add("active");
-      selectedScale = parseFloat(chip.getAttribute("data-scale")) || 1.5;
+      selectedScale = parseFloat(chip.getAttribute("data-scale") as string) || 1.5;
     });
   });
 
@@ -2415,7 +2415,7 @@ function initPdf2imgController() {
       resultCard?.classList.remove("hidden");
       showToast(t("toast-pdf2img-done"));
     } catch (err) {
-      showToast(err.message || t("err-pdf2img"));
+      showToast((err as Error).message || t("err-pdf2img"));
     } finally {
       runBtn.disabled = false;
       loader?.classList.add("hidden");
@@ -2443,7 +2443,7 @@ function initPdf2imgController() {
       }
       showToast(t("toast-all-images-saved"));
     } catch (err) {
-      showToast(err.message || "Failed to save images");
+      showToast((err as Error).message || "Failed to save images");
     } finally {
       saveAllBtn.disabled = false;
     }

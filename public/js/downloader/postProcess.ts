@@ -5,6 +5,7 @@ import {
   playCompletionSound,
   autoClearInputBox,
 } from "../utils/index.ts";
+import type { SavedFile } from "./storage.ts";
 import { translations } from "../i18n/index.ts";
 import { currentLang } from "../modules/core.ts";
 
@@ -19,7 +20,19 @@ export async function handlePostDownload({
   btn,
   originalContent,
   progressContainer,
-  meta = {} as { title?: string; thumbnail?: string; type?: string },
+  meta = {} as { title?: string; thumbnail?: string | null; type?: string },
+}: {
+  savedFile: SavedFile;
+  successfulDir: string;
+  sourceUrl: string | null | undefined;
+  url: string;
+  effectiveTitle: string;
+  fileName: string;
+  targetFolder: string;
+  btn: HTMLButtonElement | null;
+  originalContent: string;
+  progressContainer: HTMLElement | null;
+  meta?: { title?: string; thumbnail?: string | null; type?: string };
 }) {
   triggerHaptic("success");
   if (!window._moriPlaylistDownloading) {
