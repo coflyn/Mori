@@ -1,5 +1,5 @@
 // index.js — Tools Page Manager: Navigation and Tool Controllers
-import { t, getInitialLanguage } from "../../i18n/index.js";
+import { t, getInitialLanguage } from "../../i18n/index.ts";
 import {
   showToast,
   triggerHaptic,
@@ -7,24 +7,24 @@ import {
   pauseAllMedia,
   Filesystem,
   escapeHtml as esc,
-} from "../../utils/index.js";
-import { startNativeDownload } from "../../ui/nativeDownload.js";
-import { sniffWebMedia } from "./sniffer.js";
-import { findTikTokUser } from "./tiktokFinder.js";
-import { searchAnimeScene, formatTimestamp } from "./animeSearch.js";
-import { convertImage } from "./imageConverter.js";
-import { extractAudioFromVideoFile } from "./audioExtractor.js";
-import { convertVideoFps, getVideoInfo } from "./fpsConverter.js";
-import { compressVideo, estimateCompressedSize } from "./videoCompressor.js";
-import { compressPdfFile } from "./pdfCompressor.js";
-import { imagesToPdf } from "./imageToPdf.js";
-import { pdfToImages } from "./pdfToImage.js";
+} from "../../utils/index.ts";
+import { startNativeDownload } from "../../ui/nativeDownload.ts";
+import { sniffWebMedia } from "./sniffer.ts";
+import { findTikTokUser } from "./tiktokFinder.ts";
+import { searchAnimeScene, formatTimestamp } from "./animeSearch.ts";
+import { convertImage } from "./imageConverter.ts";
+import { extractAudioFromVideoFile } from "./audioExtractor.ts";
+import { convertVideoFps, getVideoInfo } from "./fpsConverter.ts";
+import { compressVideo, estimateCompressedSize } from "./videoCompressor.ts";
+import { compressPdfFile } from "./pdfCompressor.ts";
+import { imagesToPdf } from "./imageToPdf.ts";
+import { pdfToImages } from "./pdfToImage.ts";
 import {
   checkAllUsernames,
   CHECKER_PLATFORMS,
   toDomainLabel,
-} from "./usernameChecker.js";
-import { saveBlobToMori } from "./storageHelper.js";
+} from "./usernameChecker.ts";
+import { saveBlobToMori } from "./storageHelper.ts";
 
 type CheckerPlatform = {
   id: string;
@@ -576,7 +576,7 @@ function initTiktokFinderController() {
     try {
       const res = await findTikTokUser(query);
       if (res.status && res.profile) {
-        renderTiktokProfile(res.profile, res.quota);
+        renderTiktokProfile(res.profile, (res as { quota?: unknown }).quota);
         showToast(t("toast-profile-ok"));
       } else {
         throw new Error(res.message || t("err-account-not-found"));

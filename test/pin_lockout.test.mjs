@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { pinLockRemainingMs, recordPinFailure, clearPinFailures } from "../public/js/utils/pinLockout.js";
+import { pinLockRemainingMs, recordPinFailure, clearPinFailures } from "../public/js/utils/pinLockout.ts";
 
 console.log("Running PIN lockout tests...");
 

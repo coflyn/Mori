@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sniffWebMedia, cleanUnescapeUrl } from "../public/js/modules/tools/sniffer.js";
-import { findTikTokUser } from "../public/js/modules/tools/tiktokFinder.js";
-import { formatTimestamp, searchAnimeScene } from "../public/js/modules/tools/animeSearch.js";
-import { convertImage } from "../public/js/modules/tools/imageConverter.js";
-import { audioBufferToWav, extractAudioFromVideoFile } from "../public/js/modules/tools/audioExtractor.js";
-import { compressPdfFile, readPdfImage } from "../public/js/modules/tools/pdfCompressor.js";
-import { imagesToPdf } from "../public/js/modules/tools/imageToPdf.js";
-import { pdfToImages } from "../public/js/modules/tools/pdfToImage.js";
+import { sniffWebMedia, cleanUnescapeUrl } from "../public/js/modules/tools/sniffer.ts";
+import { findTikTokUser } from "../public/js/modules/tools/tiktokFinder.ts";
+import { formatTimestamp, searchAnimeScene } from "../public/js/modules/tools/animeSearch.ts";
+import { convertImage } from "../public/js/modules/tools/imageConverter.ts";
+import { audioBufferToWav, extractAudioFromVideoFile } from "../public/js/modules/tools/audioExtractor.ts";
+import { compressPdfFile, readPdfImage } from "../public/js/modules/tools/pdfCompressor.ts";
+import { imagesToPdf } from "../public/js/modules/tools/imageToPdf.ts";
+import { pdfToImages } from "../public/js/modules/tools/pdfToImage.ts";
 import {
   convertVideoFps,
   getVideoInfo,
@@ -15,17 +15,17 @@ import {
   injectWebmDuration,
   patchMp4Duration,
   patchMediaDuration,
-} from "../public/js/modules/tools/fpsConverter.js";
+} from "../public/js/modules/tools/fpsConverter.ts";
 import {
   compressVideo,
   estimateCompressedSize,
   getVideoInfo as getCompressorVideoInfo,
-} from "../public/js/modules/tools/videoCompressor.js";
+} from "../public/js/modules/tools/videoCompressor.ts";
 import {
   checkAllUsernames,
   CHECKER_PLATFORMS,
   toDomainLabel,
-} from "../public/js/modules/tools/usernameChecker.js";
+} from "../public/js/modules/tools/usernameChecker.ts";
 
 // Mock localStorage
 if (!globalThis.localStorage) {

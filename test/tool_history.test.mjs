@@ -8,7 +8,7 @@ const rootDir = process.cwd();
 
 // Verify history.js creates new history entry on mori_file_saved if !matched
 const historyContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/history.js"),
+  path.join(rootDir, "public/js/modules/history.ts"),
   "utf8"
 );
 assert.match(
@@ -29,12 +29,12 @@ assert.match(
 
 // Verify storageHelper.js dispatches mori_file_saved
 const storageHelperContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/tools/storageHelper.js"),
+  path.join(rootDir, "public/js/modules/tools/storageHelper.ts"),
   "utf8"
 );
 assert.match(
   storageHelperContent,
-  /export async function saveBlobToMori\([\s\S]*?meta\s*=\s*\{\}\)/,
+  /export async function saveBlobToMori\([\s\S]*?meta(?::\s*\w+)?\s*=\s*\{\}\)/,
   "saveBlobToMori must accept meta parameter"
 );
 assert.match(
@@ -74,19 +74,19 @@ assert.match(
   "Sniffer media download must pass type & thumbnail metadata to startNativeDownload"
 );
 
-// Verify nativeDownload.js and postProcess.js forward meta
+// Verify nativeDownload.ts and postProcess.ts forward meta
 const nativeDownloadContent = fs.readFileSync(
-  path.join(rootDir, "public/js/ui/nativeDownload.js"),
+  path.join(rootDir, "public/js/ui/nativeDownload.ts"),
   "utf8"
 );
 assert.match(
   nativeDownloadContent,
-  /export async function startNativeDownload\([\s\S]*?meta\s*=\s*\{\}/,
+  /async function runNativeDownload\([\s\S]*?meta(?::[^=]*)?\s*=\s*\{\}/,
   "startNativeDownload must accept meta parameter"
 );
 
 const postProcessContent = fs.readFileSync(
-  path.join(rootDir, "public/js/downloader/postProcess.js"),
+  path.join(rootDir, "public/js/downloader/postProcess.ts"),
   "utf8"
 );
 assert.match(

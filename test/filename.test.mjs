@@ -8,7 +8,7 @@ import {
   sanitizeTitle,
   resolveUniqueFileName,
   releaseFileName,
-} from "../public/js/downloader/filename.js";
+} from "../public/js/downloader/filename.ts";
 
 // Mock localStorage
 const store = {};

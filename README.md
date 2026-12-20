@@ -262,64 +262,64 @@ Mori/
 │   │   ├── rtl.css             # Right-to-Left (RTL) language overrides for Arabic & Kurdish
 │   │   └── style.css           # Master stylesheet entry point
 │   ├── js/
-│   │   ├── app.js              # Application entry point and startup lifecycle
+│   │   ├── app.ts              # Application entry point and startup lifecycle
 │   │   ├── components/         # Reusable UI components
-│   │   │   └── player.js       # In-app media player
+│   │   │   └── player.ts       # In-app media player
 │   │   ├── downloader/         # Modular native download engine
-│   │   │   ├── filename.js     # Extension resolution, sanitization, and templates
-│   │   │   ├── headers.js      # Platform-specific Referer/Origin headers builder
-│   │   │   ├── resolver.js     # Asynchronous link resolver
-│   │   │   ├── storage.js      # Filesystem persistence and cleanup
-│   │   │   ├── postProcess.js  # MediaScanner and notification triggers
-│   │   │   └── index.js        # Downloader module entry
+│   │   │   ├── filename.ts     # Extension resolution, sanitization, and templates
+│   │   │   ├── headers.ts      # Platform-specific Referer/Origin headers builder
+│   │   │   ├── resolver.ts     # Asynchronous link resolver
+│   │   │   ├── storage.ts      # Filesystem persistence and cleanup
+│   │   │   └── postProcess.ts  # MediaScanner and notification triggers
 │   │   ├── i18n/               # Multi-language translations (10 languages + RTL support)
 │   │   │   ├── locales/        # Locale dictionaries (en, id, ja, ko, zh, ar, ru, tl, hi, es)
-│   │   │   └── index.js        # Translation loader and t() helper
+│   │   │   └── index.ts        # Translation loader and t() helper
 │   │   ├── modules/            # Core business logic & application state
-│   │   │   ├── authManager.js  # PIN passcode and biometric lock
-│   │   │   ├── batchManager.js # Multi-link batch queue and playlist manager
-│   │   │   ├── bgAnimation.js  # Live canvas backgrounds
-│   │   │   ├── core.js         # Shared state and constants
-│   │   │   ├── download.js     # Analysis pipeline and download controller
-│   │   │   ├── gallery.js      # Storage scanning and thumbnail caching
-│   │   │   ├── history.js      # Download history manager
-│   │   │   ├── intents.js      # Clipboard auto-detection
-│   │   │   ├── modals.js       # Dialogs and modal helpers
+│   │   │   ├── authManager.ts  # PIN passcode and biometric lock
+│   │   │   ├── batchManager.ts # Multi-link batch queue and playlist manager
+│   │   │   ├── bgAnimation.ts  # Live canvas backgrounds
+│   │   │   ├── core.ts         # Shared state and constants
+│   │   │   ├── download.ts     # Analysis pipeline and download controller
+│   │   │   ├── gallery.ts      # Storage scanning and thumbnail caching
+│   │   │   ├── history.ts      # Download history manager
+│   │   │   ├── intents.ts      # Clipboard auto-detection
+│   │   │   ├── modals.ts       # Dialogs and modal helpers
 │   │   │   ├── settings/       # Settings subsystems (appearance, storage, language)
-│   │   │   ├── settings.js     # Settings facade
+│   │   │   ├── settings.ts     # Settings facade
 │   │   │   ├── tools/          # Built-in offline & online utilities
-│   │   │   │   ├── animeSearch.js     # Anime scene search via trace.moe
-│   │   │   │   ├── audioExtractor.js  # Video-to-audio extraction via Web Audio API
-│   │   │   │   ├── imageConverter.js  # Image format converter & quality scaler
-│   │   │   │   ├── pdfCompressor.js   # PDF compression via pdf-lib
-│   │   │   │   ├── sniffer.js         # Live browser media stream sniffer
-│   │   │   │   ├── storageHelper.js   # File export and MediaScanner indexing
-│   │   │   │   ├── tiktokFinder.js    # TikTok profile lookup
-│   │   │   │   ├── usernameChecker.js # Multi-platform username checker
-│   │   │   │   ├── videoCompressor.js # Hardware-accelerated local video compressor
-│   │   │   │   └── index.js           # Tools router
-│   │   │   └── update.js       # GitHub release checker & in-app APK updater
+│   │   │   │   ├── animeSearch.ts     # Anime scene search via trace.moe
+│   │   │   │   ├── audioExtractor.ts  # Video-to-audio extraction via Web Audio API
+│   │   │   │   ├── imageConverter.ts  # Image format converter & quality scaler
+│   │   │   │   ├── pdfCompressor.ts   # PDF compression via pdf-lib
+│   │   │   │   ├── sniffer.ts         # Live browser media stream sniffer
+│   │   │   │   ├── storageHelper.ts   # File export and MediaScanner indexing
+│   │   │   │   ├── tiktokFinder.ts    # TikTok profile lookup
+│   │   │   │   ├── usernameChecker.ts # Multi-platform username checker
+│   │   │   │   ├── videoCompressor.ts # Hardware-accelerated local video compressor
+│   │   │   │   └── index.ts           # Tools router
+│   │   │   └── update.ts       # GitHub release checker & in-app APK updater
 │   │   ├── scrapers/           # Scraper runtime loader & HTTP helper
 │   │   │   ├── bundle.js       # Bundled scraper core (esbuild IIFE, 18 platforms)
-│   │   │   ├── httpHelper.js   # HTTP engine with native bridge fallback
-│   │   │   └── index.js        # Scraper bundle loader
+│   │   │   ├── httpHelper.ts   # HTTP engine with native bridge fallback
+│   │   │   └── index.ts        # Scraper bundle loader
 │   │   ├── ui/                 # UI presentation layer
-│   │   │   ├── downloadBubble.js # Floating download bubble and dropup manager
-│   │   │   ├── nativeDownload.js # Download flow and progress tracker
-│   │   │   ├── result.js       # Analysis results view and media slider
-│   │   │   └── resultModal.js  # Preview modal and path navigator
-│   │   ├── share.js            # Android Quick Save Share Overlay controller
-│   │   ├── ui.js               # History rendering and gestures
+│   │   │   ├── downloadBubble.ts # Floating download bubble and dropup manager
+│   │   │   ├── nativeDownload.ts # Download flow and progress tracker
+│   │   │   ├── result.ts       # Analysis results view and media slider
+│   │   │   └── resultModal.ts  # Preview modal and path navigator
+│   │   ├── share.ts            # Android Quick Save Share Overlay controller
+│   │   ├── ui.ts               # History rendering and gestures
 │   │   ├── utils/              # Helper utilities
-│   │   │   ├── plugins.js      # Capacitor plugin registry
-│   │   │   ├── http.js         # User-Agent presets, cookie parser, query serializer
-│   │   │   ├── device.js       # Haptic feedback and wake-lock controls
-│   │   │   ├── toast.js        # Notification toasts
-│   │   │   ├── sound.js        # Audio effects generator
-│   │   │   ├── media.js        # Video thumbnail generator
-│   │   │   ├── pdfHelper.js    # PDF bundling helpers
-│   │   │   ├── urlUtils.js     # URL sanitization
-│   │   │   └── index.js        # Utility helpers export
+│   │   │   ├── plugins.ts      # Capacitor plugin registry
+│   │   │   ├── http.ts         # User-Agent presets, cookie parser, query serializer
+│   │   │   ├── device.ts       # Haptic feedback and wake-lock controls
+│   │   │   ├── toast.ts        # Notification toasts
+│   │   │   ├── sound.ts        # Audio effects generator
+│   │   │   ├── media.ts        # Video thumbnail generator
+│   │   │   ├── pdfHelper.ts    # PDF bundling helpers
+│   │   │   ├── urlUtils.ts     # URL sanitization
+│   │   │   ├── platform.ts     # Platform detection shared by the app and Quick Save
+│   │   │   └── index.ts        # Utility helpers export
 │   │   └── vendor/             # Third-party libraries (pdf-lib, pdf.js)
 │   ├── index.html              # Main application markup
 │   └── share.html              # Android Quick Save Share Overlay markup

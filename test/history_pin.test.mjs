@@ -73,10 +73,10 @@ globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 // update.js checks GitHub for a new release as soon as it is imported
 localStorage.setItem("mori_auto_update", "false");
 
-const { isNewerVersion } = await import("../public/js/modules/update.js");
-const { safeSetHistory, autoClearOldHistory } = await import("../public/js/modules/history.js");
-const { showPinModal } = await import("../public/js/modules/authManager.js");
-const { createHistoryCard } = await import("../public/js/ui.js");
+const { isNewerVersion } = await import("../public/js/modules/update.ts");
+const { safeSetHistory, autoClearOldHistory } = await import("../public/js/modules/history.ts");
+const { showPinModal } = await import("../public/js/modules/authManager.ts");
+const { createHistoryCard } = await import("../public/js/ui.ts");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const saved = () => JSON.parse(localStorage.getItem("mori_history"));
@@ -230,7 +230,7 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
 
 // Liquid lens: the middle stays still and every edge samples toward the middle
 {
-  const { lensPixels } = await import("../public/js/modules/liquid.js");
+  const { lensPixels } = await import("../public/js/modules/liquid.ts");
   const { data, scale } = lensPixels(60, 40, 20, { depth: 10, shift: 12, zoom: 0 });
   const at = (x, y) => [...data.slice((y * 60 + x) * 4, (y * 60 + x) * 4 + 2)];
   assert.equal(scale, 24);
@@ -263,7 +263,7 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
 
 // Every language has every English text, with the same ${placeholders}
 {
-  const { translations } = await import("../public/js/i18n/index.js");
+  const { translations } = await import("../public/js/i18n/index.ts");
   const slots = (text) => (String(text).match(/\$\{\w+\}/g) || []).sort();
   for (const [lang, texts] of Object.entries(translations)) {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(translations.en).sort(), lang);

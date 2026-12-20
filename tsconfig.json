@@ -13,14 +13,6 @@
     "noEmit": true,
     "strict": true,
     "skipLibCheck": true,
-    "paths": {
-      "@mori/utils": [
-        "./public/js/utils/index.js"
-      ],
-      "@mori/urlUtils": [
-        "./public/js/utils/urlUtils.js"
-      ]
-    },
     "allowImportingTsExtensions": true
   },
   "include": [

@@ -6,9 +6,9 @@ import {
   showToast,
   triggerHaptic,
   escapeHtml as esc,
-} from "../utils/index.js";
-import { showConfirm } from "./modals.js";
-import { t } from "../i18n/index.js";
+} from "../utils/index.ts";
+import { showConfirm } from "./modals.ts";
+import { t } from "../i18n/index.ts";
 import { createVideoPlayer } from "../components/player.ts";
 
 const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v)$/i;

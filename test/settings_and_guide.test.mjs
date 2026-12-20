@@ -8,7 +8,7 @@ const rootDir = process.cwd();
 
 // Verify appearance.js defaults
 const appearanceContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/settings/appearance.js"),
+  path.join(rootDir, "public/js/modules/settings/appearance.ts"),
   "utf8"
 );
 assert.match(
@@ -24,7 +24,7 @@ assert.match(
 
 // Verify language.js defaults
 const languageContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/settings/language.js"),
+  path.join(rootDir, "public/js/modules/settings/language.ts"),
   "utf8"
 );
 assert.match(
@@ -93,7 +93,7 @@ assert.ok(
 
 // Verify storage.js tools auto-clean handling
 const storageContent = fs.readFileSync(
-  path.join(rootDir, "public/js/modules/settings/storage.js"),
+  path.join(rootDir, "public/js/modules/settings/storage.ts"),
   "utf8"
 );
 assert.match(

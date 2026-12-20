@@ -3,8 +3,8 @@ import {
   Filesystem,
   showToast,
   currentLang,
-} from "../utils/index.js";
-import { translations } from "../i18n/index.js";
+} from "../utils/index.ts";
+import { translations } from "../i18n/index.ts";
 
 export function createVideoPlayer(dl, index, resultThumbnail) {
   const playerContainer = document.createElement("div") as HTMLDivElement & {

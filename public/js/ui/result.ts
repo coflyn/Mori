@@ -1,5 +1,5 @@
 // result.js — result section rendering, slider UI, PDF gallery export
-import { translations, t } from "../i18n/index.js";
+import { translations, t } from "../i18n/index.ts";
 import { createVideoPlayer } from "../components/player.ts";
 import {
   truncate,
@@ -12,20 +12,20 @@ import {
   CapacitorHttp,
   CHROME_UA,
   copyToClipboard,
-} from "../utils/index.js";
+} from "../utils/index.ts";
 import {
   currentLang,
   currentSlideIndex,
   slideData,
   setCurrentSlideIndex,
   setSlideData,
-} from "../modules/core.js";
-import { startNativeDownload } from "./nativeDownload.js";
-import { getRemoteSizeLabel } from "../downloader/size.js";
-import { downloadBubble } from "./downloadBubble.js";
-import { escapeHtml } from "../ui.js";
-import { saveToHistory } from "../modules/history.js";
-import { ensurePdfLib } from "../utils/pdfHelper.js";
+} from "../modules/core.ts";
+import { startNativeDownload } from "./nativeDownload.ts";
+import { getRemoteSizeLabel } from "../downloader/size.ts";
+import { downloadBubble } from "./downloadBubble.ts";
+import { escapeHtml } from "../ui.ts";
+import { saveToHistory } from "../modules/history.ts";
+import { ensurePdfLib } from "../utils/pdfHelper.ts";
 
 export function renderMediaSlides(container, items, resultThumbnail) {
   if (!container) return;
