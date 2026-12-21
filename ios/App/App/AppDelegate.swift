@@ -37,6 +37,7 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
     static let shared = MoriBridgeManager()
     private weak var bridgeViewController: CAPBridgeViewController?
     private var hasAttached = false
+    private var downloads: [String: ChunkedDownloader] = [:]
 
     func attach(to vc: CAPBridgeViewController) {
         self.bridgeViewController = vc
@@ -46,6 +47,7 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
         hasAttached = true
 
         webView.configuration.userContentController.add(self, name: "moriNativeBridge")
+        NotificationCenter.default.addObserver(self, selector: #selector(appBecameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
 
         let bridgeScript = """
         (function() {
@@ -59,6 +61,12 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
                 if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.moriNativeBridge) {
                     window.webkit.messageHandlers.moriNativeBridge.postMessage({ action: 'saveToCameraRoll', path: String(path || '') });
                 }
+            };
+            window.MoriMainBridge.downloadInChunks = function(reqId, url, headersJson, fileUri, retry) {
+                window.webkit.messageHandlers.moriNativeBridge.postMessage({ action: 'downloadInChunks', reqId: reqId, url: url, headers: JSON.parse(headersJson), fileUri: fileUri, retry: retry });
+            };
+            window.MoriMainBridge.cancelChunkedDownload = function(reqId) {
+                window.webkit.messageHandlers.moriNativeBridge.postMessage({ action: 'cancelChunkedDownload', reqId: reqId });
             };
             // iOS has no media index to scan, so scanMediaFile is saveToCameraRoll gated by the "save to Photos" setting
             window.MoriMainBridge.scanMediaFile = function(path) {
@@ -80,7 +88,47 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
             openSnifferBrowser(initialUrl: url)
         } else if action == "saveToCameraRoll", let path = dict["path"] as? String {
             saveToCameraRoll(rawPath: path)
+        } else if action == "downloadInChunks", let reqId = dict["reqId"] as? String {
+            downloadInChunks(reqId: reqId, options: dict)
+        } else if action == "cancelChunkedDownload", let reqId = dict["reqId"] as? String {
+            downloads[reqId]?.cancel()
         }
+    }
+
+    private func downloadInChunks(reqId: String, options: [String: Any]) {
+        guard let url = (options["url"] as? String).flatMap(URL.init(string:)), url.scheme?.hasPrefix("http") == true,
+              let file = (options["fileUri"] as? String).flatMap(URL.init(string:)), file.isFileURL else {
+            return sendDownloadResult(reqId, ["error": "Invalid download request", "bytes": 0])
+        }
+        let download = ChunkedDownloader(
+            url: url,
+            headers: options["headers"] as? [String: String] ?? [:],
+            file: file,
+            retryWindow: options["retry"] as? Bool == true ? 120 : 0,
+            progress: { [weak self] done, total in
+                // reqId is made by storage.ts from letters, digits and underscores
+                self?.evaluate("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:'\(reqId)',bytes:\(done),total:\(total)}}))")
+            },
+            completion: { [weak self] error, bytes in
+                self?.sendDownloadResult(reqId, error.map { ["error": $0, "bytes": bytes] } ?? ["ok": true])
+            }
+        )
+        downloads[reqId] = download
+        download.start()
+    }
+
+    private func sendDownloadResult(_ reqId: String, _ result: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: result), let json = String(data: data, encoding: .utf8) else { return }
+        evaluate("(function(){var c=window.__moriNativeCallbacks||{},cb=c['\(reqId)'];delete c['\(reqId)'];if(cb)cb(JSON.stringify(\(json)));})()")
+        DispatchQueue.main.async { self.downloads[reqId] = nil }
+    }
+
+    private func evaluate(_ js: String) {
+        DispatchQueue.main.async { self.bridgeViewController?.webView?.evaluateJavaScript(js, completionHandler: nil) }
+    }
+
+    @objc private func appBecameActive() {
+        downloads.values.forEach { $0.appBecameActive() }
     }
 
     private func saveToCameraRoll(rawPath: String) {

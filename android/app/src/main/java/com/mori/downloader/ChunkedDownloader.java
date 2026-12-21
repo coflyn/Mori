@@ -23,7 +23,7 @@ import okhttp3.Protocol;
 import okhttp3.Request;
 import okhttp3.Response;
 
-/** Downloads one file as parallel byte ranges and retries only the missing bytes. No android.* imports, so unit tests can run it. */
+/** Downloads one file as parallel byte ranges and retries only the missing bytes. */
 final class ChunkedDownloader {
     interface Progress {
         /** total is -1 when the server does not say. */
@@ -31,7 +31,6 @@ final class ChunkedDownloader {
     }
 
     private static final int CONNECTIONS = 3;
-    /** Across all downloads. Every file keeps one connection, so more files than this still go over it. */
     static final int MAX_TOTAL_CONNECTIONS = 8;
     static final AtomicInteger OPEN_CONNECTIONS = new AtomicInteger();
     private static final int MAX_TRIES = 3;
@@ -39,7 +38,6 @@ final class ChunkedDownloader {
     private static final long DEFAULT_RETRY_WINDOW_MS = 120_000;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-\\d+/(\\d+)");
 
-    /** An error another try cannot fix. */
     private static final class FatalException extends IOException {
         FatalException(String message) { super(message); }
     }
@@ -59,7 +57,7 @@ final class ChunkedDownloader {
     private final long retryWindowMs;
     private final Object lock = new Object();
     private final Map<Thread, Call> calls = new ConcurrentHashMap<>();
-    private final ArrayDeque<long[]> queue = new ArrayDeque<>(); // {next byte, end (exclusive)}
+    private final ArrayDeque<long[]> queue = new ArrayDeque<>(); // {next byte, end}
     private String url;
     private FileChannel file;
     private int workers;
@@ -145,7 +143,6 @@ final class ChunkedDownloader {
         }
     }
 
-    /** Server without Range support: one stream, and a drop means starting over. */
     private void downloadWhole(Response response) throws IOException {
         for (int tries = 1; ; tries++) {
             try (Response res = response != null ? response : execute(null)) {
@@ -172,7 +169,6 @@ final class ChunkedDownloader {
     }
 
     private void downloadChunks(Response first, long size) throws IOException {
-        // Skips the redirect for the remaining ranges
         url = first.request().url().toString();
         for (long start = 0; start < size; start += chunkSize) {
             queue.add(new long[] {start, Math.min(start + chunkSize, size)});
@@ -198,7 +194,7 @@ final class ChunkedDownloader {
         }
     }
 
-    /** Call with the lock held. Runs again at every range, so a file speeds up when others finish. */
+    /** Call with the lock held. */
     private void addWorkers() {
         while (!parallelRefused && workers < CONNECTIONS && !queue.isEmpty()
                 && OPEN_CONNECTIONS.getAndUpdate(n -> n < MAX_TOTAL_CONNECTIONS ? n + 1 : n) < MAX_TOTAL_CONNECTIONS) {
@@ -207,7 +203,7 @@ final class ChunkedDownloader {
         }
     }
 
-    /** Call with the lock held. The last worker's connection is the one download() counts. */
+    /** Call with the lock held. */
     private void leave() {
         if (--workers > 0) OPEN_CONNECTIONS.decrementAndGet();
         lock.notifyAll();
@@ -220,7 +216,6 @@ final class ChunkedDownloader {
             while (true) {
                 if (chunk == null) {
                     synchronized (lock) {
-                        // Newer downloads need a connection too
                         boolean overLimit = workers > 1 && OPEN_CONNECTIONS.get() > MAX_TOTAL_CONNECTIONS;
                         chunk = overLimit ? null : queue.poll();
                         if (chunk == null) {
@@ -309,7 +304,6 @@ final class ChunkedDownloader {
         synchronized (lock) {
             done += n;
             lastProgress = now();
-            // Throttled so the WebView is not flooded with one call per buffer
             if (lastProgress - lastReport < 250) return;
             lastReport = lastProgress;
             progress.update(done, total);
@@ -325,7 +319,6 @@ final class ChunkedDownloader {
         for (Call call : calls.values()) call.cancel();
     }
 
-    /** Waits 1, 2, 4, then 8 seconds between tries. */
     private void pause(int tries) throws IOException {
         long until = now() + (1000L << Math.min(tries - 1, 3));
         synchronized (lock) {
