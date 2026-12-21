@@ -21,7 +21,7 @@ import {
   resolveUrl,
 } from "./scrapers/index.ts";
 import { cleanUrl } from "./utils/urlUtils.ts";
-import { getRemoteSizeLabel } from "./downloader/size.ts";
+import { getRemoteSizeLabel, formatBytes, progressPercent } from "./downloader/size.ts";
 import { getUserAgent, normalizePathInput } from "./utils/index.ts";
 import { detectPlatformFolder } from "./downloader/filename.ts";
 import { detectPlatform } from "./utils/platform.ts";
@@ -54,6 +54,10 @@ function applyShareLanguage() {
       el.textContent = val;
     }
   });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    const val = lang?.[el.getAttribute("data-i18n-aria")!] ?? fallback[el.getAttribute("data-i18n-aria")!];
+    if (val !== undefined) el.setAttribute("aria-label", val);
+  });
 }
 
 const platformBadge = document.getElementById("platformBadge")!;
@@ -67,6 +71,9 @@ const errorText = document.getElementById("errorText")!;
 const downloadListSection = document.getElementById("downloadListSection")!;
 const downloadList = document.getElementById("downloadList")!;
 const analyzeBtn = document.getElementById("analyzeBtn") as HTMLButtonElement;
+const resultTitle = document.getElementById("resultTitle")!;
+const resultThumb = document.getElementById("resultThumb") as HTMLImageElement;
+const renameBtn = document.getElementById("renameBtn") as HTMLButtonElement;
 
 let targetUrl = "";
 let selectedServer: string | null = null;
@@ -75,6 +82,8 @@ let activeResult: ScrapeResult | null = null;
 let isAnalyzing = false;
 let analyzeCancelled = false;
 let statusTimer: ReturnType<typeof setInterval> | null = null;
+// Native progress and completion callbacks name the file, so map it back to its row
+const rowByFilename = new Map<string, HTMLElement>();
 
 const SERVERS: Record<string, ServerOption[]> = {
   tiktok: [
@@ -82,7 +91,7 @@ const SERVERS: Record<string, ServerOption[]> = {
     {
       id: "tikdownloader",
       name: "Server 2",
-      sub: "TikDownloader (1080p / 720p / MP3)",
+      sub: "TikDownloader (1080p / MP3)",
     },
   ],
   instagram: [
@@ -90,7 +99,7 @@ const SERVERS: Record<string, ServerOption[]> = {
     {
       id: "savevid",
       name: "Server 2",
-      sub: "FastDL (Reels, Posts & Photos)",
+      sub: "FastDL (Reels & Photos)",
     },
   ],
   youtube: [
@@ -98,11 +107,11 @@ const SERVERS: Record<string, ServerOption[]> = {
     { id: "mobi", name: "Server 2", sub: "YTMP3.mobi (Fast MP4/MP3)" },
   ],
   twitter: [
-    { id: "tvd", name: "Server 1", sub: "TVD (Full HD 1080p / 720p)" },
+    { id: "tvd", name: "Server 1", sub: "TVD (1080p / 720p)" },
     {
       id: "savetwt",
       name: "Server 2",
-      sub: "SaveTWT (HD MP4 / All Resolutions)",
+      sub: "SaveTWT (HD MP4)",
     },
   ],
   spotify: [
@@ -114,9 +123,12 @@ const SERVERS: Record<string, ServerOption[]> = {
 function initUI() {
   applyShareLanguage();
 
-  const theme = localStorage.getItem("mori_theme") || "dark";
-  if (theme === "light") document.body.classList.add("light-theme");
-  else document.body.classList.remove("light-theme");
+  // Same attributes and defaults the app sets in settings/appearance.ts
+  const root = document.documentElement;
+  root.setAttribute("data-theme", localStorage.getItem("mori_theme") || "light");
+  const accent = localStorage.getItem("mori_accent") || "default";
+  if (accent === "default") root.removeAttribute("data-accent");
+  else root.setAttribute("data-accent", accent);
 
   const font = localStorage.getItem("mori_font") || "display";
   document.body.classList.remove(
@@ -207,10 +219,8 @@ async function startAnalyze() {
 
   const cancelBtn = document.getElementById("cancelBtn");
   const analyzingLabel = lang["loader-analyzing"] || "Analyzing link...";
-  if (analyzeBtn) {
-    analyzeBtn.disabled = true;
-    analyzeBtn.innerHTML = `<span class="btn-spinner"></span><span>${analyzingLabel}</span>`;
-  }
+  // The status box already shows progress, so only Stop stays in the action row
+  analyzeBtn.style.display = "none";
   // Repurpose cancel btn as stop-analyze
   if (cancelBtn) {
     cancelBtn.textContent = lang["btn-stop"] || "Stop";
@@ -306,10 +316,7 @@ async function startAnalyze() {
       statusTimer = null;
     }
     isAnalyzing = false;
-    if (analyzeBtn) {
-      analyzeBtn.disabled = false;
-      analyzeBtn.textContent = lang["btn-analyze"] || "Analyze";
-    }
+    if (downloadListSection.style.display !== "block") analyzeBtn.style.display = "";
     // Restore cancel btn to dismiss
     if (cancelBtn) {
       cancelBtn.textContent = lang["btn-cancel"] || "Cancel";
@@ -333,6 +340,8 @@ function showError(msg: string) {
 
 function renderDownloadList(result: ScrapeResult) {
   downloadList.innerHTML = "";
+  rowByFilename.clear();
+  showResultHead(result);
   const downloads = result.downloads || [];
   if (downloads.length === 0) {
     showError(lang["share-err-no-links"] || "No download links found.");
@@ -357,11 +366,12 @@ function renderDownloadList(result: ScrapeResult) {
     }
 
     btn.innerHTML = `
-      <div style="text-align: left; flex: 1; min-width: 0; padding-right: 12px;">
+      <div style="text-align: start; flex: 1; min-width: 0; padding-inline-end: 12px;">
         <div style="font-weight:600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${optionLabel} ${idx + 1}</div>
         <div class="dl-type" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
       </div>
       <div class="dl-badge" style="flex-shrink: 0;">${downloadBadgeText}</div>
+      <div class="dl-progress"><div class="dl-progress-fill"></div></div>
     `;
     // label comes from scraper output (dl.type / dl.quality): never parse it as HTML
     btn.querySelector(".dl-type")!.textContent = label;
@@ -372,6 +382,7 @@ function renderDownloadList(result: ScrapeResult) {
       });
     }
 
+    // Read the title at click time so a rename applies to the file name
     btn.onclick = () => triggerDownload(dl, result.title || "Mori_Media", idx);
     downloadList.appendChild(btn);
   });
@@ -386,9 +397,11 @@ async function triggerDownload(dlItem: Download, title: string, idx: number) {
     btn.classList.add("downloading");
     const badge = btn.querySelector(".dl-badge");
     if (badge) badge.textContent = lang["label-saving"] || "Saving...";
+    setRowProgress(btn, 0);
   }
 
   const filename = generateFilename(title, dlItem.type, idx);
+  if (btn) rowByFilename.set(filename, btn);
   const folder = getShareFolder(/mp3|audio|128k|48k|m4a|wav|flac/i.test(dlItem.type || ""));
 
   let finalUrl;
@@ -563,14 +576,7 @@ window.onDownloadComplete = function (filename, savedPath) {
   if (savedPath) updateHistorySavedFile(filename, savedPath);
   window.showToast!(`${lang["toast-saved"] || "Saved:"} ${filename}`);
 
-  const downloadBadgeText = (
-    lang["label-download"] || "Download"
-  ).toUpperCase();
-  document.querySelectorAll(".dl-item-btn").forEach((btn) => {
-    btn.classList.remove("downloading");
-    const badge = btn.querySelector(".dl-badge");
-    if (badge) badge.textContent = downloadBadgeText;
-  });
+  resetRows(filename);
 
   const isMulti =
     activeResult && activeResult.downloads && activeResult.downloads.length > 1;
@@ -581,15 +587,104 @@ window.onDownloadComplete = function (filename, savedPath) {
 
 window.onDownloadFailed = function (filename, error) {
   window.showToast!(`${lang["toast-failed"] || "Failed:"} ${error}`);
-  const downloadBadgeText = (
-    lang["label-download"] || "Download"
-  ).toUpperCase();
-  document.querySelectorAll(".dl-item-btn").forEach((btn) => {
+  resetRows(filename);
+};
+
+window.onDownloadProgress = function (filename, bytes, total) {
+  const btn = rowByFilename.get(filename);
+  if (!btn) return;
+  const pct = progressPercent(bytes, total);
+  setRowProgress(btn, pct);
+  const badge = btn.querySelector(".dl-badge");
+  if (badge) badge.textContent = total > 0 ? `${pct}%` : formatBytes(bytes);
+};
+
+function setRowProgress(btn: HTMLElement, pct: number) {
+  btn.querySelector<HTMLElement>(".dl-progress-fill")!.style.width = `${pct}%`;
+}
+
+// Resets the row the native callback names; resets all rows if the name is unknown
+function resetRows(filename: string) {
+  const known = rowByFilename.get(filename);
+  const rows = known ? [known] : Array.from(document.querySelectorAll<HTMLElement>(".dl-item-btn"));
+  const label = (lang["label-download"] || "Download").toUpperCase();
+  rows.forEach((btn) => {
     btn.classList.remove("downloading");
     const badge = btn.querySelector(".dl-badge");
-    if (badge) badge.textContent = downloadBadgeText;
+    if (badge) badge.textContent = label;
+    setRowProgress(btn, 0);
   });
-};
+  rowByFilename.delete(filename);
+}
+
+function displayTitle(title: string | undefined) {
+  return (title || lang["label-content"] || "Content")
+    .replace(/#[^\s#]+/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function showResultHead(result: ScrapeResult) {
+  resultTitle.textContent = displayTitle(result.title);
+  renameBtn.hidden = !(result.title || "").trim();
+  resultThumb.hidden = !result.thumbnail;
+  if (result.thumbnail) resultThumb.src = result.thumbnail;
+}
+
+resultThumb.addEventListener("error", () => {
+  resultThumb.hidden = true;
+});
+
+renameBtn.addEventListener("click", () => {
+  if (!activeResult) return;
+  const existing = resultTitle.querySelector("input");
+  if (existing) {
+    existing.blur();
+    return;
+  }
+  const result = activeResult;
+  const original = displayTitle(result.title);
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "title-input";
+  input.dir = "auto";
+  input.maxLength = 120;
+  input.value = original;
+  resultTitle.textContent = "";
+  resultTitle.appendChild(input);
+  renameBtn.classList.add("active");
+  input.focus();
+  input.select();
+
+  let cancelled = false;
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      input.blur();
+    } else if (ev.key === "Escape") {
+      cancelled = true;
+      input.blur();
+    }
+  });
+  input.addEventListener(
+    "blur",
+    () => {
+      renameBtn.classList.remove("active");
+      const next = input.value.trim();
+      if (!cancelled && next && next !== original) {
+        result.title = next;
+        saveHistory(result, targetUrl);
+        window.showToast!(t("toast-title-renamed"));
+      }
+      resultTitle.textContent = displayTitle(result.title);
+    },
+    { once: true },
+  );
+});
+// Keeps the input focused when the button is pressed to confirm
+renameBtn.addEventListener("pointerdown", (e) => {
+  if (resultTitle.querySelector("input")) e.preventDefault();
+});
 
 window.onMoriConfigReady = function () {
   initUI();

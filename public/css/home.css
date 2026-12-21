@@ -1074,9 +1074,8 @@ body.mori-has-fullscreen {
 }
 
 .dl-all-btn .dl-all-badge {
-  /* Wins over the inline retry colors result.ts sets */
-  background-color: var(--on-primary) !important;
-  color: var(--primary) !important;
+  background-color: var(--on-primary);
+  color: var(--primary);
   font-weight: 700;
   font-size: 0.75rem;
   padding: 5px 12px;

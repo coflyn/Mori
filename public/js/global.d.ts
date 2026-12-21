@@ -26,6 +26,7 @@ interface Window {
   showFatalErrorModal?: (...args: any[]) => any;
   onDownloadFailed?: (...args: any[]) => any;
   onDownloadComplete?: (...args: any[]) => any;
+  onDownloadProgress?: (filename: string, bytes: number, total: number) => void;
   onMoriConfigReady?: (...args: any[]) => any;
   checkAndMergePendingHistory?: (...args: any[]) => any;
   checkAndMergePendingHistorySync?: (...args: any[]) => any;

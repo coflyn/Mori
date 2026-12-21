@@ -29,7 +29,7 @@
 
     <div class="url-preview">
       <span class="platform-badge" id="platformBadge">Link</span>
-      <span id="urlPreview" style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+      <span id="urlPreview" class="url-text"></span>
     </div>
 
     <div id="serverSection" style="display:none;">
@@ -65,6 +65,13 @@
     </div>
 
     <div id="downloadListSection">
+      <div class="result-head">
+        <img id="resultThumb" class="result-thumb" alt="" hidden />
+        <div class="result-title" id="resultTitle" dir="auto"></div>
+        <button class="rename-btn" id="renameBtn" type="button" aria-label="Rename title" data-i18n-aria="aria-rename-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        </button>
+      </div>
       <div class="section-label" data-i18n="label-available-downloads">Available Downloads</div>
       <div id="downloadList"></div>
     </div>

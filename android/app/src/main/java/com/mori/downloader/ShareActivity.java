@@ -344,11 +344,25 @@ public class ShareActivity extends AppCompatActivity {
                     // Write to .tmp then rename, so a failed save never leaves a half file
                     tempFile = new File(targetDir, targetFile.getName() + ".tmp");
 
+                    final long total = res.body().contentLength();
+                    final String quotedName = JSONObject.quote(filename);
                     try (InputStream is = res.body().byteStream();
                          FileOutputStream fos = new FileOutputStream(tempFile)) {
                         byte[] buf = new byte[8192];
                         int n;
-                        while ((n = is.read(buf)) != -1) fos.write(buf, 0, n);
+                        long done = 0, lastReport = 0;
+                        while ((n = is.read(buf)) != -1) {
+                            fos.write(buf, 0, n);
+                            done += n;
+                            long now = System.currentTimeMillis();
+                            // Throttled so the WebView is not flooded with one call per 8 KB chunk
+                            if (now - lastReport >= 250) {
+                                lastReport = now;
+                                final String js = "window.onDownloadProgress && window.onDownloadProgress(" +
+                                    quotedName + ", " + done + ", " + total + ")";
+                                mainHandler.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+                            }
+                        }
                     }
 
                     // Same directory, so rename never crosses filesystems; finally{} drops the .tmp on failure

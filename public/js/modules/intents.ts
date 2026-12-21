@@ -236,6 +236,7 @@ export function mergePendingHistorySync() {
       typeof x === "string" ? JSON.parse(x) : x,
     );
     let history = getHistory();
+    let gotNewFile = false;
 
     items.forEach((newItem) => {
       if (!newItem || !newItem.title) return;
@@ -243,6 +244,8 @@ export function mergePendingHistorySync() {
       const existingIdx = history.findIndex(
         (h: { url: string }) => cleanUrl(h.url) === targetClean,
       );
+      const before = existingIdx !== -1 ? history[existingIdx].localFiles?.length || 0 : 0;
+      if ((newItem.localFiles?.length || 0) > before) gotNewFile = true;
       if (existingIdx !== -1) {
         const existing = history[existingIdx];
         if (
@@ -266,6 +269,11 @@ export function mergePendingHistorySync() {
       history = history.slice(0, !isNaN(parsed) && parsed > 0 ? parsed : 100);
     }
     safeSetHistory(history);
+    // Files saved from the share overlay light the History dot like in-app saves
+    if (gotNewFile && document.body?.dataset?.page !== "history") {
+      document.body?.classList.add("has-unread-history");
+      localStorage.setItem("mori_unread_history", "true");
+    }
 
     window.MoriMainBridge?.clearPendingHistoryList?.();
     return true;
