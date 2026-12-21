@@ -146,7 +146,7 @@ function initUI() {
   }
 
   if (preferServer === "server1" || preferServer === "server2") {
-    window.startAnalyze!();
+    startAnalyze();
   }
 }
 
@@ -171,17 +171,21 @@ function renderServerPills(list: ServerOption[]) {
   });
 }
 
-window.dismissPanel = function () {
+function dismissPanel() {
   if (window.MoriShareBridge?.dismiss) window.MoriShareBridge.dismiss();
-};
+}
 
-window.cancelOrDismiss = function () {
+function cancelOrDismiss() {
   if (isAnalyzing) {
     analyzeCancelled = true;
   } else {
-    window.dismissPanel!();
+    dismissPanel();
   }
-};
+}
+
+document.getElementById("backdrop")!.addEventListener("click", dismissPanel);
+document.getElementById("cancelBtn")!.addEventListener("click", cancelOrDismiss);
+analyzeBtn.addEventListener("click", startAnalyze);
 
 window.showToast = function (msg) {
   if (window.MoriShareBridge?.showToast) {
@@ -196,7 +200,7 @@ window.showToast = function (msg) {
   }
 };
 
-window.startAnalyze = async function () {
+async function startAnalyze() {
   if (isAnalyzing) return;
   isAnalyzing = true;
   analyzeCancelled = false;
@@ -317,7 +321,7 @@ window.startAnalyze = async function () {
       if (SERVERS[currentPlatform!]) serverSection.style.display = "block";
     }
   }
-};
+}
 
 function showError(msg: string) {
   errorText.textContent = msg;
@@ -571,7 +575,7 @@ window.onDownloadComplete = function (filename, savedPath) {
   const isMulti =
     activeResult && activeResult.downloads && activeResult.downloads.length > 1;
   if (!isMulti) {
-    setTimeout(() => window.dismissPanel!(), 1000);
+    setTimeout(dismissPanel, 1000);
   }
 };
 

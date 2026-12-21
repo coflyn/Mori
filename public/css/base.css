@@ -90,7 +90,8 @@ header p {
   max-width: 500px;
   background-color: var(--bg-color);
   border-top: 1px solid var(--border-color);
-  display: flex;
+  /* Shown only by classic nav; the dropup menu replaces it */
+  display: none;
   justify-content: space-around;
   padding: 8px 0 calc(10px + env(safe-area-inset-bottom, 0px)) 0;
   z-index: 100;

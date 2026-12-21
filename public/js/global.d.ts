@@ -27,12 +27,9 @@ interface Window {
   onDownloadFailed?: (...args: any[]) => any;
   onDownloadComplete?: (...args: any[]) => any;
   onMoriConfigReady?: (...args: any[]) => any;
-  dismissPanel?: (...args: any[]) => any;
-  cancelOrDismiss?: (...args: any[]) => any;
   checkAndMergePendingHistory?: (...args: any[]) => any;
   checkAndMergePendingHistorySync?: (...args: any[]) => any;
   safeSetMoriHistory?: (...args: any[]) => any;
-  startAnalyze?: (...args: any[]) => any;
   moriStopAllMedia?: (...args: any[]) => any;
   moriPauseAllMedia?: (...args: any[]) => any;
   moriRefreshHistory?: (...args: any[]) => any;

@@ -144,8 +144,6 @@ export const autoLoopToggle = document.getElementById("autoLoopToggle") as HTMLI
 export const settingsMainMenu = document.getElementById("settingsMainMenu");
 export const settingsSubPages = document.querySelectorAll(".settings-sub-page");
 
-export const loaderText = document.getElementById("loaderText");
-
 export const guideOverlay = document.getElementById("guideOverlay");
 export const hideGuideCheckbox = document.getElementById("hideGuideCheckbox") as HTMLInputElement;
 export const closeGuideBtn = document.getElementById("closeGuideBtn");

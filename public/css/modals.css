@@ -1,16 +1,5 @@
 /* Modals (Overlay, PIN Keypad, Guide, Confirm, Info, Batch) */
 
-/* PIN Modal */
-.pin-modal {
-  max-width: 320px;
-  text-align: center;
-  padding: 32px 24px;
-  background: var(--surface);
-  backdrop-filter: blur(20px);
-  border: 1px solid var(--border-color);
-  border-radius: 24px;
-}
-
 .pin-header h2 {
   margin: 0 0 8px 0;
   font-size: 1.4rem;
@@ -22,7 +11,6 @@
   max-width: 370px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l);
   padding: 24px;
   max-height: 90vh;
   overflow-y: auto;
@@ -224,7 +212,7 @@
   width: 100%;
   max-width: 400px;
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-modal);
   overflow: hidden;
   animation: modalContentEntrance 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   will-change: transform, opacity;
@@ -342,7 +330,7 @@
   color: var(--text-secondary);
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-m, 8px);
+  border-radius: var(--radius-m);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -397,7 +385,7 @@
   gap: 8px;
   background: rgba(var(--primary-rgb), 0.05);
   padding: 8px 12px;
-  border-radius: var(--radius-l, 4px);
+  border-radius: var(--radius-l);
   border: 1px dashed rgba(var(--primary-rgb), 0.25);
   cursor: pointer;
   transition: background-color 0.2s ease;
@@ -454,23 +442,16 @@
 }
 
 .confirm-modal {
-  max-width: 340px !important;
-  padding: 0 !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: var(--radius-l) !important;
+  max-width: 340px;
+  padding: 0;
+  border: 1px solid var(--border-color);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
   overflow: hidden;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
 }
 
 .confirm-body {
   padding: 22px 22px 18px;
   text-align: left;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
 }
 
 .confirm-body h2 {
@@ -493,9 +474,6 @@
   display: flex;
   gap: 10px;
   padding: 0 22px 20px;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
 }
 
 .confirm-actions button {
@@ -511,9 +489,6 @@
   color: var(--text-main);
   transition: var(--transition);
   -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
 }
 
 .confirm-actions .cancel-btn:hover,
@@ -535,16 +510,16 @@
 
 .confirm-actions .ok-btn:hover,
 .confirm-actions .ok-btn:active {
-  background-color: var(--danger) !important;
-  border-color: transparent !important;
-  color: #fff !important;
+  background-color: var(--danger);
+  border-color: transparent;
+  color: #fff;
 }
 
 .confirm-actions .ok-btn.neutral-btn:hover,
 .confirm-actions .ok-btn.neutral-btn:active {
-  background-color: var(--primary) !important;
-  border-color: transparent !important;
-  color: var(--on-primary) !important;
+  background-color: var(--primary);
+  border-color: transparent;
+  color: var(--on-primary);
 }
 
 .confirm-actions button:active {
@@ -577,7 +552,7 @@
   background: var(--surface);
   border: 1px solid rgba(var(--primary-rgb), 0.25);
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   box-shadow: none;
   transition:
     border-color 0.2s ease,
@@ -623,7 +598,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: none;
-  border-radius: 20px;
+  border-radius: var(--radius-chip);
   cursor: pointer;
   transition: all 0.2s ease;
   color: var(--text-main);
@@ -716,8 +691,8 @@
 }
 
 .info-modal {
-  max-width: 350px !important;
-  padding: 0 !important;
+  max-width: 350px;
+  padding: 0;
   overflow: hidden;
   max-height: 80vh;
   display: flex;
@@ -779,9 +754,7 @@
   width: 90%;
   padding: 24px 20px;
   text-align: center;
-  border-radius: var(--radius-lg, 16px);
-  background: var(--surface);
-  border: 1px solid var(--border-color, #333);
+  border: 1px solid var(--border-color);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
@@ -826,7 +799,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--surface-high);
-  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+  border: 1px solid var(--border-color);
   color: var(--text-main);
   font-size: 1.25rem;
   font-weight: 600;
@@ -860,7 +833,6 @@
   flex-direction: column;
   padding: 22px;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 
@@ -1084,7 +1056,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   padding: 12px 20px;
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   cursor: pointer;
   transition: var(--transition);
 }

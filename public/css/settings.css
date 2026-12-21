@@ -24,7 +24,7 @@
   padding: 16px;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg, 10px);
+  border-radius: var(--radius-card);
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
@@ -49,7 +49,7 @@
   height: 44px;
   background: var(--bg-color);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-m, 8px);
+  border-radius: var(--radius-icon);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,7 +109,7 @@
 .back-btn-settings {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+  border-radius: var(--radius-icon);
   border: 1px solid var(--card-border);
   background: var(--surface);
   color: var(--text-main);
@@ -198,10 +198,9 @@
 
 .settings-item.stacked-item .info-val {
   word-break: break-all;
-  font-size: 0.82rem;
-  background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
+  background: rgba(var(--primary-rgb), 0.08);
   padding: 8px 12px;
-  border-radius: var(--radius-lg, 10px);
+  border-radius: var(--radius-info);
   border: 1px dashed var(--card-border);
 }
 
@@ -209,7 +208,7 @@
   position: relative;
   background: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg, 10px);
+  border-radius: var(--radius-select);
   padding: 6px 12px;
   height: 38px;
   min-width: 90px;
@@ -254,7 +253,7 @@
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid var(--card-border);
-  border-radius: 12px;
+  border-radius: var(--radius-dropdown);
   width: auto;
   min-width: 160px;
   max-height: min(280px, 45vh);
@@ -263,7 +262,7 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--primary-rgb, 120, 120, 120), 0.3) transparent;
+  scrollbar-color: rgba(var(--primary-rgb), 0.3) transparent;
   z-index: 99999 !important;
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
   animation: dropdownFade 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -279,7 +278,7 @@
 }
 
 .dropdown-menu::-webkit-scrollbar-thumb {
-  background: rgba(var(--primary-rgb, 120, 120, 120), 0.3);
+  background: rgba(var(--primary-rgb), 0.3);
   border-radius: 4px;
 }
 
@@ -428,8 +427,7 @@ body.dark-theme .action-item:active,
 }
 
 .settings-list > .settings-item:first-child,
-.settings-list > .settings-item:first-of-type,
-.settings-list > #allFilesAccessItem[style*="none"] + .settings-item {
+.settings-list > .settings-item:first-of-type {
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
@@ -439,6 +437,11 @@ body.dark-theme .action-item:active,
   border-bottom: none;
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
+}
+
+/* Path rows keep their own corners, even as first or last row */
+.settings-list > .settings-item.path-setting-item {
+  border-radius: var(--radius-card);
 }
 
 .item-action {
@@ -605,7 +608,7 @@ body.dark-theme .action-item:active,
   gap: 8px;
   background: rgba(var(--primary-rgb), 0.05);
   border: 1px solid rgba(var(--primary-rgb), 0.12);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   padding: 9px 12px;
   box-sizing: border-box;
   width: 100%;
@@ -633,16 +636,11 @@ body.dark-theme .action-item:active,
 
 /* Settings info values */
 .settings-item .info-val {
-  font-size: 0.7rem !important;
+  font-size: 0.8rem;
   font-weight: 600;
-  opacity: 0.7;
+  opacity: 0.8;
   text-transform: lowercase;
   letter-spacing: 0.5px;
-}
-
-.settings-item .info-val {
-  font-size: 0.8rem !important;
-  opacity: 0.8;
 }
 
 .bg-anim-container {
@@ -652,7 +650,7 @@ body.dark-theme .action-item:active,
 .bg-anim-card {
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-card);
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
@@ -699,7 +697,7 @@ body.dark-theme .action-item:active,
   justify-content: center;
   gap: 8px;
   padding: 14px 6px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: rgba(var(--primary-rgb), 0.05);
   border: 1px solid transparent;
   cursor: pointer;

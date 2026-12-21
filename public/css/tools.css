@@ -21,7 +21,7 @@
   gap: 16px;
   background-color: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 16px 18px;
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
@@ -38,7 +38,7 @@
 .tool-card-icon {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -132,7 +132,7 @@
 .tool-view-back-btn {
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   color: var(--text-main);
   width: 38px;
   height: 38px;
@@ -180,7 +180,7 @@
   padding: 16px 52px 16px 48px;
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-input);
   color: var(--text-main);
   font-size: 1rem;
   outline: none;
@@ -191,7 +191,7 @@
 }
 
 .tool-input-wrapper input:focus {
-  box-shadow: 4px 4px 0px var(--primary);
+  box-shadow: var(--shadow-offset);
 }
 
 .tool-input-icon {
@@ -276,7 +276,7 @@
   gap: 14px;
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 16px 20px;
   color: var(--text-secondary);
   font-size: 0.85rem;
@@ -288,14 +288,8 @@
   border: 2px solid var(--border-color);
   border-top-color: var(--text-main);
   border-radius: 50%;
-  animation: toolSpin 0.7s linear infinite;
+  animation: mori-spin 0.7s linear infinite;
   flex-shrink: 0;
-}
-
-@keyframes toolSpin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 /* Error card */
@@ -305,7 +299,7 @@
   gap: 14px;
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 16px 20px;
   color: var(--text-main);
   font-size: 0.85rem;
@@ -330,14 +324,14 @@
   font-size: 0.85rem;
   background: var(--surface);
   border: 1px dashed var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
 }
 
 /* Common Result Card */
 .tool-result-card {
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 18px;
   display: flex;
   flex-direction: column;
@@ -352,7 +346,7 @@
   justify-content: center;
   gap: 8px;
   padding: 12px 16px;
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -417,7 +411,7 @@
 
 .sniffer-filter-chip {
   padding: 6px 14px;
-  border-radius: var(--radius-xl, 20px);
+  border-radius: var(--radius-chip);
   font-size: 0.75rem;
   font-weight: 600;
   background: var(--surface);
@@ -468,7 +462,7 @@
 .sniffer-media-card {
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -478,7 +472,7 @@
 .sniffer-preview-wrap {
   width: 100%;
   max-height: 240px;
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -563,7 +557,7 @@
   background: var(--primary);
   color: var(--on-primary);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -580,7 +574,7 @@
   background: var(--bg-color);
   border: 1px solid var(--border-color);
   color: var(--text-main);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -672,7 +666,7 @@
   padding: 10px 12px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
 }
 
 .tiktok-stats-grid {
@@ -681,7 +675,7 @@
   gap: 4px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   padding: 10px 4px;
   text-align: center;
 }
@@ -709,7 +703,7 @@
   padding: 6px 10px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
 }
 
 .tiktok-stat-box {
@@ -813,7 +807,7 @@
 .anime-card {
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -823,7 +817,7 @@
 .anime-clip-wrap {
   width: 100%;
   max-height: 240px;
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -882,7 +876,7 @@
   gap: 8px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   padding: 8px 12px;
 }
 
@@ -920,7 +914,7 @@
   padding: 30px 16px;
   background: var(--surface);
   border: 1px dashed var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   cursor: pointer;
   text-align: center;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -952,7 +946,7 @@
 
 .tool-file-preview-wrap {
   width: 100%;
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   overflow: hidden;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -971,7 +965,7 @@
 
 .tool-video-preview-wrap {
   width: 100%;
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   overflow: hidden;
   background: #000;
   display: flex;
@@ -988,7 +982,7 @@
   padding: 12px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1065,7 +1059,7 @@
   justify-content: center;
   font-size: 0.78rem;
   font-weight: 700;
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-chip);
   border: 1px solid var(--border-color);
   background: var(--bg-color);
   color: var(--text-main);
@@ -1104,7 +1098,7 @@
   padding: 12px 14px;
   background: var(--surface);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   gap: 12px;
   transition: transform 0.15s ease;
 }
@@ -1177,7 +1171,7 @@
   height: 32px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 6px);
+  border-radius: var(--radius-l);
   color: var(--text-main);
   text-decoration: none;
 }
@@ -1196,7 +1190,6 @@
 .fps-presets-grid .tool-chip {
   min-width: 0;
   height: 40px;
-  border-radius: var(--radius-l, 8px);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.2px;
@@ -1227,7 +1220,7 @@
   gap: 5px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 4px 10px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1273,7 +1266,6 @@
 .compressor-level-grid .tool-chip {
   min-width: 0;
   height: 42px;
-  border-radius: var(--radius-l, 8px);
   font-size: 0.76rem;
   font-weight: 700;
   padding: 4px 6px;
@@ -1286,7 +1278,7 @@
   gap: 8px;
   background: var(--bg-color);
   border: 1px dashed var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   padding: 12px 14px;
 }
 
@@ -1340,7 +1332,7 @@
   color: var(--text-main);
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-s, 4px);
+  border-radius: var(--radius-s);
   padding: 3px 8px;
 }
 
@@ -1351,7 +1343,7 @@
   padding: 10px 12px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-l, 8px);
+  border-radius: var(--radius-l);
   cursor: pointer;
   user-select: none;
 }

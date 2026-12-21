@@ -57,10 +57,6 @@ body.has-active-downloads .mori-header-spinner {
   display: inline-block;
 }
 
-#loader #loaderText {
-  display: none !important;
-}
-
 header.mori-header h1 {
   font-size: 2.1rem;
   font-weight: 500;
@@ -186,7 +182,7 @@ header.mori-header h1 {
 .mori-input-label {
   position: absolute;
   top: -9px;
-  left: 14px;
+  inset-inline-start: 14px;
   padding: 0 6px;
   background-color: var(--bg-color);
   font-size: 0.74rem;
@@ -202,11 +198,13 @@ header.mori-header h1 {
 
 #inputWrapper input[type="text"],
 #inputWrapper .batch-url-textarea {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  /* Beats the liquid glass control radius */
   border-radius: var(--radius-l) !important;
-  padding: 16px 84px 16px 16px !important;
+  padding-block: 16px;
+  padding-inline: 16px 84px;
 }
 
 #inputWrapper .input-action-btn {
@@ -219,23 +217,15 @@ header.mori-header h1 {
   transform: none;
 }
 
-#inputWrapper .batch-toggle-btn {
-  right: 12px !important;
-}
-
 #inputWrapper:has(#clearBtn:not(.hidden)) .batch-toggle-btn {
-  right: 44px !important;
-}
-
-#inputWrapper #clearBtn {
-  right: 12px;
+  inset-inline-end: 44px;
 }
 
 /* Bottom-right Single Slot FAB (Paste when empty, Analyze when non-empty) */
 .mori-fab-actions {
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom));
-  right: max(20px, calc((100% - 500px) / 2 + 20px));
+  inset-inline-end: var(--edge-inset);
   z-index: 100;
   margin: 0;
   padding: 0;
@@ -331,14 +321,10 @@ header.mori-header h1 {
 }
 
 /* Bottom-left Navigation Dropup */
-.bottom-nav {
-  display: none !important;
-}
-
 .mori-left-nav {
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom));
-  left: max(20px, calc((100% - 500px) / 2 + 20px));
+  inset-inline-start: var(--edge-inset);
   z-index: 100;
   display: flex;
   flex-direction: column;
@@ -356,80 +342,55 @@ body[data-page]:not([data-page="home"]) .app-container {
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
 }
 
-/* Reposition Download Bubble inside left dropup */
-.download-bubble-container {
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
-  left: max(20px, calc((100% - 500px) / 2 + 20px)) !important;
-  pointer-events: none !important;
-}
-
-.download-bubble-btn {
-  display: none !important;
-}
-
-.download-bubble-dropup {
-  bottom: 64px !important;
-  left: 0 !important;
-  border: 1px solid var(--border-color) !important;
-  border-radius: var(--radius-l) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14) !important;
-}
-
-.download-bubble-dropup.open {
-  pointer-events: auto !important;
-}
-
-/* Active download red dot on menu FAB and dropup bubble icon */
+/* Red dots: active downloads on the menu FAB and its bubble item, unread history on the History buttons */
 #navDropupBtn,
-.mori-dropup-item[data-jump="bubble"] {
+.mori-dropup-item[data-jump="bubble"],
+.mori-top-bar button[data-i18n-aria="nav-history"],
+body.nav-classic .nav-item[data-page="history"] {
   position: relative;
 }
 
-body.has-active-downloads #navDropupBtn::after {
+body.has-active-downloads #navDropupBtn::after,
+body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after,
+body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::after,
+body.nav-classic.has-unread-history .nav-item[data-page="history"]::after {
   content: "";
   position: absolute;
-  top: -3px;
-  right: -3px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: var(--danger);
-  border: 2px solid var(--bg-color);
-  pointer-events: none;
-}
-
-body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--danger);
-  border: 1.5px solid var(--surface);
-  pointer-events: none;
-}
-
-/* Unread history red dot on top bar History icon */
-.mori-top-bar button[data-i18n-aria="nav-history"] {
-  position: relative;
-}
-
-body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  /* Overrides the centered 44px hit area that .mori-icon-btn puts on ::after */
-  left: auto;
-  transform: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background-color: var(--danger);
   border: 1.5px solid var(--bg-color);
   pointer-events: none;
+}
+
+body.has-active-downloads #navDropupBtn::after {
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+}
+
+body.has-active-downloads .mori-dropup-item[data-jump="bubble"]::after {
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-color: var(--surface);
+}
+
+body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::after {
+  top: 7px;
+  inset-inline-end: 7px;
+  /* Overrides the centered 44px hit area that .mori-icon-btn puts on ::after */
+  inset-inline-start: auto;
+  transform: none;
+}
+
+body.nav-classic.has-unread-history .nav-item[data-page="history"]::after {
+  top: 2px;
+  left: calc(50% + 6px);
 }
 
 .mori-dropup-menu {
@@ -476,7 +437,7 @@ body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::afte
 
 .mori-page-back {
   flex-shrink: 0;
-  margin-left: -8px;
+  margin-inline-start: -8px;
 }
 
 .mori-title-back-right {
@@ -484,18 +445,12 @@ body.has-unread-history .mori-top-bar button[data-i18n-aria="nav-history"]::afte
 }
 
 .mori-title-back-right .mori-page-back {
-  margin-left: 0;
-  margin-right: -8px;
-}
-
-.page-header h2 {
-  text-transform: none !important;
-  letter-spacing: 0 !important;
+  margin-inline: 0 -8px;
 }
 
 /* Classic navigation (Settings > Appearance): bottom navbar instead of the dropup menu */
 body.nav-classic .bottom-nav {
-  display: flex !important;
+  display: flex;
 }
 
 body.nav-classic .mori-left-nav,
@@ -517,29 +472,12 @@ body.nav-classic .delete-selected-btn {
 }
 
 body.nav-classic .download-bubble-container {
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
-  pointer-events: auto !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  pointer-events: auto;
 }
 
 body.nav-classic .download-bubble-btn {
-  display: flex !important;
-}
-
-body.nav-classic .nav-item[data-page="history"] {
-  position: relative;
-}
-
-body.nav-classic.has-unread-history .nav-item[data-page="history"]::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: calc(50% + 6px);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: var(--danger);
-  border: 1.5px solid var(--bg-color);
-  pointer-events: none;
+  display: flex;
 }
 
 body.nav-classic .mori-page-back {
@@ -594,22 +532,24 @@ body.nav-classic #inputWrapper:focus-within {
 
 body.nav-classic #inputWrapper input[type="text"],
 body.nav-classic #inputWrapper .batch-url-textarea {
-  background-color: var(--surface) !important;
-  border: 1px solid var(--primary) !important;
+  background-color: var(--surface);
+  border: 1px solid var(--primary);
   border-radius: var(--radius-xl) !important;
 }
 
 body.nav-classic #inputWrapper input[type="text"] {
-  padding: 16px 80px 16px 48px !important;
+  padding-inline: 48px 80px;
 }
 
 body.nav-classic #inputWrapper .batch-url-textarea {
-  padding: 14px 76px 14px 16px !important;
+  padding-block: 14px;
+  padding-inline: 16px 76px;
 }
 
 body.nav-classic #inputWrapper input[type="text"]:focus,
 body.nav-classic #inputWrapper .batch-url-textarea:focus {
-  box-shadow: 4px 4px 0 var(--primary) !important;
+  /* Beats the liquid glass box-shadow: none */
+  box-shadow: var(--shadow-offset) !important;
 }
 
 body.nav-classic #searchIcon {
@@ -617,13 +557,8 @@ body.nav-classic #searchIcon {
   color: var(--text-main);
 }
 
-body.nav-classic #inputWrapper .batch-toggle-btn,
-body.nav-classic #inputWrapper:has(#clearBtn:not(.hidden)) .batch-toggle-btn {
-  right: 44px !important;
-}
-
-body.nav-classic #pasteBtn {
-  right: 12px;
+body.nav-classic #inputWrapper .batch-toggle-btn {
+  inset-inline-end: 44px;
 }
 
 /* The link box is not empty: Clear takes Paste's place, as in v4.7.0 */

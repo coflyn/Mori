@@ -17,7 +17,7 @@ input[type="text"] {
   padding: 16px 80px 16px 48px;
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-input);
   color: var(--text-main);
   font-size: 16px;
   outline: none;
@@ -29,7 +29,7 @@ input[type="text"] {
 
 .search-icon {
   position: absolute;
-  left: 16px;
+  inset-inline-start: 16px;
   top: 16px;
   transform: none;
   display: flex;
@@ -42,12 +42,12 @@ input[type="text"] {
 }
 
 input[type="text"]:focus {
-  box-shadow: 4px 4px 0px var(--primary);
+  box-shadow: var(--shadow-offset);
 }
 
 .input-action-btn {
   position: absolute;
-  right: 12px;
+  inset-inline-end: 12px;
   top: 16px;
   transform: none;
   background: none;
@@ -247,7 +247,7 @@ input[type="text"]:focus {
 .settings-list {
   background-color: var(--bg-color);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-card);
   position: relative;
   z-index: 10;
 }
@@ -255,7 +255,7 @@ input[type="text"]:focus {
 .media-card {
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   overflow: hidden;
   position: relative;
 }
@@ -441,9 +441,9 @@ input[type="text"]:focus {
   font-weight: 600;
   font-family: inherit;
   color: var(--text-main);
-  background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
+  background: rgba(var(--primary-rgb), 0.08);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-m, 6px);
+  border-radius: var(--radius-input);
   padding: 0 10px;
   line-height: 32px;
   outline: none;
@@ -459,9 +459,9 @@ input[type="text"]:focus {
   width: 34px;
   height: 34px;
   box-sizing: border-box;
-  background: rgba(var(--primary-rgb, 120, 120, 120), 0.08);
+  background: rgba(var(--primary-rgb), 0.08);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-m, 6px);
+  border-radius: var(--radius-m);
   color: var(--text-main);
   padding: 0;
   display: inline-flex;
@@ -473,7 +473,7 @@ input[type="text"]:focus {
 }
 
 .copy-caption-btn:hover {
-  background: rgba(var(--primary-rgb, 120, 120, 120), 0.16);
+  background: rgba(var(--primary-rgb), 0.16);
   transform: translateY(-1px);
 }
 
@@ -483,7 +483,7 @@ input[type="text"]:focus {
 
 .copy-caption-btn.copied {
   background: var(--primary);
-  color: var(--bg-color, #fff);
+  color: var(--bg-color);
   border-color: var(--primary);
 }
 
@@ -967,13 +967,13 @@ body.mori-has-fullscreen {
   transform: scale(1.05);
 }
 
-.dl-all-btn {
-  border-radius: var(--radius-l) !important;
-  border: 1px solid var(--card-border) !important;
+.dl-item.dl-all-btn {
+  border-radius: var(--radius-l);
+  border: 1px solid var(--card-border);
   margin-top: 12px;
   margin-bottom: 8px;
-  background-color: var(--primary) !important;
-  color: var(--on-primary) !important;
+  background-color: var(--primary);
+  color: var(--on-primary);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -994,12 +994,12 @@ body.mori-has-fullscreen {
 }
 
 .pdf-btn {
-  border-radius: var(--radius-l) !important;
-  border: 1px solid var(--card-border) !important;
+  border-radius: var(--radius-l);
+  border: 1px solid var(--card-border);
   margin-top: 10px;
   margin-bottom: 14px;
-  background-color: var(--surface) !important;
-  color: var(--text-main) !important;
+  background-color: var(--surface);
+  color: var(--text-main);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1015,14 +1015,14 @@ body.mori-has-fullscreen {
 }
 
 .pdf-btn:hover {
-  background-color: var(--primary) !important;
-  color: var(--on-primary) !important;
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .pdf-btn:hover .option-type,
 .pdf-btn:hover .option-size,
 .pdf-btn:hover svg {
-  color: var(--on-primary) !important;
+  color: var(--on-primary);
 }
 
 .pdf-btn .option-info {
@@ -1073,14 +1073,15 @@ body.mori-has-fullscreen {
   text-overflow: ellipsis;
 }
 
-.dl-all-badge {
+.dl-all-btn .dl-all-badge {
+  /* Wins over the inline retry colors result.ts sets */
   background-color: var(--on-primary) !important;
   color: var(--primary) !important;
-  font-weight: 700 !important;
-  font-size: 0.75rem !important;
-  padding: 5px 12px !important;
-  border-radius: 20px !important;
-  letter-spacing: 0.5px !important;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 5px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.5px;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -1128,7 +1129,7 @@ body.mori-has-fullscreen {
   padding: 12px 16px;
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-m, 4px);
+  border-radius: var(--radius-chip);
   transition: all 0.2s ease;
   width: 100%;
   justify-content: flex-start;
@@ -1137,7 +1138,7 @@ body.mori-has-fullscreen {
 
 .chip:hover,
 .chip:active {
-  box-shadow: 4px 4px 0px var(--primary);
+  box-shadow: var(--shadow-offset);
   background-color: var(--surface);
   color: var(--text-main);
 }
@@ -1186,11 +1187,7 @@ body.mori-has-fullscreen {
 }
 
 .batch-url-textarea:focus {
-  box-shadow: 4px 4px 0px var(--primary);
-}
-
-.batch-toggle-btn {
-  right: 44px !important;
+  box-shadow: var(--shadow-offset);
 }
 
 .batch-toggle-btn.active {

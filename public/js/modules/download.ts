@@ -769,11 +769,6 @@ downloadBtn.addEventListener("click", async () => {
 
   if (!(await enforceNetworkGuards())) return;
 
-  const phrases = translations[currentLang as keyof typeof translations]["loader-phrases"];
-  const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
-  const loaderText = loader!.querySelector("p");
-  if (loaderText) loaderText.textContent = randomPhrase;
-
   const supportedSection = document.querySelector(".supported-section");
   resultSection!.classList.add("hidden");
   if (supportedSection) supportedSection.classList.add("hidden");
@@ -882,11 +877,7 @@ downloadBtn.addEventListener("click", async () => {
       }
     } else {
       downloadBtn.removeEventListener("click", cancelAnalyzeHandler);
-      const errMsg = data?.message || "Unknown error occurred.";
       handleScrapeError(data, data?.statusCode);
-      if (loaderText)
-        loaderText.textContent =
-          translations[currentLang as keyof typeof translations]["label-error"] + ": " + errMsg;
       hideLoader(3000);
       if (supportedSection) supportedSection.classList.remove("hidden");
       autoClearInputBox();
@@ -897,9 +888,6 @@ downloadBtn.addEventListener("click", async () => {
       // Silent cancel — already handled by cancelAnalyzeHandler
     } else {
       console.error("[CRITICAL] Download Flow Error:", err);
-      if (loaderText)
-        loaderText.textContent =
-          translations[currentLang as keyof typeof translations]["label-fatal"] + ": " + (err as Error).message;
       showToast(
         translations[currentLang as keyof typeof translations]["label-fatal-error"] + ": " + (err as Error).message,
       );

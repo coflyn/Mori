@@ -455,6 +455,12 @@ async function switchPage(pageId: string) {
 setTimeout(refreshAllVideoThumbnails, 5000);
 
 document.body.dataset.page = "home";
+// Header shortcuts and back buttons go through the nav item, so its page logic runs.
+document.querySelectorAll<HTMLElement>("[data-goto]").forEach((el) =>
+  el.addEventListener("click", () =>
+    document.querySelector<HTMLElement>(`.nav-item[data-page="${el.dataset.goto}"]`)?.click(),
+  ),
+);
 document.addEventListener("click", (e) => {
   const dropupBtn = document.getElementById("navDropupBtn");
   const dropupMenu = document.getElementById("navDropupMenu");

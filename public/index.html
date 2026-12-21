@@ -11,6 +11,44 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
+    <svg class="hidden" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-at" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+      <symbol id="i-caret" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+      <symbol id="i-cloud-download" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></symbol>
+      <symbol id="i-cloud-upload" viewBox="0 0 24 24"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
+      <symbol id="i-history-alt" viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2m-.2 2A3.6 3.6 0 004 7.6v8.8A3.6 3.6 0 007.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6A3.6 3.6 0 0016.4 4H7.6m9.65 1.5a1.25 1.25 0 011.25 1.25A1.25 1.25 0 0117.25 8 1.25 1.25 0 0116 6.75a1.25 1.25 0 011.25-1.25M12 7a5 5 0 015 5 5 5 0 01-5 5 5 5 0 01-5-5 5 5 0 015-5m0 2a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3z"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></symbol>
+      <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.70-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></symbol>
+      <symbol id="i-speed" viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></symbol>
+      <symbol id="i-video-download" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/></symbol>
+      <symbol id="i-videocam" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M19.001 4.908A9.845 9.845 0 0 0 12.012 2c-5.46 0-9.915 4.454-9.917 9.916a9.88 9.88 0 0 0 1.547 5.302L2.3 21.699l4.625-1.213a9.87 9.87 0 0 0 5.087 1.396h.004c5.458 0 9.914-4.455 9.917-9.917a9.85 9.85 0 0 0-2.932-7.057zm-6.989 15.31h-.003a8.21 8.21 0 0 1-4.186-1.144l-.3-.178-3.109.815.83-3.032-.196-.312a8.2 8.2 0 0 1-1.258-4.37c.002-4.542 3.715-8.24 8.23-8.24a8.18 8.18 0 0 1 5.823 2.413 8.19 8.19 0 0 1 2.41 5.825c-.002 4.543-3.716 8.24-8.241 8.243zm4.52-6.17c-.247-.124-1.463-.723-1.69-.806-.226-.082-.39-.124-.555.124-.165.248-.639.806-.784.97-.144.166-.289.186-.536.062-.248-.124-1.045-.386-1.992-1.23-.736-.658-1.233-1.47-1.378-1.718-.144-.248-.015-.382.109-.505.111-.112.247-.29.37-.434.124-.145.165-.248.248-.413.082-.166.041-.31-.02-.434-.063-.124-.557-1.343-.763-1.84-.2-.485-.405-.419-.556-.427h-.474c-.165 0-.433.062-.66.31-.227.248-.865.847-.865 2.066s.886 2.397 1.01 2.562c.124.165 1.743 2.66 4.223 3.732 2.48 1.072 2.48.715 2.933.67.453-.046 1.463-.598 1.668-1.177.206-.578.206-1.074.144-1.177-.061-.103-.226-.165-.473-.289z"/></symbol>
+      <symbol id="i-widgets" viewBox="0 0 24 24"><path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></symbol>
+    </svg>
     <canvas id="bgAnimationCanvas" class="bg-animation-canvas"></canvas>
     <div class="app-container">
       <header class="mori-header">
@@ -20,7 +58,7 @@
             class="mori-icon-btn"
             aria-label="Settings"
             data-i18n-aria="nav-settings"
-            onclick="document.querySelector('.nav-item[data-page=\'settings\']')?.click()"
+            data-goto="settings"
           >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
               <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
@@ -31,15 +69,13 @@
             class="mori-icon-btn"
             aria-label="History"
             data-i18n-aria="nav-history"
-            onclick="document.querySelector('.nav-item[data-page=\'history\']')?.click()"
+            data-goto="history"
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/>
-            </svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-history-alt"/></svg>
           </button>
         </div>
         <div class="mori-title-row">
-          <h1 style="cursor: pointer;" role="button" tabindex="0" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">Mori</h1>
+          <h1 class="clickable" role="button" tabindex="0" data-goto="home">Mori</h1>
           <span class="mori-header-spinner" aria-hidden="true"></span>
         </div>
         <p class="mori-header-sub" data-i18n="home-subtitle">Save anything, from anywhere.</p>
@@ -94,16 +130,7 @@
                 class="input-action-btn hidden"
                 aria-label="Clear input"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-close"/></svg>
               </button>
             </div>
           </div>
@@ -117,16 +144,7 @@
               data-i18n-aria="aria-paste"
               data-i18n-title="aria-paste"
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                fill="currentColor"
-              >
-                <path
-                  d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"
-                />
-              </svg>
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-clipboard"/></svg>
             </button>
             <button id="downloadBtn" class="mori-fab-primary" data-i18n="btn-analyze">Analyze</button>
           </div>
@@ -156,9 +174,6 @@
                 </div>
               </div>
             </div>
-            <p id="loaderText" data-i18n="loader-analyzing">
-              Analyzing link...
-            </p>
             <div class="progress-container hidden" id="progressContainer">
               <div class="progress-bar" id="progressBar"></div>
             </div>
@@ -167,16 +182,7 @@
           <div id="resultSection" class="hidden">
             <div class="media-card">
               <button id="closeResult" class="close-card" aria-label="Close" data-i18n-aria="btn-close">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-close"/></svg>
               </button>
               <div class="thumbnail-wrapper">
                 <div id="slidesWrapper"></div>
@@ -186,16 +192,7 @@
                     class="slide-btn"
                     aria-label="Previous slide"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron-left"/></svg>
                   </button>
                   <span id="slideIndicator" class="slide-indicator">1 / 1</span>
                   <button
@@ -203,16 +200,7 @@
                     class="slide-btn"
                     aria-label="Next slide"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="20"
-                      height="20"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                   </button>
                 </div>
               </div>
@@ -244,16 +232,7 @@
                     aria-label="Copy Caption"
                     title="Copy Caption"
                   >
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-copy"/></svg>
                   </button>
                 </div>
                 <div id="downloadList" class="download-options"></div>
@@ -289,16 +268,7 @@
                 <span>TikTok</span>
               </div>
               <div class="chip">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2m-.2 2A3.6 3.6 0 004 7.6v8.8A3.6 3.6 0 007.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6A3.6 3.6 0 0016.4 4H7.6m9.65 1.5a1.25 1.25 0 011.25 1.25A1.25 1.25 0 0117.25 8 1.25 1.25 0 0116 6.75a1.25 1.25 0 011.25-1.25M12 7a5 5 0 015 5 5 5 0 01-5 5 5 5 0 01-5-5 5 5 0 015-5m0 2a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-instagram"/></svg>
                 <span>Instagram</span>
               </div>
               <div class="chip">
@@ -579,8 +549,8 @@
         <div id="historyPage" class="page-content hidden">
           <div class="page-header history-header">
             <div class="mori-page-title-row">
-              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" data-goto="home">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="header-main">
                 <h2 data-i18n="nav-history">History</h2>
@@ -608,16 +578,7 @@
 
           <div class="history-stats-card">
             <div class="stats-label">
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-              >
-                <path
-                  d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"
-                />
-              </svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chart"/></svg>
               <span data-i18n="label-dl-stats">Download Statistics</span>
             </div>
             <div class="stats-group">
@@ -649,8 +610,8 @@
         <div id="galleryPage" class="page-content hidden">
           <div class="page-header">
             <div class="mori-page-title-row">
-              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" data-goto="home">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div>
                 <h2 data-i18n="nav-gallery">Gallery</h2>
@@ -670,9 +631,7 @@
               <div class="gallery-custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="gallerySortText" id="gallerySortSelect">
                 <span class="gallery-sort-text" id="gallerySortText" data-i18n="gallery-sort-newest">Newest</span>
                 <div class="gallery-sort-arrow">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                    <path d="M7 10l5 5 5-5z" />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><use href="#i-caret"/></svg>
                 </div>
                 <div class="gallery-sort-menu hidden" role="listbox" id="gallerySortMenu">
                   <div class="gallery-sort-item active" role="option" tabindex="0" data-value="newest" data-i18n="gallery-sort-newest">Newest</div>
@@ -708,9 +667,7 @@
             <div class="gallery-skeleton-card"><div class="gallery-skeleton-thumb"></div><div class="gallery-skeleton-meta"><div class="gallery-skeleton-line title"></div><div class="gallery-skeleton-line short"></div></div></div>
           </div>
           <div class="gallery-empty hidden">
-            <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor">
-              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-            </svg>
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><use href="#i-image"/></svg>
             <p data-i18n="gallery-empty">No media found in your Mori folders yet.</p>
           </div>
         </div>
@@ -721,8 +678,8 @@
           <div id="toolsMainMenu">
             <div class="page-header">
               <div class="mori-page-title-row">
-                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" data-goto="home">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-back"/></svg>
                 </button>
                 <div>
                   <h2 data-i18n="nav-tools">Tools</h2>
@@ -734,9 +691,7 @@
             <div class="tools-grid">
               <div class="tool-card" role="button" tabindex="0" data-tool="compressor">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-video-download"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -745,15 +700,13 @@
                   <p class="tool-card-desc" data-i18n="tool-compressor-desc">Reduce video file size while maintaining visual quality</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="extractor">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-music"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -762,15 +715,13 @@
                   <p class="tool-card-desc" data-i18n="tool-extractor-desc">Extract audio soundtrack from any local video file</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="fps">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-speed"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -779,15 +730,13 @@
                   <p class="tool-card-desc" data-i18n="tool-fps-desc">Change video frame rate (15, 24, 30, 60, Custom FPS)</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="converter">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-image"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -796,15 +745,13 @@
                   <p class="tool-card-desc" data-i18n="tool-converter-desc">Convert WebP, JPG, PNG & adjust quality or scale</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="pdf">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-pdf"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -813,7 +760,7 @@
                   <p class="tool-card-desc" data-i18n="tool-pdf-desc">Reduce PDF file size while keeping readability</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
@@ -830,7 +777,7 @@
                   <p class="tool-card-desc" data-i18n="tool-img2pdf-desc">Convert multiple photos or images into a single PDF document</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
@@ -847,15 +794,13 @@
                   <p class="tool-card-desc" data-i18n="tool-pdf2img-desc">Convert PDF pages into high quality JPG or PNG images</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="sniffer">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-globe"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -864,7 +809,7 @@
                   <p class="tool-card-desc" data-i18n="tool-sniffer-desc">Extract videos, audio, and images from any webpage</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
@@ -881,7 +826,7 @@
                   <p class="tool-card-desc" data-i18n="tool-anime-desc">Trace back the anime title, episode, and scene clip from any image</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
@@ -898,15 +843,13 @@
                   <p class="tool-card-desc" data-i18n="tool-tiktok-desc">Look up creation date, HD avatar, numeric ID, and public stats</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
 
               <div class="tool-card" role="button" tabindex="0" data-tool="username">
                 <div class="tool-card-icon">
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/>
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-at"/></svg>
                 </div>
                 <div class="tool-card-info">
                   <div class="tool-card-title-row">
@@ -915,7 +858,7 @@
                   <p class="tool-card-desc" data-i18n="tool-username-desc">Check handle availability across 20+ platforms</p>
                 </div>
                 <div class="tool-card-chevron">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </div>
               </div>
             </div>
@@ -925,7 +868,7 @@
           <div id="toolSnifferView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-sniffer-title">Web Media Sniffer</h3>
@@ -936,11 +879,11 @@
             <div class="tool-input-section">
               <div class="tool-input-wrapper">
                 <span class="tool-input-icon">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-globe"/></svg>
                 </span>
                 <input type="text" id="snifferUrlInput" placeholder="Paste website link..." data-i18n-placeholder="placeholder-sniffer" autocomplete="off" />
                 <button type="button" id="snifferPasteBtn" class="tool-input-action-btn" title="Paste" data-i18n-title="aria-paste" aria-label="Paste" data-i18n-aria="aria-paste">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-clipboard"/></svg>
                 </button>
               </div>
               <div class="tool-btn-row">
@@ -948,7 +891,7 @@
                   Fast Sniff
                 </button>
                 <button type="button" id="snifferLiveBtn" class="tool-execute-btn secondary" title="Open In-App Live Browser" data-i18n-title="btn-live-browser">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-globe"/></svg>
                   <span data-i18n="btn-live-browser">Live Browser</span>
                 </button>
               </div>
@@ -973,7 +916,7 @@
           <div id="toolTiktokView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-tiktok-title">TikTok User Finder</h3>
@@ -988,7 +931,7 @@
                 </span>
                 <input type="text" id="tiktokFinderInput" placeholder="@username or link..." data-i18n-placeholder="placeholder-tiktok-finder" autocomplete="off" />
                 <button type="button" id="tiktokFinderPasteBtn" class="tool-input-action-btn" title="Paste" data-i18n-title="aria-paste" aria-label="Paste" data-i18n-aria="aria-paste">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-clipboard"/></svg>
                 </button>
               </div>
               <button type="button" id="tiktokFinderRunBtn" class="tool-execute-btn" data-i18n="btn-find-user">
@@ -1008,7 +951,7 @@
           <div id="toolAnimeView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-anime-title">Anime Scene Search</h3>
@@ -1019,11 +962,11 @@
             <div class="tool-input-section">
               <div class="tool-input-wrapper">
                 <span class="tool-input-icon">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-image"/></svg>
                 </span>
                 <input type="text" id="animeUrlInput" placeholder="Paste image link..." data-i18n-placeholder="placeholder-anime-url" autocomplete="off" />
                 <button type="button" id="animePasteBtn" class="tool-input-action-btn" title="Paste" data-i18n-title="aria-paste" aria-label="Paste" data-i18n-aria="aria-paste">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-clipboard"/></svg>
                 </button>
               </div>
 
@@ -1031,7 +974,7 @@
 
               <div class="anime-action-row">
                 <button type="button" id="animeUploadBtn" class="tool-btn-secondary anime-upload-btn">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-cloud-upload"/></svg>
                   <span data-i18n="btn-upload-image">Upload Photo</span>
                 </button>
                 <button type="button" id="animeRunBtn" class="tool-execute-btn anime-search-btn" data-i18n="btn-search-anime">
@@ -1052,7 +995,7 @@
           <div id="toolConverterView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-converter-title">Image Converter</h3>
@@ -1061,7 +1004,7 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="converterDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-cloud-upload"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-image">Tap to choose image</p>
               <span class="dropzone-hint">WebP, JPG, PNG, GIF, BMP</span>
             </div>
@@ -1110,7 +1053,7 @@
 
             <div id="converterResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-conversion-complete">Conversion Complete</h4>
               </div>
               <div class="tool-file-preview-wrap">
@@ -1122,7 +1065,7 @@
               </div>
               <div class="tool-action-row">
                 <button type="button" id="converterSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-image">Save Image</span>
                 </button>
               </div>
@@ -1133,7 +1076,7 @@
           <div id="toolExtractorView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-extractor-title">Video to Audio</h3>
@@ -1142,7 +1085,7 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="extractorDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-videocam"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
             </div>
@@ -1177,7 +1120,7 @@
 
             <div id="extractorResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-extraction-complete">Audio Extracted</h4>
               </div>
 
@@ -1190,7 +1133,7 @@
 
               <div class="tool-action-row">
                 <button type="button" id="extractorSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-audio">Save Audio</span>
                 </button>
               </div>
@@ -1201,7 +1144,7 @@
           <div id="toolPdfView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-pdf-title">Compress PDF</h3>
@@ -1210,14 +1153,14 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="pdfDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-pdf"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-pdf">Tap to choose PDF</p>
               <span class="dropzone-hint" data-i18n="hint-pdf">Standard PDF documents</span>
             </div>
             <input type="file" id="pdfFileInput" accept="application/pdf" class="hidden" />
 
             <div id="pdfOptionsCard" class="tool-result-card hidden">
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="pdfFileName" class="val">-</span>
                 <span id="pdfFileDetails" class="sub">-</span>
               </div>
@@ -1243,18 +1186,18 @@
 
             <div id="pdfResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-compression-complete">Compression Complete</h4>
               </div>
 
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="pdfResultSize" class="val">-</span>
                 <span id="pdfResultDiff" class="sub">-</span>
               </div>
 
               <div class="tool-action-row">
                 <button type="button" id="pdfSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-pdf">Save PDF</span>
                 </button>
               </div>
@@ -1265,7 +1208,7 @@
           <div id="toolImg2pdfView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-img2pdf-title">Images to PDF</h3>
@@ -1281,7 +1224,7 @@
             <input type="file" id="img2pdfFileInput" accept="image/*" multiple class="hidden" />
 
             <div id="img2pdfOptionsCard" class="tool-result-card hidden">
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="img2pdfFileSummary" class="val">-</span>
                 <span id="img2pdfFileList" class="sub">-</span>
               </div>
@@ -1306,17 +1249,17 @@
 
             <div id="img2pdfResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-img2pdf-complete">PDF Created Successfully</h4>
               </div>
 
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="img2pdfResultMeta" class="val">-</span>
               </div>
 
               <div class="tool-action-row">
                 <button type="button" id="img2pdfSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-pdf">Save PDF</span>
                 </button>
               </div>
@@ -1327,7 +1270,7 @@
           <div id="toolPdf2imgView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-pdf2img-title">PDF to Images</h3>
@@ -1336,14 +1279,14 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="pdf2imgDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-pdf"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-pdf2img">Tap to choose PDF</p>
               <span class="dropzone-hint" data-i18n="hint-pdf2img">Extract all pages to JPG or PNG</span>
             </div>
             <input type="file" id="pdf2imgFileInput" accept="application/pdf" class="hidden" />
 
             <div id="pdf2imgOptionsCard" class="tool-result-card hidden">
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="pdf2imgFileName" class="val">-</span>
                 <span id="pdf2imgFileDetails" class="sub">-</span>
               </div>
@@ -1376,19 +1319,19 @@
 
             <div id="pdf2imgResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-pdf2img-complete">Pages Extracted</h4>
               </div>
 
-              <div class="tool-file-meta-info" style="border: 1px solid var(--border-color); border-radius: var(--radius-l, 6px);">
+              <div class="tool-file-meta-info tool-file-meta-boxed">
                 <span id="pdf2imgResultMeta" class="val">-</span>
               </div>
 
-              <div id="pdf2imgPagesContainer" style="display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto;"></div>
+              <div id="pdf2imgPagesContainer" class="pdf2img-pages"></div>
 
               <div class="tool-action-row">
                 <button type="button" id="pdf2imgSaveAllBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-all-images">Save All Images</span>
                 </button>
               </div>
@@ -1399,7 +1342,7 @@
           <div id="toolUsernameView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-username-title">Username Checker</h3>
@@ -1410,11 +1353,11 @@
             <div class="tool-input-section">
               <div class="tool-input-wrapper">
                 <span class="tool-input-icon">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10h5v-2h-5c-4.34 0-8-3.66-8-8s3.66-8 8-8 8 3.66 8 8v1.43c0 .79-.71 1.57-1.5 1.57s-1.5-.78-1.5-1.57V12c0-2.76-2.24-5-5-5s-5 2.24-5 5 2.24 5 5 5c1.38 0 2.64-.56 3.54-1.47.65.89 1.77 1.47 2.96 1.47 1.97 0 3.5-1.6 3.5-3.57V12c0-5.52-4.48-10-10-10zm0 13c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-at"/></svg>
                 </span>
                 <input type="text" id="usernameCheckerInput" placeholder="Enter username..." data-i18n-placeholder="placeholder-username-checker" autocomplete="off" />
                 <button type="button" id="usernameCheckerPasteBtn" class="tool-input-action-btn" title="Paste" data-i18n-title="aria-paste" aria-label="Paste" data-i18n-aria="aria-paste">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"/></svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-clipboard"/></svg>
                 </button>
               </div>
               <button type="button" id="usernameCheckerRunBtn" class="tool-execute-btn" data-i18n="btn-check-username">
@@ -1423,11 +1366,11 @@
             </div>
 
             <div id="usernameCheckerSummary" class="tool-result-card hidden" style="padding: 12px 16px;">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span id="usernameCheckerTarget" style="font-weight: 700; color: var(--text-main); font-family: monospace;">-</span>
-                <div style="display: flex; gap: 8px;">
-                  <span id="usernameCheckerTakenBadge" class="tool-badge-pill" style="border: 1px solid var(--border-color);">-</span>
-                  <span id="usernameCheckerAvailableBadge" class="tool-badge-pill" style="border: 1px solid var(--border-color);">-</span>
+              <div class="username-summary-row">
+                <span id="usernameCheckerTarget" class="username-summary-target">-</span>
+                <div class="username-summary-badges">
+                  <span id="usernameCheckerTakenBadge" class="tool-badge-pill">-</span>
+                  <span id="usernameCheckerAvailableBadge" class="tool-badge-pill">-</span>
                 </div>
               </div>
             </div>
@@ -1439,7 +1382,7 @@
           <div id="toolFpsView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-fps-title">Video FPS Converter</h3>
@@ -1448,7 +1391,7 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="fpsDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-speed"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
             </div>
@@ -1481,7 +1424,7 @@
               </div>
 
               <button type="button" id="fpsRunBtn" class="tool-execute-btn">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-speed"/></svg>
                 <span data-i18n="btn-convert-fps">Convert FPS</span>
               </button>
             </div>
@@ -1493,7 +1436,7 @@
 
             <div id="fpsResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-fps-complete">FPS Converted</h4>
               </div>
 
@@ -1506,7 +1449,7 @@
 
               <div class="tool-action-row">
                 <button type="button" id="fpsSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-video">Save Video</span>
                 </button>
               </div>
@@ -1517,7 +1460,7 @@
           <div id="toolCompressorView" class="tool-sub-view hidden">
             <div class="tool-view-header">
               <button class="tool-view-back-btn" aria-label="Back" data-i18n-aria="aria-back">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <div class="tool-view-titles">
                 <h3 data-i18n="tool-compressor-title">Video Compressor</h3>
@@ -1526,7 +1469,7 @@
             </div>
 
             <div class="tool-file-dropzone" role="button" tabindex="0" id="compressorDropzone">
-              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/></svg>
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor"><use href="#i-video-download"/></svg>
               <p class="dropzone-text" data-i18n="dropzone-video">Tap to choose video</p>
               <span class="dropzone-hint">MP4, WebM, MKV, MOV</span>
             </div>
@@ -1582,7 +1525,7 @@
                   <button type="button" class="tool-chip" data-scale="0.36">36%</button>
                 </div>
 
-                <div class="tool-config-label-row" style="margin-top: 6px;">
+                <div class="tool-config-label-row compressor-bitrate-row">
                   <span class="tool-config-label" data-i18n="label-bitrate">Video Bitrate</span>
                   <span id="compressorBitrateVal" class="tool-config-val">2.2 Mbps</span>
                 </div>
@@ -1598,7 +1541,7 @@
               </label>
 
               <button type="button" id="compressorRunBtn" class="tool-execute-btn">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4zm-6 3.5l-3-3h2V8h2v3h2l-3 3z"/></svg>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-video-download"/></svg>
                 <span data-i18n="btn-compress-video">Compress Video</span>
               </button>
             </div>
@@ -1610,7 +1553,7 @@
 
             <div id="compressorResultCard" class="tool-result-card hidden">
               <div class="tool-success-header">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-check"/></svg>
                 <h4 data-i18n="title-compressor-complete">Video Compressed</h4>
               </div>
 
@@ -1623,7 +1566,7 @@
 
               <div class="tool-action-row">
                 <button type="button" id="compressorSaveBtn" class="tool-btn-primary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-cloud-download"/></svg>
                   <span data-i18n="btn-save-video">Save Video</span>
                 </button>
               </div>
@@ -1641,7 +1584,7 @@
                   <h2 data-i18n="nav-settings">Settings</h2>
                   <p data-i18n="settings-desc">Configure your experience</p>
                 </div>
-                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" onclick="document.querySelector('.nav-item[data-page=\'home\']')?.click()">
+                <button type="button" class="mori-icon-btn mori-page-back" aria-label="Back" data-i18n-aria="aria-back" data-goto="home">
                   <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 11h12.17l-5.59-5.59L12 4l8 8-8 8-1.41-1.41L16.17 13H4v-2z"/></svg>
                 </button>
               </div>
@@ -1650,16 +1593,7 @@
             <div class="settings-menu-list">
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsGeneral">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.70-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-settings"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-general-title">
@@ -1673,16 +1607,7 @@
 
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsAppearance">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-moon"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-appearance-title">
@@ -1696,16 +1621,7 @@
 
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsDownloads">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-download"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-downloads-title">
@@ -1742,16 +1658,7 @@
 
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsNetwork">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-globe"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-network-title">
@@ -1765,16 +1672,7 @@
 
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsDiagnostics">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-chart"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-diagnostics-title">
@@ -1811,16 +1709,7 @@
 
               <div class="settings-menu-item" role="button" tabindex="0" data-target="settingsAbout">
                 <div class="menu-icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-info"/></svg>
                 </div>
                 <div class="menu-text">
                   <div class="menu-title" data-i18n="menu-about-title">
@@ -1838,16 +1727,7 @@
           <div id="settingsGeneral" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-general-title">General</h3>
             </div>
@@ -1855,16 +1735,7 @@
               <!-- Language -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-globe"/></svg>
                   <span id="languageLabel" data-i18n="label-language">Language</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="languageLabel currentLangDisplay" id="languageSelect">
@@ -1872,14 +1743,7 @@
                     English
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="languageMenu">
                     <div
@@ -1980,14 +1844,7 @@
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="lockTypeLabel lockTypeText" id="lockTypeSelect">
                   <div class="selected-text" id="lockTypeText">None</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="lockTypeMenu">
                     <div
@@ -2017,16 +1874,7 @@
               <!-- Privacy Lock -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-lock"/></svg>
                   <span data-i18n="label-privacy-lock">Privacy Lock</span>
                 </div>
                 <div class="toggle-switch">
@@ -2037,16 +1885,7 @@
               <!-- Privacy Lock Scope -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-shield"/></svg>
                   <span id="lockScopeLabel" data-i18n="label-lock-scope">Lock Scope</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="lockScopeLabel lockScopeText" id="lockScopeSelect">
@@ -2054,9 +1893,7 @@
                     Gallery & History
                   </div>
                   <div class="dropdown-arrow">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="lockScopeMenu">
                     <div class="dropdown-item" role="option" tabindex="0" data-value="both" data-i18n="lock-scope-both">
@@ -2074,16 +1911,7 @@
               <!-- Auto-Paste Link -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-clipboard"/></svg>
                   <span data-i18n="label-autopaste">Auto-Paste Link</span>
                 </div>
                 <div class="toggle-switch">
@@ -2176,16 +2004,7 @@
               <!-- Auto-Clear Input -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-close"/></svg>
                   <span data-i18n="label-auto-clear-input"
                     >Auto-Clear Input</span
                   >
@@ -2202,16 +2021,7 @@
           <div id="settingsAppearance" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-appearance-title">Look & feel</h3>
             </div>
@@ -2223,30 +2033,12 @@
                 data-target="settingsLiveBg"
               >
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-sparkle"/></svg>
                   <span data-i18n="label-animated-bg">Live Background</span>
                 </div>
                 <div class="item-action">
                   <span class="action-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-chevron"/></svg>
                   </span>
                 </div>
               </div>
@@ -2268,14 +2060,7 @@
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="fontLabel fontText" id="fontSelect">
                   <div class="selected-text" id="fontText">Display Bold</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="fontMenu">
                     <div
@@ -2332,14 +2117,7 @@
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="textSizeLabel textSizeText" id="textSizeSelect">
                   <div class="selected-text" id="textSizeText" data-i18n="text-small">Small</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="textSizeMenu">
                     <div
@@ -2384,14 +2162,7 @@
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="animSpeedLabel animSpeedText" id="animSpeedSelect">
                   <div class="selected-text" id="animSpeedText">Normal</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="animSpeedMenu">
                     <div
@@ -2449,14 +2220,7 @@
                     Subtle
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="glassMenu">
                     <div
@@ -2514,14 +2278,7 @@
                     Sharp (4px)
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="cornerMenu">
                     <div
@@ -2551,29 +2308,13 @@
               <!-- Toast Duration -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-clock"/></svg>
                   <span id="toastDurLabel" data-i18n="label-toast-duration">Toast Duration</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="toastDurLabel toastDurText" id="toastDurSelect">
                   <div class="selected-text" id="toastDurText">3 seconds</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="toastDurMenu">
                     <div
@@ -2678,16 +2419,7 @@
               <!-- Dark Mode -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-moon"/></svg>
                   <span data-i18n="label-darkmode">Dark Mode</span>
                 </div>
                 <div class="toggle-switch">
@@ -2755,16 +2487,7 @@
               <!-- Download Completion Sound -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-music"/></svg>
                   <span data-i18n="label-download-sound">Completion Sound</span>
                 </div>
                 <div class="toggle-switch">
@@ -2796,14 +2519,7 @@
                     Modern Chime
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="soundPackMenu">
                     <div
@@ -2848,16 +2564,7 @@
                 data-back-target="settingsAppearance"
                 aria-label="Back" data-i18n-aria="aria-back"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="label-animated-bg">Live Background</h3>
             </div>
@@ -2866,17 +2573,7 @@
               <div class="bg-anim-card">
                 <div class="bg-anim-row bg-anim-header-row">
                   <div class="bg-anim-label">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="currentColor"
-                      class="sparkles-icon"
-                    >
-                      <path
-                        d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" class="sparkles-icon"><use href="#i-sparkle"/></svg>
                     <span data-i18n="label-animated-bg">Live Background</span>
                   </div>
                   <div class="toggle-switch">
@@ -3233,17 +2930,7 @@
 
                 <div class="bg-anim-row bg-anim-category-row">
                   <div class="bg-anim-label">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="currentColor"
-                      class="speed-icon"
-                    >
-                      <path
-                        d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.28-10.43zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" class="speed-icon"><use href="#i-speed"/></svg>
                     <span data-i18n="label-speed">Speed</span>
                   </div>
                 </div>
@@ -3270,16 +2957,7 @@
           <div id="settingsStorage" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-storage-title">Storage & Download</h3>
             </div>
@@ -3310,16 +2988,7 @@
                     >Checking...</span
                   >
                   <span class="action-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-chevron"/></svg>
                   </span>
                 </div>
               </div>
@@ -3330,43 +2999,15 @@
               >
                 <div class="path-item-header">
                   <div class="item-label">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-videocam"/></svg>
                     <span data-i18n="label-path-video">Video Path</span>
                   </div>
                   <span class="action-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-chevron"/></svg>
                   </span>
                 </div>
                 <div class="path-display-pill">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                    class="path-pill-icon"
-                  >
-                    <path
-                      d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="path-pill-icon"><use href="#i-folder"/></svg>
                   <span class="path-val-text" id="pathVal">/Download/Mori</span>
                 </div>
               </div>
@@ -3377,43 +3018,15 @@
               >
                 <div class="path-item-header">
                   <div class="item-label">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      height="18"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-music"/></svg>
                     <span data-i18n="label-path-music">Music Path</span>
                   </div>
                   <span class="action-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path
-                        d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                      />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-chevron"/></svg>
                   </span>
                 </div>
                 <div class="path-display-pill">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                    class="path-pill-icon"
-                  >
-                    <path
-                      d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" class="path-pill-icon"><use href="#i-folder"/></svg>
                   <span class="path-val-text" id="musicPathVal"
                     >/Download/Mori/Music</span
                   >
@@ -3510,16 +3123,7 @@
           <div id="settingsDownloads" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-downloads-title">Downloads</h3>
             </div>
@@ -3548,14 +3152,7 @@
                     Title Only
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="filenameMenu">
                     <div
@@ -3616,16 +3213,16 @@
                     </div>
                   </div>
                 </div>
-                <div class="custom-template-box hidden" id="customFilenameBox" style="width: 100%; margin-top: 8px;">
+                <div class="custom-template-box hidden" id="customFilenameBox">
                   <input
                     type="text"
                     id="customFilenameInput"
                     aria-label="Custom Template"
                     data-i18n-aria="filename-custom"
                     placeholder="{platform}_{date}_{num}"
-                    style="width: 100%; box-sizing: border-box; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-color); color: var(--text-main); border-radius: var(--radius-lg, 10px); font-size: 13px;"
+                    style="width: 100%; box-sizing: border-box; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border-color); color: var(--text-main); font-size: 13px;"
                   />
-                  <div style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;" data-i18n="filename-custom-hint">
+                  <div class="custom-template-hint" data-i18n="filename-custom-hint">
                     Tokens: {platform}, {date}, {time}, {quality}, {num}, {title}
                   </div>
                 </div>
@@ -3633,16 +3230,7 @@
               <!-- Duplicate Files -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-copy"/></svg>
                   <span id="overwriteLabel" data-i18n="label-overwrite-files">Duplicate Files</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="overwriteLabel overwriteText" id="overwriteSelect">
@@ -3650,14 +3238,7 @@
                     Auto-Rename
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="overwriteMenu">
                     <div
@@ -3706,14 +3287,7 @@
                     1 (Sequential)
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="concurrentMenu">
                     <div
@@ -3781,14 +3355,7 @@
                     Download All Photos
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="batchPhotoModeMenu">
                     <div
@@ -3818,16 +3385,7 @@
               <!-- Batch Format Mode -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-music"/></svg>
                   <span id="batchFormatLabel" data-i18n="label-batch-format-mode"
                     >Batch Media Format</span
                   >
@@ -3837,14 +3395,7 @@
                     Video (Best Available)
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="batchFormatMenu">
                     <div
@@ -3867,16 +3418,7 @@
               <!-- Subfolder per Platform -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-folder"/></svg>
                   <span data-i18n="label-autofolder"
                     >Subfolder per Platform</span
                   >
@@ -3889,16 +3431,7 @@
               <!-- Save to Photos / Camera Roll -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-image"/></svg>
                   <span data-i18n="label-save-photos">Save to Photos</span>
                 </div>
                 <div class="toggle-switch">
@@ -3949,29 +3482,13 @@
               <!-- Max Retry Count -->
               <div class="settings-item" id="maxRetryItem">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-refresh"/></svg>
                   <span id="maxRetryLabel" data-i18n="label-max-retry">Max Retry Count</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="maxRetryLabel maxRetryText" id="maxRetrySelect">
                   <div class="selected-text" id="maxRetryText">3 Attempts</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="maxRetryMenu">
                     <div
@@ -4094,16 +3611,7 @@
           <div id="settingsNetwork" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-network-title">Network & Performance</h3>
             </div>
@@ -4130,14 +3638,7 @@
                     Ask / Auto
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="preferServerMenu">
                     <div
@@ -4168,29 +3669,13 @@
               <!-- User-Agent Mode -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-globe"/></svg>
                   <span id="userAgentLabel" data-i18n="label-user-agent">User-Agent</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="userAgentLabel userAgentText" id="userAgentSelect">
                   <div class="selected-text" id="userAgentText">Default</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="userAgentMenu">
                     <div
@@ -4227,16 +3712,7 @@
               <!-- Request Timeout Limit -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-clock"/></svg>
                   <span id="requestTimeoutLabel" data-i18n="label-request-timeout">Timeout Limit</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="requestTimeoutLabel requestTimeoutText" id="requestTimeoutSelect">
@@ -4244,14 +3720,7 @@
                     30 Seconds
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="requestTimeoutMenu">
                     <div
@@ -4288,16 +3757,7 @@
               <!-- Private DNS (Android system setting) -->
               <div class="settings-item action-item hidden" role="button" tabindex="0" id="privateDnsBtn">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-globe"/></svg>
                   <span data-i18n="label-private-dns">Private DNS</span>
                 </div>
               </div>
@@ -4356,16 +3816,7 @@
               <!-- Cellular Data Warning Guard -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-wifi"/></svg>
                   <span data-i18n="label-cellular-warning"
                     >Cellular Warning</span
                   >
@@ -4418,16 +3869,7 @@
               <!-- Anti-403 Header Guard -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-shield"/></svg>
                   <span data-i18n="label-header-spoofing"
                     >Anti-403 Header Guard</span
                   >
@@ -4440,16 +3882,7 @@
               <!-- Bypass SSL Errors -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-lock"/></svg>
                   <span data-i18n="label-bypass-ssl">Bypass SSL Errors</span>
                 </div>
                 <div class="toggle-switch">
@@ -4464,16 +3897,7 @@
           <div id="settingsDiagnostics" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-diagnostics-title">Diagnostics</h3>
             </div>
@@ -4489,18 +3913,14 @@
               </div>
               <div class="settings-item info-only">
                 <div class="item-label">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z" />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-wifi"/></svg>
                   <span data-i18n="label-diag-network">Connection status</span>
                 </div>
                 <span class="info-val" id="diagNetworkVal">Online</span>
               </div>
               <div class="settings-item info-only">
                 <div class="item-label">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z" />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-history-alt"/></svg>
                   <span data-i18n="label-diag-history">Storage & history</span>
                 </div>
                 <span class="info-val" id="diagHistoryVal">0 · 0 KB</span>
@@ -4546,25 +3966,21 @@
             </div>
             <div class="settings-list">
               <div class="settings-item stacked-item">
-                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                <div class="diag-errors-head">
                   <div class="item-label">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                      <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-warning"/></svg>
                     <span data-i18n="label-diag-errors">Recent errors</span>
                   </div>
-                  <div style="display:flex;align-items:center;gap:8px;">
+                  <div class="diag-errors-actions">
                     <span class="info-val" id="diagErrorCountVal">0</span>
                     <button type="button" id="clearDiagErrorsBtn" class="edit-btn hidden" data-i18n="btn-clear">Clear</button>
                   </div>
                 </div>
-                <div id="diagErrorList" class="hidden" style="width:100%;font-size:0.75rem;color:var(--text-secondary);line-height:1.45;word-break:break-word;"></div>
+                <div id="diagErrorList" class="diag-error-list hidden"></div>
               </div>
               <div class="settings-item action-item" role="button" tabindex="0" id="copyDiagReportBtn">
                 <div class="item-label">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-copy"/></svg>
                   <span data-i18n="label-diag-copy">Copy diagnostics report</span>
                 </div>
                 <span class="action-label" data-i18n="btn-copy">Copy</span>
@@ -4576,16 +3992,7 @@
           <div id="settingsAdvanced" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-advanced-title">Advanced</h3>
             </div>
@@ -4593,16 +4000,7 @@
               <!-- History Limit -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-history"/></svg>
                   <span id="historyLimitLabel" data-i18n="label-history-limit">History Limit</span>
                 </div>
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="historyLimitLabel historyLimitText" id="historyLimitSelect">
@@ -4610,14 +4008,7 @@
                     Unlimited
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="historyLimitMenu">
                     <div
@@ -4636,16 +4027,7 @@
               <!-- Auto-Clear History -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-history"/></svg>
                   <span id="autoClearDaysLabel" data-i18n="label-autoclear-history"
                     >Auto-Clear History</span
                   >
@@ -4653,14 +4035,7 @@
                 <div class="custom-select" role="combobox" aria-haspopup="listbox" tabindex="0" aria-labelledby="autoClearDaysLabel autoClearDaysText" id="autoClearDaysSelect">
                   <div class="selected-text" id="autoClearDaysText">Off</div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="autoClearDaysMenu">
                     <div
@@ -4704,16 +4079,7 @@
               <!-- Auto Clear Cache -->
               <div class="settings-item">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-history"/></svg>
                   <span id="autoClearCacheDaysLabel" data-i18n="label-autoclear-cache"
                     >Auto Clear Cache</span
                   >
@@ -4723,14 +4089,7 @@
                     Off
                   </div>
                   <div class="dropdown-arrow">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="16"
-                      height="16"
-                      fill="currentColor"
-                    >
-                      <path d="M7 10l5 5 5-5z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><use href="#i-caret"/></svg>
                   </div>
                   <div class="dropdown-menu hidden" role="listbox" id="autoClearCacheDaysMenu">
                     <div
@@ -4816,16 +4175,7 @@
               <!-- Reset Settings to Default -->
               <div class="settings-item action-item" role="button" tabindex="0" id="resetSettingsBtn">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-refresh"/></svg>
                   <span data-i18n="label-reset-settings">Reset Settings</span>
                 </div>
                 <span class="action-label danger" data-i18n="btn-reset-settings"
@@ -4839,16 +4189,7 @@
           <div id="settingsAbout" class="settings-sub-page hidden">
             <div class="sub-page-header">
               <button class="back-btn-settings" aria-label="Back" data-i18n-aria="aria-back">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-back"/></svg>
               </button>
               <h3 data-i18n="menu-about-title">About & Help</h3>
             </div>
@@ -4906,16 +4247,7 @@
               </div>
               <div class="settings-item action-item" role="button" tabindex="0" id="aboutAppBtn">
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-info"/></svg>
                   <span data-i18n="label-about">About Mori</span>
                 </div>
                 <span class="action-label" data-i18n="btn-view">View</span>
@@ -4982,16 +4314,7 @@
                 id="waChannelAboutBtn"
               >
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M19.001 4.908A9.845 9.845 0 0 0 12.012 2c-5.46 0-9.915 4.454-9.917 9.916a9.88 9.88 0 0 0 1.547 5.302L2.3 21.699l4.625-1.213a9.87 9.87 0 0 0 5.087 1.396h.004c5.458 0 9.914-4.455 9.917-9.917a9.85 9.85 0 0 0-2.932-7.057zm-6.989 15.31h-.003a8.21 8.21 0 0 1-4.186-1.144l-.3-.178-3.109.815.83-3.032-.196-.312a8.2 8.2 0 0 1-1.258-4.37c.002-4.542 3.715-8.24 8.23-8.24a8.18 8.18 0 0 1 5.823 2.413 8.19 8.19 0 0 1 2.41 5.825c-.002 4.543-3.716 8.24-8.241 8.243zm4.52-6.17c-.247-.124-1.463-.723-1.69-.806-.226-.082-.39-.124-.555.124-.165.248-.639.806-.784.97-.144.166-.289.186-.536.062-.248-.124-1.045-.386-1.992-1.23-.736-.658-1.233-1.47-1.378-1.718-.144-.248-.015-.382.109-.505.111-.112.247-.29.37-.434.124-.145.165-.248.248-.413.082-.166.041-.31-.02-.434-.063-.124-.557-1.343-.763-1.84-.2-.485-.405-.419-.556-.427h-.474c-.165 0-.433.062-.66.31-.227.248-.865.847-.865 2.066s.886 2.397 1.01 2.562c.124.165 1.743 2.66 4.223 3.732 2.48 1.072 2.48.715 2.933.67.453-.046 1.463-.598 1.668-1.177.206-.578.206-1.074.144-1.177-.061-.103-.226-.165-.473-.289z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-whatsapp"/></svg>
                   <span data-i18n="label-whatsapp-channel">WhatsApp Channel</span>
                 </div>
                 <span class="info-val" data-i18n="btn-join">Join</span>
@@ -5069,16 +4392,7 @@
                 target="_blank"
               >
                 <div class="item-label">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 01-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 017.8 2m-.2 2A3.6 3.6 0 004 7.6v8.8A3.6 3.6 0 007.6 20h8.8a3.6 3.6 0 003.6-3.6V7.6A3.6 3.6 0 0016.4 4H7.6m9.65 1.5a1.25 1.25 0 011.25 1.25A1.25 1.25 0 0117.25 8 1.25 1.25 0 0116 6.75a1.25 1.25 0 011.25-1.25M12 7a5 5 0 015 5 5 5 0 01-5 5 5 5 0 01-5-5 5 5 0 015-5m0 2a3 3 0 00-3 3 3 3 0 003 3 3 3 0 003-3 3 3 0 00-3-3z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-instagram"/></svg>
                   <span>Instagram</span>
                 </div>
                 <span class="info-val">_coflyn</span>
@@ -5096,23 +4410,14 @@
               History Detail
             </h3>
             <button id="closeModal" aria-label="Close modal">
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-              >
-                <path
-                  d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                />
-              </svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-close"/></svg>
             </button>
           </div>
           <div class="modal-body">
             <div class="modal-thumb-container">
               <div
                 id="modalSlidesWrapper"
-                style="width: 100%; position: relative"
+                class="modal-slides-wrapper"
               ></div>
               <div class="slider-nav hidden" id="modalSliderNav">
                 <button
@@ -5120,16 +4425,7 @@
                   class="slide-btn"
                   aria-label="Previous slide"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron-left"/></svg>
                 </button>
                 <span id="modalSlideIndicator" class="slide-indicator"
                   >1 / 1</span
@@ -5139,16 +4435,7 @@
                   class="slide-btn"
                   aria-label="Next slide"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="20"
-                    height="20"
-                    fill="currentColor"
-                  >
-                    <path
-                      d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"
-                    />
-                  </svg>
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-chevron"/></svg>
                 </button>
               </div>
             </div>
@@ -5179,16 +4466,7 @@
                 </button>
               </div>
               <div id="modalPath" class="path-text">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><use href="#i-folder"/></svg>
                 <span class="path-val"></span>
                 <span class="path-status hidden"></span>
               </div>
@@ -5211,9 +4489,7 @@
             data-i18n-aria="nav-gallery"
             data-i18n-title="nav-gallery"
           >
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-            </svg>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-image"/></svg>
           </button>
           <button
             type="button"
@@ -5224,9 +4500,7 @@
             data-i18n-aria="nav-tools"
             data-i18n-title="nav-tools"
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z" />
-            </svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-widgets"/></svg>
           </button>
           <button
             type="button"
@@ -5237,9 +4511,7 @@
             data-i18n-aria="nav-downloads"
             data-i18n-title="nav-downloads"
           >
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor">
-              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z" />
-            </svg>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><use href="#i-cloud-download"/></svg>
           </button>
         </div>
         <button
@@ -5271,25 +4543,15 @@
           <span data-i18n="nav-gallery">Gallery</span>
         </a>
         <a href="#" class="nav-item" data-page="tools">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M13 13v8h8v-8h-8zM3 21h8v-8H3v8zM3 3v8h8V3H3zm13.66-1.31L11 7.34 16.66 13l5.66-5.66-5.66-5.65z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><use href="#i-widgets"/></svg>
           <span data-i18n="nav-tools">Tools</span>
         </a>
         <a href="#" class="nav-item" data-page="history">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path
-              d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
-            />
-          </svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-history"/></svg>
           <span data-i18n="nav-history">History</span>
         </a>
         <a href="#" class="nav-item" data-page="settings">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path
-              d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.70-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"
-            />
-          </svg>
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-settings"/></svg>
           <span data-i18n="nav-settings">Settings</span>
         </a>
       </nav>
@@ -5299,16 +4561,7 @@
           <div class="modal-header">
             <h3 id="infoTitle" data-i18n="modal-info-title">Info</h3>
             <button id="closeInfoModal" aria-label="Close info">
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="currentColor"
-              >
-                <path
-                  d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                />
-              </svg>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><use href="#i-close"/></svg>
             </button>
           </div>
           <div class="info-body">
@@ -5336,16 +4589,7 @@
           <div class="guide-body">
             <div class="guide-item">
               <div class="guide-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 18H5V4h2v3h10V4h2v16z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-clipboard"/></svg>
               </div>
               <div class="guide-text" data-i18n="guide-step-1">
                 Copy any media link from TikTok, Instagram, YouTube, SoundCloud,
@@ -5354,14 +4598,7 @@
             </div>
             <div class="guide-item">
               <div class="guide-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-download"/></svg>
               </div>
               <div class="guide-text" data-i18n="guide-step-2">
                 Paste the link into the Media link box (or tap the Batch icon
@@ -5389,16 +4626,7 @@
             </div>
             <div class="guide-item">
               <div class="guide-icon">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-lock"/></svg>
               </div>
               <div class="guide-text" data-i18n="guide-step-4">
                 Play saved media offline in History, protect with App Lock, and
@@ -5407,38 +4635,20 @@
             </div>
             <div class="guide-item">
               <div class="guide-icon" style="color: #f59e0b;">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-warning"/></svg>
               </div>
               <div class="guide-text" data-i18n="guide-warning-long">
                 Long videos (30+ minutes, e.g. YouTube or Bilibili) may download
                 very slowly or fail due to mobile memory and single-request limits.
               </div>
             </div>
-            <div class="guide-item guide-channel-item" role="button" tabindex="0" id="guideWaChannelBtn" style="cursor: pointer;">
+            <div class="guide-item guide-channel-item clickable" role="button" tabindex="0" id="guideWaChannelBtn">
               <div class="guide-icon" style="color: #25D366;">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="24"
-                  height="24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M19.001 4.908A9.845 9.845 0 0 0 12.012 2c-5.46 0-9.915 4.454-9.917 9.916a9.88 9.88 0 0 0 1.547 5.302L2.3 21.699l4.625-1.213a9.87 9.87 0 0 0 5.087 1.396h.004c5.458 0 9.914-4.455 9.917-9.917a9.85 9.85 0 0 0-2.932-7.057zm-6.989 15.31h-.003a8.21 8.21 0 0 1-4.186-1.144l-.3-.178-3.109.815.83-3.032-.196-.312a8.2 8.2 0 0 1-1.258-4.37c.002-4.542 3.715-8.24 8.23-8.24a8.18 8.18 0 0 1 5.823 2.413 8.19 8.19 0 0 1 2.41 5.825c-.002 4.543-3.716 8.24-8.241 8.243zm4.52-6.17c-.247-.124-1.463-.723-1.69-.806-.226-.082-.39-.124-.555.124-.165.248-.639.806-.784.97-.144.166-.289.186-.536.062-.248-.124-1.045-.386-1.992-1.23-.736-.658-1.233-1.47-1.378-1.718-.144-.248-.015-.382.109-.505.111-.112.247-.29.37-.434.124-.145.165-.248.248-.413.082-.166.041-.31-.02-.434-.063-.124-.557-1.343-.763-1.84-.2-.485-.405-.419-.556-.427h-.474c-.165 0-.433.062-.66.31-.227.248-.865.847-.865 2.066s.886 2.397 1.01 2.562c.124.165 1.743 2.66 4.223 3.732 2.48 1.072 2.48.715 2.933.67.453-.046 1.463-.598 1.668-1.177.206-.578.206-1.074.144-1.177-.061-.103-.226-.165-.473-.289z"
-                  />
-                </svg>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><use href="#i-whatsapp"/></svg>
               </div>
               <div class="guide-text">
                 <span data-i18n="guide-wa-channel">Join our WhatsApp Channel for announcements and instant support.</span>
-                <span style="display: block; font-weight: 600; color: var(--primary); font-size: 0.85rem; margin-top: 2px;" data-i18n="guide-wa-action">Join Channel &rarr;</span>
+                <span class="guide-wa-action" data-i18n="guide-wa-action">Join Channel &rarr;</span>
               </div>
             </div>
           </div>

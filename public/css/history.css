@@ -6,13 +6,6 @@
   gap: 12px;
 }
 
-.history-item,
-.history-item * {
-  -webkit-touch-callout: none !important;
-  -webkit-user-select: none !important;
-  user-select: none !important;
-}
-
 .history-header {
   display: flex;
   justify-content: space-between;
@@ -203,7 +196,7 @@
   padding: 14px 16px;
   background-color: var(--surface);
   border: 1px solid var(--card-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-card);
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
   position: relative;
@@ -388,7 +381,8 @@
 .page-header h2 {
   font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 0;
+  text-transform: none;
   margin-bottom: 4px;
 }
 
@@ -426,16 +420,10 @@
   border: 2.5px solid rgba(255, 255, 255, 0.25);
   border-top-color: #fff;
   border-radius: 50%;
-  animation: spin 0.75s linear infinite;
+  animation: mori-spin 0.75s linear infinite;
 }
 
 /* Make sure history-thumb-container is positioned for overlay */
 .history-thumb-container {
   position: relative;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
