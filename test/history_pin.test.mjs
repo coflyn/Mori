@@ -70,6 +70,16 @@ globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.location = new URL("http://localhost/index.html");
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
 
+const fakeFilesystem = {
+  legacyCalls: 0,
+  getUri: async ({ path }) => ({ uri: `file:///storage/${path}` }),
+  downloadFile: async () => ({ path: "x", call: ++fakeFilesystem.legacyCalls }),
+  stat: async () => ({ size: 1e6 }),
+  rename: async () => {},
+  deleteFile: async () => {},
+};
+globalThis.Capacitor = { Plugins: { Filesystem: fakeFilesystem } };
+
 // update.js checks GitHub for a new release as soon as it is imported
 localStorage.setItem("mori_auto_update", "false");
 
@@ -294,6 +304,68 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.equal(toLocalMediaUrl("/_capacitor_file_/storage/x.jpg"), "conv:file:///storage/x.jpg");
   assert.equal(toLocalMediaUrl("/bad%E0name.jpg"), "conv:file:///bad%E0name.jpg");
   globalThis.Capacitor = prev;
+}
+
+// The range downloader falls back only when it saved nothing, and a cancel reaches it
+{
+  const { warn } = console;
+  console.warn = () => {};
+  const plugins = await import("../public/js/utils/plugins.ts");
+  const { saveToStorage } = await import("../public/js/downloader/storage.ts");
+  assert.equal(plugins.Filesystem, fakeFilesystem);
+
+  const run = async (native, cancelled = () => false) => {
+    fakeFilesystem.legacyCalls = 0;
+    const progress = [];
+    window.MoriMainBridge = {
+      downloadInChunks: (id) => native((result) => window.__moriNativeCallbacks[id](JSON.stringify(result)), id),
+      cancelChunkedDownload: () => window.MoriMainBridge.onCancel?.(),
+    };
+    const result = await saveToStorage({
+      actualDownloadUrl: "https://example.com/a.mp4",
+      fileName: "a.mp4",
+      fullPath: "Download/Mori",
+      targetFolder: "Download/Mori",
+      downloadHeaders: {},
+      directoriesToTry: ["EXTERNAL_STORAGE"],
+      checkCancelled: cancelled,
+      onBytes: (...args) => progress.push(args),
+    }).catch((e) => ({ error: e.message }));
+    return { result, progress, legacy: fakeFilesystem.legacyCalls };
+  };
+
+  const ok = await run((done, id) => {
+    for (const fn of windowListeners.mori_chunk_progress) {
+      fn({ detail: { id, bytes: 5, total: 10 } });
+      fn({ detail: { id: "other", bytes: 9, total: 10 } });
+    }
+    done({ ok: true });
+  });
+  assert.equal(ok.result.savedFile.path, "Download/Mori/a.mp4");
+  assert.deepEqual(ok.progress, [[5, 10]]);
+  assert.equal(ok.legacy, 0);
+
+  const refused = await run((done) => done({ error: "HTTP 403", bytes: 0 }));
+  assert.equal(refused.legacy, 1);
+  assert.ok(refused.result.savedFile);
+
+  const dropped = await run((done) => done({ error: "Network connection lost", bytes: 700 }));
+  assert.equal(dropped.legacy, 0);
+  assert.equal(dropped.result.error, "Network connection lost");
+
+  let cancel = false;
+  const cancelled = await run(
+    (done) => {
+      window.MoriMainBridge.onCancel = () => done({ error: "Cancelled", bytes: 5 });
+      cancel = true;
+    },
+    () => cancel,
+  );
+  assert.equal(cancelled.result.cancelled, true);
+  assert.equal(cancelled.legacy, 0);
+
+  delete window.MoriMainBridge;
+  console.warn = warn;
 }
 
 console.log("History, PIN and version tests passed!");

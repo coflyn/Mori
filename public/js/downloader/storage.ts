@@ -1,6 +1,6 @@
 // storage.js — file system downloading, retries, and persistence
-import { Filesystem, CapacitorHttp } from "../utils/index.ts";
-import { translations } from "../i18n/index.ts";
+import { Filesystem, CapacitorHttp, getNetworkStatus } from "../utils/index.ts";
+import { translations, t } from "../i18n/index.ts";
 import { currentLang } from "../modules/core.ts";
 
 export type SavedFile = { path: string; uri?: string };
@@ -131,7 +131,47 @@ async function downloadHlsAudio(
   return bytesToBase64(merged);
 }
 
-// Capacitor Filesystem download, with a CapacitorHttp blob fallback
+type ChunkResult = { ok?: boolean; error?: string; bytes?: number; leftWifi?: boolean };
+
+/** Android's parallel range downloader. Polls for a cancel, so a running download stops at once. */
+async function downloadInChunks(
+  url: string,
+  headers: Record<string, string>,
+  fileUri: string,
+  retry: boolean,
+  checkCancelled: () => boolean,
+  onBytes?: (bytes: number, total: number) => void,
+): Promise<ChunkResult> {
+  const bridge = window.MoriMainBridge;
+  const id = `chunk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const wifiOnly = localStorage.getItem("mori_wifi_only") === "true";
+  let leftWifi = false;
+
+  const onProgress = (e: Event) => {
+    const { id: eventId, bytes, total } = (e as CustomEvent).detail;
+    if (eventId === id) onBytes?.(bytes, total);
+  };
+  const poll = setInterval(async () => {
+    // Resuming after a network switch must not spend mobile data
+    if (wifiOnly && (await getNetworkStatus()).connectionType === "cellular") leftWifi = true;
+    if (leftWifi || checkCancelled()) bridge.cancelChunkedDownload(id);
+  }, 500);
+  window.addEventListener("mori_chunk_progress", onProgress);
+
+  try {
+    const result = await new Promise<ChunkResult>((resolve) => {
+      window.__moriNativeCallbacks = window.__moriNativeCallbacks || {};
+      window.__moriNativeCallbacks[id] = (raw) => resolve(JSON.parse(raw));
+      bridge.downloadInChunks(id, url, JSON.stringify(headers), fileUri, retry);
+    });
+    return leftWifi && !result.ok ? { error: t("toast-wifi-needed"), leftWifi } : result;
+  } finally {
+    clearInterval(poll);
+    window.removeEventListener("mori_chunk_progress", onProgress);
+  }
+}
+
+// Android range downloader first, then Capacitor Filesystem, then a CapacitorHttp blob
 export async function saveToStorage({
   actualDownloadUrl,
   fileName,
@@ -141,6 +181,7 @@ export async function saveToStorage({
   directoriesToTry,
   checkCancelled,
   onProgress,
+  onBytes,
   onSaving,
 }: {
   actualDownloadUrl: string;
@@ -151,6 +192,7 @@ export async function saveToStorage({
   directoriesToTry: string[];
   checkCancelled: () => boolean;
   onProgress?: (pct: number) => void;
+  onBytes?: (bytes: number, total: number) => void;
   onSaving?: () => void;
 }): Promise<SaveResult> {
   let savedFile: SavedFile | null = null;
@@ -205,6 +247,7 @@ export async function saveToStorage({
           return { savedFile: null, successfulDir, cancelled: true };
         }
         attempts++;
+        let giveUp = false;
         try {
           if (attempts > 1) {
             await new Promise((r) => setTimeout(r, 1000));
@@ -236,7 +279,26 @@ export async function saveToStorage({
           if (isBypassSsl) dlOpts.disableSSLValidation = true;
           if (isForceIpv4) dlOpts.ipv4Only = true;
 
-          const tempSaved = await Filesystem.downloadFile(dlOpts);
+          let tempSaved: unknown;
+          if (attempts === 1 && window.MoriMainBridge?.downloadInChunks) {
+            const { uri } = await Filesystem.getUri({ path: dlOpts.path, directory: dir });
+            const res = await downloadInChunks(
+              actualDownloadUrl,
+              downloadHeaders,
+              uri,
+              isAutoRetry,
+              checkCancelled,
+              onBytes,
+            );
+            if (!res.ok) {
+              // It already retried the missing ranges; the paths below would start over from zero
+              giveUp = Boolean(res.leftWifi || res.bytes);
+              throw new Error(res.error || "Download failed");
+            }
+            tempSaved = res;
+          } else {
+            tempSaved = await Filesystem.downloadFile(dlOpts);
+          }
           if (tempSaved) {
             // Guard against saving small HTML error / 403 access denied pages as video files
             const stat = await Filesystem.stat({
@@ -307,6 +369,9 @@ export async function saveToStorage({
             path: fullPath + "/" + tempFileName,
             directory: dir,
           }).catch(() => {});
+
+          if (checkCancelled()) return { savedFile: null, successfulDir, cancelled: true };
+          if (giveUp) throw dlErr;
 
           // Fallback to CapacitorHttp blob download if retries exhausted
           if (attempts >= maxAttempts && CapacitorHttp) {

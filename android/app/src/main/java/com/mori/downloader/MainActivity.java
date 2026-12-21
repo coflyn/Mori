@@ -43,11 +43,13 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceResponse;
 import android.view.inputmethod.EditorInfo;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.Collections;
 import org.json.JSONArray;
  
 import org.json.JSONObject;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import android.os.Handler;
@@ -72,6 +74,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final Map<String, ChunkedDownloader> chunkedDownloads = new ConcurrentHashMap<>();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private static long lastRendererRecovery = 0;
     private String pendingFolderCallbackId = null;
@@ -182,6 +185,38 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void cancelHttpRequest(String reqId) {
             NativeHttp.cancel(reqId);
+        }
+
+        /** Result reaches JS through __moriNativeCallbacks[reqId], progress as "mori_chunk_progress" events. */
+        @JavascriptInterface
+        public void downloadInChunks(String reqId, String url, String headersJson, String fileUri, boolean retry) {
+            final String quotedId = JSONObject.quote(reqId);
+            executor.execute(() -> {
+                JSONObject result = new JSONObject();
+                ChunkedDownloader downloader = null;
+                try {
+                    downloader = new ChunkedDownloader(NativeHttp.CLIENT, url, NativeHttp.buildHeaders(new JSONObject(headersJson)), retry,
+                        (done, total) -> postToWebView("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:" +
+                            quotedId + ",bytes:" + done + ",total:" + total + "}}))"));
+                    chunkedDownloads.put(reqId, downloader);
+                    downloader.download(new File(Uri.parse(fileUri).getPath()));
+                    result.put("ok", true);
+                } catch (Exception e) {
+                    try {
+                        result.put("error", e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                        result.put("bytes", downloader != null ? downloader.bytesDone() : 0);
+                    } catch (org.json.JSONException ignored) {}
+                } finally {
+                    chunkedDownloads.remove(reqId);
+                }
+                postToWebView(NativeHttp.callbackJs(reqId, result.toString()));
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelChunkedDownload(String reqId) {
+            ChunkedDownloader downloader = chunkedDownloads.get(reqId);
+            if (downloader != null) downloader.cancel();
         }
 
         @JavascriptInterface

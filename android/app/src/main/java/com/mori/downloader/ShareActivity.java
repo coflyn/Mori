@@ -22,17 +22,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-
-
-import okhttp3.Call;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public class ShareActivity extends AppCompatActivity {
 
@@ -43,10 +36,10 @@ public class ShareActivity extends AppCompatActivity {
     private ExecutorService executor = Executors.newCachedThreadPool();
     private Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private static final Set<Call> activeDownloads = ConcurrentHashMap.newKeySet();
+    private static final Set<ChunkedDownloader> activeDownloads = ConcurrentHashMap.newKeySet();
 
     static void cancelActiveDownloads() {
-        for (Call call : activeDownloads) call.cancel();
+        for (ChunkedDownloader d : activeDownloads) d.cancel();
     }
 
     @Override
@@ -299,29 +292,12 @@ public class ShareActivity extends AppCompatActivity {
                 }
 
                 File tempFile = null;
-                Call call = null;
+                ChunkedDownloader downloader = null;
                 try {
                     JSONObject hdrs = null;
                     if (headersJson != null && !headersJson.isEmpty()) {
                         try { hdrs = new JSONObject(headersJson); } catch (Exception ignored) {}
                     }
-                    Request req = new Request.Builder().url(url).headers(NativeHttp.buildHeaders(hdrs)).build();
-                    call = NativeHttp.CLIENT.newCall(req);
-                    activeDownloads.add(call);
-                    Response res = call.execute();
-
-                    if (!res.isSuccessful() || res.body() == null) {
-                        final String errMsg = "HTTP " + res.code();
-                        res.close();
-                        mainHandler.post(() -> {
-                            showDownloadFailedNotification(title, errMsg);
-                            webView.evaluateJavascript(
-                                "window.onDownloadFailed && window.onDownloadFailed(" +
-                                JSONObject.quote(filename) + ", " + JSONObject.quote(errMsg) + ")", null);
-                        });
-                        return;
-                    }
-
                     File targetDir = MediaPaths.targetDir(folder, MediaPaths.hasAllFiles(ShareActivity.this));
 
                     String sanitizedName = sanitize(filename);
@@ -344,26 +320,14 @@ public class ShareActivity extends AppCompatActivity {
                     // Write to .tmp then rename, so a failed save never leaves a half file
                     tempFile = new File(targetDir, targetFile.getName() + ".tmp");
 
-                    final long total = res.body().contentLength();
                     final String quotedName = JSONObject.quote(filename);
-                    try (InputStream is = res.body().byteStream();
-                         FileOutputStream fos = new FileOutputStream(tempFile)) {
-                        byte[] buf = new byte[8192];
-                        int n;
-                        long done = 0, lastReport = 0;
-                        while ((n = is.read(buf)) != -1) {
-                            fos.write(buf, 0, n);
-                            done += n;
-                            long now = System.currentTimeMillis();
-                            // Throttled so the WebView is not flooded with one call per 8 KB chunk
-                            if (now - lastReport >= 250) {
-                                lastReport = now;
-                                final String js = "window.onDownloadProgress && window.onDownloadProgress(" +
-                                    quotedName + ", " + done + ", " + total + ")";
-                                mainHandler.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
-                            }
-                        }
-                    }
+                    downloader = new ChunkedDownloader(NativeHttp.CLIENT, url, NativeHttp.buildHeaders(hdrs), true, (done, total) -> {
+                        final String js = "window.onDownloadProgress && window.onDownloadProgress(" +
+                            quotedName + ", " + done + ", " + total + ")";
+                        mainHandler.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+                    });
+                    activeDownloads.add(downloader);
+                    downloader.download(tempFile);
 
                     // Same directory, so rename never crosses filesystems; finally{} drops the .tmp on failure
                     if (!tempFile.renameTo(targetFile)) throw new java.io.IOException("Could not rename " + tempFile.getName());
@@ -393,7 +357,7 @@ public class ShareActivity extends AppCompatActivity {
                             JSONObject.quote(filename) + ", " + JSONObject.quote(e.getMessage()) + ")", null);
                     });
                 } finally {
-                    if (call != null) activeDownloads.remove(call);
+                    if (downloader != null) activeDownloads.remove(downloader);
                     if (tempFile != null && tempFile.exists()) tempFile.delete();
                     DownloadForegroundService.release(ShareActivity.this, DownloadForegroundService.OWNER_SHARE);
                 }

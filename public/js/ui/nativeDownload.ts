@@ -571,6 +571,7 @@ async function runNativeDownload(
       directoriesToTry,
       checkCancelled,
       onProgress: (pct: number) => updateProgress(pct),
+      onBytes: (bytes, contentLength) => onRealProgress({ bytes, contentLength }),
       onSaving: () => {
         const savingText =
           translations[currentLang]?.["label-saving"] || "Saving...";
