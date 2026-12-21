@@ -11,6 +11,7 @@ import {
 import { showConfirm } from "./modals.ts";
 import { t } from "../i18n/index.ts";
 import { createVideoPlayer } from "../components/player.ts";
+import { formatBytes as formatSize } from "../downloader/size.ts";
 
 const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v)$/i;
 const AUDIO_EXT = /\.(mp3|m4a|aac|opus|flac|wav|ogg)$/i;
@@ -46,17 +47,8 @@ function fileCategory(name: string) {
   return null;
 }
 
-function formatBytes(bytes: number) {
-  if (!bytes || bytes <= 0) return "";
-  const units = ["B", "KB", "MB", "GB"];
-  let i = 0;
-  let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
-}
+// Gallery hides the size when it is unknown instead of showing "0 B".
+const formatBytes = (bytes: number) => (bytes > 0 ? formatSize(bytes) : "");
 
 export function getGalleryScanFolders() {
   const folders: string[] = [];

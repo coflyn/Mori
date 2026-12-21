@@ -140,6 +140,7 @@ export default {
   "label-all-files-access": "دەستگەیشتن بە هەموو فایلەکان",
   "label-clearcache": "پاککردنەوەی کاش",
   "label-tools-autoclean": "پاککردنەوەی خۆکاری کاشی ئامرازەکان",
+  "toast-language-updated": "زمان بەسەرکەوتوویی گۆڕا",
   "toast-tools-autoclean-on": "پاککردنەوەی خۆکاری ئامرازەکان چالاک کرا",
   "toast-tools-autoclean-off": "پاککردنەوەی خۆکاری ئامرازەکان ناچالاک کرا",
   "label-community": "کۆمەڵگا",

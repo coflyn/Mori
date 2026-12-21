@@ -151,6 +151,7 @@
   "label-all-files-access": "全ファイルへのアクセス",
   "label-clearcache": "キャッシュを消去",
   "label-tools-autoclean": "ツールキャッシュ自動削除",
+  "toast-language-updated": "言語を更新しました",
   "toast-tools-autoclean-on": "ツールキャッシュ自動削除を有効にしました",
   "toast-tools-autoclean-off": "ツールキャッシュ自動削除を無効にしました",
   "label-community": "コミュニティ",

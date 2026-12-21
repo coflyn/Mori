@@ -114,3 +114,15 @@ import {
 }
 
 console.log("All CLI engine tests passed!");
+
+// The help list in index.js is hand-kept, so it must name as many platforms as detectPlatform() returns
+{
+  const engineSrc = fs.readFileSync(new URL("../cli/engine.js", import.meta.url), "utf8");
+  const start = engineSrc.indexOf("export function detectPlatform(");
+  const body = engineSrc.slice(start, engineSrc.indexOf("\n}\n", start));
+  const ids = new Set([...body.matchAll(/return "([a-z0-9_-]+)"/g)].map((m) => m[1]));
+  const indexSrc = fs.readFileSync(new URL("../cli/index.js", import.meta.url), "utf8");
+  const groups = indexSrc.slice(indexSrc.indexOf("const PLATFORM_GROUPS = ["), indexSrc.indexOf("const PLATFORM_COUNT"));
+  const names = [...groups.matchAll(/\[\s*"[^"]+",\s*\[([^\]]*)\]/g)].flatMap((m) => m[1].match(/"[^"]+"/g) || []);
+  assert.equal(names.length, ids.size, `PLATFORM_GROUPS has ${names.length} names, detectPlatform() returns ${ids.size} ids`);
+}

@@ -137,6 +137,7 @@ export default {
   "label-choose-server": "Pumili ng Server:",
   "label-clearcache": "Linisin ang Cache",
   "label-tools-autoclean": "Auto-Clean Cache ng Tools",
+  "toast-language-updated": "Na-update ang wika",
   "toast-tools-autoclean-on": "Naka-enable ang auto-clean ng tools",
   "toast-tools-autoclean-off": "Naka-disable ang auto-clean ng tools",
   "label-community": "Komunidad",

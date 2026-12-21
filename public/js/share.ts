@@ -25,7 +25,7 @@ import { getRemoteSizeLabel } from "./downloader/size.ts";
 import { getUserAgent, normalizePathInput } from "./utils/index.ts";
 import { detectPlatformFolder } from "./downloader/filename.ts";
 import { detectPlatform } from "./utils/platform.ts";
-import { translations, getInitialLanguage, t } from "./i18n/index.ts";
+import { translations, getInitialLanguage, t, currentLang, setCurrentLang } from "./i18n/index.ts";
 import { safeSetHistory, getHistory, saveToHistory } from "./modules/history.ts";
 import { generateFileName, sanitizeTitle } from "./downloader/filename.ts";
 
@@ -34,11 +34,11 @@ type ServerOption = { id: string; name: string; sub: string };
 type Download = { url: string; type?: string; quality?: string; headers?: Record<string, string> };
 type ScrapeResult = { title?: string; thumbnail?: string; sourceUrl?: string; downloads?: Download[] };
 
-let currentLang = getInitialLanguage();
 let lang: Strings = (translations as unknown as Record<string, Strings>)[currentLang] || (translations.en as unknown as Strings);
 
 function applyShareLanguage() {
-  currentLang = getInitialLanguage();
+  // Main app may have changed the language since this page loaded
+  setCurrentLang(getInitialLanguage());
   lang = (translations as unknown as Record<string, Strings>)[currentLang] || (translations.en as unknown as Strings);
   document.documentElement.lang = currentLang;
   document.documentElement.setAttribute(

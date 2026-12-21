@@ -2,10 +2,9 @@ import {
   CapacitorHttp,
   Filesystem,
   showToast,
-  currentLang,
   toLocalMediaUrl,
 } from "../utils/index.ts";
-import { translations } from "../i18n/index.ts";
+import { translations, currentLang } from "../i18n/index.ts";
 
 // One media entry: a scraper download or a local gallery file
 export type PlayerSource = {

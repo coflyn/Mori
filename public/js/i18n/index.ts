@@ -69,9 +69,15 @@ export function getInitialLanguage() {
   }
 }
 
+// The one current-language state; switchLanguage updates it
+export let currentLang = getInitialLanguage();
+export function setCurrentLang(v: string) {
+  currentLang = v;
+}
+
 // Falls back to English, then to the key; params replace ${name} placeholders
 export function t(key: string, params: Record<string, unknown> = {}, lang: string | null = null) {
-  const activeLang = lang || getInitialLanguage();
+  const activeLang = lang || currentLang;
   let text =
     translations[activeLang]?.[key] ?? translations["en"]?.[key] ?? key;
 

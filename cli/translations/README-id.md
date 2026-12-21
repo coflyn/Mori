@@ -18,7 +18,7 @@
 
 ---
 
-Antarmuka baris perintah (CLI) untuk **[Mori](https://github.com/coflyn/Mori)**. Download video tanpa watermark, foto beresolusi penuh, audio, seluruh isi playlist, serta satukan galeri foto menjadi file PDF dari 27 platform langsung lewat terminal.
+Antarmuka baris perintah (CLI) untuk **[Mori](https://github.com/coflyn/Mori)**. Download video tanpa watermark, foto beresolusi penuh, audio, seluruh isi playlist, serta satukan galeri foto menjadi file PDF dari 42 platform langsung lewat terminal.
 
 ## Cara Pakai Cepat
 
@@ -108,7 +108,7 @@ Menjalankan `mori` tanpa argumen akan membuka antarmuka terminal interaktif. Mas
 | `/retry` | `/again` | Download ulang link yang terakhir diproses |
 | `/ping [host]` | — | Uji latensi jaringan dan paket hilang (default: 1.1.1.1) |
 | `/stats` | — | Tampilkan statistik download, kuota disk terpakai, dan ringkasan per platform |
-| `/platforms` | `/platform` | Tampilkan daftar 27 platform yang didukung |
+| `/platforms` | `/platform` | Tampilkan daftar 42 platform yang didukung |
 | `/config` | — | Lihat konfigurasi aktif, lokasi penyimpanan, dan versi engine |
 | `/update` | `/u` | Cek pembaruan CLI di npm dan patch OTA scraper dari GitHub |
 | `/reset` | — | Kembalikan pengaturan dan riwayat Mori ke setelan awal |

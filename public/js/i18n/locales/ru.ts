@@ -137,6 +137,7 @@ export default {
   "label-choose-server": "Выберите сервер:",
   "label-clearcache": "Очистить кэш",
   "label-tools-autoclean": "Автоочистка кэша инструментов",
+  "toast-language-updated": "Язык обновлен",
   "toast-tools-autoclean-on": "Автоочистка кэша инструментов включена",
   "toast-tools-autoclean-off": "Автоочистка кэша инструментов отключена",
   "label-community": "Сообщество",

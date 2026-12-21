@@ -96,7 +96,7 @@ export async function scrapeTeraBox(url: string) {
       }
     } else {
       validFiles.forEach((f: any, idx: number) => {
-        const prefix = `${(idx + 1).toString().padStart(2, "0")}. `;
+        const prefix = `${(idx + 1).toString().padStart(String(validFiles.length).length, "0")}. `;
         const fileLabel = `${prefix}${f.filename || `File_${idx + 1}`}`;
         const fThumb =
           f.thumbUrl ||

@@ -17,11 +17,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.net.URLDecoder;
 import android.os.Environment;
-import android.media.MediaScannerConnection;
 import android.media.MediaMetadataRetriever;
 import android.media.ThumbnailUtils;
 import android.util.Size;
-import android.provider.MediaStore;
 import android.graphics.Matrix;
 import androidx.core.content.FileProvider;
 import android.graphics.Bitmap;
@@ -212,7 +210,7 @@ public class MainActivity extends BridgeActivity {
                     fos.flush();
                 }
                 
-                MediaScannerConnection.scanFile(MainActivity.this, new String[]{targetFile.getAbsolutePath()}, null, null);
+                MediaPaths.scan(MainActivity.this, targetFile);
                 return true;
             } catch (Throwable e) {
                 // Throwable so OutOfMemoryError on big files falls back to JS instead of crashing
@@ -343,85 +341,41 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
-        private Bitmap extractBestFrame(MediaMetadataRetriever retriever) {
-            Bitmap bitmap = null;
-            long timeUs = 2000000;
+        // Middle frame for API < 29 and as fallback; Q+ helpers already return upright thumbnails
+        private Bitmap extractFrame(String rawPath, File f) {
+            MediaMetadataRetriever retriever = new MediaMetadataRetriever();
             try {
-                String durStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
-                if (durStr != null) {
-                    long durMs = Long.parseLong(durStr);
-                    if (durMs > 0) {
-                        timeUs = (durMs / 2) * 1000;
-                    }
+                if (f != null) retriever.setDataSource(f.getAbsolutePath());
+                else retriever.setDataSource(getApplicationContext(), Uri.parse(rawPath));
+                long timeUs = 2000000;
+                int w = 0, h = 0, rotation = 0;
+                try {
+                    long durMs = Long.parseLong(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+                    if (durMs > 0) timeUs = durMs / 2 * 1000;
+                } catch (Throwable ignored) {}
+                try {
+                    w = Integer.parseInt(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+                    h = Integer.parseInt(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+                    rotation = Integer.parseInt(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
+                } catch (Throwable ignored) {}
+
+                Bitmap bitmap = null;
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
+                    try { bitmap = retriever.getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST, 360, 360); } catch (Throwable ignored) {}
                 }
-            } catch (Throwable ignored) {}
-
-            int videoWidth = 0;
-            int videoHeight = 0;
-            int rotation = 0;
-            try {
-                String wStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
-                String hStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
-                String rotStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION);
-                if (wStr != null) videoWidth = Integer.parseInt(wStr);
-                if (hStr != null) videoHeight = Integer.parseInt(hStr);
-                if (rotStr != null) rotation = Integer.parseInt(rotStr);
-            } catch (Throwable ignored) {}
-
-            boolean isTargetPortrait;
-            if (rotation == 90 || rotation == 270) {
-                isTargetPortrait = (videoWidth >= videoHeight);
-            } else {
-                isTargetPortrait = (videoHeight >= videoWidth);
-            }
-
-            int dstWidth = 640;
-            int dstHeight = 640;
-            if (videoWidth > 0 && videoHeight > 0) {
-                int maxDim = 640;
-                if (videoWidth >= videoHeight) {
-                    dstWidth = maxDim;
-                    dstHeight = Math.max(1, (videoHeight * maxDim) / videoWidth);
-                } else {
-                    dstHeight = maxDim;
-                    dstWidth = Math.max(1, (videoWidth * maxDim) / videoHeight);
+                if (bitmap == null) {
+                    try { bitmap = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST); } catch (Throwable ignored) {}
                 }
-            }
+                if (bitmap == null) {
+                    try { bitmap = retriever.getFrameAtTime(); } catch (Throwable ignored) {}
+                }
 
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) {
-                try {
-                    bitmap = retriever.getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST, dstWidth, dstHeight);
-                } catch (Throwable ignored) {}
-            }
-            if (bitmap == null) {
-                try {
-                    bitmap = retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST);
-                } catch (Throwable ignored) {}
-            }
-            if (bitmap == null) {
-                try {
-                    bitmap = retriever.getFrameAtTime();
-                } catch (Throwable ignored) {}
-            }
-
-            if (bitmap != null) {
-                boolean isBitmapPortrait = bitmap.getHeight() >= bitmap.getWidth();
-
-                if (isTargetPortrait != isBitmapPortrait) {
-                    int rotToApply = (rotation != 0) ? rotation : 90;
+                // Some devices return the frame in coded orientation; rotate only if it still matches the unrotated shape
+                if (bitmap != null && (rotation == 90 || rotation == 270) && w != h
+                        && (bitmap.getWidth() > bitmap.getHeight()) == (w > h)) {
                     try {
                         Matrix matrix = new Matrix();
-                        matrix.postRotate(rotToApply);
-                        Bitmap rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
-                        if (rotated != bitmap) {
-                            bitmap.recycle();
-                            bitmap = rotated;
-                        }
-                    } catch (Throwable ignored) {}
-                } else if (rotation == 180) {
-                    try {
-                        Matrix matrix = new Matrix();
-                        matrix.postRotate(180);
+                        matrix.postRotate(rotation);
                         Bitmap rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
                         if (rotated != bitmap) {
                             bitmap.recycle();
@@ -429,28 +383,12 @@ public class MainActivity extends BridgeActivity {
                         }
                     } catch (Throwable ignored) {}
                 }
-
-                if (bitmap.getWidth() > 640 || bitmap.getHeight() > 640) {
-                    int bw = bitmap.getWidth();
-                    int bh = bitmap.getHeight();
-                    int scaledW, scaledH;
-                    if (bw >= bh) {
-                        scaledW = 640;
-                        scaledH = Math.max(1, (bh * 640) / bw);
-                    } else {
-                        scaledH = 640;
-                        scaledW = Math.max(1, (bw * 640) / bh);
-                    }
-                    try {
-                        Bitmap scaled = Bitmap.createScaledBitmap(bitmap, scaledW, scaledH, true);
-                        if (scaled != bitmap) {
-                            bitmap.recycle();
-                            bitmap = scaled;
-                        }
-                    } catch (Throwable ignored) {}
-                }
+                return bitmap;
+            } catch (Throwable ignored) {
+                return null;
+            } finally {
+                try { retriever.release(); } catch (Throwable ignored) {}
             }
-            return bitmap;
         }
 
         @JavascriptInterface
@@ -473,52 +411,20 @@ public class MainActivity extends BridgeActivity {
                     return thumbFile.getAbsolutePath();
                 }
 
+                boolean isContent = rawPath.startsWith("content://");
+                File f = isContent ? null : MediaPaths.resolve(rawPath);
+                if (!isContent && f == null) return null;
+
                 Bitmap bitmap = null;
-
-                if (rawPath.startsWith("content://")) {
-                    Uri contentUri = Uri.parse(rawPath);
-                    MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
                     try {
-                        retriever.setDataSource(getApplicationContext(), contentUri);
-                        bitmap = extractBestFrame(retriever);
-                    } catch (Throwable ignored) {
-                        bitmap = null;
-                    } finally {
-                        try { retriever.release(); } catch (Throwable ignored) {}
-                    }
-
-                    if (bitmap == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                        try {
-                            bitmap = getApplicationContext().getContentResolver().loadThumbnail(
-                                contentUri, new Size(640, 640), null);
-                        } catch (Throwable ignored) {}
-                    }
-                } else {
-                    File f = MediaPaths.resolve(rawPath);
-                    if (f != null) {
-                        MediaMetadataRetriever retriever = new MediaMetadataRetriever();
-                        try {
-                            retriever.setDataSource(f.getAbsolutePath());
-                            bitmap = extractBestFrame(retriever);
-                        } catch (Throwable ignored) {
-                            bitmap = null;
-                        } finally {
-                            try { retriever.release(); } catch (Throwable ignored) {}
-                        }
-
-                        if (bitmap == null) {
-                            try {
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                                    bitmap = ThumbnailUtils.createVideoThumbnail(f, new Size(640, 640), null);
-                                } else {
-                                    bitmap = ThumbnailUtils.createVideoThumbnail(f.getAbsolutePath(), MediaStore.Images.Thumbnails.MINI_KIND);
-                                }
-                            } catch (Throwable ignored) {
-                                bitmap = null;
-                            }
-                        }
-                    }
+                        Size size = new Size(360, 360);
+                        bitmap = isContent
+                                ? getContentResolver().loadThumbnail(Uri.parse(rawPath), size, null)
+                                : ThumbnailUtils.createVideoThumbnail(f, size, null);
+                    } catch (Throwable ignored) {}
                 }
+                if (bitmap == null) bitmap = extractFrame(rawPath, f);
 
                 if (bitmap != null) {
                     if (bitmap.getWidth() > 360 || bitmap.getHeight() > 360) {
@@ -580,10 +486,9 @@ public class MainActivity extends BridgeActivity {
             try {
                 File f = MediaPaths.resolve(rawPath);
                 if (f == null || !f.isFile()) return false;
-                String abs = f.getAbsolutePath();
                 boolean ok = f.delete();
                 try {
-                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{abs}, null, null);
+                    MediaPaths.scan(MainActivity.this, f);
                 } catch (Throwable ignored) {}
                 return ok;
             } catch (Exception e) {
@@ -1020,35 +925,6 @@ public class MainActivity extends BridgeActivity {
             settings.setMediaPlaybackRequiresUserGesture(false);
 
             webView.setWebViewClient(new BridgeWebViewClient(getBridge()) {
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                    String url = request.getUrl().toString();
-                    if (url.startsWith("whatsapp://") || url.contains("wa.me") || url.contains("api.whatsapp.com")) {
-                        try {
-                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                            startActivity(intent);
-                            return true;
-                        } catch (Exception e) {
-                            return super.shouldOverrideUrlLoading(view, request);
-                        }
-                    }
-                    return super.shouldOverrideUrlLoading(view, request);
-                }
-
-                @Override
-                public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                    if (url != null && (url.startsWith("whatsapp://") || url.contains("wa.me") || url.contains("api.whatsapp.com"))) {
-                        try {
-                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                            startActivity(intent);
-                            return true;
-                        } catch (Exception e) {
-                            return super.shouldOverrideUrlLoading(view, url);
-                        }
-                    }
-                    return super.shouldOverrideUrlLoading(view, url);
-                }
-
                 @Override
                 public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                     // Returning false here makes Android kill the whole app when the WebView renderer dies

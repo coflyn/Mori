@@ -18,7 +18,7 @@
 
 ---
 
-Command-line interface for **[Mori](https://github.com/coflyn/Mori)**. Download watermark-free videos, photos, audio, full playlists, and compile photo galleries into PDF files across 27 platforms directly from your terminal.
+Command-line interface for **[Mori](https://github.com/coflyn/Mori)**. Download watermark-free videos, photos, audio, full playlists, and compile photo galleries into PDF files across 42 platforms directly from your terminal.
 
 ## Quick Start
 
@@ -108,7 +108,7 @@ Running `mori` with no arguments starts the interactive prompt. Type a URL or ti
 | `/retry` | `/again` | Re-run last processed download |
 | `/ping [host]` | — | Ping network host to test connection (default: 1.1.1.1) |
 | `/stats` | — | Show total downloads, storage used, and platform statistics |
-| `/platforms` | `/platform` | List all 27 supported platforms |
+| `/platforms` | `/platform` | List all 42 supported platforms |
 | `/config` | — | Print active configuration, directory paths, and versions |
 | `/update` | `/u` | Check for npm CLI updates and OTA scraper patches from GitHub |
 | `/reset` | — | Reset Mori configuration and history to defaults |

@@ -1,7 +1,7 @@
 // language.js — localization, dropdown select engine, navigation, reset, and support
-import { translations } from "../../i18n/index.ts";
-import { showToast, previewSound, setUtilsState } from "../../utils/index.ts";
-import { setUIState, renderHistory } from "../../ui.ts";
+import { translations, t } from "../../i18n/index.ts";
+import { showToast, previewSound } from "../../utils/index.ts";
+import { renderHistory } from "../../ui.ts";
 import { showConfirm } from "../modals.ts";
 import { onHistoryItemClick, onHistoryDeleteClick } from "../history.ts";
 import {
@@ -259,33 +259,19 @@ export function updateLanguageUI() {
   );
   
   updateCustomSelectsUI();
-  setUtilsState({ currentLang });
 }
 
 export function switchLanguage(lang: string) {
   setCurrentLang(lang);
   localStorage.setItem("mori_lang", lang);
   syncSettingToNative("mori_lang", lang);
-  setUIState({ currentLang });
-  setUtilsState({ currentLang });
   updateLanguageUI();
   renderHistory(onHistoryItemClick, onHistoryDeleteClick);
   window.dispatchEvent(
     new CustomEvent("mori_language_changed", { detail: { lang } }),
   );
 
-  let msg = "Language updated";
-  if (currentLang === "id") msg = "Bahasa diperbarui";
-  else if (currentLang === "ckb") msg = "زمان بەسەرکەوتوویی گۆڕا";
-  else if (currentLang === "ja") msg = "言語を更新しました";
-  else if (currentLang === "ko") msg = "언어가 변경되었습니다";
-  else if (currentLang === "zh") msg = "语言已更新";
-  else if (currentLang === "ar") msg = "تم تحديث اللغة";
-  else if (currentLang === "ru") msg = "Язык обновлен";
-  else if (currentLang === "tl") msg = "Na-update ang wika";
-  else if (currentLang === "hi") msg = "भाषा अपडेट हो गई";
-  else if (currentLang === "es") msg = "Idioma actualizado";
-  showToast(msg);
+  showToast(t("toast-language-updated"));
 }
 
 export function initLanguageAndNavigation() {

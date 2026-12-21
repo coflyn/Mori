@@ -60,11 +60,9 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
                     window.webkit.messageHandlers.moriNativeBridge.postMessage({ action: 'saveToCameraRoll', path: String(path || '') });
                 }
             };
+            // iOS has no media index to scan, so scanMediaFile is saveToCameraRoll gated by the "save to Photos" setting
             window.MoriMainBridge.scanMediaFile = function(path) {
-                var enabled = localStorage.getItem('mori_save_to_photos') !== 'false';
-                if (enabled && window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.moriNativeBridge) {
-                    window.webkit.messageHandlers.moriNativeBridge.postMessage({ action: 'saveToCameraRoll', path: String(path || '') });
-                }
+                if (localStorage.getItem('mori_save_to_photos') !== 'false') window.MoriMainBridge.saveToCameraRoll(path);
             };
         })();
         """

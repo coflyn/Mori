@@ -140,6 +140,7 @@ export default {
   "label-all-files-access": "All Files Access",
   "label-clearcache": "Clear Cache",
   "label-tools-autoclean": "Auto-Clean Tools Cache",
+  "toast-language-updated": "Language updated",
   "toast-tools-autoclean-on": "Tools auto-clean enabled",
   "toast-tools-autoclean-off": "Tools auto-clean disabled",
   "label-community": "Community",

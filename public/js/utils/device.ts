@@ -1,8 +1,8 @@
 // Device, OS & Hardware Helpers (Haptics, Clipboard, WakeLock, Network)
 
 import { Haptics, Clipboard, Network } from "./plugins.ts";
-import { showToast, currentLang } from "./toast.ts";
-import { translations } from "../i18n/index.ts";
+import { showToast } from "./toast.ts";
+import { translations, currentLang } from "../i18n/index.ts";
 
 export async function triggerHaptic(type = "medium") {
   if (localStorage.getItem("mori_haptic") !== "true") return;

@@ -76,7 +76,7 @@ export async function scrapeAppleMusic(url: string) {
       });
       const payloadStr = serializeData(data2);
 
-      const prefix = isMultiTrack ? `${(i + 1).toString().padStart(2, "0")}. ` : "";
+      const prefix = isMultiTrack ? `${(i + 1).toString().padStart(String(forms2.length).length, "0")}. ` : "";
 
       let itemTitle = "";
       const fb = form2.querySelector<HTMLInputElement>('input[name="data"]')?.value;

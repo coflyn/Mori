@@ -137,6 +137,7 @@ export default {
   "label-choose-server": "اختر الخادم:",
   "label-clearcache": "مسح ذاكرة التخزين المؤقت",
   "label-tools-autoclean": "تنظيف ذاكرة الأدوات تلقائياً",
+  "toast-language-updated": "تم تحديث اللغة",
   "toast-tools-autoclean-on": "تم تفعيل التنظيف التلقائي للأدوات",
   "toast-tools-autoclean-off": "تم تعطيل التنظيف التلقائي للأدوات",
   "label-community": "المجتمع",

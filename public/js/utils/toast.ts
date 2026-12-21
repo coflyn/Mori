@@ -3,11 +3,6 @@
 import { translations, t } from "../i18n/index.ts";
 import { triggerHaptic } from "./device.ts";
 
-export let currentLang = "en";
-export function setUtilsState(state: { currentLang?: string }) {
-  if (state.currentLang) currentLang = state.currentLang;
-}
-
 export function autoClearInputBox() {
   if (localStorage.getItem("mori_auto_clear_input") === "true") {
     const urlInput = document.getElementById("urlInput") as HTMLInputElement | null;

@@ -3,7 +3,6 @@ package com.mori.downloader;
 import android.Manifest;
 import android.content.ContentValues;
 import android.content.Context;
-import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -111,20 +110,12 @@ final class MediaPaths {
                         long nowMs = System.currentTimeMillis();
                         values.put(MediaStore.MediaColumns.DATE_MODIFIED, nowMs / 1000);
                         values.put(MediaStore.MediaColumns.DATE_ADDED, nowMs / 1000);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                            values.put(MediaStore.MediaColumns.DATE_TAKEN, nowMs);
-                        }
-                        values.put(MediaStore.Video.VideoColumns.DATE_TAKEN, nowMs);
+                        // Same "datetaken" column as MediaColumns.DATE_TAKEN, but this constant exists below API 29
                         values.put(MediaStore.Images.ImageColumns.DATE_TAKEN, nowMs);
                         app.getContentResolver().update(uri, values, null, null);
                     } catch (Exception e) {
                         Log.e(TAG, "Failed to update MediaStore timestamp: " + e.getMessage());
                     }
                 });
-        try {
-            Intent intent = new Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE);
-            intent.setData(Uri.fromFile(file));
-            app.sendBroadcast(intent);
-        } catch (Exception ignored) {}
     }
 }

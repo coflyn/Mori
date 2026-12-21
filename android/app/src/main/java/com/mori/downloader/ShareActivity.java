@@ -316,8 +316,8 @@ public class ShareActivity extends AppCompatActivity {
                         mainHandler.post(() -> {
                             showDownloadFailedNotification(title, errMsg);
                             webView.evaluateJavascript(
-                                "window.onDownloadFailed && window.onDownloadFailed('" +
-                                esc(filename) + "', '" + esc(errMsg) + "')", null);
+                                "window.onDownloadFailed && window.onDownloadFailed(" +
+                                JSONObject.quote(filename) + ", " + JSONObject.quote(errMsg) + ")", null);
                         });
                         return;
                     }
@@ -351,15 +351,8 @@ public class ShareActivity extends AppCompatActivity {
                         while ((n = is.read(buf)) != -1) fos.write(buf, 0, n);
                     }
 
-                    if (!tempFile.renameTo(targetFile)) {
-                        try (InputStream in = new java.io.FileInputStream(tempFile);
-                             FileOutputStream out = new FileOutputStream(targetFile)) {
-                            byte[] buf = new byte[8192];
-                            int n;
-                            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                        }
-                        tempFile.delete();
-                    }
+                    // Same directory, so rename never crosses filesystems; finally{} drops the .tmp on failure
+                    if (!tempFile.renameTo(targetFile)) throw new java.io.IOException("Could not rename " + tempFile.getName());
 
                     targetFile.setLastModified(System.currentTimeMillis());
 
@@ -372,8 +365,8 @@ public class ShareActivity extends AppCompatActivity {
                         showDownloadCompleteNotification(title);
                         if (webView != null) {
                             webView.evaluateJavascript(
-                                "window.onDownloadComplete && window.onDownloadComplete('" +
-                                esc(filename) + "', '" + esc(saved.getAbsolutePath()) + "')", null);
+                                "window.onDownloadComplete && window.onDownloadComplete(" +
+                                JSONObject.quote(filename) + ", " + JSONObject.quote(saved.getAbsolutePath()) + ")", null);
                         }
                     });
 
@@ -382,8 +375,8 @@ public class ShareActivity extends AppCompatActivity {
                     mainHandler.post(() -> {
                         showDownloadFailedNotification(title, e.getMessage());
                         webView.evaluateJavascript(
-                            "window.onDownloadFailed && window.onDownloadFailed('" +
-                            esc(filename) + "', '" + esc(e.getMessage()) + "')", null);
+                            "window.onDownloadFailed && window.onDownloadFailed(" +
+                            JSONObject.quote(filename) + ", " + JSONObject.quote(e.getMessage()) + ")", null);
                     });
                 } finally {
                     if (call != null) activeDownloads.remove(call);
@@ -428,11 +421,6 @@ public class ShareActivity extends AppCompatActivity {
             mainHandler.post(() ->
                 android.widget.Toast.makeText(ShareActivity.this, message, android.widget.Toast.LENGTH_SHORT).show()
             );
-        }
-
-        private String esc(String s) {
-            if (s == null) return "";
-            return s.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", "");
         }
     }
     

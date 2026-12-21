@@ -1,5 +1,6 @@
 // core.js — constants, DOM refs and shared state
-import { translations, getInitialLanguage } from "../i18n/index.ts";
+import { translations, currentLang } from "../i18n/index.ts";
+export { currentLang, setCurrentLang, t } from "../i18n/index.ts";
 
 export const APP_VERSION = "4.9.0";
 export const GITHUB_REPO = "coflyn/Mori";
@@ -149,14 +150,6 @@ export const guideOverlay = document.getElementById("guideOverlay");
 export const hideGuideCheckbox = document.getElementById("hideGuideCheckbox") as HTMLInputElement;
 export const closeGuideBtn = document.getElementById("closeGuideBtn");
 export const guideToSettingsBtn = document.getElementById("guideToSettingsBtn");
-
-export let currentLang = getInitialLanguage();
-export function setCurrentLang(v: string) {
-  currentLang = v;
-}
-
-export const t = (key: string) =>
-  (translations[currentLang] || translations.en)[key] || key;
 
 export function openExternalUrl(targetUrl: string) {
   try {

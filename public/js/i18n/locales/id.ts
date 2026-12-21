@@ -140,6 +140,7 @@ export default {
   "label-all-files-access": "Akses Semua File",
   "label-clearcache": "Hapus Cache",
   "label-tools-autoclean": "Auto-Clean Cache Tools",
+  "toast-language-updated": "Bahasa diperbarui",
   "toast-tools-autoclean-on": "Pembersihan cache tools otomatis aktif",
   "toast-tools-autoclean-off": "Pembersihan cache tools otomatis nonaktif",
   "label-community": "Komunitas",

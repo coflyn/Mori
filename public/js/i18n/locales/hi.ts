@@ -137,6 +137,7 @@ export default {
   "label-choose-server": "सर्वर चुनें:",
   "label-clearcache": "कैश साफ़ करें",
   "label-tools-autoclean": "टूल्स कैश स्वतः साफ़ करें",
+  "toast-language-updated": "भाषा अपडेट हो गई",
   "toast-tools-autoclean-on": "टूल्स स्वतः सफ़ाई सक्षम की गई",
   "toast-tools-autoclean-off": "टूल्स स्वतः सफ़ाई अक्षम की गई",
   "label-community": "समुदाय",

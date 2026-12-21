@@ -52,13 +52,22 @@ import {
 } from "./engine.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-let APP_VERSION = "1.2.2";
-try {
-  const pkg = JSON.parse(
-    fs.readFileSync(path.join(__dirname, "package.json"), "utf8"),
-  );
-  if (pkg.version) APP_VERSION = pkg.version;
-} catch (_) {}
+// cli/package.json ships with the npm package, so this is the published version
+const APP_VERSION = JSON.parse(
+  fs.readFileSync(path.join(__dirname, "package.json"), "utf8"),
+).version;
+
+// Every platform detectPlatform() recognizes; help text and counts read from here
+const PLATFORM_GROUPS = [
+  ["Social/Video", ["TikTok", "Douyin", "YouTube", "Instagram", "Facebook", "Bilibili", "Reddit", "Threads", "Twitter/X", "Weibo", "Doodstream"]],
+  ["Music/Audio ", ["Spotify", "SoundCloud", "Apple Music", "Bandcamp"]],
+  ["Photo/Art   ", ["Pinterest", "Pixiv", "RedNote (Xiaohongshu)"]],
+  ["Cloud/Files ", ["TeraBox", "MediaFire", "Sfile", "Catbox", "Pixeldrain", "Krakenfiles", "Google Drive"]],
+  ["Resolvers   ", ["SafeLinkU", "Sub2Unlock", "Rekonise", "Link Unshortener"]],
+  ["Comic/Manga ", ["Kiryuu", "Komikcast", "MangaDex", "Komikindo", "Komiku", "Bacakomik", "ManhwaIndo", "Asura Scans", "MangaBats"]],
+  ["Anime       ", ["Otakudesu", "Nimegami", "Gogoanime", "AnimeTosho"]],
+];
+const PLATFORM_COUNT = PLATFORM_GROUPS.reduce((n, [, names]) => n + names.length, 0);
 
 function isNewerVersion(latest, current) {
   if (!latest || !current) return false;
@@ -288,7 +297,7 @@ async function ensureEnginesInstalled() {
       {
         value: "both",
         label: "Both (Mori Core + Scrapr) [Recommended]",
-        hint: "All 27 platforms: social media, audio, file hosts & unshorteners",
+        hint: `All ${PLATFORM_COUNT} platforms: social media, audio, file hosts & unshorteners`,
       },
       {
         value: "scrapr",
@@ -369,12 +378,8 @@ ${pc.bold("OPTIONS:")}
   ${pc.white("-h, --help")}                      Show this documentation
   ${pc.white("-v, --version")}                   Print version number
 
-${pc.bold("SUPPORTED PLATFORMS (27 • DUAL-ENGINE):")}
-  ${pc.dim("Social & Video:")}  TikTok • Instagram • YouTube • Twitter/X • Facebook • Douyin
-                  Bilibili • Threads • RedNote • Reddit • Pixiv • Doodstream
-  ${pc.dim("Music & Audio :")}  Spotify • SoundCloud • Apple Music • Bandcamp
-  ${pc.dim("Cloud & Files :")}  TeraBox • MediaFire • Sfile • Catbox • Pixeldrain • Krakenfiles • GDrive
-  ${pc.dim("Resolvers     :")}  SafeLinkU • Sub2Unlock • Rekonise • Link Unshortener
+${pc.bold(`SUPPORTED PLATFORMS (${PLATFORM_COUNT} • DUAL-ENGINE):`)}
+${PLATFORM_GROUPS.map(([label, names]) => `  ${pc.dim(`${label}:`)}  ${names.join(" • ")}`).join("\n")}
 
 ${pc.bold("EXAMPLES:")}
   ${pc.dim("# Interactive")}
@@ -1661,16 +1666,10 @@ async function main() {
         switch (command) {
           case "platform":
           case "platforms": {
-            const platformList = [
-              `${pc.bold("Social/Video:")} TikTok, Douyin, YouTube, Instagram, Facebook, Bilibili, Reddit, Threads, Twitter/X, Doodstream`,
-              `${pc.bold("Music/Audio :")} Spotify, SoundCloud, Apple Music, Bandcamp`,
-              `${pc.bold("Photo/Art   :")} Pinterest, Pixiv, RedNote (Xiaohongshu)`,
-              `${pc.bold("Cloud/Files :")} TeraBox, MediaFire, Sfile, Catbox, Pixeldrain, Krakenfiles, Google Drive`,
-              `${pc.bold("Resolvers   :")} SafeLinkU, Sub2Unlock, Rekonise, Link Unshortener`,
-              `${pc.bold("Comic/Manga :")} Kiryuu, Komikcast, MangaDex, Komikindo, Komiku, Bacakomik, ManhwaIndo, Asura Scans, MangaBats`,
-              `${pc.bold("Anime       :")} Otakudesu, Nimegami, Gogoanime, AnimeTosho`,
-            ];
-            p.note(platformList.join("\n"), pc.dim("Supported Platforms (40 • Dual-Engine)"));
+            const platformList = PLATFORM_GROUPS.map(
+              ([label, names]) => `${pc.bold(`${label}:`)} ${names.join(", ")}`,
+            );
+            p.note(platformList.join("\n"), pc.dim(`Supported Platforms (${PLATFORM_COUNT} • Dual-Engine)`));
             break;
           }
 
@@ -2639,7 +2638,7 @@ async function main() {
               `${pc.bold("/info [url]")}    Inspect media details without downloading`,
               `${pc.bold("/retry")}         Re-download the last link processed`,
               `${pc.bold("/batch")}         Bulk download multiple links at once`,
-              `${pc.bold("/platform")}      List all 40 supported media platforms`,
+              `${pc.bold("/platform")}      List all ${PLATFORM_COUNT} supported media platforms`,
               `${pc.bold("/dir")}           View or set download directory (persistent)`,
               `${pc.bold("/open")}          Open download folder in file manager`,
               `${pc.bold("/engine")}        Set default extraction engine (auto/mori/scrapr)`,

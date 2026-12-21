@@ -137,6 +137,7 @@ export default {
   "label-choose-server": "서버 선택:",
   "label-clearcache": "캐시 삭제",
   "label-tools-autoclean": "도구 캐시 자동 정리",
+  "toast-language-updated": "언어가 변경되었습니다",
   "toast-tools-autoclean-on": "도구 캐시 자동 정리 켜짐",
   "toast-tools-autoclean-off": "도구 캐시 자동 정리 꺼짐",
   "label-community": "커뮤니티",

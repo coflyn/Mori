@@ -33,6 +33,7 @@ import {
   toDomainLabel,
 } from "./usernameChecker.ts";
 import { saveBlobToMori } from "./storageHelper.ts";
+import { formatBytes } from "../../downloader/size.ts";
 
 type CheckerPlatform = {
   id: string;
@@ -1046,18 +1047,6 @@ function categoryLabel(category: string) {
     Design: "cat-design",
   };
   return keys[category as keyof typeof keys] ? t(keys[category as keyof typeof keys]) : category;
-}
-
-function formatBytes(bytes: number) {
-  if (!bytes || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  let i = 0;
-  let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`;
 }
 
 // Dropped files skip the input's accept attribute, so the drop path filters them here.

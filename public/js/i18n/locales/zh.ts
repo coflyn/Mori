@@ -140,6 +140,7 @@ export default {
   "label-all-files-access": "所有文件访问权限",
   "label-clearcache": "清除缓存",
   "label-tools-autoclean": "自动清理工具缓存",
+  "toast-language-updated": "语言已更新",
   "toast-tools-autoclean-on": "已启用工具缓存自动清理",
   "toast-tools-autoclean-off": "已停用工具缓存自动清理",
   "label-community": "社区",

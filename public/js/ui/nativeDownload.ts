@@ -22,7 +22,7 @@ import { needsAsyncResolving, resolveDownloadUrl } from "../downloader/resolver.
 import { saveToStorage } from "../downloader/storage.ts";
 import { handlePostDownload } from "../downloader/postProcess.ts";
 import { downloadBubble } from "./downloadBubble.ts";
-import { formatBytes } from "../downloader/size.ts";
+import { formatBytes, progressPercent } from "../downloader/size.ts";
 
 export function cancelCurrentDownload() {
   window._moriDownloadCancelled = true;
@@ -401,18 +401,14 @@ async function runNativeDownload(
       const elapsedSec = (now - downloadStartTime) / 1000 || 0.001;
       const speed = currentSpeedBps > 0 ? currentSpeedBps : bytes / elapsedSec;
 
-      let pct = 0;
+      const pct = progressPercent(bytes, contentLength);
       let statusText = "Downloading...";
       let badgeText: string | null = null;
 
       if (contentLength > 0) {
-        pct = Math.min(99, Math.floor((bytes / contentLength) * 100));
         statusText = `${formatBytes(bytes)} / ${formatBytes(contentLength)} (${formatBytes(speed)}/s)`;
         badgeText = `${pct}%`;
       } else if (bytes > 0) {
-        // Unknown total (chunked streams): scaled progress that does not stall at 95%
-        const mb = bytes / (1024 * 1024);
-        pct = Math.min(94, Math.round(15 + 79 * (mb / (mb + 80))));
         statusText = `${formatBytes(bytes)} (${formatBytes(speed)}/s)`;
         badgeText = formatBytes(bytes);
       }
