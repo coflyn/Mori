@@ -133,7 +133,6 @@ async function downloadHlsAudio(
 
 type ChunkResult = { ok?: boolean; error?: string; bytes?: number; leftWifi?: boolean };
 
-/** Android's parallel range downloader. Polls for a cancel, so a running download stops at once. */
 async function downloadInChunks(
   url: string,
   headers: Record<string, string>,
@@ -171,7 +170,7 @@ async function downloadInChunks(
   }
 }
 
-// Android range downloader first, then Capacitor Filesystem, then a CapacitorHttp blob
+// Native range downloader first, then Capacitor Filesystem, then a CapacitorHttp blob
 export async function saveToStorage({
   actualDownloadUrl,
   fileName,
@@ -252,11 +251,6 @@ export async function saveToStorage({
           if (attempts > 1) {
             await new Promise((r) => setTimeout(r, 1000));
           }
-          const isBypassSsl =
-            localStorage.getItem("mori_bypass_ssl") === "true";
-          const isForceIpv4 =
-            localStorage.getItem("mori_force_ipv4") === "true";
-
           const dlOpts: {
             url: string;
             path: string;
@@ -265,8 +259,6 @@ export async function saveToStorage({
             headers: Record<string, string>;
             connectTimeout: number;
             readTimeout: number;
-            disableSSLValidation?: boolean;
-            ipv4Only?: boolean;
           } = {
             url: actualDownloadUrl,
             path: fullPath + "/" + tempFileName,
@@ -276,8 +268,6 @@ export async function saveToStorage({
             connectTimeout: 20000,
             readTimeout: 30000,
           };
-          if (isBypassSsl) dlOpts.disableSSLValidation = true;
-          if (isForceIpv4) dlOpts.ipv4Only = true;
 
           let tempSaved: unknown;
           if (attempts === 1 && window.MoriMainBridge?.downloadInChunks) {

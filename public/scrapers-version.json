@@ -1,7 +1,7 @@
 {
   "scraperVersion": 22,
-  "updatedAt": 1797828128363,
+  "updatedAt": 1797890321058,
   "minAppVersion": "4.3.0",
-  "sourceHash": "0dccaca801008aa59429f9566c6266eba19f9e12619ee03e087b3019ff60d085",
+  "sourceHash": "f38e15175a3c72efac0308e2ea4c8d5cbee7ea45248354dab84ea63f2913b60e",
   "changelog": "Proxy links (fxtwitter, vxtwitter, fixupx, kkinstagram) download directly, sensitive tweets included; one shared link resolver for app and CLI; Apple Music and TeraBox track numbers padded to album length"
 }

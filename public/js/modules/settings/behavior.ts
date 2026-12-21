@@ -10,6 +10,7 @@ import {
 import { renderHistory } from "../../ui.ts";
 import { onHistoryItemClick, onHistoryDeleteClick } from "../history.ts";
 import { currentLang } from "../core.ts";
+import { syncSettingToNative } from "./nativeSync.ts";
 
 // Binds a settings switch to its localStorage key and shows the toast-<toast>-on/off message
 function bindToggle(
@@ -76,10 +77,12 @@ export function initBehaviorSettings() {
   bindToggle("skipDuplicateToggle", "mori_skip_duplicate", false, "skip-duplicate");
   bindToggle("notificationsToggle", "mori_notifications", true, "notifications");
   bindToggle("autoUpdateToggle", "mori_auto_update", true, "autoupdate");
-  bindToggle("forceIpv4Toggle", "mori_force_ipv4", false, "forceipv4");
+  bindToggle("forceIpv4Toggle", "mori_force_ipv4", false, "forceipv4", (on) =>
+    syncSettingToNative("mori_force_ipv4", on),
+  );
+  if (window.MoriMainBridge?.saveSetting) document.getElementById("forceIpv4Item")?.classList.remove("hidden");
   bindToggle("headerSpoofingToggle", "mori_header_spoofing", true, "anti403");
   bindToggle("cellularWarningToggle", "mori_cellular_warning", false, "cellularwarning");
-  bindToggle("bypassSslToggle", "mori_bypass_ssl", false, "bypassssl");
   bindToggle("hideProgressToggle", "mori_hide_progress", false, "hide-progress");
   bindToggle("autoPlayToggle", "mori_autoplay", true, "autoplay");
   bindToggle("autoLoopToggle", "mori_loop", true, "autoloop");

@@ -1,11 +1,14 @@
 package com.mori.downloader;
 
+import android.content.Context;
 import android.net.Uri;
 import android.util.Base64;
 import android.util.Log;
 
 import org.json.JSONObject;
 
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -17,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import okhttp3.Call;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
+import okhttp3.Dns;
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 import okhttp3.MediaType;
@@ -60,17 +64,35 @@ final class NativeHttp {
         }
     };
 
+    private static volatile boolean forceIpv4;
+
     static final OkHttpClient CLIENT = new OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(120, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
             .cookieJar(COOKIE_JAR)
+            .dns(host -> pickAddresses(Dns.SYSTEM.lookup(host), forceIpv4))
             .build();
 
     private static final Map<String, Call> ACTIVE = new ConcurrentHashMap<>();
 
     private NativeHttp() {}
+
+    static void loadSettings(Context ctx) {
+        forceIpv4 = "true".equals(ctx.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE)
+                .getString("mori_force_ipv4", "false"));
+    }
+
+    /** Keeps the IPv6 addresses when there is no IPv4 one, since dropping them would only break the request. */
+    static List<InetAddress> pickAddresses(List<InetAddress> all, boolean ipv4Only) {
+        if (!ipv4Only) return all;
+        List<InetAddress> ipv4 = new ArrayList<>();
+        for (InetAddress a : all) {
+            if (a instanceof Inet4Address) ipv4.add(a);
+        }
+        return ipv4.isEmpty() ? all : ipv4;
+    }
 
     static Headers buildHeaders(JSONObject in) {
         Headers.Builder hb = new Headers.Builder();

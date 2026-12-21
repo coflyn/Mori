@@ -289,6 +289,7 @@ public class MainActivity extends BridgeActivity {
                 if (key == null || value == null) return;
                 SharedPreferences prefs = getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE);
                 prefs.edit().putString(key, value).commit();
+                NativeHttp.loadSettings(MainActivity.this);
             } catch (Exception ignored) {}
         }
 
@@ -950,6 +951,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         activeInstance = new java.lang.ref.WeakReference<>(this);
+        NativeHttp.loadSettings(this);
 
         WebView webView = getBridge().getWebView();
         if (webView != null) {

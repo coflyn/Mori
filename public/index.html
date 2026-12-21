@@ -3846,8 +3846,8 @@
                   <label for="dataSaverToggle"></label>
                 </div>
               </div>
-              <!-- Force IPv4 Mode -->
-              <div class="settings-item">
+              <!-- Force IPv4 Mode, Android only -->
+              <div class="settings-item hidden" id="forceIpv4Item">
                 <div class="item-label">
                   <svg
                     viewBox="0 0 24 24"
@@ -3877,17 +3877,6 @@
                 <div class="toggle-switch">
                   <input type="checkbox" id="headerSpoofingToggle" />
                   <label for="headerSpoofingToggle"></label>
-                </div>
-              </div>
-              <!-- Bypass SSL Errors -->
-              <div class="settings-item">
-                <div class="item-label">
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><use href="#i-lock"/></svg>
-                  <span data-i18n="label-bypass-ssl">Bypass SSL Errors</span>
-                </div>
-                <div class="toggle-switch">
-                  <input type="checkbox" id="bypassSslToggle" />
-                  <label for="bypassSslToggle"></label>
                 </div>
               </div>
             </div>

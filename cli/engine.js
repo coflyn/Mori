@@ -22,8 +22,6 @@ globalThis.DOMParser = DOMParser;
 const mockStorage = new Map([
   ["mori_request_timeout", "30"],
   ["mori_header_spoofing", "true"],
-  ["mori_bypass_ssl", "false"],
-  ["mori_force_ipv4", "false"],
 ]);
 
 globalThis.localStorage = {

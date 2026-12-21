@@ -33,6 +33,8 @@ export function syncAllSettingsToNative() {
       syncSettingToNative(key, val);
     }
   });
+  // Sent even when unset, so a settings reset turns it off natively too
+  syncSettingToNative("mori_force_ipv4", localStorage.getItem("mori_force_ipv4") === "true");
 }
 
 export function initPlatformDisplay() {
