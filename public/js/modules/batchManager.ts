@@ -181,3 +181,44 @@ export async function analyzeUrlSilent(url: string, preferServer = "auto") {
     return { status: false, message: (err as Error).message || "Scraping failed." };
   }
 }
+
+type BatchMedia = { url: string; type: string; isMirror?: boolean };
+export type BatchFile = { url: string; type: string; title: string; isPhoto?: boolean };
+
+// Which files of one post a batch saves, and under which names
+export function batchFiles(downloads: BatchMedia[], title: string, format: string, photoMode: string): BatchFile[] {
+  const isAudio = (d: BatchMedia) =>
+    /audio|mp3|m4a|wav|flac/i.test(d.type) || /\.(mp3|m4a|wav|flac)(\?|$)/i.test(d.url);
+  if (downloads.every(isAudio)) {
+    return downloads.map((d, i) => ({ url: d.url, type: d.type, title: downloads.length > 1 ? `${title}_${i + 1}` : title }));
+  }
+
+  const photos = downloads.filter((d) => /photo|image/i.test(d.type) || /\.(jpg|jpeg|png|webp)(\?|$)/i.test(d.url));
+  const isQualityList =
+    photos.length === 0 &&
+    downloads.length > 1 &&
+    downloads.some((d) => /\b\d{3,4}p\b/i.test(d.type) || d.isMirror || /^(hd|sd)$/i.test(d.type));
+  if (isQualityList) {
+    const audio = downloads.find((d) => /audio|mp3/i.test(d.type) || /\.(mp3|m4a)(\?|$)/i.test(d.url));
+    const media = (format === "audio" && audio) || downloads[0];
+    return [{ url: media.url, type: media.type, title }];
+  }
+
+  const videos = downloads.filter(
+    (d) => (/video/i.test(d.type) || /\.mp4/i.test(d.url) || d.type === "MP4" || /\d+p/i.test(d.type)) && !photos.includes(d),
+  );
+  const chosen = photoMode === "first" ? photos.slice(0, 1) : photos;
+  return [
+    ...videos.map((d, i) => ({
+      url: d.url,
+      type: d.type || "MP4",
+      title: videos.length > 1 || photos.length > 0 ? `${title}_video_${i + 1}` : title,
+    })),
+    ...chosen.map((d, i) => ({
+      url: d.url,
+      type: d.type || "PHOTO",
+      title: chosen.length > 1 ? `${title}_${i + 1}` : title,
+      isPhoto: true,
+    })),
+  ];
+}

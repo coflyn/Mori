@@ -14,11 +14,14 @@ import {
   stopAllMedia,
 } from "../utils/index.ts";
 import { startNativeDownload, renderResult, escapeHtml } from "../ui.ts";
+import { awakeHold } from "../ui/nativeDownload.ts";
+import { saveQueue, removeQueue, removeQueuedFile, runPool } from "../downloader/jobs.ts";
 import { showConfirm, hideConfirm } from "./modals.ts";
 import { saveToHistory, safeSetHistory, getHistory } from "./history.ts";
 import {
   extractBatchUrls,
   analyzeUrlSilent,
+  batchFiles,
   SCRAPERS,
   SERVERS,
   youtubeTarget,
@@ -48,7 +51,6 @@ import {
   cancelConfirmBtn,
 } from "./core.ts";
 
-type MediaItem = { url: string; type: string; isMirror?: boolean };
 type BatchEntry = { url: string; data: Awaited<ReturnType<typeof analyzeUrlSilent>>; selected: boolean };
 
 let loaderTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -362,365 +364,159 @@ downloadBtn.addEventListener("click", async () => {
           };
           window._moriDownloadCancelled = false;
 
-          async function downloadBatchItem(item: BatchEntry, idx: number) {
-            if (batchDownloadCancelled) {
-              const statusEl = document.querySelector(
-                `#batchItem_${idx} .batch-item-status`,
-              );
-              if (statusEl) {
-                statusEl.className = "batch-item-status cancelled";
-                statusEl.textContent = t("status-cancelled");
-              }
-              return;
-            }
+          const filesOf = (item: BatchEntry) =>
+            batchFiles(
+              item.data.result?.downloads || [],
+              decodeHtmlEntities(item.data.result?.title || "Media"),
+              localStorage.getItem("mori_batch_format") || "video",
+              batchPhotoMode,
+            ).map((file) => ({ ...file, sourceUrl: item.url }));
+          const allFiles = selectedItems.flatMap(filesOf);
+          const queueId = saveQueue(t("batch-modal-title"), concurrentLimit, allFiles);
 
-            const statusEl = document.querySelector(
-              `#batchItem_${idx} .batch-item-status`,
-            );
-            if (statusEl) {
-              statusEl.className = "batch-item-status downloading";
-              statusEl.textContent = t("status-downloading");
-            }
+          async function downloadBatchItem(item: BatchEntry, onPause: (paused: boolean) => void) {
+            const idx = batchUrls.indexOf(item.url);
+            const setStatus = (kind: string, text: string) => {
+              const statusEl = document.querySelector(`#batchItem_${idx} .batch-item-status`);
+              if (!statusEl) return;
+              statusEl.className = `batch-item-status ${kind}`;
+              statusEl.textContent = text;
+            };
+            setStatus("downloading", t("status-downloading"));
 
             let itemFailed = false;
-            const batchDl = async (url: string, type: string, title: string, btn: HTMLButtonElement | null, src: string, reset: boolean) => {
-              const res = await startNativeDownload(url, type, title, btn, src, reset, {
-                cancelToken: batchCancelToken,
-              });
-              if (!res?.success) itemFailed = true;
+            const downloadFiles = async (files: ReturnType<typeof filesOf>) => {
+              for (const file of files) {
+                if (batchDownloadCancelled) return;
+                const res = await startNativeDownload(file.url, file.type, file.title, null, item.url, false, {
+                  cancelToken: batchCancelToken,
+                  onPause,
+                  oneOfMany: filesOf(item).length > 1,
+                });
+                if (res?.success) removeQueuedFile(queueId, file);
+                else itemFailed = true;
+              }
+            };
+            const savePdf = async (photos: ReturnType<typeof filesOf>) => {
+              const itemTitle = decodeHtmlEntities(item.data.result?.title || "Media");
+              try {
+                const imageUrls = photos.map((img) => img.url);
+                const pdfBuffer = await convertImagesToPdf(imageUrls);
+
+                if (batchDownloadCancelled) return;
+
+                const sanitizedTitle =
+                  itemTitle
+                    .replace(/[\\/:*?"<>|#%&{}\[\]@$^+=~`';,]/g, "")
+                    .trim()
+                    .substring(0, 60) || "Mori_Batch_Album";
+                const pdfFileName = `${sanitizedTitle}.pdf`;
+                let savedPdfPath = `Download/Mori/${pdfFileName}`;
+                let pdfDir = "EXTERNAL_STORAGE";
+                if (
+                  window.Capacitor?.isNativePlatform?.() &&
+                  Filesystem
+                ) {
+                  const base64Pdf = btoa(
+                    pdfBuffer.reduce(
+                      (acc: string, byte: number) => acc + String.fromCharCode(byte),
+                      "",
+                    ),
+                  );
+                  try {
+                    await Filesystem.writeFile({
+                      path: savedPdfPath,
+                      directory: "EXTERNAL_STORAGE",
+                      data: base64Pdf,
+                      recursive: true,
+                    });
+                    pdfDir = "EXTERNAL_STORAGE";
+                  } catch (_) {
+                    await Filesystem.writeFile({
+                      path: savedPdfPath,
+                      directory: "DOCUMENTS",
+                      data: base64Pdf,
+                      recursive: true,
+                    });
+                    pdfDir = "DOCUMENTS";
+                  }
+
+                  let scanPdfTarget = savedPdfPath;
+                  try {
+                    const uriObj = await Filesystem.getUri({
+                      path: savedPdfPath,
+                      directory: pdfDir,
+                    });
+                    if (uriObj?.uri) scanPdfTarget = uriObj.uri;
+                  } catch (_) {}
+
+                  if (window.MoriMainBridge?.scanMediaFile) {
+                    try {
+                      window.MoriMainBridge.scanMediaFile(scanPdfTarget);
+                    } catch (_) {}
+                  }
+                } else {
+                  const blob = new Blob([pdfBuffer], {
+                    type: "application/pdf",
+                  });
+                  const a = document.createElement("a");
+                  a.href = URL.createObjectURL(blob);
+                  a.download = pdfFileName;
+                  a.click();
+                  savedPdfPath = pdfFileName;
+                  URL.revokeObjectURL(a.href);
+                }
+
+                window.dispatchEvent(
+                  new CustomEvent("mori_file_saved", {
+                    detail: {
+                      url: item.url,
+                      sourceUrl: item.url,
+                      path: savedPdfPath,
+                      uri: savedPdfPath,
+                      title: `${sanitizedTitle} (PDF)`,
+                      thumbnail: item.data?.result?.thumbnail || null,
+                      type: "PDF",
+                    },
+                  }),
+                );
+                photos.forEach((file) => removeQueuedFile(queueId, file));
+              } catch (pdfErr) {
+                console.warn("PDF generation failed, fallback:", pdfErr);
+                await downloadFiles(photos);
+              }
             };
 
-            const downloadsList = item.data.result?.downloads || [];
-            const itemTitle = decodeHtmlEntities(
-              item.data.result?.title || "Media",
-            );
-
-            if (downloadsList.length > 0) {
-              const batchFormat =
-                localStorage.getItem("mori_batch_format") || "video";
-
-              const photoItems = downloadsList.filter(
-                (d: MediaItem) =>
-                  /photo|image/i.test(d.type) ||
-                  /\.(jpg|jpeg|png|webp)(\?|$)/i.test(d.url),
-              );
-
-              const isAudioPost = downloadsList.every(
-                (d: MediaItem) =>
-                  /audio|mp3|m4a|wav|flac/i.test(d.type) ||
-                  /\.(mp3|m4a|wav|flac)(\?|$)/i.test(d.url),
-              );
-
-              const videoItems = downloadsList.filter(
-                (d: MediaItem) =>
-                  (/video/i.test(d.type) ||
-                    /\.mp4/i.test(d.url) ||
-                    d.type === "MP4" ||
-                    /\d+p/i.test(d.type)) &&
-                  !photoItems.includes(d),
-              );
-
-              const isResolutionTiers =
-                photoItems.length === 0 &&
-                downloadsList.length > 1 &&
-                downloadsList.some(
-                  (d: MediaItem) =>
-                    /\b\d{3,4}p\b/i.test(d.type) ||
-                    d.isMirror ||
-                    /^(hd|sd)$/i.test(d.type),
-                );
-
-              if (isAudioPost) {
-                for (let dIdx = 0; dIdx < downloadsList.length; dIdx++) {
-                  if (batchDownloadCancelled) {
-                    if (statusEl) {
-                      statusEl.className = "batch-item-status cancelled";
-                      statusEl.textContent = t("status-cancelled");
-                    }
-                    return;
-                  }
-                  const audioItem = downloadsList[dIdx];
-                  const audioTitle =
-                    downloadsList.length > 1
-                      ? `${itemTitle}_${dIdx + 1}`
-                      : itemTitle;
-                  await batchDl(
-                    audioItem.url,
-                    audioItem.type,
-                    audioTitle,
-                    null,
-                    item.url,
-                    false,
-                  );
-                }
-              } else if (isResolutionTiers) {
-                if (batchDownloadCancelled) {
-                  if (statusEl) {
-                    statusEl.className = "batch-item-status cancelled";
-                    statusEl.textContent = t("status-cancelled");
-                  }
-                  return;
-                }
-
-                const targetMedia =
-                  batchFormat === "audio"
-                    ? (downloadsList.find(
-                        (d: MediaItem) =>
-                          /audio|mp3/i.test(d.type) ||
-                          /\.(mp3|m4a)(\?|$)/i.test(d.url),
-                      ) || downloadsList[0])
-                    : downloadsList[0];
-
-                await batchDl(
-                  targetMedia.url,
-                  targetMedia.type,
-                  itemTitle,
-                  null,
-                  item.url,
-                  false,
-                );
-              } else {
-                // Carousel / Multi-item post: download video items + photo items
-                if (videoItems.length > 0) {
-                  for (let vIdx = 0; vIdx < videoItems.length; vIdx++) {
-                    if (batchDownloadCancelled) {
-                      if (statusEl) {
-                        statusEl.className = "batch-item-status cancelled";
-                        statusEl.textContent = t("status-cancelled");
-                      }
-                      return;
-                    }
-                    const vObj = videoItems[vIdx];
-                    const vTitle =
-                      videoItems.length > 1 || photoItems.length > 0
-                        ? `${itemTitle}_video_${vIdx + 1}`
-                        : itemTitle;
-                    await batchDl(
-                      vObj.url,
-                      vObj.type || "MP4",
-                      vTitle,
-                      null,
-                      item.url,
-                      false,
-                    );
-                  }
-                }
-
-                if (photoItems.length > 0) {
-                  if (batchPhotoMode === "first") {
-                    if (batchDownloadCancelled) {
-                      if (statusEl) {
-                        statusEl.className = "batch-item-status cancelled";
-                        statusEl.textContent = t("status-cancelled");
-                      }
-                      return;
-                    }
-                    const dlObj = photoItems[0];
-                    await batchDl(
-                      dlObj.url,
-                      dlObj.type || "PHOTO",
-                      itemTitle,
-                      null,
-                      item.url,
-                      false,
-                    );
-                  } else if (batchPhotoMode === "pdf") {
-                    if (photoItems.length > 1) {
-                      try {
-                        const imageUrls = photoItems.map((img: MediaItem) => img.url);
-                        const pdfBuffer = await convertImagesToPdf(imageUrls);
-
-                        if (batchDownloadCancelled) {
-                          if (statusEl) {
-                            statusEl.className = "batch-item-status cancelled";
-                            statusEl.textContent = t("status-cancelled");
-                          }
-                          return;
-                        }
-
-                        const sanitizedTitle =
-                          itemTitle
-                            .replace(/[\\/:*?"<>|#%&{}\[\]@$^+=~`';,]/g, "")
-                            .trim()
-                            .substring(0, 60) || "Mori_Batch_Album";
-                        const pdfFileName = `${sanitizedTitle}.pdf`;
-                        let savedPdfPath = `Download/Mori/${pdfFileName}`;
-                        let pdfDir = "EXTERNAL_STORAGE";
-                        if (
-                          window.Capacitor?.isNativePlatform?.() &&
-                          Filesystem
-                        ) {
-                          const base64Pdf = btoa(
-                            pdfBuffer.reduce(
-                              (acc: string, byte: number) => acc + String.fromCharCode(byte),
-                              "",
-                            ),
-                          );
-                          try {
-                            await Filesystem.writeFile({
-                              path: savedPdfPath,
-                              directory: "EXTERNAL_STORAGE",
-                              data: base64Pdf,
-                              recursive: true,
-                            });
-                            pdfDir = "EXTERNAL_STORAGE";
-                          } catch (_) {
-                            await Filesystem.writeFile({
-                              path: savedPdfPath,
-                              directory: "DOCUMENTS",
-                              data: base64Pdf,
-                              recursive: true,
-                            });
-                            pdfDir = "DOCUMENTS";
-                          }
-
-                          let scanPdfTarget = savedPdfPath;
-                          try {
-                            const uriObj = await Filesystem.getUri({
-                              path: savedPdfPath,
-                              directory: pdfDir,
-                            });
-                            if (uriObj?.uri) scanPdfTarget = uriObj.uri;
-                          } catch (_) {}
-
-                          if (window.MoriMainBridge?.scanMediaFile) {
-                            try {
-                              window.MoriMainBridge.scanMediaFile(scanPdfTarget);
-                            } catch (_) {}
-                          }
-                        } else {
-                          const blob = new Blob([pdfBuffer], {
-                            type: "application/pdf",
-                          });
-                          const a = document.createElement("a");
-                          a.href = URL.createObjectURL(blob);
-                          a.download = pdfFileName;
-                          a.click();
-                          savedPdfPath = pdfFileName;
-                          URL.revokeObjectURL(a.href);
-                        }
-
-                        window.dispatchEvent(
-                          new CustomEvent("mori_file_saved", {
-                            detail: {
-                              url: item.url,
-                              sourceUrl: item.url,
-                              path: savedPdfPath,
-                              uri: savedPdfPath,
-                              title: `${sanitizedTitle} (PDF)`,
-                              thumbnail: item.data?.result?.thumbnail || null,
-                              type: "PDF",
-                            },
-                          }),
-                        );
-                      } catch (pdfErr) {
-                        console.warn("PDF generation failed, fallback:", pdfErr);
-                        for (let dIdx = 0; dIdx < photoItems.length; dIdx++) {
-                          if (batchDownloadCancelled) {
-                            if (statusEl) {
-                              statusEl.className = "batch-item-status cancelled";
-                              statusEl.textContent = t("status-cancelled");
-                            }
-                            return;
-                          }
-                          const dlObj = photoItems[dIdx];
-                          const titleWithIdx =
-                            photoItems.length > 1
-                              ? `${itemTitle}_${dIdx + 1}`
-                              : itemTitle;
-                          await batchDl(
-                            dlObj.url,
-                            dlObj.type || "PHOTO",
-                            titleWithIdx,
-                            null,
-                            item.url,
-                            false,
-                          );
-                        }
-                      }
-                    } else {
-                      if (batchDownloadCancelled) {
-                        if (statusEl) {
-                          statusEl.className = "batch-item-status cancelled";
-                          statusEl.textContent = t("status-cancelled");
-                        }
-                        return;
-                      }
-                      const dlObj = photoItems[0];
-                      await batchDl(
-                        dlObj.url,
-                        dlObj.type || "PHOTO",
-                        itemTitle,
-                        null,
-                        item.url,
-                        false,
-                      );
-                    }
-                  } else {
-                    // "all": download all carousel photos
-                    for (let dIdx = 0; dIdx < photoItems.length; dIdx++) {
-                      if (batchDownloadCancelled) {
-                        if (statusEl) {
-                          statusEl.className = "batch-item-status cancelled";
-                          statusEl.textContent = t("status-cancelled");
-                        }
-                        return;
-                      }
-                      const dlObj = photoItems[dIdx];
-                      const titleWithIdx =
-                        photoItems.length > 1
-                          ? `${itemTitle}_${dIdx + 1}`
-                          : itemTitle;
-                      await batchDl(
-                        dlObj.url,
-                        dlObj.type || "PHOTO",
-                        titleWithIdx,
-                        null,
-                        item.url,
-                        false,
-                      );
-                    }
-                  }
-                }
-              }
+            const files = filesOf(item);
+            const photos = files.filter((file) => file.isPhoto);
+            if (batchPhotoMode === "pdf" && photos.length > 1) {
+              await downloadFiles(files.filter((file) => !file.isPhoto));
+              if (!batchDownloadCancelled) await savePdf(photos);
+            } else {
+              await downloadFiles(files);
             }
 
-            if (batchDownloadCancelled) {
-              if (statusEl) {
+            if (batchDownloadCancelled) setStatus("cancelled", t("status-cancelled"));
+            else if (itemFailed) setStatus("error", t("status-failed"));
+            else setStatus("completed", t("status-saved"));
+          }
+
+          await runPool(
+            selectedItems,
+            concurrentLimit,
+            (item, _index, onPause) => downloadBatchItem(item, onPause),
+            () => batchDownloadCancelled,
+            awakeHold(t("label-items-count", { count: allFiles.length })),
+          );
+          removeQueue(queueId);
+          if (batchDownloadCancelled) {
+            for (const item of selectedItems) {
+              const statusEl = document.querySelector(`#batchItem_${batchUrls.indexOf(item.url)} .batch-item-status`);
+              if (statusEl && !statusEl.classList.contains("completed")) {
                 statusEl.className = "batch-item-status cancelled";
                 statusEl.textContent = t("status-cancelled");
               }
-            } else if (statusEl && itemFailed) {
-              statusEl.className = "batch-item-status error";
-              statusEl.textContent = t("status-failed");
-            } else if (statusEl) {
-              statusEl.className = "batch-item-status completed";
-              statusEl.textContent = t("status-saved");
             }
-          }
-
-          // Concurrent pool — run N downloads at a time
-          for (let i = 0; i < selectedItems.length; i += concurrentLimit) {
-            if (batchDownloadCancelled) {
-              for (let j = i; j < selectedItems.length; j++) {
-                const idx = batchUrls.indexOf(selectedItems[j].url);
-                const statusEl = document.querySelector(
-                  `#batchItem_${idx} .batch-item-status`,
-                );
-                if (statusEl && !statusEl.classList.contains("completed")) {
-                  statusEl.className = "batch-item-status cancelled";
-                  statusEl.textContent = t("status-cancelled");
-                }
-              }
-              break;
-            }
-            const chunk = selectedItems.slice(i, i + concurrentLimit);
-            await Promise.all(
-              chunk.map((item) => {
-                const idx = batchUrls.indexOf(item.url);
-                return downloadBatchItem(item, idx);
-              }),
-            );
           }
 
           if (cancelDlBtn && cancelDlBtn.parentNode) cancelDlBtn.remove();

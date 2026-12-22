@@ -53,7 +53,7 @@ header.mori-header {
 }
 
 body:has(#loader:not(.hidden)) .mori-header-spinner,
-body.has-active-downloads .mori-header-spinner {
+body.downloads-running .mori-header-spinner {
   display: inline-block;
 }
 

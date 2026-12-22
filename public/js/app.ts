@@ -10,6 +10,7 @@ import {
 } from "./utils/index.ts";
 
 import { setUIState, renderHistory, updateSliderUI } from "./ui.ts";
+import { restoreDownloads } from "./ui/nativeDownload.ts";
 import { hideModal, hideConfirm } from "./modules/modals.ts";
 import { initAuthListeners, verifyLock } from "./modules/authManager.ts";
 import {
@@ -305,6 +306,7 @@ slideNextBtn?.addEventListener("click", () => {
 autoClearOldHistory();
 autoClearOldCache();
 cleanupOrphanedTempFiles();
+restoreDownloads();
 initAuthListeners(currentLang);
 setUIState({ currentLang, isEditingHistory });
 renderHistory(onHistoryItemClick, onHistoryDeleteClick);

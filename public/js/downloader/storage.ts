@@ -13,10 +13,12 @@ export async function cleanupTempFiles(fullPath: string, targetName: string, dir
   if (!Filesystem || !targetName) return;
   const tempName = targetName.endsWith(".tmp") ? targetName : `${targetName}.tmp`;
   for (const dir of directoriesToTry) {
-    await Filesystem.deleteFile({
-      path: fullPath + "/" + tempName,
-      directory: dir,
-    }).catch(() => {});
+    for (const suffix of ["", ".part"]) {
+      await Filesystem.deleteFile({
+        path: fullPath + "/" + tempName + suffix,
+        directory: dir,
+      }).catch(() => {});
+    }
   }
 }
 
@@ -131,29 +133,29 @@ async function downloadHlsAudio(
   return bytesToBase64(merged);
 }
 
-type ChunkResult = { ok?: boolean; error?: string; bytes?: number; leftWifi?: boolean };
+export type ChunkResult = { ok?: boolean; error?: string; bytes?: number; leftWifi?: boolean };
 
 async function downloadInChunks(
+  id: string,
   url: string,
   headers: Record<string, string>,
   fileUri: string,
   retry: boolean,
-  checkCancelled: () => boolean,
-  onBytes?: (bytes: number, total: number) => void,
+  shouldStop: () => boolean,
+  onBytes?: (bytes: number, total: number, resumable: boolean) => void,
 ): Promise<ChunkResult> {
   const bridge = window.MoriMainBridge;
-  const id = `chunk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   const wifiOnly = localStorage.getItem("mori_wifi_only") === "true";
   let leftWifi = false;
 
   const onProgress = (e: Event) => {
-    const { id: eventId, bytes, total } = (e as CustomEvent).detail;
-    if (eventId === id) onBytes?.(bytes, total);
+    const { id: eventId, bytes, total, resumable } = (e as CustomEvent).detail;
+    if (eventId === id) onBytes?.(bytes, total, resumable);
   };
   const poll = setInterval(async () => {
     // Resuming after a network switch must not spend mobile data
     if (wifiOnly && (await getNetworkStatus()).connectionType === "cellular") leftWifi = true;
-    if (leftWifi || checkCancelled()) bridge.cancelChunkedDownload(id);
+    if (leftWifi || shouldStop()) bridge.cancelChunkedDownload(id);
   }, 500);
   window.addEventListener("mori_chunk_progress", onProgress);
 
@@ -182,6 +184,11 @@ export async function saveToStorage({
   onProgress,
   onBytes,
   onSaving,
+  requestId = `chunk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+  tempFileName = `${fileName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tmp`,
+  shouldPause = () => false,
+  onInterrupted,
+  keepPartial = () => false,
 }: {
   actualDownloadUrl: string;
   fileName: string;
@@ -191,8 +198,14 @@ export async function saveToStorage({
   directoriesToTry: string[];
   checkCancelled: () => boolean;
   onProgress?: (pct: number) => void;
-  onBytes?: (bytes: number, total: number) => void;
+  onBytes?: (bytes: number, total: number, resumable: boolean, dir: string) => void;
   onSaving?: () => void;
+  requestId?: string;
+  tempFileName?: string;
+  shouldPause?: () => boolean;
+  /** Returns where to continue, or null to give up */
+  onInterrupted?: (result: ChunkResult) => Promise<{ url: string; headers: Record<string, string>; restart?: boolean } | null>;
+  keepPartial?: () => boolean;
 }): Promise<SaveResult> {
   let savedFile: SavedFile | null = null;
   let successfulDir = "EXTERNAL_STORAGE";
@@ -204,8 +217,6 @@ export async function saveToStorage({
     10,
   );
   const maxAttempts = isAutoRetry ? customMaxRetry : 1;
-
-  const tempFileName = `${fileName}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.tmp`;
 
   const isHlsUrl = /\.m3u8(\?|$)/i.test(actualDownloadUrl);
 
@@ -272,17 +283,27 @@ export async function saveToStorage({
           let tempSaved: unknown;
           if (attempts === 1 && window.MoriMainBridge?.downloadInChunks) {
             const { uri } = await Filesystem.getUri({ path: dlOpts.path, directory: dir });
-            const res = await downloadInChunks(
-              actualDownloadUrl,
-              downloadHeaders,
-              uri,
-              isAutoRetry,
-              checkCancelled,
-              onBytes,
-            );
+            let source = { url: actualDownloadUrl, headers: downloadHeaders };
+            let res: ChunkResult;
+            while (true) {
+              res = await downloadInChunks(
+                requestId,
+                source.url,
+                source.headers,
+                uri,
+                isAutoRetry,
+                () => checkCancelled() || shouldPause(),
+                (bytes, total, resumable) => onBytes?.(bytes, total, resumable, dir),
+              );
+              if (res.ok || checkCancelled()) break;
+              const next = await onInterrupted?.(res);
+              if (!next || checkCancelled()) break;
+              if (next.restart) await cleanupTempFiles(fullPath, tempFileName, [dir]);
+              source = next;
+            }
             if (!res.ok) {
               // It already retried the missing ranges; the paths below would start over from zero
-              giveUp = Boolean(res.leftWifi || res.bytes);
+              giveUp = Boolean(res.leftWifi || res.bytes || keepPartial());
               throw new Error(res.error || "Download failed");
             }
             tempSaved = res;
@@ -349,16 +370,14 @@ export async function saveToStorage({
               savedFile = { path: fullPath + "/" + fileName };
             }
             successfulDir = dir;
+            await cleanupTempFiles(fullPath, tempFileName, [dir]);
           }
         } catch (dlErr) {
           console.warn(
             `Download attempt ${attempts} on ${dir} failed:`,
             dlErr,
           );
-          await Filesystem.deleteFile({
-            path: fullPath + "/" + tempFileName,
-            directory: dir,
-          }).catch(() => {});
+          if (!keepPartial()) await cleanupTempFiles(fullPath, tempFileName, [dir]);
 
           if (checkCancelled()) return { savedFile: null, successfulDir, cancelled: true };
           if (giveUp) throw dlErr;

@@ -105,9 +105,9 @@ final class MoriBridgeManager: NSObject, WKScriptMessageHandler {
             headers: options["headers"] as? [String: String] ?? [:],
             file: file,
             retryWindow: options["retry"] as? Bool == true ? 120 : 0,
-            progress: { [weak self] done, total in
-                // reqId is made by storage.ts from letters, digits and underscores
-                self?.evaluate("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:'\(reqId)',bytes:\(done),total:\(total)}}))")
+            progress: { [weak self] done, total, resumable in
+                // reqId is made by nativeDownload.ts from letters, digits and underscores
+                self?.evaluate("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:'\(reqId)',bytes:\(done),total:\(total),resumable:\(resumable)}}))")
             },
             completion: { [weak self] error, bytes in
                 self?.sendDownloadResult(reqId, error.map { ["error": $0, "bytes": bytes] } ?? ["ok": true])

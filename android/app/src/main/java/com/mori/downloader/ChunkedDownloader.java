@@ -1,13 +1,18 @@
 package com.mori.downloader;
 
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -27,7 +32,7 @@ import okhttp3.Response;
 final class ChunkedDownloader {
     interface Progress {
         /** total is -1 when the server does not say. */
-        void update(long done, long total);
+        void update(long done, long total, boolean resumable);
     }
 
     private static final int CONNECTIONS = 3;
@@ -36,6 +41,7 @@ final class ChunkedDownloader {
     private static final int MAX_TRIES = 3;
     private static final int DEFAULT_CHUNK = 10 * 1024 * 1024;
     private static final long DEFAULT_RETRY_WINDOW_MS = 120_000;
+    private static final int STATE_INTERVAL_MS = 2000;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-\\d+/(\\d+)");
 
     private static final class FatalException extends IOException {
@@ -58,8 +64,11 @@ final class ChunkedDownloader {
     private final Object lock = new Object();
     private final Map<Thread, Call> calls = new ConcurrentHashMap<>();
     private final ArrayDeque<long[]> queue = new ArrayDeque<>(); // {next byte, end}
+    private final List<long[]> chunks = new ArrayList<>();
     private String url;
     private FileChannel file;
+    private File state;
+    private long lastSave;
     private int workers;
     private boolean parallelRefused;
     private long total = -1;
@@ -105,7 +114,9 @@ final class ChunkedDownloader {
         stop(new IOException("Cancelled"));
     }
 
-    void download(File out) throws IOException {
+    /** state lists the missing ranges. A later call with the same two files continues there; null turns that off. */
+    void download(File out, File state) throws IOException {
+        this.state = state;
         OPEN_CONNECTIONS.incrementAndGet();
         try {
             fetch(out);
@@ -116,12 +127,22 @@ final class ChunkedDownloader {
 
     private void fetch(File out) throws IOException {
         try (RandomAccessFile raf = new RandomAccessFile(out, "rw")) {
-            raf.setLength(0);
             file = raf.getChannel();
+            if (loadState(raf.length())) {
+                downloadChunks(null);
+                return;
+            }
+            if (state != null) state.delete();
+            raf.setLength(0);
             Response first = probe();
             Matcher range = CONTENT_RANGE.matcher(first.header("Content-Range", ""));
             if (first.code() == 206 && range.find() && "0".equals(range.group(1))) {
-                downloadChunks(first, Long.parseLong(range.group(2)));
+                url = first.request().url().toString();
+                total = Long.parseLong(range.group(2));
+                for (long start = 0; start < total; start += chunkSize) {
+                    chunks.add(new long[] {start, Math.min(start + chunkSize, total)});
+                }
+                downloadChunks(first);
             } else if (first.code() == 200) {
                 downloadWhole(first);
             } else {
@@ -168,14 +189,11 @@ final class ChunkedDownloader {
         pause(tries);
     }
 
-    private void downloadChunks(Response first, long size) throws IOException {
-        url = first.request().url().toString();
-        for (long start = 0; start < size; start += chunkSize) {
-            queue.add(new long[] {start, Math.min(start + chunkSize, size)});
-        }
-        long[] firstChunk = queue.poll();
+    private void downloadChunks(Response first) throws IOException {
+        long[] firstChunk;
         synchronized (lock) {
-            total = size;
+            queue.addAll(chunks);
+            firstChunk = queue.poll();
             lastProgress = now();
             workers = 1;
             addWorkers();
@@ -189,9 +207,51 @@ final class ChunkedDownloader {
                     cancel();
                 }
             }
+            saveState();
             if (failure != null) throw failure;
             if (done != total) throw new IOException("Incomplete file");
         }
+    }
+
+    private boolean loadState(long fileLength) {
+        if (state == null || !state.exists()) return false;
+        try (BufferedReader in = new BufferedReader(new FileReader(state))) {
+            long size = Long.parseLong(in.readLine());
+            long missing = 0;
+            for (String line; (line = in.readLine()) != null; ) {
+                String[] p = line.split("-");
+                long[] chunk = {Long.parseLong(p[0]), Long.parseLong(p[1])};
+                if (chunk[0] < 0 || chunk[0] >= chunk[1] || chunk[1] > size) throw new IOException("Bad range");
+                chunks.add(chunk);
+                missing += chunk[1] - chunk[0];
+            }
+            if (size <= 0 || fileLength < size - missing) throw new IOException("Bad size");
+            total = size;
+            done = size - missing;
+            return true;
+        } catch (IOException | RuntimeException e) {
+            chunks.clear();
+            return false;
+        }
+    }
+
+    /** Call with the lock held. */
+    private void saveState() {
+        if (state == null) return;
+        lastSave = now();
+        StringBuilder sb = new StringBuilder().append(total);
+        for (long[] c : chunks) {
+            if (c[0] < c[1]) sb.append('\n').append(c[0]).append('-').append(c[1]);
+        }
+        File next = new File(state.getPath() + ".tmp");
+        try {
+            // The data must reach the disk before the state that says it is there
+            file.force(false);
+            try (FileOutputStream os = new FileOutputStream(next)) {
+                os.write(sb.toString().getBytes());
+            }
+            next.renameTo(state);
+        } catch (IOException ignored) {}
     }
 
     /** Call with the lock held. */
@@ -295,18 +355,20 @@ final class ChunkedDownloader {
             } catch (IOException e) {
                 throw new FatalException("Could not write file: " + e.getMessage());
             }
-            chunk[0] += n;
-            addProgress(n);
+            addProgress(chunk, n);
         }
     }
 
-    private void addProgress(int n) {
+    private void addProgress(long[] chunk, int n) {
         synchronized (lock) {
+            chunk[0] += n;
             done += n;
             lastProgress = now();
+            boolean resumable = !chunks.isEmpty();
+            if (resumable && lastProgress - lastSave >= STATE_INTERVAL_MS) saveState();
             if (lastProgress - lastReport < 250) return;
             lastReport = lastProgress;
-            progress.update(done, total);
+            progress.update(done, total, resumable);
         }
     }
 

@@ -368,7 +368,14 @@
   flex: 1;
 }
 
+.dbd-item-pause,
 .dbd-item-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 44px;
+  margin-block: -10px;
   flex-shrink: 0;
   background: transparent;
   border: none;
@@ -386,6 +393,10 @@
 .dbd-item-cancel:hover {
   color: var(--text-main);
   background: rgba(var(--primary-rgb), 0.12);
+}
+
+.dbd-item-pause + .dbd-item-cancel {
+  margin-inline: -8px;
 }
 
 .dbd-item-track {

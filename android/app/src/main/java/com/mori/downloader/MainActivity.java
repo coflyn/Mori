@@ -196,10 +196,11 @@ public class MainActivity extends BridgeActivity {
                 ChunkedDownloader downloader = null;
                 try {
                     downloader = new ChunkedDownloader(NativeHttp.CLIENT, url, NativeHttp.buildHeaders(new JSONObject(headersJson)), retry,
-                        (done, total) -> postToWebView("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:" +
-                            quotedId + ",bytes:" + done + ",total:" + total + "}}))"));
+                        (done, total, resumable) -> postToWebView("window.dispatchEvent(new CustomEvent('mori_chunk_progress',{detail:{id:" +
+                            quotedId + ",bytes:" + done + ",total:" + total + ",resumable:" + resumable + "}}))"));
                     chunkedDownloads.put(reqId, downloader);
-                    downloader.download(new File(Uri.parse(fileUri).getPath()));
+                    String path = Uri.parse(fileUri).getPath();
+                    downloader.download(new File(path), new File(path + ".part"));
                     result.put("ok", true);
                 } catch (Exception e) {
                     try {
@@ -998,6 +999,13 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().evaluateJavascript(
                 "if (typeof window.moriPauseAllMedia === 'function') window.moriPauseAllMedia();", null);
         }
+    }
+
+    // A download left running would write to the same file as its resumed copy
+    @Override
+    public void onDestroy() {
+        for (ChunkedDownloader d : chunkedDownloads.values()) d.cancel();
+        super.onDestroy();
     }
 
     @Override

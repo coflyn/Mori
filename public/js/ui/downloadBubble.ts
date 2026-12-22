@@ -18,6 +18,8 @@ type BubbleDownload = {
   progress: number;
   status: string;
   onCancel: (() => void) | null;
+  onTogglePause: (() => void) | null;
+  paused: boolean;
   element: HTMLDivElement | null;
 };
 
@@ -197,12 +199,14 @@ class DownloadBubbleManager {
     platform,
     type,
     onCancel,
+    onTogglePause,
   }: {
     id: string;
     title?: string;
     platform?: string;
     type?: string;
     onCancel?: () => void;
+    onTogglePause?: () => void;
   }) {
     this.ensureMounted();
 
@@ -220,6 +224,8 @@ class DownloadBubbleManager {
       progress: 0,
       status: t("status-downloading"),
       onCancel: onCancel || null,
+      onTogglePause: onTogglePause || null,
+      paused: false,
       element: null,
     };
 
@@ -239,6 +245,7 @@ class DownloadBubbleManager {
           <span class="dbd-item-pill">${escapeHtml(dl.platform)}${dl.type ? " · " + escapeHtml(dl.type) : ""}</span>
           <span class="dbd-item-name" title="${escapeHtml(dl.title)}">${escapeHtml(dl.displayTitle)}</span>
         </div>
+        <button class="dbd-item-pause hidden"></button>
         <button class="dbd-item-cancel" aria-label="${t("btn-cancel")}" title="${t("btn-cancel")}">✕</button>
       </div>
       <div class="dbd-item-track">
@@ -259,8 +266,47 @@ class DownloadBubbleManager {
       this.cancelDownload(dl.id);
     });
 
+    itemEl.querySelector(".dbd-item-pause")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dl.onTogglePause?.();
+    });
+
     dl.element = itemEl;
+    this.setPauseIcon(dl, false);
     this.listEl!.prepend(itemEl);
+  }
+
+  setPauseIcon(dl: BubbleDownload, paused: boolean) {
+    const btn = dl.element?.querySelector(".dbd-item-pause");
+    if (!btn) return;
+    const label = t(paused ? "btn-resume" : "btn-pause");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${paused ? "M8 5v14l11-7z" : "M6 19h4V5H6v14zm8-14v14h4V5h-4z"}"/></svg>`;
+  }
+
+  /** Only downloads that can continue where they stopped get the button */
+  showPauseButton(id: string) {
+    this.activeDownloads.get(id)?.element?.querySelector(".dbd-item-pause")?.classList.remove("hidden");
+  }
+
+  setPaused(id: string, paused: boolean, reason?: string) {
+    const dl = this.activeDownloads.get(id);
+    if (!dl) return;
+    dl.paused = paused;
+    this.showPauseButton(id);
+    this.setPauseIcon(dl, paused);
+    const text = t(paused ? "status-paused" : "status-downloading");
+    dl.status = reason ? `${text} · ${reason}` : text;
+    const statusEl = dl.element?.querySelector(".dbd-item-status");
+    if (statusEl) statusEl.textContent = dl.status;
+    this.updateUI();
+  }
+
+  hideButtons(dl: BubbleDownload) {
+    dl.element?.querySelectorAll<HTMLElement>(".dbd-item-pause, .dbd-item-cancel").forEach((b) => {
+      b.style.display = "none";
+    });
   }
 
   updateProgress(
@@ -299,8 +345,7 @@ class DownloadBubbleManager {
       const bar = dl.element.querySelector<HTMLElement>(".dbd-item-bar");
       const pctEl = dl.element.querySelector(".dbd-item-percent");
       const statusEl = dl.element.querySelector(".dbd-item-status");
-      const cancelBtn = dl.element.querySelector<HTMLElement>(".dbd-item-cancel");
-      if (cancelBtn) cancelBtn.style.display = "none";
+      this.hideButtons(dl);
       if (bar) bar.style.width = "100%";
       if (pctEl) pctEl.textContent = "100%";
 
@@ -332,10 +377,9 @@ class DownloadBubbleManager {
       dl.element.classList.add("failed");
       const pctEl = dl.element.querySelector(".dbd-item-percent");
       const statusEl = dl.element.querySelector(".dbd-item-status");
-      const cancelBtn = dl.element.querySelector<HTMLElement>(".dbd-item-cancel");
       if (pctEl) pctEl.textContent = "✕";
       if (statusEl) statusEl.textContent = displayErr;
-      if (cancelBtn) cancelBtn.style.display = "none";
+      this.hideButtons(dl);
     }
 
     setTimeout(() => {
@@ -354,10 +398,9 @@ class DownloadBubbleManager {
       dl.element.classList.add("cancelled");
       const statusEl = dl.element.querySelector(".dbd-item-status");
       const pctEl = dl.element.querySelector(".dbd-item-percent");
-      const cancelBtn = dl.element.querySelector<HTMLElement>(".dbd-item-cancel");
       if (statusEl) statusEl.textContent = cancelMsg;
       if (pctEl) pctEl.textContent = "—";
-      if (cancelBtn) cancelBtn.style.display = "none";
+      this.hideButtons(dl);
     }
 
     setTimeout(() => {
@@ -390,6 +433,7 @@ class DownloadBubbleManager {
 
   updateUI() {
     const count = this.activeDownloads.size;
+    const running = [...this.activeDownloads.values()].some((dl) => !dl.paused);
     if (this.badgeEl) {
       if (count > 0) {
         this.badgeEl.textContent = count > 9 ? "9+" : count.toString();
@@ -409,7 +453,7 @@ class DownloadBubbleManager {
     }
 
     if (this.iconWrap) {
-      if (count > 0) {
+      if (running) {
         this.iconWrap.classList.add("downloading");
       } else {
         this.iconWrap.classList.remove("downloading");
@@ -418,6 +462,7 @@ class DownloadBubbleManager {
 
     if (typeof document !== "undefined" && document.body) {
       document.body.classList.toggle("has-active-downloads", count > 0);
+      document.body.classList.toggle("downloads-running", running);
     }
 
     this.updateOverallProgress();

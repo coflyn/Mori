@@ -57,8 +57,8 @@ async function run(options = {}) {
   sockets = new Set();
   active = peak = 0;
   const { files = 1, retry = 10, cancel = 0, route = "/f" } = options;
-  const out = fs.mkdtempSync(path.join(tmp, "run-"));
-  fs.writeFileSync(path.join(out, "0"), Buffer.alloc(data.length * 2)); // stale content must not survive
+  const out = options.out ?? fs.mkdtempSync(path.join(tmp, "run-"));
+  if (!options.out) fs.writeFileSync(path.join(out, "0"), Buffer.alloc(data.length * 2)); // stale content must not survive
   const child = spawn(binary, [`http://127.0.0.1:${server.address().port}${route}`, out, files, retry, cancel].map(String));
   let stdout = "";
   child.stdout.on("data", (d) => (stdout += d));
@@ -67,7 +67,7 @@ async function run(options = {}) {
   const report = JSON.parse(stdout);
   assert.equal(report.open, 0, "every connection is given back");
   const intact = report.results.every((r, i) => !r.error && data.equals(fs.readFileSync(path.join(out, String(i)))));
-  return { ...report, intact, error: report.results[0].error };
+  return { ...report, out, intact, error: report.results[0].error };
 }
 
 try {
@@ -91,6 +91,22 @@ try {
 
   r = await run({ drops: Infinity, retry: 0 });
   assert.equal(r.error, "Network connection lost");
+
+  // A new process continues from the saved state
+  r = await run({ out: r.out });
+  assert.ok(r.intact, r.error);
+  assert.ok(ranges.length && !ranges.includes(0), String(ranges));
+  r = await run({ out: r.out });
+  assert.ok(r.intact, r.error);
+  assert.equal(ranges.length, 0, "a finished file needs no request");
+
+  for (const state of ["", "abc", `${data.length}\n5-2`, `${data.length}\n100-${data.length}`]) {
+    fs.writeFileSync(path.join(r.out, "0"), "");
+    fs.writeFileSync(path.join(r.out, "0.part"), state);
+    assert.ok((await run({ out: r.out })).intact, "a broken state starts over");
+  }
+  fs.writeFileSync(path.join(r.out, "0.part"), `${data.length + 1}\n${CHUNK}-${data.length + 1}`);
+  assert.equal((await run({ out: r.out, retry: 0 })).error, "File changed on the server");
 
   const start = Date.now();
   r = await run({ delay: 3000, cancel: 0.3 });

@@ -334,7 +334,7 @@ export function initLanguageAndNavigation() {
         lang["confirm-reset-settings"] ||
           "Reset all settings to their defaults? This will not delete your history or downloaded files.",
         () => {
-          const preserve = ["mori_history", "mori_dl_count", "mori_incognito"];
+          const preserve = ["mori_history", "mori_dl_count", "mori_incognito", "mori_download_jobs", "mori_download_queues"];
           const preserved: Record<string, string> = {};
           preserve.forEach((k) => {
             const v = localStorage.getItem(k);

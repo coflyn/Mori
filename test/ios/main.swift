@@ -12,7 +12,7 @@ for i in 0..<count {
     group.enter()
     let download = ChunkedDownloader(
         url: URL(string: args[1])!, headers: ["X-Test": "1"], file: URL(fileURLWithPath: "\(args[2])/\(i)"),
-        chunkSize: 100_000, retryWindow: Double(args[4])!, progress: { _, _ in }
+        chunkSize: 100_000, retryWindow: Double(args[4])!, progress: { _, _, _ in }
     ) { error, bytes in
         results.append(["error": error ?? "", "bytes": bytes])
         group.leave()

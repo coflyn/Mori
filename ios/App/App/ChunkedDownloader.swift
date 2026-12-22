@@ -3,7 +3,7 @@ import Foundation
 /// Downloads one file as parallel byte ranges and retries only the missing bytes.
 final class ChunkedDownloader {
     /// total is -1 when the server does not say
-    typealias Progress = (_ done: Int64, _ total: Int64) -> Void
+    typealias Progress = (_ done: Int64, _ total: Int64, _ resumable: Bool) -> Void
     typealias Completion = (_ error: String?, _ bytes: Int64) -> Void
 
     private static let connections = 3
@@ -29,6 +29,7 @@ final class ChunkedDownloader {
 
     private var url: URL
     private var handle: FileHandle?
+    private var lastSave = Date.distantPast
     private var mode = Mode.probing
     private var pending: [Chunk] = []
     private var workers: [Worker] = []
@@ -54,11 +55,20 @@ final class ChunkedDownloader {
     func start() {
         Self.queue.async {
             Self.openConnections += 1
-            FileManager.default.createFile(atPath: self.file.path, contents: nil)
+            let resumed = self.loadState()
+            if !resumed {
+                try? FileManager.default.removeItem(at: self.state)
+                FileManager.default.createFile(atPath: self.file.path, contents: nil)
+            }
             guard let handle = try? FileHandle(forWritingTo: self.file) else { return self.finish("Could not write file") }
             self.handle = handle
             let worker = Worker(self)
             self.workers = [worker]
+            if resumed {
+                if self.pending.isEmpty { return self.finish(nil) }
+                worker.chunk = self.pending.removeFirst()
+                self.addWorkers()
+            }
             self.send(worker)
         }
     }
@@ -70,6 +80,38 @@ final class ChunkedDownloader {
     /// iOS freezes the app in the background, and that time must not count as a lost connection.
     func appBecameActive() {
         Self.queue.async { self.failingSince = nil }
+    }
+
+    /// Lists the missing ranges. A later download to the same file continues there.
+    private var state: URL { URL(fileURLWithPath: file.path + ".part") }
+
+    private func loadState() -> Bool {
+        guard let text = try? String(contentsOf: state, encoding: .utf8),
+              let length = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int64 else { return false }
+        let lines = text.components(separatedBy: "\n")
+        guard let size = Int64(lines[0]), size > 0 else { return false }
+        var chunks: [Chunk] = []
+        for line in lines.dropFirst() {
+            let parts = line.split(separator: "-").compactMap { Int64($0) }
+            guard parts.count == 2, parts[0] < parts[1], parts[1] <= size else { return false }
+            chunks.append(Chunk(next: parts[0], end: parts[1]))
+        }
+        let missing = chunks.reduce(0) { $0 + $1.end - $1.next }
+        guard length >= size - missing else { return false }
+        mode = .chunks
+        total = size
+        done = size - missing
+        pending = chunks
+        return true
+    }
+
+    private func saveState() {
+        lastSave = Date()
+        let chunks = (workers.map { $0.chunk } + pending).filter { $0.next < $0.end }
+        let text = (["\(total)"] + chunks.map { "\($0.next)-\($0.end)" }).joined(separator: "\n")
+        // The data must reach the disk before the state that says it is there
+        try? handle?.synchronize()
+        try? text.write(to: state, atomically: true, encoding: .utf8)
     }
 
     private func send(_ worker: Worker) {
@@ -146,9 +188,10 @@ final class ChunkedDownloader {
         failingSince = nil
         done += Int64(wanted.count)
         let now = Date()
+        if mode == .chunks, now.timeIntervalSince(lastSave) >= 2 { saveState() }
         if now.timeIntervalSince(lastReport) >= 0.25 {
             lastReport = now
-            progress(done, total)
+            progress(done, total, mode == .chunks)
         }
     }
 
@@ -224,6 +267,7 @@ final class ChunkedDownloader {
     private func finish(_ error: String?) {
         guard !finished else { return }
         finished = true
+        if mode == .chunks { saveState() }
         Self.openConnections -= max(workers.count, 1)
         workers.forEach { $0.close() }
         workers = []

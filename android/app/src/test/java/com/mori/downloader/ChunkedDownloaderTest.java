@@ -105,13 +105,13 @@ public class ChunkedDownloaderTest {
 
     private ChunkedDownloader downloader(long retryWindowMs) {
         return new ChunkedDownloader(new OkHttpClient(), "http://127.0.0.1:" + server.getLocalPort() + "/f",
-                new Headers.Builder().build(), (done, total) -> {}, CHUNK, retryWindowMs);
+                new Headers.Builder().build(), (done, total, resumable) -> {}, CHUNK, retryWindowMs);
     }
 
     private void assertDownloads() throws IOException {
         File out = tmp.newFile();
         Files.write(out.toPath(), new byte[data.length * 2]); // stale content must not survive
-        downloader(10_000).download(out);
+        downloader(10_000).download(out, null);
         assertArrayEquals(data, Files.readAllBytes(out.toPath()));
     }
 
@@ -175,7 +175,7 @@ public class ChunkedDownloaderTest {
     public void givesUpWhenTheConnectionStaysDown() throws IOException {
         dropsLeft = Integer.MAX_VALUE;
         try {
-            downloader(0).download(tmp.newFile());
+            downloader(0).download(tmp.newFile(), null);
             fail("expected a failure");
         } catch (IOException e) {
             assertEquals("Network connection lost", e.getMessage());
@@ -192,11 +192,62 @@ public class ChunkedDownloaderTest {
         }).start();
         long start = System.currentTimeMillis();
         try {
-            d.download(tmp.newFile());
+            d.download(tmp.newFile(), null);
             fail("expected a failure");
         } catch (IOException e) {
             assertTrue(d.isCancelled());
             assertTrue(System.currentTimeMillis() - start < 1500);
+        }
+    }
+
+    @Test(timeout = 20000)
+    public void continuesFromTheSavedStateInANewDownloader() throws Exception {
+        File out = tmp.newFile();
+        File state = new File(out.getPath() + ".part");
+        dropsLeft = Integer.MAX_VALUE;
+        try {
+            downloader(0).download(out, state);
+            fail("expected a failure");
+        } catch (IOException expected) {}
+        assertTrue(state.exists());
+
+        dropsLeft = 0;
+        ranges.clear();
+        long before = out.length();
+        downloader(10_000).download(out, state);
+        assertTrue(before > 0);
+        assertArrayEquals(data, Files.readAllBytes(out.toPath()));
+        assertTrue(ranges.toString(), ranges.stream().noneMatch(r -> r.startsWith("0-")));
+
+        // Finished, but the app was closed before it renamed the file
+        ranges.clear();
+        downloader(10_000).download(out, state);
+        assertEquals(0, ranges.size());
+    }
+
+    @Test
+    public void brokenStateStartsOver() throws IOException {
+        File out = tmp.newFile();
+        File state = new File(out.getPath() + ".part");
+        for (String text : new String[] {"", "abc", data.length + "\n5-2", data.length + "\n100-" + data.length}) {
+            Files.write(out.toPath(), new byte[0]);
+            Files.write(state.toPath(), text.getBytes());
+            downloader(10_000).download(out, state);
+            assertArrayEquals(text, data, Files.readAllBytes(out.toPath()));
+        }
+    }
+
+    @Test
+    public void aFileThatChangedOnTheServerIsNotMixed() throws IOException {
+        File out = tmp.newFile();
+        File state = new File(out.getPath() + ".part");
+        Files.write(out.toPath(), new byte[CHUNK]);
+        Files.write(state.toPath(), ((data.length + 1) + "\n" + CHUNK + "-" + (data.length + 1)).getBytes());
+        try {
+            downloader(0).download(out, state);
+            fail("expected a failure");
+        } catch (IOException e) {
+            assertEquals("File changed on the server", e.getMessage());
         }
     }
 }

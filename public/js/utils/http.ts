@@ -1,5 +1,6 @@
 // HTTP, User-Agent, Scraper Payloads & Temp Files Helpers
 
+import { getJobs } from "../downloader/jobs.ts";
 import { Filesystem } from "./plugins.ts";
 import { showToast } from "./toast.ts";
 
@@ -175,7 +176,11 @@ export async function cleanupOrphanedTempFiles() {
           }).catch(() => null);
           if (res && res.files) {
             for (const file of res.files) {
-              if (file.name && file.name.endsWith(".tmp")) {
+              const name = file.name || "";
+              const resumable = getJobs().some((job) => name.startsWith(job.tempFileName));
+              // The share overlay may still be writing this file, and waits up to 2 minutes for a lost connection
+              const inUse = Date.now() - (file.mtime || 0) < 10 * 60_000;
+              if (/\.tmp(\.part)?$/.test(name) && !resumable && !inUse) {
                 await Filesystem.deleteFile({
                   path: `${fullFolder}/${file.name}`,
                   directory: dir,

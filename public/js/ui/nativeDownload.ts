@@ -19,7 +19,11 @@ import {
 } from "../downloader/filename.ts";
 import { cleanDownloadUrl, buildDownloadHeaders } from "../downloader/headers.ts";
 import { needsAsyncResolving, resolveDownloadUrl } from "../downloader/resolver.ts";
-import { saveToStorage } from "../downloader/storage.ts";
+import { saveToStorage, cleanupTempFiles } from "../downloader/storage.ts";
+import type { ChunkResult } from "../downloader/storage.ts";
+import { getJobs, saveJob, removeJob, isSameFile, getQueues, removeQueue, removeQueuedFile, runPool } from "../downloader/jobs.ts";
+import type { DownloadJob, DownloadQueue } from "../downloader/jobs.ts";
+import { analyzeUrlSilent } from "../modules/batchManager.ts";
 import { handlePostDownload } from "../downloader/postProcess.ts";
 import { downloadBubble } from "./downloadBubble.ts";
 import { formatBytes, progressPercent } from "../downloader/size.ts";
@@ -51,7 +55,42 @@ type NativeDownloadMeta = {
   title?: string;
   thumbnail?: string | null;
   type?: string;
+  job?: DownloadJob;
+  fromQueue?: boolean;
+  /** The source link has several files, so the link alone does not make this one a duplicate */
+  oneOfMany?: boolean;
+  onPause?: (paused: boolean) => void;
 };
+
+const activeTempFiles = new Set<string>();
+let awakeHolds = 0;
+
+/** Wake lock and foreground service, kept while anyone holds them */
+export function awakeHold(label: string, force = false) {
+  let held = false;
+  return {
+    hold() {
+      if (held) return;
+      held = true;
+      awakeHolds++;
+      requestWakeLock(force);
+      try {
+        window.MoriMainBridge?.startDownloadService?.(`Downloading ${label}`);
+      } catch (e) {
+        console.warn("Foreground service start error", e);
+      }
+    },
+    release() {
+      if (!held) return;
+      held = false;
+      if (--awakeHolds > 0) return;
+      releaseWakeLock();
+      try {
+        window.MoriMainBridge?.stopDownloadService?.();
+      } catch (_) {}
+    },
+  };
+}
 
 type NativeDownloadArgs =
   Parameters<typeof runNativeDownload> extends [unknown, ...infer Rest] ? Rest : never;
@@ -63,6 +102,115 @@ export async function startNativeDownload(...args: NativeDownloadArgs) {
     return await runNativeDownload(reservation, ...args);
   } finally {
     releaseFileName(reservation.key);
+  }
+}
+
+// A saved link may have expired, so ask the source for the same quality again
+async function freshDownloadUrl(url: string, type: string, sourceUrl: string | null | undefined, checkCancelled: () => boolean) {
+  const resolve = async (link: string) =>
+    needsAsyncResolving(link)
+      ? (await resolveDownloadUrl({ url: link, btn: null, updateProgress: () => {}, checkCancelled })).url
+      : link;
+  try {
+    if (needsAsyncResolving(url)) return await resolve(url);
+    if (!sourceUrl || sourceUrl === url) return null;
+    const downloads: { url: string; type?: string }[] = (await analyzeUrlSilent(sourceUrl))?.result?.downloads || [];
+    const matches = downloads.filter((d) => d.type === type);
+    // Several photos can share one type, and the wrong one must not be saved
+    return matches.length === 1 ? await resolve(matches[0].url) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function showPausedJob(job: DownloadJob) {
+  downloadBubble.addDownload({
+    id: job.id,
+    title: job.title || "Mori Media",
+    platform: job.platform,
+    type: job.type,
+    onCancel: () => {
+      removeJob(job.tempFileName);
+      cleanupTempFiles(job.fullPath, job.tempFileName, [job.dir]);
+    },
+    onTogglePause: async () => {
+      downloadBubble.removeItem(job.id);
+      await startNativeDownload(job.url, job.type, job.title, null, job.sourceUrl, true, { ...job.meta, job });
+      const left = getJobs().find((j) => j.tempFileName === job.tempFileName);
+      if (left) showPausedJob(left);
+    },
+  });
+  downloadBubble.updateProgress(job.id, progressPercent(job.bytes, job.total));
+  downloadBubble.setPaused(job.id, true, `${formatBytes(job.bytes)} / ${formatBytes(job.total)}`);
+}
+
+function showPausedQueue(queue: DownloadQueue) {
+  const count = queue.files.length;
+  downloadBubble.addDownload({
+    id: queue.id,
+    title: queue.title,
+    type: t("label-items-count", { count }),
+    onCancel: () => {
+      removeQueue(queue.id);
+      for (const job of getJobs().filter((j) => queue.files.some((f) => isSameFile(f, j)))) {
+        removeJob(job.tempFileName);
+        cleanupTempFiles(job.fullPath, job.tempFileName, [job.dir]);
+      }
+    },
+    onTogglePause: async () => {
+      if (!(await checkWifiOnlyGuard())) return;
+      downloadBubble.removeItem(queue.id);
+      runQueue(queue);
+    },
+  });
+  downloadBubble.setPaused(queue.id, true);
+}
+
+async function runQueue(queue: DownloadQueue) {
+  const total = queue.files.length;
+  const cancelToken = { cancelled: false };
+  let finished = 0;
+  window._moriDownloadCancelled = false;
+  downloadBubble.addDownload({
+    id: queue.id,
+    title: queue.title,
+    type: t("label-items-count", { count: total }),
+    onCancel: () => {
+      cancelToken.cancelled = true;
+    },
+  });
+  const stopped = () => Boolean(cancelToken.cancelled || window._moriDownloadCancelled);
+  await runPool(
+    queue.files,
+    queue.limit,
+    async (file, _index, onPause) => {
+      const res = await startNativeDownload(file.url, file.type, file.title, null, file.sourceUrl, false, {
+        headers: file.headers, cancelToken, onPause, fromQueue: true,
+      });
+      if (res.success || ("error" in res && res.error === "Cancelled")) removeQueuedFile(queue.id, file);
+      finished++;
+      downloadBubble.updateProgress(queue.id, (finished / total) * 100, `${finished}/${total}`);
+    },
+    stopped,
+    awakeHold(queue.title),
+    () => 1000,
+  );
+  downloadBubble.removeItem(queue.id);
+  if (stopped()) removeQueue(queue.id);
+  const failed = getQueues().find((q) => q.id === queue.id);
+  if (failed) showPausedQueue(failed);
+}
+
+export async function restoreDownloads() {
+  const queues = getQueues();
+  queues.forEach(showPausedQueue);
+  for (const job of getJobs()) {
+    // The native side keeps running when only the page reloads
+    window.MoriMainBridge?.cancelChunkedDownload?.(job.id);
+    const temp = await Filesystem?.stat({ path: `${job.fullPath}/${job.tempFileName}`, directory: job.dir }).catch(() => null);
+    if (!temp) removeJob(job.tempFileName);
+    // A queue continues its own half-finished files
+    else if (!queues.some((q) => q.files.some((f) => isSameFile(f, job)))) showPausedJob(job);
   }
 }
 
@@ -97,7 +245,9 @@ async function runNativeDownload(
     return { success: true, skipped: true };
   }
 
-  if (localStorage.getItem("mori_skip_duplicate") === "true") {
+  const job =
+    meta.job || getJobs().find((j) => !activeTempFiles.has(j.tempFileName) && isSameFile(j, { sourceUrl, type, title }));
+  if (!job && !meta.fromQueue && localStorage.getItem("mori_skip_duplicate") === "true") {
     try {
       const targetCheck = (sourceUrl || url).trim().replace(/\/+$/, "");
       const dup = getHistory().find(
@@ -107,10 +257,10 @@ async function runNativeDownload(
       );
       if (dup) {
         let existsOnDisk = !Filesystem;
-        const candidatePath =
-          dup.localPath ||
-          (Array.isArray(dup.localFiles) && dup.localFiles[0]?.path) ||
-          "";
+        const files = Array.isArray(dup.localFiles) ? dup.localFiles : [];
+        const candidatePath = meta.oneOfMany
+          ? files.find((f) => f.title === title)?.path
+          : dup.localPath || files[0]?.path;
         if (Filesystem && candidatePath) {
           const dirs = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
           for (const d of dirs) {
@@ -243,18 +393,35 @@ async function runNativeDownload(
     window._moriActiveSimInterval = null;
   }
 
-  window._moriActiveDownloadsCount =
-    (window._moriActiveDownloadsCount || 0) + 1;
-
   const hideProgress = localStorage.getItem("mori_hide_progress") === "true";
   const isMultiDownload =
-    window._moriPlaylistDownloading || window._moriActiveDownloadsCount > 1;
+    window._moriPlaylistDownloading || (window._moriActiveDownloadsCount || 0) > 0;
 
   let effectiveTitle = title || "Mori Media";
   const dlId = `dl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
   let itemCancelled = false;
   let progressListener = null;
   let progressUrl = url;
+  const tempFileName = job?.tempFileName || `${dlId}.tmp`;
+  let resumable = Boolean(job);
+  let paused = false;
+  let keepPartial = false;
+  let counted = false;
+
+  const awake = awakeHold(`${platformLabel} ${type || ""}`);
+  const setCounted = (value: boolean) => {
+    if (value === counted) return;
+    counted = value;
+    window._moriActiveDownloadsCount = Math.max(0, (window._moriActiveDownloadsCount || 0) + (value ? 1 : -1));
+    if (value) awake.hold();
+    else awake.release();
+  };
+  const setPaused = (value: boolean, reason?: string) => {
+    paused = value;
+    downloadBubble.setPaused(dlId, value, reason);
+    const badge = value && btn?.querySelector(".dl-badge");
+    if (badge) badge.textContent = t("status-paused");
+  };
 
   const onGlobalCancel = () => {
     itemCancelled = true;
@@ -264,6 +431,8 @@ async function runNativeDownload(
     once: true,
   });
 
+  if (job) downloadBubble.removeItem(job.id);
+  activeTempFiles.add(tempFileName);
   downloadBubble.addDownload({
     id: dlId,
     title: effectiveTitle,
@@ -272,6 +441,7 @@ async function runNativeDownload(
     onCancel: () => {
       itemCancelled = true;
     },
+    onTogglePause: () => setPaused(!paused),
   });
 
   let currentProgressVal = 0;
@@ -340,17 +510,7 @@ async function runNativeDownload(
     if (progressContainer) progressContainer.classList.remove("hidden");
     updateProgress(0, "Downloading...");
 
-    // Acquire Wake Lock & Start Native Foreground Service
-    requestWakeLock();
-    if (window.MoriMainBridge?.startDownloadService) {
-      try {
-        window.MoriMainBridge.startDownloadService(
-          `Downloading ${platformLabel} ${type || ""}`,
-        );
-      } catch (e) {
-        console.warn("Foreground service start error", e);
-      }
-    }
+    setCounted(true);
 
     const initialBadge = btn ? btn.querySelector(".dl-badge") : null;
     if (btn) {
@@ -364,6 +524,7 @@ async function runNativeDownload(
     console.log("Starting download for:", url);
 
     let downloadStartTime = Date.now();
+    let startBytes = -1;
     let lastBytes = 0;
     let lastTime = downloadStartTime;
     let currentSpeedBps = 0;
@@ -378,7 +539,7 @@ async function runNativeDownload(
       contentLength?: number;
     }) => {
       if (!progress) return;
-      if (isCancelled() || itemCancelled) return;
+      if (isCancelled() || itemCancelled || paused) return;
       if (progress.url && progress.url !== progressUrl) return;
       const bytes = Number(progress.bytes ?? progress.bytesWritten ?? 0);
       const contentLength = Number(progress.contentLength ?? 0);
@@ -388,6 +549,12 @@ async function runNativeDownload(
       }
 
       const now = Date.now();
+      // Bytes from before a pause must not count as speed
+      if (startBytes < 0) {
+        startBytes = lastBytes = resumable ? bytes : 0;
+        downloadStartTime = lastTime = lastDataTime = now;
+        currentSpeedBps = 0;
+      }
       const timeDiff = (now - lastTime) / 1000;
       if (timeDiff >= 0.25) {
         if (bytes > lastBytes) {
@@ -399,7 +566,7 @@ async function runNativeDownload(
       }
 
       const elapsedSec = (now - downloadStartTime) / 1000 || 0.001;
-      const speed = currentSpeedBps > 0 ? currentSpeedBps : bytes / elapsedSec;
+      const speed = currentSpeedBps > 0 ? currentSpeedBps : (bytes - startBytes) / elapsedSec;
 
       const pct = progressPercent(bytes, contentLength);
       let statusText = "Downloading...";
@@ -443,7 +610,7 @@ async function runNativeDownload(
     }
 
     const sanitizedTitle = sanitizeTitle(title, type);
-    let fileName = generateFileName(
+    let fileName = job?.fileName || generateFileName(
       sanitizedTitle,
       ext,
       sourceUrl,
@@ -492,7 +659,8 @@ async function runNativeDownload(
       fullPath = `${fullPath}/${platformFolder}`;
     }
 
-    const directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+    let directoriesToTry = ["EXTERNAL_STORAGE", "DOCUMENTS", "EXTERNAL"];
+    if (job) ({ fullPath, targetFolder } = job);
 
     if (Filesystem) {
       for (const dir of directoriesToTry) {
@@ -538,7 +706,7 @@ async function runNativeDownload(
     }
 
     let actualDownloadUrl = url;
-    if (needsAsyncResolving(url)) {
+    if (!meta.job && needsAsyncResolving(url)) {
       const resolveRes = await resolveDownloadUrl({
         url,
         btn,
@@ -553,25 +721,98 @@ async function runNativeDownload(
       actualDownloadUrl = resolveRes.url;
     }
 
-    actualDownloadUrl = cleanDownloadUrl(actualDownloadUrl);
-    progressUrl = actualDownloadUrl;
-    const downloadHeaders = buildDownloadHeaders(
-      actualDownloadUrl,
-      sourceUrl,
-      url,
-      meta?.headers,
-    );
+    const sourceFor = (link: string) => {
+      const clean = cleanDownloadUrl(link);
+      return { url: clean, headers: buildDownloadHeaders(clean, sourceUrl, url, meta?.headers) };
+    };
+    let source = meta.job ? { url: meta.job.downloadUrl, headers: meta.job.downloadHeaders } : sourceFor(actualDownloadUrl);
+    progressUrl = source.url;
+    if (job) directoriesToTry = [job.dir];
+
+    let lastJobSave = 0;
+    const rememberJob = (bytes: number, total: number, dir: string) => {
+      if (Date.now() - lastJobSave < 2000) return;
+      lastJobSave = Date.now();
+      const { headers, title: metaTitle, thumbnail, type: metaType } = meta;
+      saveJob({
+        id: dlId, tempFileName, fileName, fullPath, targetFolder, dir,
+        downloadUrl: source.url, downloadHeaders: source.headers,
+        url, type, title, sourceUrl, platform: platformLabel,
+        meta: { headers, title: metaTitle, thumbnail, type: metaType }, bytes, total,
+      });
+    };
+
+    let refreshed = false;
+    let restarted = false;
+    const onInterrupted = async (res: ChunkResult) => {
+      const error = res.error || "";
+      const lostConnection = res.leftWifi || error === "Network connection lost";
+      // A batch moves on to its next file instead of waiting for the user
+      if (error === "Cancelled" || (resumable && lostConnection && !meta.cancelToken)) {
+        if (error !== "Cancelled") {
+          const reason = res.leftWifi ? error : t("toast-connection-lost");
+          setPaused(true, reason);
+          showToast(reason);
+          if (localStorage.getItem("mori_notifications") !== "false") {
+            window.MoriMainBridge?.showFailedNotification?.(effectiveTitle, reason);
+          }
+        }
+        setCounted(false);
+        if (paused) meta.onPause?.(true);
+        while (paused && !checkCancelled()) await new Promise((r) => setTimeout(r, 250));
+        meta.onPause?.(false);
+        if (checkCancelled()) return null;
+        setCounted(true);
+        startBytes = -1;
+        refreshed = false;
+        return source;
+      }
+      if (resumable && lostConnection) {
+        keepPartial = true;
+        return null;
+      }
+      if (!resumable && !meta.fromQueue) return null;
+      if (/^HTTP 4/.test(error) && !refreshed) {
+        refreshed = true;
+        const fresh = await freshDownloadUrl(url, type, sourceUrl, checkCancelled);
+        if (fresh) {
+          source = sourceFor(fresh);
+          lastJobSave = 0;
+          startBytes = -1;
+          return source;
+        }
+      }
+      if (/^HTTP (200|416)|^File changed/.test(error) && !restarted) {
+        restarted = true;
+        currentProgressVal = 0;
+        startBytes = -1;
+        return { ...source, restart: true };
+      }
+      return null;
+    };
 
     const { savedFile, successfulDir, cancelled } = await saveToStorage({
-      actualDownloadUrl,
+      actualDownloadUrl: source.url,
       fileName,
       fullPath,
       targetFolder,
-      downloadHeaders,
+      downloadHeaders: source.headers,
       directoriesToTry,
       checkCancelled,
+      requestId: dlId,
+      tempFileName,
+      shouldPause: () => paused,
+      onInterrupted,
+      keepPartial: () => keepPartial,
       onProgress: (pct: number) => updateProgress(pct),
-      onBytes: (bytes, contentLength) => onRealProgress({ bytes, contentLength }),
+      onBytes: (bytes, contentLength, canResume, dir) => {
+        if (canResume) {
+          resumable = true;
+          rememberJob(bytes, contentLength, dir);
+          downloadBubble.showPauseButton(dlId);
+        }
+        onRealProgress({ bytes, contentLength });
+      },
       onSaving: () => {
         const savingText =
           translations[currentLang]?.["label-saving"] || "Saving...";
@@ -636,7 +877,14 @@ async function runNativeDownload(
         "Network connection error";
     }
 
-    downloadBubble.failDownload(dlId, errorMsg);
+    const partial = keepPartial && getJobs().find((j) => j.tempFileName === tempFileName);
+    if (partial) {
+      downloadBubble.removeItem(dlId);
+      // A queue shows its failed files itself
+      if (!meta.fromQueue) showPausedJob(partial);
+    } else {
+      downloadBubble.failDownload(dlId, errorMsg);
+    }
 
     // Trigger System Tray Notification when download fails
     if (
@@ -677,20 +925,11 @@ async function runNativeDownload(
       error: errorMsg,
     };
   } finally {
-    window._moriActiveDownloadsCount = Math.max(
-      0,
-      (window._moriActiveDownloadsCount || 1) - 1,
-    );
+    activeTempFiles.delete(tempFileName);
+    if (!keepPartial) removeJob(tempFileName);
     window._moriActiveDownloadUrl = null;
     window.dispatchEvent(new CustomEvent("mori_download_ended"));
-    if (!window._moriPlaylistDownloading && window._moriActiveDownloadsCount === 0) {
-      releaseWakeLock();
-      if (window.MoriMainBridge?.stopDownloadService) {
-        try {
-          window.MoriMainBridge.stopDownloadService();
-        } catch (_) {}
-      }
-    }
+    setCounted(false);
     if (window._moriActiveSimInterval) {
       clearInterval(window._moriActiveSimInterval);
       window._moriActiveSimInterval = null;

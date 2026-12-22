@@ -21,7 +21,8 @@ import {
   setCurrentSlideIndex,
   setSlideData,
 } from "../modules/core.ts";
-import { startNativeDownload } from "./nativeDownload.ts";
+import { startNativeDownload, awakeHold } from "./nativeDownload.ts";
+import { saveQueue, removeQueue, removeQueuedFile, runPool } from "../downloader/jobs.ts";
 import { getRemoteSizeLabel } from "../downloader/size.ts";
 import { refererFor } from "../downloader/headers.ts";
 import { downloadBubble } from "./downloadBubble.ts";
@@ -946,9 +947,6 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
         window._moriPlaylistDownloading = true;
         allBtn!.disabled = false; // keep enabled to act as Cancel
 
-        // Keep screen awake throughout playlist download
-        await requestWakeLock(true);
-
         const total = result.downloads.length;
         const progressStr =
           translations[currentLang]["downloading-progress"] || "Downloading...";
@@ -972,126 +970,98 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
 
         let currentFailedIndices: number[] = [];
 
-        // Start Foreground Service notification
-        if (window.MoriMainBridge?.startDownloadService) {
-          try {
-            window.MoriMainBridge.startDownloadService(
-              `Downloading Playlist (1/${indicesToProcess.length})...`,
-            );
-          } catch (_) {}
-        }
-
         const concurrentSetting =
           parseInt(localStorage.getItem("mori_concurrent") || "1", 10) || 1;
         // Honor full concurrent limit up to 5 without capping audio/playlist to 3
         const concurrentLimit = Math.max(1, Math.min(5, concurrentSetting));
 
         let completedCount = 0;
+        const files = indicesToProcess.map((i) => {
+          const item = result.downloads[i];
+          const label = (item.type || "").replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "").trim();
+          let title = (result.title || "").trim() || "Media";
+          if (/^\d+\.\s+/.test(label)) {
+            title = label.replace(/^\d+\.\s+/, "");
+          } else if (isMultiPhoto && photoDownloads.includes(item)) {
+            title = `${title}_${photoDownloads.indexOf(item) + 1}`;
+          } else if (isMultiPhoto) {
+            title = `${title}_${label || i + 1}`;
+          }
+          return { url: item.url, type: item.type as string, title, sourceUrl: result.sourceUrl || originalUrl, headers: item.headers };
+        });
+        const queueId = saveQueue(result.title || "Playlist", concurrentLimit, files);
+        let lastFailed = false;
 
         try {
-          for (
-            let step = 0;
-            step < indicesToProcess.length;
-            step += concurrentLimit
-          ) {
-            if (playlistCancelled) break;
+          await runPool(
+            files,
+            concurrentLimit,
+            async (file, position, onPause) => {
+              const i = indicesToProcess[position];
+              const itemBtns = downloadList.querySelectorAll<HTMLButtonElement>(
+                ".dl-item:not(.dl-all-btn)",
+              );
+              const targetBtn = itemBtns[i] || null;
 
-            const chunk = indicesToProcess.slice(step, step + concurrentLimit);
-            let hasChunkError = false;
-
-            await Promise.all(
-              chunk.map(async (i) => {
-                if (playlistCancelled) return;
-
-                const item = result.downloads[i];
-                const itemBtns = downloadList.querySelectorAll<HTMLButtonElement>(
-                  ".dl-item:not(.dl-all-btn)",
+              let dlResult = null;
+              try {
+                dlResult = await startNativeDownload(
+                  file.url,
+                  file.type,
+                  file.title,
+                  targetBtn,
+                  file.sourceUrl,
+                  false, // don't reset cancel flag between tracks
+                  { headers: file.headers, cancelToken: playlistCancelToken, onPause, oneOfMany: true },
                 );
-                const targetBtn = itemBtns[i] || null;
+              } catch (err) {
+                console.error("Download track error:", err);
+                dlResult = { success: false, error: (err as Error)?.message };
+              }
 
-                const cleanLabel = (item.type || "")
-                  .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
-                  .trim();
+              if (dlResult?.success) removeQueuedFile(queueId, file);
+              lastFailed = !dlResult?.success;
+              completedCount++;
+              if (titleSpan) {
+                titleSpan.textContent = `${progressStr} ${completedCount}/${indicesToProcess.length}`;
+              }
 
-                let dlResult = null;
+              if (window.MoriMainBridge?.startDownloadService) {
                 try {
-                  let baseTitle = (result.title || "").trim() || "Media";
-                  let trackTitle = baseTitle;
-                  const isTrack = /^\d+\.\s+/.test(cleanLabel);
-                  if (isTrack) {
-                    trackTitle = cleanLabel.replace(/^\d+\.\s+/, "");
-                  } else if (isMultiPhoto && photoDownloads.includes(item)) {
-                    trackTitle = `${baseTitle}_${photoDownloads.indexOf(item) + 1}`;
-                  } else if (isMultiPhoto) {
-                    trackTitle = `${baseTitle}_${cleanLabel || (i + 1)}`;
-                  }
-                  dlResult = await startNativeDownload(
-                    item.url,
-                    item.type as string,
-                    trackTitle,
-                    targetBtn,
-                    result.sourceUrl || originalUrl,
-                    false, // don't reset cancel flag between tracks
-                    { headers: item.headers, cancelToken: playlistCancelToken },
+                  window.MoriMainBridge.startDownloadService(
+                    `Downloading (${completedCount}/${indicesToProcess.length}): ${file.title}`,
                   );
-                } catch (err) {
-                  console.error("Download track error:", err);
-                  dlResult = { success: false, error: (err as Error)?.message };
-                }
+                } catch (_) {}
+              }
 
-                completedCount++;
-                if (titleSpan) {
-                  titleSpan.textContent = `${progressStr} ${completedCount}/${indicesToProcess.length}`;
-                }
-
-                if (window.MoriMainBridge?.startDownloadService) {
-                  try {
-                    window.MoriMainBridge.startDownloadService(
-                      `Downloading (${completedCount}/${indicesToProcess.length}): ${cleanLabel || result.title}`,
-                    );
-                  } catch (_) {}
-                }
-
-                if (dlResult && dlResult.success) {
-                  if (targetBtn) {
-                    const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
-                    if (b) {
-                      b.textContent = t("status-saved");
-                      b.style.backgroundColor = "";
-                      b.style.color = "";
-                    }
-                  }
-                } else if (!playlistCancelled) {
-                  hasChunkError = true;
-                  currentFailedIndices.push(i);
-                  if (targetBtn) {
-                    const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
-                    if (b) {
-                      b.textContent = t("status-failed");
-                      b.style.backgroundColor = "var(--color-danger, #ef4444)";
-                      b.style.color = "#ffffff";
-                    }
+              if (dlResult && dlResult.success) {
+                if (targetBtn) {
+                  const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
+                  if (b) {
+                    b.textContent = t("status-saved");
+                    b.style.backgroundColor = "";
+                    b.style.color = "";
                   }
                 }
-              }),
-            );
-
-            if (playlistCancelled) break;
-
-            if (step + concurrentLimit < indicesToProcess.length) {
-              const delayMs = isMultiPhoto ? 300 : hasChunkError ? 2000 : 1000;
-              await new Promise((r) => setTimeout(r, delayMs));
-            }
-          }
+              } else if (!playlistCancelled) {
+                currentFailedIndices.push(i);
+                if (targetBtn) {
+                  const b = targetBtn.querySelector<HTMLElement>(".dl-badge");
+                  if (b) {
+                    b.textContent = t("status-failed");
+                    b.style.backgroundColor = "var(--color-danger, #ef4444)";
+                    b.style.color = "#ffffff";
+                  }
+                }
+              }
+            },
+            () => playlistCancelled,
+            awakeHold(`Playlist (1/${files.length})...`, true),
+            () => (isMultiPhoto ? 300 : lastFailed ? 2000 : 1000),
+          );
         } finally {
+          removeQueue(queueId);
           window._moriPlaylistDownloading = false;
-          releaseWakeLock();
-
-          if (window.MoriMainBridge?.stopDownloadService) {
-            try {
-              window.MoriMainBridge.stopDownloadService();
-            } catch (_) {}
-          }
         }
 
         failedIndices = currentFailedIndices;
@@ -1234,9 +1204,10 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
 
       btn.addEventListener("click", async (e) => {
         let itemTitle = result.title;
+        const isNumberedPhoto = isMultiPhoto && photoDownloads.includes(dl);
         if (isTrackItem) {
           itemTitle = cleanType.replace(/^\d+\.\s+/, "");
-        } else if (isMultiPhoto && photoDownloads.includes(dl)) {
+        } else if (isNumberedPhoto) {
           itemTitle = `${result.title}_${photoDownloads.indexOf(dl) + 1}`;
         }
         const res = await startNativeDownload(
@@ -1246,7 +1217,7 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
           e.currentTarget as HTMLButtonElement,
           result.sourceUrl || originalUrl,
           true,
-          { headers: dl.headers },
+          { headers: dl.headers, oneOfMany: isTrackItem || isNumberedPhoto },
         );
         if (res && res.success && failedIndices.includes(index)) {
           failedIndices = failedIndices.filter((idx) => idx !== index);

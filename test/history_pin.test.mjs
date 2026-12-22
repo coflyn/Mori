@@ -48,6 +48,10 @@ class FakeElement {
     return null;
   }
   appendChild() {}
+  prepend() {}
+  contains() {
+    return true;
+  }
   remove() {}
 }
 
@@ -66,6 +70,7 @@ globalThis.document = {
 globalThis.window = globalThis;
 globalThis.addEventListener = (type, fn) => (windowListeners[type] ??= new Set()).add(fn);
 globalThis.removeEventListener = (type, fn) => windowListeners[type]?.delete(fn);
+globalThis.dispatchEvent = () => true;
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
 globalThis.location = new URL("http://localhost/index.html");
 globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 0);
@@ -74,7 +79,11 @@ const fakeFilesystem = {
   legacyCalls: 0,
   getUri: async ({ path }) => ({ uri: `file:///storage/${path}` }),
   downloadFile: async () => ({ path: "x", call: ++fakeFilesystem.legacyCalls }),
-  stat: async () => ({ size: 1e6 }),
+  stat: async ({ path }) => {
+    if (!path.endsWith(".tmp")) throw new Error("missing");
+    return { size: 1e6 };
+  },
+  mkdir: async () => {},
   rename: async () => {},
   deleteFile: async () => {},
 };
@@ -336,13 +345,13 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
 
   const ok = await run((done, id) => {
     for (const fn of windowListeners.mori_chunk_progress) {
-      fn({ detail: { id, bytes: 5, total: 10 } });
+      fn({ detail: { id, bytes: 5, total: 10, resumable: true } });
       fn({ detail: { id: "other", bytes: 9, total: 10 } });
     }
     done({ ok: true });
   });
   assert.equal(ok.result.savedFile.path, "Download/Mori/a.mp4");
-  assert.deepEqual(ok.progress, [[5, 10]]);
+  assert.deepEqual(ok.progress, [[5, 10, true, "EXTERNAL_STORAGE"]]);
   assert.equal(ok.legacy, 0);
 
   const refused = await run((done) => done({ error: "HTTP 403", bytes: 0 }));
@@ -366,6 +375,220 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
 
   delete window.MoriMainBridge;
   console.warn = warn;
+}
+
+// Pause, resume, a changed file and a restart of the app all continue the same temp file
+{
+  const { warn, error, log } = console;
+  console.warn = console.error = console.log = () => {};
+  const { startNativeDownload, restoreDownloads } = await import("../public/js/ui/nativeDownload.ts");
+  const { downloadBubble } = await import("../public/js/ui/downloadBubble.ts");
+  const { getJobs } = await import("../public/js/downloader/jobs.ts");
+  const until = async (test) => {
+    for (let i = 0; i < 300 && !test(); i++) await new Promise((r) => setTimeout(r, 10));
+    assert.ok(test(), String(test));
+  };
+  const deleted = [];
+  const { deleteFile } = fakeFilesystem;
+  fakeFilesystem.deleteFile = async (o) => void deleted.push(o.path);
+  const calls = [];
+  window.MoriMainBridge = {
+    downloadInChunks: (id, url, _headers, uri) => {
+      const call = {
+        id, url, uri,
+        done: (result) => window.__moriNativeCallbacks[id](JSON.stringify(result)),
+        progress: (bytes, total) => {
+          for (const fn of windowListeners.mori_chunk_progress) fn({ detail: { id, bytes, total, resumable: true } });
+        },
+      };
+      calls.push(call);
+    },
+    cancelChunkedDownload: (id) => calls.findLast((c) => c.id === id)?.done?.({ error: "Cancelled", bytes: 5 }),
+  };
+  const start = (meta) => startNativeDownload("https://example.com/v.mp4", "720p", "Clip", null, "https://example.com/v.mp4", true, meta);
+  const item = () => [...downloadBubble.activeDownloads.values()].at(-1);
+
+  let running = start();
+  await until(() => calls.length === 1);
+  calls[0].progress(5, 10);
+  assert.equal(getJobs().length, 1);
+  item().onTogglePause();
+  await new Promise((r) => setTimeout(r, 900));
+  assert.equal(calls.length, 1, "stays paused");
+  assert.equal(window._moriActiveDownloadsCount, 0, "a paused download does not keep the phone awake");
+  item().onTogglePause();
+  await until(() => calls.length === 2);
+  assert.equal(calls[1].uri, calls[0].uri);
+  assert.equal(window._moriActiveDownloadsCount, 1);
+
+  calls[1].done({ error: "Network connection lost", bytes: 5 });
+  await until(() => window._moriActiveDownloadsCount === 0);
+  item().onTogglePause();
+  await until(() => calls.length === 3);
+
+  deleted.length = 0;
+  calls[2].done({ error: "File changed on the server", bytes: 5 });
+  await until(() => calls.length === 4);
+  assert.ok(deleted.some((p) => p.endsWith(".tmp.part")), "a changed file starts over");
+  calls[3].done({ ok: true });
+  assert.equal((await running).success, true);
+  assert.equal(getJobs().length, 0);
+
+  running = start({ cancelToken: { cancelled: false } });
+  await until(() => calls.length === 5);
+  calls[4].progress(5, 10);
+  const [job] = getJobs();
+  calls[4].done({ error: "Network connection lost", bytes: 5 });
+  assert.equal((await running).success, false, "a batch does not wait for the user");
+  running = start({ cancelToken: { cancelled: false } });
+  await until(() => calls.length === 6);
+  assert.equal(calls[5].uri, calls[4].uri, "Retry continues the failed file");
+  calls[5].done({ ok: true });
+  await running;
+  assert.equal(getJobs().length, 0);
+  calls.pop();
+
+  localStorage.setItem("mori_download_jobs", JSON.stringify([job]));
+  downloadBubble.activeDownloads.clear();
+  await restoreDownloads();
+  assert.equal(downloadBubble.activeDownloads.size, 1);
+  item().onTogglePause();
+  await until(() => calls.length === 6);
+  assert.equal(calls[5].uri, calls[4].uri, "continues the temp file from before the restart");
+  calls[5].done({ ok: true });
+  await until(() => getJobs().length === 0);
+
+  // An expired link is asked for again, once
+  const { fetch } = globalThis;
+  globalThis.fetch = async () => ({
+    ok: true,
+    text: async () => `var __MoriCoreScrapers = { scrapeBilibili: async () => ({ status: true, result: { downloads: [
+      { url: "https://example.com/new.mp4", type: "720p" }, { url: "https://example.com/small.mp4", type: "360p" }] } }) };`,
+  });
+  running = startNativeDownload("https://example.com/old.mp4", "720p", "Clip", null, "https://www.bilibili.com/video/BV1", true);
+  await until(() => calls.length === 7);
+  calls[6].progress(5, 10);
+  calls[6].done({ error: "HTTP 403", bytes: 5 });
+  await until(() => calls.length === 8);
+  assert.equal(calls[7].url, "https://example.com/new.mp4");
+  assert.equal(calls[7].uri, calls[6].uri);
+  calls[7].done({ error: "HTTP 403", bytes: 5 });
+  assert.equal((await running).success, false);
+  globalThis.fetch = fetch;
+
+  localStorage.setItem("mori_download_jobs", JSON.stringify([job]));
+  downloadBubble.activeDownloads.clear();
+  await restoreDownloads();
+  assert.equal(document.body.classList.contains("downloads-running"), false, "no spinner for paused downloads");
+  deleted.length = 0;
+  item().onCancel();
+  await until(() => deleted.length === 2);
+  assert.equal(getJobs().length, 0);
+
+  // The rest of a batch survives a restart, and a file that fails stays in it
+  const { runPool, saveQueue, getQueues, removeQueue } = await import("../public/js/downloader/jobs.ts");
+  const queued = [1, 2, 3].map((n) => ({
+    url: `https://example.com/${n}.mp4`, type: "720p", title: `Clip ${n}`, sourceUrl: `https://example.com/post/${n}`,
+  }));
+  saveQueue("3 Items", 1, queued);
+  localStorage.setItem("mori_download_jobs", JSON.stringify([{ ...job, ...queued[0] }]));
+  downloadBubble.activeDownloads.clear();
+  await restoreDownloads();
+  assert.equal(downloadBubble.activeDownloads.size, 1, "a half-finished file is shown inside its queue");
+  item().onTogglePause();
+  await until(() => calls.length === 9);
+  assert.equal(calls[8].uri, calls[4].uri, "continues the half-finished file");
+  calls[8].progress(5, 10);
+  item().onTogglePause();
+  await until(() => calls.length === 10);
+  assert.equal(calls[9].url, queued[1].url, "a paused file does not hold up the queue");
+  calls[9].progress(5, 10);
+  calls[9].done({ error: "Network connection lost", bytes: 5 });
+  await until(() => calls.length === 11);
+  calls[10].done({ ok: true });
+  await until(() => getQueues()[0].files.length === 2);
+  assert.equal(window._moriActiveDownloadsCount, 0);
+  [...downloadBubble.activeDownloads.values()].find((d) => d.title === "Clip 1").onTogglePause();
+  await until(() => calls.length === 12);
+  calls[11].done({ ok: true });
+  await until(() => downloadBubble.activeDownloads.has(getQueues()[0].id) && item().paused);
+  assert.deepEqual(getQueues()[0].files.map((f) => f.title), ["Clip 2"]);
+  assert.equal(getJobs().length, 1, "the failed file keeps its bytes for the next try");
+  item().onCancel();
+  await until(() => getJobs().length === 0);
+  assert.equal(getQueues().length, 0);
+
+  // Skip duplicate looks at the file, because every track of a playlist has the same link
+  const album = "https://example.com/album";
+  const { stat } = fakeFilesystem;
+  fakeFilesystem.stat = async (o) => (o.path.startsWith("a/") ? { size: 1e6 } : stat(o));
+  localStorage.setItem("mori_skip_duplicate", "true");
+  localStorage.setItem("mori_history", JSON.stringify([
+    { url: album, title: "Album", localFiles: [{ path: "a/one.mp3", title: "One" }, { path: "a/two.mp3", title: "Two" }] },
+  ]));
+  const track = (title, oneOfMany = true) =>
+    startNativeDownload(`${album}/${title}.mp3`, "MP3", title, null, album, true, { oneOfMany });
+  assert.equal((await track("One")).skipped, true);
+  assert.equal((await track("Two")).skipped, true);
+  assert.equal((await track("Renamed", false)).skipped, true, "a single post goes by its link");
+  const count = calls.length;
+  running = track("Three");
+  await until(() => calls.length === count + 1);
+  calls.at(-1).done({ ok: true });
+  assert.ok(!(await running).skipped, "a track that was not saved yet is downloaded");
+  fakeFilesystem.stat = stat;
+  localStorage.removeItem("mori_skip_duplicate");
+
+  // The share overlay may still be writing its file when the app starts
+  const { cleanupOrphanedTempFiles } = await import("../public/js/utils/index.ts");
+  fakeFilesystem.readdir = async ({ path, directory }) => ({
+    files: path === "Download/Mori" && directory === "EXTERNAL_STORAGE"
+      ? [{ name: "shared.mp4.tmp", mtime: Date.now() - 130_000 }, { name: "crashed.mp4.tmp", mtime: Date.now() - 3_600_000 }, { name: "done.mp4", mtime: 0 }]
+      : [],
+  });
+  deleted.length = 0;
+  await cleanupOrphanedTempFiles();
+  assert.deepEqual(deleted, ["Download/Mori/crashed.mp4.tmp"]);
+  delete fakeFilesystem.readdir;
+
+  let awake = false;
+  const pauses = [];
+  const finish = [];
+  const pool = runPool(
+    ["a", "b", "c"], 2,
+    (name, i, onPause) => new Promise((r) => { pauses[i] = onPause; finish[i] = r; }),
+    () => false,
+    { hold: () => { awake = true; }, release: () => { awake = false; } },
+  );
+  assert.equal(finish.length, 2);
+  pauses[0](true);
+  assert.equal(finish.length, 3);
+  pauses[1](true);
+  pauses[2](true);
+  assert.equal(awake, false, "all paused");
+  pauses[0](false);
+  assert.equal(awake, true);
+  finish.forEach((f) => f());
+  await pool;
+  assert.equal(awake, false);
+
+  fakeFilesystem.deleteFile = deleteFile;
+  delete window.MoriMainBridge;
+  Object.assign(console, { warn, error, log });
+}
+
+{
+  const { batchFiles } = await import("../public/js/modules/batchManager.ts");
+  const names = (...args) => batchFiles(...args).map((f) => `${f.title}|${f.url}`);
+  const photo = (n) => ({ url: `p${n}.jpg`, type: "PHOTO" });
+  const video = { url: "v.mp4", type: "MP4" };
+  const tiers = [{ url: "hd", type: "1080p" }, { url: "sd", type: "360p" }, { url: "s", type: "MP3" }];
+  assert.deepEqual(names([photo(1), photo(2), video], "T", "video", "all"), ["T_video_1|v.mp4", "T_1|p1.jpg", "T_2|p2.jpg"]);
+  assert.deepEqual(names([photo(1), photo(2)], "T", "video", "first"), ["T|p1.jpg"]);
+  assert.deepEqual(names(tiers, "T", "video", "all"), ["T|hd"]);
+  assert.deepEqual(names(tiers, "T", "audio", "all"), ["T|s"]);
+  assert.deepEqual(names([{ url: "a.mp3", type: "MP3" }], "T", "video", "all"), ["T|a.mp3"]);
+  assert.deepEqual(names([], "T", "video", "all"), []);
 }
 
 console.log("History, PIN and version tests passed!");

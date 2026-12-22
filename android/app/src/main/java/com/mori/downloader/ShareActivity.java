@@ -322,13 +322,13 @@ public class ShareActivity extends AppCompatActivity {
                     tempFile = new File(targetDir, targetFile.getName() + ".tmp");
 
                     final String quotedName = JSONObject.quote(filename);
-                    downloader = new ChunkedDownloader(NativeHttp.CLIENT, url, NativeHttp.buildHeaders(hdrs), true, (done, total) -> {
+                    downloader = new ChunkedDownloader(NativeHttp.CLIENT, url, NativeHttp.buildHeaders(hdrs), true, (done, total, resumable) -> {
                         final String js = "window.onDownloadProgress && window.onDownloadProgress(" +
                             quotedName + ", " + done + ", " + total + ")";
                         mainHandler.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
                     });
                     activeDownloads.add(downloader);
-                    downloader.download(tempFile);
+                    downloader.download(tempFile, null);
 
                     // Same directory, so rename never crosses filesystems; finally{} drops the .tmp on failure
                     if (!tempFile.renameTo(targetFile)) throw new java.io.IOException("Could not rename " + tempFile.getName());
