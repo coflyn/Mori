@@ -3,23 +3,15 @@ import { t } from "../i18n/index.ts";
 import { triggerHaptic } from "../utils/device.ts";
 import { escapeHtml } from "../utils/http.ts";
 
-const truncateTitle = (s: string, max = 22) => {
-  const str = String(s || "").trim();
-  if (str.length <= max) return str;
-  return str.slice(0, max).trim() + "...";
-};
-
 type BubbleDownload = {
   id: string;
   title: string;
-  displayTitle: string;
-  platform: string;
-  type: string;
   progress: number;
   status: string;
   onCancel: (() => void) | null;
   onTogglePause: (() => void) | null;
   paused: boolean;
+  failed: boolean;
   element: HTMLDivElement | null;
 };
 
@@ -35,6 +27,7 @@ class DownloadBubbleManager {
   declare emptyStateEl: HTMLElement | null;
   declare iconWrap: HTMLElement | null;
   declare isOpen: boolean;
+  declare leaving: number;
 
   constructor() {
     this.activeDownloads = new Map();
@@ -48,6 +41,7 @@ class DownloadBubbleManager {
     this.emptyStateEl = null;
     this.iconWrap = null;
     this.isOpen = false;
+    this.leaving = 0;
   }
 
   isShareOverlay() {
@@ -81,12 +75,10 @@ class DownloadBubbleManager {
     const titleEl = this.container.querySelector("#dbdTitle");
     const emptyTitleEl = this.container.querySelector("#dbdEmptyTitle");
     const emptyDescEl = this.container.querySelector("#dbdEmptyDesc");
-    const closeBtn = this.container.querySelector("#dbdCloseBtn");
 
     if (titleEl) titleEl.textContent = t("bubble-title");
     if (emptyTitleEl) emptyTitleEl.textContent = t("bubble-empty-title");
     if (emptyDescEl) emptyDescEl.textContent = t("bubble-empty-desc");
-    if (closeBtn) closeBtn.setAttribute("aria-label", t("btn-close"));
     if (this.bubbleBtn) {
       this.bubbleBtn.setAttribute("aria-label", t("bubble-manager"));
       this.bubbleBtn.setAttribute("title", t("bubble-title"));
@@ -104,14 +96,8 @@ class DownloadBubbleManager {
     this.container.innerHTML = `
       <div id="downloadBubbleDropup" class="download-bubble-dropup">
         <div class="dbd-header">
-          <div class="dbd-title-group">
-            <svg class="dbd-title-icon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
-              <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-            </svg>
-            <span class="dbd-title" id="dbdTitle">${t("bubble-title")}</span>
-            <span class="dbd-count-badge" id="dbdCountBadge">${t("bubble-idle")}</span>
-          </div>
-          <button class="dbd-close-btn" id="dbdCloseBtn" aria-label="${t("btn-close")}">✕</button>
+          <span class="dbd-title" id="dbdTitle">${t("bubble-title")}</span>
+          <span class="dbd-count-badge" id="dbdCountBadge">${t("bubble-idle")}</span>
         </div>
         <div class="dbd-body">
           <div class="dbd-empty" id="dbdEmpty">
@@ -120,8 +106,10 @@ class DownloadBubbleManager {
               <polyline points="7 10 12 15 17 10"/>
               <line x1="12" y1="15" x2="12" y2="3"/>
             </svg>
-            <p class="dbd-empty-text" id="dbdEmptyTitle">${t("bubble-empty-title")}</p>
-            <span class="dbd-empty-sub" id="dbdEmptyDesc">${t("bubble-empty-desc")}</span>
+            <div>
+              <p class="dbd-empty-text" id="dbdEmptyTitle">${t("bubble-empty-title")}</p>
+              <span class="dbd-empty-sub" id="dbdEmptyDesc">${t("bubble-empty-desc")}</span>
+            </div>
           </div>
           <div class="dbd-list" id="downloadBubbleList"></div>
         </div>
@@ -157,18 +145,13 @@ class DownloadBubbleManager {
       this.toggleDropup();
     });
 
-    const closeBtn = this.container.querySelector("#dbdCloseBtn");
-    if (closeBtn) {
-      closeBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        this.closeDropup();
-      });
-    }
-
     document.addEventListener("click", (e) => {
       if (this.isOpen && !this.container!.contains(e.target as Node)) {
         this.closeDropup();
       }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && this.isOpen) this.closeDropup();
     });
 
     this.updateUI();
@@ -196,40 +179,33 @@ class DownloadBubbleManager {
   addDownload({
     id,
     title,
-    platform,
-    type,
     onCancel,
     onTogglePause,
   }: {
     id: string;
     title?: string;
-    platform?: string;
-    type?: string;
     onCancel?: () => void;
     onTogglePause?: () => void;
   }) {
     this.ensureMounted();
 
     const cleanTitle = (title || "Media").replace(/[<>]/g, "").trim();
-    const cleanType = (type || "")
-      .replace(/\s*\[(MP3|MP4|JPG|PNG|WEBP)\]/gi, "")
-      .trim();
 
     const dl: BubbleDownload = {
       id,
       title: cleanTitle,
-      displayTitle: truncateTitle(cleanTitle, 22),
-      platform: platform || "Media",
-      type: cleanType,
       progress: 0,
       status: t("status-downloading"),
       onCancel: onCancel || null,
       onTogglePause: onTogglePause || null,
       paused: false,
+      failed: false,
       element: null,
     };
 
     this.activeDownloads.set(id, dl);
+    // A resumed download takes the place of its paused row
+    this.listEl!.querySelectorAll(".removing").forEach((el) => el.remove());
     this.renderItem(dl);
     this.updateUI();
     return id;
@@ -240,26 +216,22 @@ class DownloadBubbleManager {
     itemEl.className = "dbd-item";
     itemEl.id = `dbd-item-${dl.id}`;
     itemEl.innerHTML = `
-      <div class="dbd-item-header">
-        <div class="dbd-item-info">
-          <span class="dbd-item-pill">${escapeHtml(dl.platform)}${dl.type ? " · " + escapeHtml(dl.type) : ""}</span>
-          <span class="dbd-item-name" title="${escapeHtml(dl.title)}">${escapeHtml(dl.displayTitle)}</span>
-        </div>
-        <button class="dbd-item-pause hidden"></button>
-        <button class="dbd-item-cancel" aria-label="${t("btn-cancel")}" title="${t("btn-cancel")}">✕</button>
-      </div>
-      <div class="dbd-item-track">
-        <div class="dbd-item-bar" style="width: 0%;"></div>
-      </div>
-      <div class="dbd-item-footer">
+      <div class="dbd-item-bar" style="width: 0%;"></div>
+      <span class="dbd-item-percent">0%</span>
+      <div class="dbd-item-info">
+        <span class="dbd-item-name" title="${escapeHtml(dl.title)}">${escapeHtml(dl.title)}</span>
         <span class="dbd-item-status">${escapeHtml(dl.status)}</span>
-        <span class="dbd-item-percent">0%</span>
       </div>
+      <button class="dbd-item-pause hidden"></button>
+      <button class="dbd-item-cancel" aria-label="${t("btn-cancel")}" title="${t("btn-cancel")}">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
     `;
 
     const cancelBtn = itemEl.querySelector(".dbd-item-cancel");
     cancelBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (dl.failed) return this.removeItem(dl.id);
       if (typeof dl.onCancel === "function") {
         dl.onCancel();
       }
@@ -282,7 +254,7 @@ class DownloadBubbleManager {
     const label = t(paused ? "btn-resume" : "btn-pause");
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
-    btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="${paused ? "M8 5v14l11-7z" : "M6 19h4V5H6v14zm8-14v14h4V5h-4z"}"/></svg>`;
+    btn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${paused ? "M8 5v14l11-7z" : "M6 19h4V5H6v14zm8-14v14h4V5h-4z"}"/></svg>`;
   }
 
   /** Only downloads that can continue where they stopped get the button */
@@ -326,7 +298,8 @@ class DownloadBubbleManager {
       const pctEl = dl.element.querySelector(".dbd-item-percent");
       const statusEl = dl.element.querySelector(".dbd-item-status");
       if (bar) bar.style.width = `${dl.progress}%`;
-      if (pctEl) pctEl.textContent = customPct || `${dl.progress}%`;
+      // Without a known size there is no percentage, so show what customPct has instead
+      if (pctEl) pctEl.textContent = (dl.progress === 0 && customPct) || `${dl.progress}%`;
       if (statusEl && statusText) statusEl.textContent = statusText;
     }
 
@@ -366,7 +339,8 @@ class DownloadBubbleManager {
     }, 2000);
   }
 
-  failDownload(id: string, errorText: string | null = null) {
+  /** Stays until the user closes it, unless a batch reports its failed files itself */
+  failDownload(id: string, errorText: string | null = null, keep = true) {
     const dl = this.activeDownloads.get(id);
     if (!dl) return;
 
@@ -380,6 +354,18 @@ class DownloadBubbleManager {
       if (pctEl) pctEl.textContent = "✕";
       if (statusEl) statusEl.textContent = displayErr;
       this.hideButtons(dl);
+    }
+
+    if (keep) {
+      dl.failed = true;
+      const closeBtn = dl.element?.querySelector<HTMLElement>(".dbd-item-cancel");
+      if (closeBtn) {
+        closeBtn.style.display = "";
+        closeBtn.setAttribute("aria-label", t("btn-close"));
+        closeBtn.setAttribute("title", t("btn-close"));
+      }
+      this.updateUI();
+      return;
     }
 
     setTimeout(() => {
@@ -423,8 +409,16 @@ class DownloadBubbleManager {
     const dl = this.activeDownloads.get(id);
     if (dl?.element) {
       dl.element.classList.add("removing");
+      this.leaving++;
       setTimeout(() => {
+        const before = this.dropupEl!.offsetHeight;
         dl.element!.remove();
+        this.leaving--;
+        this.updateUI();
+        const after = this.dropupEl!.offsetHeight;
+        if (before !== after) {
+          this.dropupEl!.animate([{ height: `${before}px` }, { height: `${after}px` }], { duration: 200, easing: "ease" });
+        }
       }, 250);
     }
     this.activeDownloads.delete(id);
@@ -433,7 +427,8 @@ class DownloadBubbleManager {
 
   updateUI() {
     const count = this.activeDownloads.size;
-    const running = [...this.activeDownloads.values()].some((dl) => !dl.paused);
+    const active = [...this.activeDownloads.values()].filter((dl) => !dl.failed);
+    const running = active.some((dl) => !dl.paused);
     if (this.badgeEl) {
       if (count > 0) {
         this.badgeEl.textContent = count > 9 ? "9+" : count.toString();
@@ -445,11 +440,12 @@ class DownloadBubbleManager {
 
     if (this.countBadgeEl) {
       this.countBadgeEl.textContent =
-        count > 0 ? t("bubble-active-count", { count }) : t("bubble-idle");
+        active.length > 0 ? t("bubble-active-count", { count: active.length }) : t("bubble-idle");
     }
 
     if (this.emptyStateEl) {
-      this.emptyStateEl.style.display = count === 0 ? "flex" : "none";
+      // Together with a row that is still fading out it would stretch the popup
+      this.emptyStateEl.style.display = count + this.leaving === 0 ? "flex" : "none";
     }
 
     if (this.iconWrap) {
@@ -470,7 +466,8 @@ class DownloadBubbleManager {
 
   updateOverallProgress() {
     if (!this.progressRing) return;
-    const total = this.activeDownloads.size;
+    const active = [...this.activeDownloads.values()].filter((dl) => !dl.failed);
+    const total = active.length;
     const circumference = 119.38;
     if (total === 0) {
       this.progressRing.style.strokeDashoffset = circumference.toString();
@@ -479,7 +476,7 @@ class DownloadBubbleManager {
     }
 
     let sum = 0;
-    this.activeDownloads.forEach((dl) => {
+    active.forEach((dl) => {
       sum += dl.progress;
     });
     const avg = sum / total;

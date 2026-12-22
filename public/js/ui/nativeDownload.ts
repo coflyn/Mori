@@ -127,8 +127,6 @@ function showPausedJob(job: DownloadJob) {
   downloadBubble.addDownload({
     id: job.id,
     title: job.title || "Mori Media",
-    platform: job.platform,
-    type: job.type,
     onCancel: () => {
       removeJob(job.tempFileName);
       cleanupTempFiles(job.fullPath, job.tempFileName, [job.dir]);
@@ -149,7 +147,6 @@ function showPausedQueue(queue: DownloadQueue) {
   downloadBubble.addDownload({
     id: queue.id,
     title: queue.title,
-    type: t("label-items-count", { count }),
     onCancel: () => {
       removeQueue(queue.id);
       for (const job of getJobs().filter((j) => queue.files.some((f) => isSameFile(f, j)))) {
@@ -163,7 +160,7 @@ function showPausedQueue(queue: DownloadQueue) {
       runQueue(queue);
     },
   });
-  downloadBubble.setPaused(queue.id, true);
+  downloadBubble.setPaused(queue.id, true, t("label-items-count", { count }));
 }
 
 async function runQueue(queue: DownloadQueue) {
@@ -174,11 +171,11 @@ async function runQueue(queue: DownloadQueue) {
   downloadBubble.addDownload({
     id: queue.id,
     title: queue.title,
-    type: t("label-items-count", { count: total }),
     onCancel: () => {
       cancelToken.cancelled = true;
     },
   });
+  downloadBubble.updateProgress(queue.id, 0, `0/${total}`);
   const stopped = () => Boolean(cancelToken.cancelled || window._moriDownloadCancelled);
   await runPool(
     queue.files,
@@ -436,8 +433,6 @@ async function runNativeDownload(
   downloadBubble.addDownload({
     id: dlId,
     title: effectiveTitle,
-    platform: platformLabel,
-    type: type,
     onCancel: () => {
       itemCancelled = true;
     },
@@ -573,10 +568,10 @@ async function runNativeDownload(
       let badgeText: string | null = null;
 
       if (contentLength > 0) {
-        statusText = `${formatBytes(bytes)} / ${formatBytes(contentLength)} (${formatBytes(speed)}/s)`;
+        statusText = `${formatBytes(speed)}/s · ${formatBytes(bytes)} / ${formatBytes(contentLength)}`;
         badgeText = `${pct}%`;
       } else if (bytes > 0) {
-        statusText = `${formatBytes(bytes)} (${formatBytes(speed)}/s)`;
+        statusText = `${formatBytes(speed)}/s · ${formatBytes(bytes)}`;
         badgeText = formatBytes(bytes);
       }
 
@@ -737,7 +732,7 @@ async function runNativeDownload(
       saveJob({
         id: dlId, tempFileName, fileName, fullPath, targetFolder, dir,
         downloadUrl: source.url, downloadHeaders: source.headers,
-        url, type, title, sourceUrl, platform: platformLabel,
+        url, type, title, sourceUrl,
         meta: { headers, title: metaTitle, thumbnail, type: metaType }, bytes, total,
       });
     };
@@ -883,7 +878,7 @@ async function runNativeDownload(
       // A queue shows its failed files itself
       if (!meta.fromQueue) showPausedJob(partial);
     } else {
-      downloadBubble.failDownload(dlId, errorMsg);
+      downloadBubble.failDownload(dlId, errorMsg, !meta.cancelToken);
     }
 
     // Trigger System Tray Notification when download fails

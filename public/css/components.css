@@ -176,7 +176,7 @@
   position: absolute;
   bottom: 64px;
   inset-inline-start: 0;
-  width: min(320px, calc(100vw - 32px));
+  width: min(400px, calc(100vw - 2 * var(--edge-inset)));
   max-height: 380px;
   background: var(--bg-color);
   border: 1px solid var(--border-color);
@@ -187,12 +187,14 @@
   overflow: hidden;
   opacity: 0;
   transform: translateY(10px) scale(0.96);
+  visibility: hidden;
   pointer-events: none;
   transition: var(--transition);
 }
 
 .download-bubble-dropup.open {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0) scale(1);
   pointer-events: auto;
 }
@@ -201,52 +203,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-color);
-  background: var(--surface);
-}
-
-.dbd-title-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  padding: 14px 16px 6px;
 }
 
 .dbd-title {
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: 1rem;
+  font-weight: 600;
   color: var(--text-main);
-  letter-spacing: -0.2px;
 }
 
 .dbd-count-badge {
-  font-size: 0.72rem;
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: var(--radius-l);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.dbd-close-btn {
-  background: transparent;
-  border: none;
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--text-secondary);
-  cursor: pointer;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-m);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: var(--transition);
-}
-
-.dbd-close-btn:hover {
-  color: var(--text-main);
-  background: var(--surface-high);
 }
 
 .dbd-body {
@@ -255,20 +224,20 @@
   overflow: hidden;
 }
 
+/* As tall as one row, so the popup keeps its size when the last download leaves */
 .dbd-empty {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 28px 16px;
-  text-align: center;
-  gap: 4px;
+  gap: 16px;
+  min-height: 68px;
+  margin: 4px 10px 10px;
+  padding-inline: 14px;
 }
 
 .dbd-empty svg {
   stroke: var(--text-secondary);
   opacity: 0.55;
-  margin-bottom: 6px;
+  flex-shrink: 0;
 }
 
 .dbd-empty-text {
@@ -284,23 +253,32 @@
 }
 
 .dbd-list {
-  padding: 10px;
+  padding: 4px 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
-  max-height: 280px;
+  max-height: 320px;
+}
+
+.dbd-list:empty {
+  display: none;
 }
 
 .dbd-item {
-  background: var(--surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-l);
-  padding: 10px 12px;
+  position: relative;
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  gap: 7px;
-  transition: var(--transition);
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding-inline: 14px 4px;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-l);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .dbd-item.removing {
@@ -308,64 +286,82 @@
   transform: translateX(-15px);
 }
 
-.dbd-item.completed {
-  border-color: var(--outline);
-  background: var(--surface-high);
-}
-
-.dbd-item.completed .dbd-item-bar {
-  width: 100% !important;
+.dbd-item.failed,
+.dbd-item.cancelled {
+  outline: 1px dashed var(--outline);
+  outline-offset: -1px;
 }
 
 .dbd-item.failed {
-  border: 1px dashed var(--outline);
-  opacity: 0.8;
+  padding-block: 10px;
 }
 
-.dbd-item.cancelled {
-  border: 1px dashed var(--border-color);
-  opacity: 0.6;
+/* The row itself is the progress bar */
+.dbd-item-bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgba(var(--primary-rgb), 0.13);
+  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dbd-item-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
+.dbd-item > :not(.dbd-item-bar) {
+  position: relative;
+}
+
+.dbd-item-percent {
+  flex-shrink: 0;
+  min-width: 46px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-main);
 }
 
 .dbd-item-info {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.dbd-item-pill {
-  font-size: 0.68rem;
-  font-weight: 500;
-  padding: 2px 7px;
-  border-radius: var(--radius-m);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+/* plaintext keeps "8.4 MB/s" and Latin titles in order when the app is right-to-left */
+.dbd-item-percent,
+.dbd-item-name,
+.dbd-item-status {
+  unicode-bidi: plaintext;
+}
+
+[dir="rtl"] :is(.dbd-item-name, .dbd-item-status) {
+  text-align: right;
+}
+
+.dbd-item-name,
+.dbd-item-status {
   white-space: nowrap;
-  flex-shrink: 0;
-  max-width: 110px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .dbd-item-name {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--text-main);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 1;
+}
+
+.dbd-item-status {
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  /* --text-secondary is too faint on the filled part */
+  color: var(--text-main);
+  opacity: 0.75;
+}
+
+.dbd-item.failed .dbd-item-status {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .dbd-item-pause,
@@ -373,89 +369,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 40px;
+  width: 44px;
   height: 44px;
-  margin-block: -10px;
   flex-shrink: 0;
+  padding: 0;
   background: transparent;
   border: none;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 700;
+  border-radius: var(--radius-m);
+  color: var(--text-main);
   cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 4px;
-  transition:
-    color 0.15s,
-    background-color 0.15s;
 }
 
-.dbd-item-cancel:hover {
-  color: var(--text-main);
-  background: rgba(var(--primary-rgb), 0.12);
+.dbd-item-cancel {
+  color: var(--text-secondary);
 }
 
 .dbd-item-pause + .dbd-item-cancel {
-  margin-inline: -8px;
-}
-
-.dbd-item-track {
-  width: 100%;
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(var(--primary-rgb), 0.12);
-  overflow: hidden;
-}
-
-.dbd-item-bar {
-  height: 100%;
-  background: var(--primary);
-  border-radius: 2px;
-  transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.dbd-item.failed .dbd-item-bar {
-  background: var(--text-secondary);
-  opacity: 0.4;
-}
-
-.dbd-item-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  gap: 8px;
-}
-
-.dbd-item-status {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dbd-item-percent {
-  flex-shrink: 0;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.dbd-item.completed .dbd-item-percent {
-  color: var(--text-main);
-  font-weight: 700;
-}
-
-.dbd-item.failed .dbd-item-percent {
-  color: var(--text-secondary);
-  font-weight: 700;
+  margin-inline-start: -12px;
 }
 
 /* Small icon buttons get an invisible 44px hit area; the drawn size stays the same. */
 :where(
-  .dbd-close-btn,
   .tiktok-avatar-dl-btn,
   .delete-item-btn,
   .modal-fav-btn,
@@ -473,7 +407,6 @@
 }
 
 :is(
-  .dbd-close-btn,
   .tiktok-avatar-dl-btn,
   .delete-item-btn,
   .modal-fav-btn,

@@ -1275,8 +1275,6 @@ export async function exportGalleryToPdf(
     downloadBubble.addDownload({
       id: pdfDlId,
       title: `${(title || "Gallery").replace(/[^\w\s]/gi, "").trim()} (PDF)`,
-      platform: "PDF",
-      type: `${items.length} ${translations[currentLang]["pdf-pages"] || "Pages"}`,
       onCancel: () => {
         pdfCancelled = true;
       },

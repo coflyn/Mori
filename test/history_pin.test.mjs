@@ -474,6 +474,7 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.equal(calls[7].uri, calls[6].uri);
   calls[7].done({ error: "HTTP 403", bytes: 5 });
   assert.equal((await running).success, false);
+  assert.equal(item().failed, true, "a failed download stays until the user closes it");
   globalThis.fetch = fetch;
 
   localStorage.setItem("mori_download_jobs", JSON.stringify([job]));

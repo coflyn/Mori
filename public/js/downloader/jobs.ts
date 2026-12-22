@@ -11,7 +11,6 @@ export type DownloadJob = {
   type: string;
   title: string | null | undefined;
   sourceUrl: string | null | undefined;
-  platform: string;
   meta: { headers?: Record<string, string>; title?: string; thumbnail?: string | null; type?: string };
   bytes: number;
   total: number;
