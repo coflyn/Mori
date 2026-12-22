@@ -591,4 +591,40 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   assert.deepEqual(names([], "T", "video", "all"), []);
 }
 
+// Gallery also shows history files the folder scan cannot list, and asks for media access once if some are missing
+{
+  const { scanGallery } = await import("../public/js/modules/gallery.ts");
+  const stat = fakeFilesystem.stat;
+  const onDisk = ["Download/Mori/old.mp4", "DCIM/Mori/moved.jpg"];
+  let asked = 0;
+  window.MoriMainBridge = { requestMediaPermission: () => asked++ };
+  fakeFilesystem.readdir = async ({ path, directory }) => {
+    if (path !== "Download/Mori" || directory !== "EXTERNAL_STORAGE") throw new Error("missing");
+    return { files: [{ name: "new.mp4", type: "file", size: 5, mtime: 9 }] };
+  };
+  fakeFilesystem.stat = async ({ path, directory }) => {
+    if (directory !== "EXTERNAL_STORAGE" || !onDisk.includes(path)) throw new Error("missing");
+    return { size: 7, mtime: 3 };
+  };
+  const files = (...paths) => ({ title: "t", localFiles: paths.map((path) => ({ path })) });
+  localStorage.setItem("mori_history", JSON.stringify([
+    files("Download/Mori/new.mp4", "Download/Mori/old.mp4"),
+    files("/storage/emulated/0/DCIM/Mori/moved.jpg", "file:///storage/emulated/0/Download/Mori/old.mp4"),
+    { title: "never saved" },
+  ]));
+  await sleep(850);
+  const names = async () => (await scanGallery(true)).map((i) => i.path).sort();
+  assert.deepEqual(await names(), ["DCIM/Mori/moved.jpg", "Download/Mori/new.mp4", "Download/Mori/old.mp4"]);
+  assert.equal(asked, 0, "nothing is missing");
+
+  onDisk.pop();
+  assert.deepEqual(await names(), ["Download/Mori/new.mp4", "Download/Mori/old.mp4"]);
+  await names();
+  assert.equal(asked, 1);
+
+  fakeFilesystem.stat = stat;
+  delete fakeFilesystem.readdir;
+  delete window.MoriMainBridge;
+}
+
 console.log("History, PIN and version tests passed!");

@@ -38,6 +38,7 @@ let activeScanPromise: Promise<GalleryItem[]> | null = null;
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 const cardCache = new Map();
 let galleryNeedsRescan = false;
+let mediaPermissionAsked = false;
 
 function fileCategory(name: string) {
   if (VIDEO_EXT.test(name)) return "video";
@@ -64,6 +65,21 @@ export function getGalleryScanFolders() {
   add("Pictures/Mori");
   add("Documents/Mori");
   return folders;
+}
+
+// Files in the history, relative to shared storage like the scanned ones
+function historyFilePaths() {
+  const list = getCachedHistory() as { localFiles?: { path?: string }[] }[] | null;
+  if (!Array.isArray(list)) return [];
+  return list
+    .flatMap((h) => h?.localFiles || [])
+    .map((f) =>
+      String(f?.path || "")
+        .replace(/^file:\/\//, "")
+        .replace(/^\/storage\/emulated\/0\//, "")
+        .replace(/\/+/g, "/"),
+    )
+    .filter((path) => path && !path.startsWith("/") && !path.includes(":"));
 }
 
 export async function scanGallery(force = false) {
@@ -108,15 +124,43 @@ export async function scanGallery(force = false) {
       }
 
       if (Filesystem) {
-        const dirs = [
-          { directory: "EXTERNAL_STORAGE" },
-          { directory: "EXTERNAL" },
-          { directory: "DOCUMENTS" },
-        ];
+        const dirs = ["EXTERNAL_STORAGE", "EXTERNAL", "DOCUMENTS"];
         for (const folder of folders) {
-          for (const dir of dirs) {
-            await collectRecursive(folder, dir.directory);
+          for (const directory of dirs) {
+            await collectRecursive(folder, directory);
           }
+        }
+
+        // Android leaves files of an earlier install out of the listing, and old save folders are not scanned
+        let missing = false;
+        await Promise.all(
+          historyFilePaths().map(async (path) => {
+            const name = path.split("/").pop()!;
+            const category = fileCategory(name);
+            const key = path.toLowerCase();
+            if (!category || seen.has(key)) return;
+            seen.add(key);
+            for (const directory of dirs) {
+              const st = await Filesystem.stat({ path, directory }).catch(() => null);
+              if (!st) continue;
+              items.push({
+                name,
+                path,
+                directory,
+                category,
+                size: st.size || 0,
+                mtime: st.mtime ? new Date(st.mtime).getTime() : 0,
+                folder: null,
+              });
+              return;
+            }
+            missing = true;
+          }),
+        );
+        // Closing the system dialog resumes the app, which scans again
+        if (missing && !mediaPermissionAsked) {
+          mediaPermissionAsked = true;
+          window.MoriMainBridge?.requestMediaPermission?.();
         }
       }
 
@@ -890,24 +934,40 @@ function createAudioThumb(item: GalleryItem) {
   return wrap;
 }
 
+// The masonry grid has 25 rows per column width; extreme shapes are cropped
+const galleryCardRows = (ratio: number) =>
+  String(Math.round(Math.min(1.8, Math.max(0.55, ratio)) * 25));
+
 function buildItem(item: GalleryItem) {
   const card = document.createElement("div");
   card.className = `gallery-item cat-${item.category}`;
   card.setAttribute("data-name", item.name);
   card.setAttribute("data-path", item.path);
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", item.name);
+  card.tabIndex = 0;
 
   const hRecord = findHistoryRecord(item);
   const isFav = !!hRecord?.favorite;
-  if (isFav) {
-    card.classList.add("is-favorite");
-  }
 
   const mediaUrl = toLocalMediaUrl(item.path);
   const thumb = document.createElement("div");
   thumb.className = "gallery-thumb";
-  const label = document.createElement("span");
-  label.className = "gallery-cat-badge";
-  label.textContent = item.category;
+  // Load events do not bubble, so catch the cover's on the way down
+  thumb.addEventListener(
+    "load",
+    (e) => {
+      thumb.classList.remove("loading");
+      const { naturalWidth: w, naturalHeight: h } = e.target as HTMLImageElement;
+      if (w && h) card.style.setProperty("--rows", galleryCardRows(h / w));
+    },
+    true,
+  );
+
+  if (item.category === "image" || item.category === "video") {
+    thumb.classList.add("loading");
+    thumb.addEventListener("error", () => thumb.classList.remove("loading"), true);
+  }
 
   if (item.category === "image") {
     const img = document.createElement("img");
@@ -933,17 +993,11 @@ function buildItem(item: GalleryItem) {
     thumb.appendChild(play);
   } else if (item.category === "audio") {
     thumb.appendChild(createAudioThumb(item));
-    const play = document.createElement("span");
-    play.className = "gallery-play-badge";
-    play.innerHTML =
-      '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-    thumb.appendChild(play);
   } else if (item.category === "pdf" || item.category === "doc") {
     thumb.appendChild(createPdfThumb(item));
   } else {
     thumb.appendChild(galleryFallbackIcon(item.category));
   }
-  thumb.appendChild(label);
 
   if (isFav) {
     const favBadge = document.createElement("span");
@@ -960,24 +1014,11 @@ function buildItem(item: GalleryItem) {
   const meta = document.createElement("div");
   meta.className = "gallery-meta";
   meta.innerHTML = `
-    <div class="gallery-meta-text">
-      <h4 title="${esc(item.name)}">${esc(item.name.length > 34 ? item.name.slice(0, 31) + "..." : item.name)}</h4>
-      <p>${item.mtime ? new Date(item.mtime).toLocaleDateString([], { dateStyle: "medium" }) : ""}${formatBytes(item.size) ? " · " + formatBytes(item.size) : ""}</p>
-    </div>
-    <button class="gallery-card-del-btn" type="button" aria-label="${t("btn-delete") || "Delete"}" title="${t("btn-delete") || "Delete"}">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
-      </svg>
-    </button>
+    <h4 title="${esc(item.name)}">${esc(item.name)}</h4>
+    <p>${item.mtime ? new Date(item.mtime).toLocaleDateString([], { dateStyle: "medium" }) : ""}${formatBytes(item.size) ? " · " + formatBytes(item.size) : ""}</p>
   `;
   card.appendChild(thumb);
   card.appendChild(meta);
-
-  meta.querySelector(".gallery-card-del-btn")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    confirmDeleteGalleryItem(item);
-  });
 
   let pressTimer: ReturnType<typeof setTimeout> | null = null;
   let isLongPress = false;
@@ -1031,7 +1072,6 @@ function buildItem(item: GalleryItem) {
   });
 
   card.addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest(".gallery-card-del-btn")) return;
     if (isLongPress) {
       e.preventDefault();
       e.stopPropagation();
@@ -1047,7 +1087,6 @@ function buildItem(item: GalleryItem) {
 function syncCardFavoriteState(card: HTMLElement, item: GalleryItem) {
   const hRecord = findHistoryRecord(item);
   const isFav = !!hRecord?.favorite;
-  card.classList.toggle("is-favorite", isFav);
 
   const thumb = card.querySelector(".gallery-thumb");
   if (!thumb) return;
@@ -1138,8 +1177,8 @@ function renderGallery(resetLimit = false) {
     }
   });
 
-  // Reorder and append cards without destroying existing DOM nodes
-  const frag = document.createDocumentFragment();
+  // Leave cards that are already in place: moving one replays its entrance animation
+  let next = grid.firstElementChild;
   visibleItems.forEach((item) => {
     let card = existingCards.get(item.path) || cardCache.get(item.path);
     if (!card) {
@@ -1148,7 +1187,8 @@ function renderGallery(resetLimit = false) {
       syncCardFavoriteState(card, item);
     }
     cardCache.set(item.path, card);
-    frag.appendChild(card);
+    if (card === next) next = card.nextElementSibling;
+    else grid.insertBefore(card, next);
   });
 
   // Prune disconnected cards from cardCache to prevent memory leaks on huge galleries
@@ -1162,8 +1202,6 @@ function renderGallery(resetLimit = false) {
     }
   }
 
-  grid.appendChild(frag);
-
   // Setup infinite scroll sentinel
   let sentinel = grid.querySelector<HTMLElement>(".gallery-scroll-sentinel");
   if (items.length > galleryRenderLimit) {
@@ -1172,8 +1210,6 @@ function renderGallery(resetLimit = false) {
       sentinel.className = "gallery-scroll-sentinel";
       sentinel.style.cssText =
         "grid-column: 1 / -1; height: 30px; pointer-events: none; opacity: 0;";
-      grid.appendChild(sentinel);
-    } else {
       grid.appendChild(sentinel);
     }
     setupGalleryInfiniteScroll(sentinel);
@@ -1212,6 +1248,9 @@ export function renderGalleryToolbar() {
       chip.getAttribute("data-filter") === galleryFilter,
     );
   });
+  page
+    .querySelector(".gallery-grid")
+    ?.classList.toggle("is-list", galleryFilter !== "all");
   const sortText = page.querySelector("#gallerySortText");
   const sortItems = page.querySelectorAll(".gallery-sort-item");
   sortItems.forEach((item) => {

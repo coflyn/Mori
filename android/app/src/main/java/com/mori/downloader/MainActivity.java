@@ -564,6 +564,25 @@ public class MainActivity extends BridgeActivity {
             });
         }
 
+        // Lets the gallery read media saved by an earlier install of the app
+        @JavascriptInterface
+        public void requestMediaPermission() {
+            if (MediaPaths.hasAllFiles(MainActivity.this)) return;
+            String[] permissions = android.os.Build.VERSION.SDK_INT >= 33
+                ? new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_AUDIO
+                }
+                : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE};
+            boolean granted = true;
+            for (String permission : permissions) {
+                granted &= checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            }
+            if (granted) return;
+            mainHandler.post(() -> ActivityCompat.requestPermissions(MainActivity.this, permissions, 103));
+        }
+
         // Android has no direct intent for Private DNS; open Network & internet
         @JavascriptInterface
         public void openNetworkSettings() {

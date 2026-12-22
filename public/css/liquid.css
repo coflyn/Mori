@@ -119,6 +119,13 @@ html body.glass-liquid
   box-shadow: var(--liquid-rim) !important;
 }
 
+/* Gallery rows are flush with the page, so they take no glass card */
+html body.glass-liquid #galleryPage .is-list .gallery-item {
+  background: none !important;
+  border-color: rgba(var(--primary-rgb), 0.12) !important;
+  box-shadow: none !important;
+}
+
 html body.glass-liquid
   :is(
     .media-card,
@@ -175,7 +182,7 @@ html body.glass-liquid #inputWrapper :is(input[type="text"], .batch-url-textarea
   box-shadow: none !important;
 }
 
-html body.glass-liquid #inputWrapper:focus-within {
+html body.glass-liquid :is(#inputWrapper, .gallery-search-wrap):focus-within {
   box-shadow: var(--liquid-rim), 0 0 0 2px var(--primary) !important;
 }
 
