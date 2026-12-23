@@ -517,6 +517,9 @@ document.addEventListener(
 document.addEventListener(
   "touchend",
   (e) => {
+    // Only the Classic navbar shows the page order that a swipe follows
+    if (!document.body.classList.contains("nav-classic")) return;
+
     const touchEndX = e.changedTouches[0].screenX;
     const touchEndY = e.changedTouches[0].screenY;
 
