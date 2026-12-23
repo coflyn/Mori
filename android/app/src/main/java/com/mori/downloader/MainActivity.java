@@ -566,8 +566,8 @@ public class MainActivity extends BridgeActivity {
 
         // Lets the gallery read media saved by an earlier install of the app
         @JavascriptInterface
-        public void requestMediaPermission() {
-            if (MediaPaths.hasAllFiles(MainActivity.this)) return;
+        public boolean requestMediaPermission() {
+            if (MediaPaths.hasAllFiles(MainActivity.this)) return true;
             String[] permissions = android.os.Build.VERSION.SDK_INT >= 33
                 ? new String[]{
                     Manifest.permission.READ_MEDIA_IMAGES,
@@ -579,8 +579,9 @@ public class MainActivity extends BridgeActivity {
             for (String permission : permissions) {
                 granted &= checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED;
             }
-            if (granted) return;
+            if (granted) return true;
             mainHandler.post(() -> ActivityCompat.requestPermissions(MainActivity.this, permissions, 103));
+            return false;
         }
 
         // Android has no direct intent for Private DNS; open Network & internet

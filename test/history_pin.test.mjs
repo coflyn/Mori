@@ -628,4 +628,43 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   delete window.MoriMainBridge;
 }
 
+// "Remove entries without files" only lists entries that surely have nothing on the device
+{
+  const { findHistoryWithoutFiles } = await import("../public/js/modules/history.ts");
+  const stat = fakeFilesystem.stat;
+  fakeFilesystem.stat = async ({ path }) => {
+    if (path !== "Download/Mori/a b.mp4") throw new Error("missing");
+    return { size: 7 };
+  };
+  const entry = (url, paths, extra) => ({ url: `https://x.com/${url}`, localFiles: paths.map((path) => ({ path })), ...extra });
+  localStorage.setItem("mori_history", JSON.stringify([
+    entry("never", []),
+    entry("gone", ["Download/Mori/gone.mp4"]),
+    entry("pdf", ["Download/Mori/gone.pdf"]),
+    entry("one-left", ["Download/Mori/gone.mp4", "Download/Mori/a b.mp4"]),
+    entry("only-uri", [], { localUri: "file:///storage/emulated/0/Download/Mori/a%20b.mp4" }),
+    entry("sd-card", ["/storage/1234-ABCD/gone.mp4"]),
+    entry("favorite", [], { favorite: true }),
+    entry("paused", []),
+    entry("queued", []),
+  ]));
+  localStorage.setItem("mori_download_jobs", JSON.stringify([{ url: "cdn", sourceUrl: "https://x.com/paused" }]));
+  localStorage.setItem("mori_download_queues", JSON.stringify([{ files: [{ url: "cdn", sourceUrl: "https://x.com/queued" }] }]));
+  const found = async () => {
+    const { items, needsAccess } = await findHistoryWithoutFiles();
+    return [items.map((h) => h.url.split("/").pop()), needsAccess];
+  };
+
+  assert.deepEqual(await found(), [["never", "gone", "pdf"], false]);
+  window.MoriMainBridge = { requestMediaPermission: () => true, hasAllFilesPermission: () => false };
+  assert.deepEqual(await found(), [["never", "gone"], false], "hidden PDFs stay");
+  window.MoriMainBridge.requestMediaPermission = () => false;
+  assert.deepEqual(await found(), [["never"], true], "files may be hidden");
+
+  fakeFilesystem.stat = stat;
+  delete window.MoriMainBridge;
+  localStorage.removeItem("mori_download_jobs");
+  localStorage.removeItem("mori_download_queues");
+}
+
 console.log("History, PIN and version tests passed!");

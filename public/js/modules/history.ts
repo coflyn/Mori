@@ -7,7 +7,10 @@ import {
   cleanUrl,
   triggerHaptic,
   showToast,
+  sharedStoragePath,
+  statSavedFile,
 } from "../utils/index.ts";
+import { getJobs, getQueues } from "../downloader/jobs.ts";
 import {
   showModal,
   renderHistory,
@@ -365,6 +368,69 @@ document
       },
     );
   });
+
+/** Entries with nothing on this device. Favorites, unfinished downloads and files Mori cannot check are left out. */
+export async function findHistoryWithoutFiles() {
+  const bridge = window.MoriMainBridge;
+  const pending = new Set(
+    [...getJobs(), ...getQueues().flatMap((q) => q.files)].map((f) => cleanUrl(f.sourceUrl || f.url)),
+  );
+  const neverSaved = new Set<HistoryItem>();
+  const gone = new Set<HistoryItem>();
+  const history: HistoryItem[] = getHistory();
+
+  await Promise.all(
+    history.map(async (item) => {
+      if (item.favorite || pending.has(cleanUrl(item.url))) return;
+      const files = (item.localFiles || []).map((f) => f.path || f.uri);
+      if (!files.length && item.localUri) files.push(item.localUri);
+      if (!files.length) {
+        neverSaved.add(item);
+        return;
+      }
+      if (!Filesystem) return;
+      for (const file of files) {
+        const path = sharedStoragePath(file);
+        if (!path || (await statSavedFile(path))) return;
+        // Android hides PDFs of an earlier install even with media access
+        if (/\.pdf$/i.test(path) && bridge?.hasAllFilesPermission?.() === false) return;
+      }
+      gone.add(item);
+    }),
+  );
+
+  // Without media access a hidden file looks deleted
+  const needsAccess = gone.size > 0 && bridge?.requestMediaPermission?.() === false;
+  return {
+    items: history.filter((h) => neverSaved.has(h) || (!needsAccess && gone.has(h))),
+    needsAccess,
+  };
+}
+
+const cleanHistoryBtn = document.getElementById("cleanHistoryBtn") as HTMLButtonElement | null;
+cleanHistoryBtn?.addEventListener("click", async () => {
+  cleanHistoryBtn.disabled = true;
+  const { items, needsAccess } = await findHistoryWithoutFiles().finally(() => {
+    cleanHistoryBtn.disabled = false;
+  });
+  if (needsAccess) showToast(t("toast-clean-history-access"));
+  if (items.length === 0) {
+    if (!needsAccess) showToast(t("toast-clean-history-none"));
+    return;
+  }
+
+  // The file count keeps an entry whose download finishes while the dialog is open
+  const keyOf = (h: HistoryItem) => `${h.id ?? h.url} ${h.localFiles?.length || 0}`;
+  const keys = new Set(items.map(keyOf));
+  showConfirm(t("btn-clean-history"), t("msg-clean-history-confirm", { count: items.length }), async () => {
+    await deleteHistoryThumbs(items);
+    safeSetHistory(getHistory().filter((h: HistoryItem) => h.favorite || !keys.has(keyOf(h))));
+    clearHistorySelection();
+    setIsEditingHistory(false);
+    setUIState({ isEditingHistory: false });
+    renderHistory(onHistoryItemClick, onHistoryDeleteClick);
+  });
+});
 
 clearAllBtn?.addEventListener("click", () => {
   showConfirm(

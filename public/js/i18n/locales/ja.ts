@@ -31,6 +31,7 @@
   "btn-resume": "再開",
   "status-paused": "一時停止中",
   "btn-check": "確認",
+  "btn-clean-history": "ファイルのない履歴を削除",
   "btn-clear": "クリア",
   "btn-clear-all": "すべて削除",
   "btn-close": "閉じる",
@@ -273,6 +274,7 @@
   "modal-info-title": "情報",
   "msg-cellular-warning":
     "現在モバイルデータ通信を使用しています。ダウンロードを続行しますか？",
+  "msg-clean-history-confirm": "この端末にファイルがない履歴 ${count} 件を削除しますか？未ダウンロードか、ファイルが削除されたものです。お気に入りは残ります。",
   "msg-clear-all-confirm":
     "すべてのダウンロード履歴を削除してもよろしいですか？",
   "msg-delete-item-confirm": "このアイテムを履歴から削除しますか？",
@@ -528,6 +530,8 @@
   "toast-privacy-off": "プライバシーロックが無効になりました",
   "toast-pin-locked": "PINの入力ミスが多すぎます。${seconds}秒後にもう一度お試しください",
   "toast-biometric-unavailable": "生体認証を利用できません。ロックを維持するにはPINを設定してください。",
+  "toast-clean-history-access": "Mori がファイルを確認できるようにメディアへのアクセスを許可してから、もう一度お試しください",
+  "toast-clean-history-none": "削除する履歴はありません",
   "toast-history-trimmed": "ストレージ不足のため、古い履歴を${count}件削除しました",
   "toast-privacy-on": "プライバシーロックが有効になりました",
   "toast-reset-settings": "設定をデフォルトにリセットしました",

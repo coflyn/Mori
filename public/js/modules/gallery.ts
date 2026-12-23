@@ -7,6 +7,8 @@ import {
   triggerHaptic,
   escapeHtml as esc,
   toLocalMediaUrl,
+  sharedStoragePath,
+  statSavedFile,
 } from "../utils/index.ts";
 import { showConfirm } from "./modals.ts";
 import { t } from "../i18n/index.ts";
@@ -73,13 +75,8 @@ function historyFilePaths() {
   if (!Array.isArray(list)) return [];
   return list
     .flatMap((h) => h?.localFiles || [])
-    .map((f) =>
-      String(f?.path || "")
-        .replace(/^file:\/\//, "")
-        .replace(/^\/storage\/emulated\/0\//, "")
-        .replace(/\/+/g, "/"),
-    )
-    .filter((path) => path && !path.startsWith("/") && !path.includes(":"));
+    .map((f) => sharedStoragePath(f?.path))
+    .filter(Boolean);
 }
 
 export async function scanGallery(force = false) {
@@ -140,21 +137,20 @@ export async function scanGallery(force = false) {
             const key = path.toLowerCase();
             if (!category || seen.has(key)) return;
             seen.add(key);
-            for (const directory of dirs) {
-              const st = await Filesystem.stat({ path, directory }).catch(() => null);
-              if (!st) continue;
-              items.push({
-                name,
-                path,
-                directory,
-                category,
-                size: st.size || 0,
-                mtime: st.mtime ? new Date(st.mtime).getTime() : 0,
-                folder: null,
-              });
+            const st = await statSavedFile(path);
+            if (!st) {
+              missing = true;
               return;
             }
-            missing = true;
+            items.push({
+              name,
+              path,
+              directory: st.directory,
+              category,
+              size: st.size || 0,
+              mtime: st.mtime ? new Date(st.mtime).getTime() : 0,
+              folder: null,
+            });
           }),
         );
         // Closing the system dialog resumes the app, which scans again

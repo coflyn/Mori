@@ -170,6 +170,16 @@
   color: var(--text-main);
 }
 
+.clean-history-btn {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+
+#historyPage:has(#historyActions.hidden) .clean-history-btn {
+  display: none;
+}
+
 .done-btn {
   background: var(--primary);
   color: var(--on-primary);

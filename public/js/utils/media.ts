@@ -2,6 +2,31 @@
 
 import { Filesystem } from "./plugins.ts";
 
+const SAVE_DIRS = ["EXTERNAL_STORAGE", "EXTERNAL", "DOCUMENTS"];
+
+/** The path relative to shared storage, or "" when Filesystem cannot look it up */
+export function sharedStoragePath(path: string | null | undefined) {
+  let clean = String(path || "");
+  if (clean.startsWith("file://")) {
+    try {
+      clean = decodeURIComponent(clean);
+    } catch (_) {}
+  }
+  clean = clean
+    .replace(/^file:\/\//, "")
+    .replace(/^\/storage\/emulated\/0\//, "")
+    .replace(/\/+/g, "/");
+  return clean.startsWith("/") || clean.includes(":") ? "" : clean;
+}
+
+export async function statSavedFile(path: string) {
+  for (const directory of SAVE_DIRS) {
+    const stat = await Filesystem.stat({ path, directory }).catch(() => null);
+    if (stat) return { ...stat, directory };
+  }
+  return null;
+}
+
 // Android native thumbnail off the UI thread; resolves null when unavailable
 export function getNativeVideoThumbnail(path: string): Promise<string | null> {
   const bridge = typeof window !== "undefined" ? window.MoriMainBridge : null;
