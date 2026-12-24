@@ -35,6 +35,10 @@ jobs:
       - name: Install dependencies
         run: npm ci || npm install
 
+      # cap sync checks that www/ exists before its own build hook runs
+      - name: Build web assets
+        run: npm run build:web
+
       - name: Sync Capacitor Android
         run: npx cap sync android
 
@@ -88,6 +92,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci || npm install
+
+      # cap sync checks that www/ exists before its own build hook runs
+      - name: Build web assets
+        run: npm run build:web
 
       - name: Sync Capacitor iOS
         run: npx cap sync ios

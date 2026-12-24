@@ -71,6 +71,9 @@ Platform requirements:
 git clone https://github.com/YOUR_USERNAME/Mori.git
 cd Mori
 npm install
+
+# Creates www/, which cap sync needs to exist the first time
+npm run build:web
 ```
 
 ---
