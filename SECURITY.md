@@ -6,8 +6,8 @@ Only the latest release receives security patches and updates.
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 4.9.x   | :white_check_mark: |
-| < 4.9.0 | :x:                |
+| 4.10.x  | :white_check_mark: |
+| < 4.10.0 | :x:                |
 
 ## Reporting a Vulnerability
 

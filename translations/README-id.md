@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <strong>Bahasa Indonesia</strong> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.10.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -144,15 +144,16 @@ Fitur CLI:
 - Bebas pilih folder penyimpanan kustom, termasuk ke kartu memori micro SD eksternal.
 - Download satu album dan playlist penuh sekaligus buat Spotify, Apple Music, dan YouTube.
 - Download paralel hingga 20 antrean sekaligus untuk album dan carousel foto.
-- Floating download bubble dengan ring progres, daftar antrean, dan tombol batalkan.
-- Integrasi menu Share Android (Quick Save) buat download cepat tanpa harus keluar dari medsos.
+- File di atas 10 MB diunduh lewat 3 koneksi sekaligus dan lanjut lagi setelah koneksi putus, kalau server mendukung.
+- Floating download bubble dengan ring progres, daftar yang barisnya terisi sesuai progres, serta tombol jeda, lanjut, dan batal. Download, batch, dan playlist yang dijeda bisa dilanjutkan setelah app ditutup.
+- Integrasi menu Share Android (Quick Save) buat ganti nama dan download cepat tanpa harus keluar dari medsos.
 - Notifikasi download Android lengkap dengan progres, kecepatan, dan tombol Cancel.
 - Mode batch buat antrekan banyak link sekaligus, pilih hasil mana yang mau didownload, dan ulangi hanya link yang gagal.
 - Pemutar media bawaan lengkap dengan pencarian linimasa, tap ganda buat maju/mundur, dan kontrol audio.
 - Galeri media lokal buat memutar dan menyaring video, musik, foto, dan PDF yang sudah didownload.
 - Simpan carousel foto langsung jadi file PDF buat dibaca offline.
 - Kunci keamanan tambahan dengan PIN atau sidik jari/Face ID, dengan cakupan yang bisa dipilih (Gallery & History, Gallery saja, atau History saja).
-- Riwayat dengan favorit, statistik download, penanda item baru, dan hapus banyak item sekaligus.
+- Riwayat dengan favorit, statistik download, penanda item baru, hapus banyak item sekaligus, dan tombol untuk membersihkan entri yang filenya sudah tidak ada.
 - Tema terang dan gelap dengan 8 palet warna (default, mint, olive, rose, ocean, lavender, amber, slate).
 - Navbar Klasik dan gaya Kaca Cair (Beta), keduanya opsional.
 - Halaman Diagnostics untuk cek kesehatan endpoint semua scraper beserta laporan yang bisa disalin.

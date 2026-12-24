@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <a href="README-zh-CN.md">简体中文</a> · <a href="README-id.md">Bahasa Indonesia</a> · <strong>Español</strong></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.9.0.svg" alt="Versión">
+  <img src="https://shieldcn.dev/badge/Versi%C3%B3n-v4.10.0.svg" alt="Versión">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="Versión de NPM"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Descargas">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Estrellas">
@@ -144,15 +144,16 @@ Características del CLI:
 - Carpeta de descarga configurable, con soporte para tarjetas SD externas.
 - Descarga de álbumes completos y listas de reproducción para Spotify, Apple Music y YouTube.
 - Descargas paralelas de hasta 20 procesos simultáneos para álbumes y carruseles.
-- Burbuja flotante de descarga con anillo de progreso general, lista de tareas y controles de cancelación.
-- Integración con el menú Compartir de Android (Quick Save) para descargar sin necesidad de abrir la aplicación principal.
+- Los archivos de más de 10 MB se descargan con 3 conexiones a la vez y continúan tras un corte de conexión, si el servidor lo permite.
+- Burbuja flotante de descarga con anillo de progreso general, una lista cuyas filas se llenan según el progreso, y botones para pausar, reanudar y cancelar. Las descargas, lotes y listas en pausa pueden continuar después de cerrar la aplicación.
+- Integración con el menú Compartir de Android (Quick Save) para renombrar y descargar sin necesidad de abrir la aplicación principal.
 - Notificaciones de descarga en Android con progreso, velocidad y botón Cancelar.
 - Descargador por lotes para procesar múltiples enlaces en cola, elegir qué resultados descargar y reintentar solo los enlaces fallidos.
 - Reproductor multimedia integrado con barra de reproducción, avance con doble toque y control de audio.
 - Galería multimedia interna para ver y filtrar vídeos, música, fotos y archivos PDF guardados.
 - Conversión de carruseles de fotos a documentos PDF para lectura sin conexión.
 - Bloqueo opcional por PIN o biometría con alcance configurable (Galería e Historial, solo Galería o solo Historial).
-- Historial con favoritos, estadísticas de descarga, indicador de nuevos elementos y borrado múltiple.
+- Historial con favoritos, estadísticas de descarga, indicador de nuevos elementos, borrado múltiple y limpieza de entradas cuyos archivos ya no existen.
 - Temas claro y oscuro con 8 paletas de color (default, mint, olive, rose, ocean, lavender, amber, slate).
 - Barra de navegación clásica y estilo de vidrio líquido (beta), ambos opcionales.
 - Página de diagnóstico con comprobación del estado de todos los extractores y un informe copiable.

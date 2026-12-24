@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.10.0] - 2026-12-24
+
+### Added
+
+- **Parallel downloads per file** on Android and iOS: files over 10 MB download in 10 MB parts over 3 connections. All downloads share 8 connections, and every file keeps at least one. After a dropped connection, only the missing bytes are requested again. Servers that do not support this still use a single connection.
+- **Pause and resume**: downloads get a pause button when the server supports it. After you close the app, unfinished downloads come back as paused and continue with one tap. The rest of a batch or playlist is kept too.
+- **Quick Save** shows the title and thumbnail, lets you rename the file, and shows the progress of each download. Files saved from it now light the red dot on History.
+- **Remove entries without files** in History's edit mode clears entries that failed, were never downloaded, or whose files you deleted. Favorites and unfinished downloads are kept, and no file is touched.
+- **Proxy links**: fxtwitter, vxtwitter, fixupx, fixvx, kkinstagram, uuinstagram and eeinstagram links open the media directly, with no server to choose. If the proxy fails, Mori falls back to the usual servers.
+
+### Changed
+
+- New Gallery: the All tab shows photos and videos in two columns at their own proportions, and the Video, Audio, Photo and PDF tabs are lists with name, date and size. Delete a file with a long press or from the viewer.
+- Gallery also shows files that History knows about, including those in older save folders. Android may ask for media access to find files from an earlier install.
+- New download list: each row fills as the file downloads, with the speed first. Failed downloads stay until you close them.
+- Without All Files access, a custom folder such as `Foo` is always saved under `Download/Mori/Foo` on Android, in both the app and Quick Save.
+- Swiping left or right changes pages only with the Classic Navigation Bar.
+- Fonts ship with the app, so opening Mori no longer contacts Google Fonts.
+- YouTube Server 2 now uses ytmp3.click and lists formats right away. It converts only the format you pick.
+
+### Removed
+
+- **Bypass SSL** setting. It never had any effect, and a working version would have let others on the network read your downloads.
+
+### Fixed
+
+- Fixed RedNote share links, YouTube Server 2, TikTok Server 1, Spotify Server 1, and Douyin video links.
+- Fixed Skip Duplicate URL skipping the other tracks of a playlist, album or carousel after the first one was saved.
+- Fixed Cancel waiting for the whole file to finish downloading.
+- Fixed opening the app breaking a Quick Save download that was still running.
+- Fixed Force IPv4 having no effect on Android. The setting is now hidden on iOS.
+- Fixed Mori being closed when Android stops its WebView. The page now reloads.
+- Fixed Gallery redrawing every card while scrolling.
+- Fixed Quick Save always using the light theme.
+- Fixed tracks being numbered out of order in Apple Music albums with 100 or more songs.
+- Fixed accessibility gaps: controls work with a keyboard and screen readers, main buttons are at least 44px, status colors are readable in the light theme, and you can pinch to zoom.
+
+---
+
 ## [4.9.0] - 2026-12-17
 
 ### Added

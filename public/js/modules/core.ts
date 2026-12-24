@@ -2,7 +2,7 @@
 import { translations, currentLang } from "../i18n/index.ts";
 export { currentLang, setCurrentLang, t } from "../i18n/index.ts";
 
-export const APP_VERSION = "4.9.0";
+export const APP_VERSION = "4.10.0";
 export const GITHUB_REPO = "coflyn/Mori";
 export const UPDATE_CHECK_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const REPO_URL = `https://github.com/${GITHUB_REPO}`;

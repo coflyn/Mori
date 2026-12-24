@@ -7,7 +7,7 @@
 <p align="center"><strong>English</strong> · <a href="translations/README-zh-CN.md">简体中文</a> · <a href="translations/README-id.md">Bahasa Indonesia</a> · <a href="translations/README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.10.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -144,15 +144,16 @@ CLI features:
 - Custom download folders, including support for external SD cards.
 - Full album and playlist downloads for Spotify, Apple Music, and YouTube.
 - Parallel downloads with up to 20 concurrent workers for albums and photo carousels.
-- Floating download bubble with an aggregated progress ring, task drawer, and cancellation controls.
-- Android Share menu integration (Quick Save) to download media without opening the main app.
+- Files over 10 MB download over 3 connections and continue after a dropped connection, when the server supports it.
+- Floating download bubble with an aggregated progress ring, a list whose rows fill with progress, and pause, resume, and cancel. Paused downloads, batches, and playlists can continue after you close the app.
+- Android Share menu integration (Quick Save) to rename and download media without opening the main app.
 - Android download notifications with progress, speed, and a Cancel action.
 - Batch downloader to queue multiple links at once, pick which results to download, and retry only failed links.
 - Built-in media player with timeline scrubbing, double-tap seek, and audio controls.
 - Local media gallery to browse and filter saved videos, music, photos, and PDFs.
 - Photo carousel to PDF export for offline reading.
 - Optional PIN and biometric lock with a selectable scope (Gallery & History, Gallery only, or History only).
-- History with favorites, download statistics, an unread indicator, and multi-select delete.
+- History with favorites, download statistics, an unread indicator, multi-select delete, and a cleanup for entries whose files are gone.
 - Light and dark themes with 8 color palettes (default, mint, olive, rose, ocean, lavender, amber, slate).
 - Optional Classic Navigation Bar and Liquid (Beta) glass style.
 - Diagnostics page with endpoint health checks for every scraper and a copyable report.

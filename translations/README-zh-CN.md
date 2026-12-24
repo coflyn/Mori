@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong> · <a href="README-id.md">Bahasa Indonesia</a> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.9.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.10.0.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
@@ -145,15 +145,16 @@ CLI 功能：
 - 自定义下载目录，包括外置 SD 卡。
 - 支持 Spotify、Apple Music、YouTube 的整张专辑和播放列表。
 - 相册和图集最多 20 路并行下载。
-- 悬浮下载气泡：总进度环、任务抽屉、取消控制。
-- Android 分享菜单集成（Quick Save），不用打开主界面也能下载。
+- 服务器支持时，超过 10 MB 的文件会用 3 个连接同时下载，断线后可继续。
+- 悬浮下载气泡：总进度环、随进度填充的任务列表，可暂停、继续和取消。暂停的下载、批量任务和播放列表在关闭应用后仍可继续。
+- Android 分享菜单集成（Quick Save），不用打开主界面也能重命名和下载。
 - Android 下载通知，显示进度和速度，并可直接取消。
 - 批量下载，一次排队多个链接，可勾选要下载的结果，并只重试失败的链接。
 - 内置播放器：时间轴拖动、双击快进、音频控制。
 - 本地媒体库，可浏览和筛选已保存的视频、音乐、图片和 PDF。
 - 图片轮播可导出为 PDF，方便离线阅读。
 - 可选 PIN 和生物识别锁，可选择锁定范围（图库和历史、仅图库或仅历史）。
-- 历史记录支持收藏、下载统计、新记录提示和多选删除。
+- 历史记录支持收藏、下载统计、新记录提示、多选删除，以及清理文件已不存在的记录。
 - 浅色和深色主题，8 种配色（default、mint、olive、rose、ocean、lavender、amber、slate）。
 - 可选的经典导航栏和液态玻璃（测试版）样式。
 - 诊断页面：检查所有解析接口的状态，并可复制诊断报告。
