@@ -5,6 +5,24 @@ All notable changes to the Mori CLI (`@coflyn/mori`) will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-24
+
+### Security
+- **Files, folders and `/ping` no longer go through a shell**: A file name or host with shell characters, such as `1.1.1.1;whoami`, could run a command. Paths and hosts are now passed as plain arguments, and hosts that start with `-` are refused.
+- An npm install no longer loads an unsigned engine file from outside the package. That fallback only works in a git checkout.
+
+### Added
+- **Proxy links**: fxtwitter, vxtwitter, fixupx, fixvx, kkinstagram, uuinstagram and eeinstagram links take the media straight from the proxy, then fall back to the usual servers.
+- `/platforms` and the help text list all 42 supported platforms, including the comic and anime sites. They used to say 27.
+
+### Changed
+- Download links are resolved by the Mori Core engine, the same code the app uses. If you pinned an old engine with `/rollback`, the CLI asks you to run `/update` when a link needs it.
+- YouTube Server 2 is now ytmp3.click. If its conversion fails, the CLI tries ytmp3.gg.
+- Instagram Server 2 is labelled SaveVid, which is the service it uses.
+
+### Fixed
+- With Mori Core v23, which `/update` installs: RedNote share links, YouTube Server 2, TikTok Server 1, Spotify Server 1, and Douyin video links work again.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added
