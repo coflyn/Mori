@@ -398,7 +398,7 @@ export default {
   "server-desc-spotify": "सर्वर 1: SpotiDown (प्लेलिस्ट और एकल ट्रैक)\nसर्वर 2: SoundLoaders (प्लेलिस्ट और एकल ट्रैक)",
   "server-desc-tiktok": "सर्वर 1: TikTokIO (HD वीडियो · MP3 · फ़ोटो स्लाइड)\nसर्वर 2: TikDownloader (1080p Full HD · MP3 · फ़ोटो स्लाइड)",
   "server-desc-twitter": "सर्वर 1: TVD (फ़ुल HD 1080p · 720p · मल्टी-रिज़ॉल्यूशन)\nसर्वर 2: SaveTWT (HD MP4 · मल्टी-रिज़ॉल्यूशन)",
-  "server-desc-youtube": "सर्वर 1: YTMP3.gg (मल्टी रिज़ॉल्यूशन 1080p - 360p + MP3)\nसर्वर 2: YTMP3.mobi (तेज़ और स्थिर MP4 / MP3)",
+  "server-desc-youtube": "सर्वर 1: YTMP3.gg (मल्टी रिज़ॉल्यूशन 1080p - 360p + MP3)\nसर्वर 2: YTMP3.click (तेज़ और स्थिर MP4 / MP3)",
   "settings-desc": "अपने अनुभव को कस्टमाइज़ करें",
   "shape-bubbles": "बुलबुले",
   "shape-fireflies": "जुगनू",

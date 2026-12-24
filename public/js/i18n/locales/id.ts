@@ -402,7 +402,7 @@ export default {
   "server-desc-spotify": "Server 1: SpotiDown (Playlist & Lagu Tunggal)\nServer 2: SoundLoaders (Playlist & Lagu Tunggal)",
   "server-desc-tiktok": "Server 1: TikTokIO (Video HD · MP3 · Slide Foto)\nServer 2: TikDownloader (Full HD 1080p · MP3 · Slide Foto)",
   "server-desc-twitter": "Server 1: TVD (Full HD 1080p · 720p · Multi-Res)\nServer 2: SaveTWT (HD MP4 · Multi-Res)",
-  "server-desc-youtube": "Server 1: YTMP3.gg (Multi Resolusi 1080p - 360p + MP3)\nServer 2: YTMP3.mobi (Cepat & Stabil MP4 / MP3)",
+  "server-desc-youtube": "Server 1: YTMP3.gg (Multi Resolusi 1080p - 360p + MP3)\nServer 2: YTMP3.click (Cepat & Stabil MP4 / MP3)",
   "settings-desc": "Konfigurasi pengalaman Anda",
   "shape-bubbles": "Gelembung",
   "shape-fireflies": "Kunang-Kunang",

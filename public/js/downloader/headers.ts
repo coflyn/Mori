@@ -54,7 +54,7 @@ export function buildDownloadHeaders(
 
   const isYtmp3Worker =
     actualDownloadUrl.includes("holy-breeze-fec5.workers.dev") ||
-    actualDownloadUrl.includes("ytmp3.gl") ||
+    actualDownloadUrl.includes("ytmp3.click") ||
     actualDownloadUrl.includes("gammacloud.net");
 
   const isYoutube =
@@ -106,8 +106,8 @@ export function buildDownloadHeaders(
     downloadHeaders["Referer"] = "https://media.ytmp3.gg/";
     downloadHeaders["Origin"] = "https://media.ytmp3.gg";
   } else if (isYtmp3Worker) {
-    downloadHeaders["Referer"] = "https://ytmp3.gl/";
-    downloadHeaders["Origin"] = "https://ytmp3.gl";
+    downloadHeaders["Referer"] = "https://ytmp3.click/";
+    downloadHeaders["Origin"] = "https://ytmp3.click";
   } else if (isYoutube) {
     downloadHeaders["Referer"] = "https://ytmp3.mobi/";
     if (

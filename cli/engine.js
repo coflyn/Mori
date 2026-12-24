@@ -1236,7 +1236,7 @@ const MORI_SOURCES = {
     scrape: "scrapeYouTube",
     servers: [
       { source: "gg", label: "ytmp3.gg" },
-      { source: "mobi", label: "ytmp3.gl" },
+      { source: "mobi", label: "ytmp3.click" },
     ],
   },
   twitter: {

@@ -371,7 +371,7 @@ export default {
   "server-desc-spotify": "سێرڤەری ١: SpotiDown (پلەیلیست و تراكی تاک)\nسێرڤەری ٢: SoundLoaders (پلەیلیست و تراكی تاک)",
   "server-desc-tiktok": "سێرڤەری ١: TikTokIO (ڤیدیۆی HD · MP3 · سلایدشۆی وێنە)\nسێرڤەری ٢: TikDownloader (Full HD 1080p · MP3 · سلایدشۆی وێنە)",
   "server-desc-twitter": "سێرڤەری ١: TVD (Full HD 1080p · 720p · فرە ڕیزۆڵوشن)\nسێرڤەری ٢: SaveTWT (HD MP4 · فرە ڕیزۆڵوشن)",
-  "server-desc-youtube": "سێرڤەری ١: YTMP3.gg (فرە ڕیزۆڵوشن 1080p - 360p + MP3)\nسێرڤەری ٢: YTMP3.mobi (خێرا و جێگیر MP4 / MP3)",
+  "server-desc-youtube": "سێرڤەری ١: YTMP3.gg (فرە ڕیزۆڵوشن 1080p - 360p + MP3)\nسێرڤەری ٢: YTMP3.click (خێرا و جێگیر MP4 / MP3)",
   "settings-desc": "ئەزموونەکەت ڕێکبخە",
   "shape-bubbles": "بڵقەکان",
   "shape-fireflies": "مێروولە ڕووناکەکان",

@@ -104,7 +104,7 @@ const SERVERS: Record<string, ServerOption[]> = {
   ],
   youtube: [
     { id: "gg", name: "Server 1", sub: "YTMP3.gg (1080p / MP3)" },
-    { id: "mobi", name: "Server 2", sub: "YTMP3.mobi (Fast MP4/MP3)" },
+    { id: "mobi", name: "Server 2", sub: "YTMP3.click (Fast MP4/MP3)" },
   ],
   twitter: [
     { id: "tvd", name: "Server 1", sub: "TVD (1080p / 720p)" },
@@ -396,7 +396,7 @@ async function triggerDownload(dlItem: Download, title: string, idx: number) {
   if (btn) {
     btn.classList.add("downloading");
     const badge = btn.querySelector(".dl-badge");
-    if (badge) badge.textContent = lang["label-saving"] || "Saving...";
+    if (badge) badge.textContent = lang["btn-processing"] || "Processing...";
     setRowProgress(btn, 0);
   }
 
@@ -416,6 +416,8 @@ async function triggerDownload(dlItem: Download, title: string, idx: number) {
     }
     return;
   }
+  const badge = btn?.querySelector(".dl-badge");
+  if (badge) badge.textContent = lang["label-saving"] || "Saving...";
 
   if (window.MoriShareBridge?.downloadFile) {
     let dlHeaders: Record<string, string> = {
@@ -436,11 +438,11 @@ async function triggerDownload(dlItem: Download, title: string, idx: number) {
       dlHeaders.Origin = "https://media.ytmp3.gg";
     } else if (
       finalUrl.includes("holy-breeze-fec5.workers.dev") ||
-      finalUrl.includes("ytmp3.gl") ||
+      finalUrl.includes("ytmp3.click") ||
       finalUrl.includes("gammacloud.net")
     ) {
-      dlHeaders.Referer = "https://ytmp3.gl/";
-      dlHeaders.Origin = "https://ytmp3.gl";
+      dlHeaders.Referer = "https://ytmp3.click/";
+      dlHeaders.Origin = "https://ytmp3.click";
     } else if (
       finalUrl.includes("ymcdn.org") ||
       finalUrl.includes("ytmp3.mobi")

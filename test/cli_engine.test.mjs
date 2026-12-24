@@ -96,6 +96,116 @@ import {
   assert.equal(trustedConverterUrl(undefined, isGamma), null);
 }
 
+// The ytmp3 page names the token and the domain its API accepts right now
+{
+  const { parseYtmp3Page } = globalThis.__MoriCoreScrapers;
+  const script = "<script>var token='_-6Wer,1798074170';</script>";
+  const canonical = '<link rel="canonical" href="https://ytmp3.next/">';
+  assert.deepEqual(parseYtmp3Page(canonical + script), { token: "_-6Wer,1798074170", site: "https://ytmp3.next" });
+  assert.equal(parseYtmp3Page(script).site, "https://ytmp3.click");
+  assert.equal(parseYtmp3Page(canonical), null);
+}
+
+// A RedNote short link that lands on the login page still leads to the post, not to an id from an asset name
+{
+  const realFetch = globalThis.fetch;
+  const id = "6b1eb42b00000000150271ed";
+  const post = `https://www.rednote.com/discovery/item/${id}?xsec_token=AB=`;
+  const login = `https://www.rednote.com/login?redirectPath=${encodeURIComponent(post.replace("https:", "http:"))}`;
+  const state = { noteData: { data: { noteData: { title: "Post", imageList: [{ url: "https://cdn.test/1.jpg" }] } } } };
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    asked.push(String(url));
+    const isPost = String(url) === post;
+    const res = new Response(
+      isPost
+        ? `<script>window.__INITIAL_STATE__=${JSON.stringify(state)}</script>`
+        : '<script src="https://cdn.test/ebf234fe97561cc2242114a0.js"></script>',
+    );
+    Object.defineProperty(res, "url", { value: isPost ? post : login });
+    return res;
+  };
+  try {
+    const res = await globalThis.__MoriCoreScrapers.scrapeRedNote("http://xhslink.com/o/abc");
+    assert.equal(res.status, true);
+    assert.equal(res.result.downloads[0].url, "https://cdn.test/1.jpg");
+    assert.deepEqual(asked, ["http://xhslink.com/o/abc", post]);
+
+    // A limited visitor gets one request and the real reason
+    asked.length = 0;
+    globalThis.fetch = async (url) => {
+      asked.push(String(url));
+      const res = new Response("<html></html>");
+      Object.defineProperty(res, "url", { value: "https://www.rednote.com/website-login/error?error_code=300011" });
+      return res;
+    };
+    const limited = await globalThis.__MoriCoreScrapers.scrapeRedNote(post);
+    assert.match(limited.message, /limiting requests/);
+    assert.equal(asked.length, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
+// SpotiDown: a token before every POST, the track's own fields, and a new session once the old one expired
+{
+  const { resolveUrl: resolve, scrapeTikTok } = globalThis.__MoriCoreScrapers;
+  const realFetch = globalThis.fetch;
+  const base = "https://open.spotify.com/album/x";
+  const form = (data, proof) =>
+    `<form name="submitspurl"><input name="data" value="${data}"><input name="base" value="${base}"><input name="token" value="t"><input name="proof" value="${proof}"></form>`;
+  const calls = [];
+  globalThis.fetch = async (url, opts) => {
+    const path = new URL(url).pathname;
+    const body = String(opts.body);
+    calls.push(path);
+    const json = (o) => new Response(JSON.stringify(o), { headers: { "set-cookie": "session_data=new; path=/" } });
+    if (path.endsWith("/token")) return json({ error: false, token: "once" });
+    assert.match(body, /name="request_token"\r\n\r\nonce/);
+    if (path === "/action") return json({ error: false, data: form("b25l", "p1") + form("dHdv=", "p2") });
+    return body.includes("p2") && body.includes("dHdv=")
+      ? json({ error: false, data: '<a href="https://rapid.spotidown.app/v2?token=abc">Download Mp3</a>' })
+      : json({ error: true, message: "Please load the tracks again." });
+  };
+  try {
+    const link = (proof) => `spotidown_resolve:dHdv=|||t|||${encodeURIComponent(base)}|||session_data%3Dold|||${proof}`;
+    assert.equal(await resolve(link("p2")), "https://rapid.spotidown.app/v2?token=abc");
+    assert.deepEqual(calls, ["/action/track/token", "/action/track"]);
+    calls.length = 0;
+    assert.equal(await resolve(link("")), "https://rapid.spotidown.app/v2?token=abc");
+    assert.deepEqual(calls, ["/action/token", "/action", "/action/track/token", "/action/track"]);
+
+    // A browser check stops at once instead of retrying
+    calls.length = 0;
+    globalThis.fetch = async (url) => {
+      calls.push(new URL(url).pathname);
+      return new Response(JSON.stringify({ error: true, turnstile: "key", message: "Verification failed." }), { status: 403 });
+    };
+    await assert.rejects(resolve(link("p2")), /browser check/);
+    assert.equal(calls.length, 1);
+
+    // YouTube Server 2 lists its formats without converting, and falls back to Server 1's converter when its own fails
+    calls.length = 0;
+    globalThis.fetch = async (url) => {
+      calls.push(new URL(url).hostname);
+      return new Response(JSON.stringify({ title: "Clip" }), { headers: { "content-type": "application/json" } });
+    };
+    const yt = await globalThis.__MoriCoreScrapers.scrapeYouTube("https://youtu.be/dQw4w9WgXcQ", "mobi");
+    assert.deepEqual(yt.result.downloads.map((d) => d.type), ["MP4", "MP3"]);
+    assert.deepEqual(calls, ["www.youtube.com"]);
+    await assert.rejects(resolve(yt.result.downloads[0].url), /Failed to convert/);
+    assert.deepEqual([...new Set(calls)], ["www.youtube.com", "ytmp3.click", "hub.convert1s.com"]);
+
+    // TikTokIO leaves the host out of its download links
+    globalThis.fetch = async () =>
+      new Response('<h3>Clip</h3><a class="download-btn-green" href="/api-tik/download?token=1&#38;p=2">Download without watermark (HD)</a>');
+    const tiktok = await scrapeTikTok("https://www.tiktok.com/@user/video/6718335390845095173", "tiktokio");
+    assert.equal(tiktok.result.downloads[0].url, "https://tiktokio.com/api-tik/download?token=1&p=2");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
 // Resolve links go through the engine's resolver; an engine without one asks for /update
 {
   assert.equal(await resolveUrl("https://cdn.example.com/a.mp4"), "https://cdn.example.com/a.mp4");

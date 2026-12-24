@@ -398,7 +398,7 @@ export default {
   "server-desc-spotify": "Сервер 1: SpotiDown (Плейлисты и треки)\nСервер 2: SoundLoaders (Плейлисты и треки)",
   "server-desc-tiktok": "Сервер 1: TikTokIO (HD видео · MP3 · Фотослайды)\nСервер 2: TikDownloader (1080p Full HD · MP3 · Фотослайды)",
   "server-desc-twitter": "Сервер 1: TVD (Full HD 1080p · 720p · Мульти-качество)\nСервер 2: SaveTWT (HD MP4 · Мульти-качество)",
-  "server-desc-youtube": "Сервер 1: YTMP3.gg (1080p - 360p + MP3)\nСервер 2: YTMP3.mobi (Быстрый и стабильный MP4 / MP3)",
+  "server-desc-youtube": "Сервер 1: YTMP3.gg (1080p - 360p + MP3)\nСервер 2: YTMP3.click (Быстрый и стабильный MP4 / MP3)",
   "settings-desc": "Настройка приложения",
   "shape-bubbles": "Пузыри",
   "shape-fireflies": "Светлячки",

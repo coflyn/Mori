@@ -189,7 +189,7 @@ CLI 功能：
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com`（`/p/`、`/reel/`、`/stories/`） | Reels / Stories / 图片 | 直接 Embed 提取、InDown（`indown.net`）与 FastDL（`fastdl.to`） |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`、`vt.tiktok.com` | 无水印视频 / 图集 / 实况照片 | TikDownloader（`tikdownloader.io`）与 TikTokIO（`tiktokio.com`），图集使用 TikWM（`tikwm.com`） |
-| <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`、`youtu.be`、`music.youtube.com` | 播放列表 / 专辑 / MP4 / MP3 | Ytmp3.gg（`media.ytmp3.gg`）与 Ytmp3.gl（`ytmp3.gl`） |
+| <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`、`youtu.be`、`music.youtube.com` | 播放列表 / 专辑 / MP4 / MP3 | Ytmp3.gg（`media.ytmp3.gg`）与 Ytmp3.click（`ytmp3.click`） |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`、`x.com` | 高清视频 / GIF | TwitterVideoDownloader（`twittervideodownloader.com`）与 SaveTWT（`savetwt.com`） |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com`（`track`、`album`、`playlist`、`/s/`） | 播放列表 / 专辑 / MP3 | SpotiDown（`spotidown.app`）与 SoundLoaders（`spotimate.app`） |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | 专辑 / 播放列表 / MP3 | AplMate（`aplmate.com`） |

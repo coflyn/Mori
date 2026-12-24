@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 22,
-  "updatedAt": 1797890321058,
+  "scraperVersion": 23,
+  "updatedAt": 1798072433215,
   "minAppVersion": "4.3.0",
-  "sourceHash": "f38e15175a3c72efac0308e2ea4c8d5cbee7ea45248354dab84ea63f2913b60e",
-  "changelog": "Proxy links (fxtwitter, vxtwitter, fixupx, kkinstagram) download directly, sensitive tweets included; one shared link resolver for app and CLI; Apple Music and TeraBox track numbers padded to album length"
+  "sourceHash": "7816aab064b6bb1773fc8bcce57de15063618ab41a0357a211b8390a8ac70404",
+  "changelog": "Fix RedNote share links, YouTube Server 2, TikTok Server 1, Spotify Server 1 and Douyin links"
 }

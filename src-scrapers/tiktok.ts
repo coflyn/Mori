@@ -321,6 +321,8 @@ export async function scrapeTikTok(url: string, source?: string | null) {
       ) {
         throw new Error("Invalid link or failed to fetch data from tiktokio.");
       }
+      // Its download links come without a host
+      html = html.replace(/href=(["'])\/(?!\/)/gi, "href=$1https://tiktokio.com/");
 
       let title = "TikTok Content";
       const titleMatch = html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/i);

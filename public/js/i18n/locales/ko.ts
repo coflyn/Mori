@@ -398,7 +398,7 @@ export default {
   "server-desc-spotify": "서버 1: SpotiDown (플레이리스트 & 단일 트랙)\n서버 2: SoundLoaders (플레이리스트 & 단일 트랙)",
   "server-desc-tiktok": "서버 1: TikTokIO (HD 비디오 · MP3 · 사진 슬라이드)\n서버 2: TikDownloader (1080p 풀HD · MP3 · 사진 슬라이드)",
   "server-desc-twitter": "서버 1: TVD (Full HD 1080p · 720p · 멀티 해상도)\n서버 2: SaveTWT (HD MP4 · 멀티 해상도)",
-  "server-desc-youtube": "서버 1: YTMP3.gg (멀티 해상도 1080p - 360p + MP3)\n서버 2: YTMP3.mobi (빠르고 안정적인 MP4 / MP3)",
+  "server-desc-youtube": "서버 1: YTMP3.gg (멀티 해상도 1080p - 360p + MP3)\n서버 2: YTMP3.click (빠르고 안정적인 MP4 / MP3)",
   "settings-desc": "앱 환경설정",
   "shape-bubbles": "거품",
   "shape-fireflies": "반딧불이",

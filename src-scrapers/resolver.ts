@@ -2,8 +2,9 @@
 import { CHROME_UA, getUserAgent, getCookiesFromHeaders } from "@mori/utils";
 import { scraperFetch } from "./httpHelper.js";
 import { createMultipartBody, tryParseJson } from "./text.js";
-import { resolveYouTubeDownload } from "./youtubeConvert.js";
+import { convertWithConvert1s, convertWithYtmp3, resolveYouTubeDownload, type ConvertOptions } from "./youtubeConvert.js";
 import { resolveSnapSaveRender } from "./facebook.js";
+import { formFields, spotidownPost } from "./spotidown.js";
 
 export interface ResolveOptions {
   isCancelled?: () => boolean;
@@ -17,7 +18,6 @@ interface Ctx {
 
 const MAX_ATTEMPTS = 3;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const SPOTIDOWN = "https://spotidown.app";
 const SPOTIMATE = "https://spotimate.app";
 
 export function needsResolving(url: string) {
@@ -56,45 +56,14 @@ const spotidownKeep = (href: string, text: string) =>
   !href.includes("ko-fi.com") &&
   text !== "download another song";
 
-// New session cookies (and form fields) from spotidown's /action page for a track URL
-async function spotidownSession(trackUrl: string) {
-  const res = await scraperFetch({
-    url: SPOTIDOWN + "/action",
-    method: "POST",
-    data: `url=${encodeURIComponent(trackUrl)}&g-recaptcha-response=dummy_token`,
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-      "User-Agent": getUserAgent(),
-      "X-Requested-With": "XMLHttpRequest",
-      Origin: SPOTIDOWN,
-      Referer: SPOTIDOWN + "/",
-    },
-    rawResponse: true,
-  });
-  const d = tryParseJson(res.data);
-  return { cookies: getCookiesFromHeaders(res.headers) || "", html: d?.data || d?.html || "" };
-}
-
-async function spotidownTrack(fields: Record<string, string>, cookies: string) {
-  const mp = createMultipartBody(fields);
-  const res = await scraperFetch(
-    {
-      url: SPOTIDOWN + "/action/track",
-      method: "POST",
-      headers: {
-        "Content-Type": mp.contentType,
-        "User-Agent": getUserAgent(),
-        "X-Requested-With": "XMLHttpRequest",
-        Referer: SPOTIDOWN + "/",
-        Origin: SPOTIDOWN,
-        ...(cookies ? { Cookie: cookies } : {}),
-      },
-      data: mp.body,
-      rawResponse: true,
-    },
-    "SpotiDown",
-  );
-  return tryParseJson(res?.data ?? res);
+// A track's fields only work in the session that listed it, so a new session needs the track's new form
+async function reloadSpotidownTrack(baseUrl: string, data: string) {
+  const { html, cookies } = await spotidownPost("/action", { url: baseUrl });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const forms = Array.from(doc.querySelectorAll('form[name="submitspurl"]')).map(formFields);
+  const fields = forms.length === 1 ? forms[0] : forms.find((f) => f.data === data);
+  if (!fields) throw new Error("SpotiDown no longer lists this track.");
+  return { fields, cookies };
 }
 
 async function resolveAppleMusic(payload: string, ctx: Ctx) {
@@ -141,15 +110,19 @@ async function resolveSpotidown(raw: string, ctx: Ctx) {
   let tokenVal = parts[1] || "";
   let baseVal = parts[2] ? decodeURIComponent(parts[2]) : "";
   let cookies = parts[3] ? decodeURIComponent(parts[3]) : "";
+  const proof = parts[4] || "";
 
   // Older links were encoded as "payload|||cookies"
   if (dataVal.includes("=") && (!tokenVal || !tokenVal.startsWith("http"))) {
     try {
       const sp = new URLSearchParams(dataVal);
-      if (sp.has("data")) dataVal = sp.get("data") || "";
-      if (sp.has("token")) tokenVal = sp.get("token") || "";
-      if (sp.has("base")) baseVal = sp.get("base") || "";
-      if (parts[1]) cookies = decodeURIComponent(parts[1]);
+      // Plain base64 data ends in "=" too, and is not the old form
+      if (sp.has("data")) {
+        dataVal = sp.get("data") || "";
+        if (sp.has("token")) tokenVal = sp.get("token") || "";
+        if (sp.has("base")) baseVal = sp.get("base") || "";
+        if (parts[1]) cookies = decodeURIComponent(parts[1]);
+      }
     } catch (_) {}
   }
 
@@ -158,20 +131,15 @@ async function resolveSpotidown(raw: string, ctx: Ctx) {
     if (ctx.isCancelled()) return null;
     try {
       if (attempt > 1) await waitBeforeRetry(ctx, "Spotify track", attempt);
-      if (attempt > 1 || !cookies) {
-        try {
-          const s = await spotidownSession(baseVal || "https://open.spotify.com");
-          if (s.cookies) cookies = s.cookies;
-        } catch (_) {}
+      let fields: Record<string, string> = { data: dataVal, base: baseVal, token: tokenVal, proof };
+      if (attempt > 1 || !cookies || !proof) {
+        ({ fields, cookies } = await reloadSpotidownTrack(baseVal, dataVal));
       }
-      const dd = await spotidownTrack({ data: dataVal, base: baseVal, token: tokenVal }, cookies);
-      if (dd?.error && dd?.message) {
-        lastErr = new Error(dd.message);
-        cookies = "";
-      }
-      const link = firstLink((typeof dd === "object" ? dd?.data || dd?.html : dd) || "", spotidownKeep);
+      const { html } = await spotidownPost("/action/track", fields, cookies);
+      const link = firstLink(html, spotidownKeep);
       if (link) return link;
-    } catch (err) {
+    } catch (err: any) {
+      if (err.blocked) throw err;
       lastErr = err;
     }
   }
@@ -269,21 +237,10 @@ async function resolveSoundloaders(raw: string, ctx: Ctx) {
   if (baseVal) {
     ctx.status("Connecting to Spotify backup resolver...", 35);
     try {
-      const s = await spotidownSession(baseVal);
-      const form = new DOMParser().parseFromString(s.html, "text/html").querySelector('form[name="submitspurl"]');
-      if (form) {
-        const field = (name: string) =>
-          form.querySelector<HTMLInputElement>(`input[name="${name}"]`)?.value || "";
-        const dd = await spotidownTrack(
-          { data: field("data"), base: field("base") || baseVal, token: field("token") },
-          s.cookies,
-        );
-        const link = firstLink(
-          dd?.data || dd?.html || "",
-          (href) => href.startsWith("http") && !href.includes("premium.html") && !href.includes("cover"),
-        );
-        if (link) return link;
-      }
+      const { fields, cookies: session } = await reloadSpotidownTrack(baseVal, dataVal);
+      const { html } = await spotidownPost("/action/track", fields, session);
+      const link = firstLink(html, (href, text) => spotidownKeep(href, text) && !href.includes("cover"));
+      if (link) return link;
     } catch (fbErr) {
       console.warn("SoundLoaders fallback error:", fbErr);
     }
@@ -334,12 +291,17 @@ export async function resolveUrl(url: string, { isCancelled = () => false, onSta
     return done(await resolveSoundloaders(url.slice("soundloaders_resolve:".length), ctx));
   }
   if (url.startsWith("youtube_resolve:") || url.startsWith("ytmp3gg_resolve:")) {
-    const [ytId, format = "mp3", quality = "128"] = url.slice(url.indexOf(":") + 1).split("|||");
+    const [ytId, format = "mp3", quality = "128", server] = url.slice(url.indexOf(":") + 1).split("|||");
     ctx.status("Converting...", 15);
-    const found = await resolveYouTubeDownload(ytId, format, quality, {
+    const opts: ConvertOptions = {
       isCancelled,
       onStatus: (n, max) => ctx.status(`Converting... (${n}/${max})`, Math.min(90, 20 + n * 2)),
-    });
+    };
+    const found =
+      server === "mobi"
+        ? (await convertWithYtmp3(ytId, format, opts)) ||
+          (await convertWithConvert1s(ytId, format, format === "mp4" ? "720p" : "", opts))?.url
+        : await resolveYouTubeDownload(ytId, format, quality, opts);
     if (isCancelled()) return null;
     if (!found) throw new Error("Failed to convert YouTube track. All download servers were unreachable.");
     return found;

@@ -14,7 +14,7 @@ const ENDPOINTS = [
   { key: "ig_s1", label: "Instagram · S1 (indown)", url: "https://indown.net/", mode: "no-cors" },
   { key: "ig_s2", label: "Instagram · S2 (fastdl)", url: "https://fastdl.to/", mode: "no-cors" },
   { key: "yt_s1", label: "YouTube · S1 (ytmp3.gg)", url: "https://media.ytmp3.gg/", mode: "no-cors" },
-  { key: "yt_s2", label: "YouTube · S2 (ytmp3.gl)", url: "https://ytmp3.gl/", mode: "no-cors" },
+  { key: "yt_s2", label: "YouTube · S2 (ytmp3.click)", url: "https://ytmp3.click/", mode: "no-cors" },
   { key: "tw_s1", label: "Twitter/X · S1 (tvd)", url: "https://twittervideodownloader.com/", mode: "no-cors" },
   { key: "tw_s2", label: "Twitter/X · S2 (savetwt)", url: "https://savetwt.com/", mode: "no-cors" },
   { key: "sp_s1", label: "Spotify · S1 (spotidown)", url: "https://spotidown.app/", mode: "no-cors" },

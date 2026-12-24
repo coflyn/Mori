@@ -12,12 +12,7 @@ const GG_HEADERS = {
   "User-Agent": CHROME_UA,
   Accept: "application/json, text/plain, */*",
 };
-const GL_HEADERS = {
-  Origin: "https://ytmp3.gl",
-  Referer: "https://ytmp3.gl/",
-  "User-Agent": CHROME_UA,
-  Accept: "application/json, text/plain, */*",
-};
+const GL_SITE = "https://ytmp3.click";
 const GL_API = "https://gamma.gammacloud.net/api/v1";
 const GL_WORKER = "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/";
 
@@ -98,41 +93,41 @@ export async function convertWithConvert1s(videoId: string, format: string, qual
   return null;
 }
 
-async function ytmp3ApiKey() {
-  const html = await scraperFetch(
-    { url: "https://ytmp3.gl/", headers: { "User-Agent": CHROME_UA }, parseJson: false },
-    "ytmp3.gl",
-  );
-  // The site ships its rotating API key XOR-encoded in the page: decrypt('<base64>','<key>')
-  const m = /decrypt\('([^']+)','([^']+)'\)/.exec(String(html || ""));
-  if (!m) return null;
-  const enc = atob(m[1]);
-  let key = "";
-  for (let i = 0; i < enc.length; i++) {
-    key += String.fromCharCode(enc.charCodeAt(i) ^ m[2].charCodeAt(i % m[2].length));
-  }
-  return /^ytmp3_[0-9a-f]+$/.test(key) ? key : null;
+// The page carries a short-lived token. The site changes domains often and its API only accepts the current one, so that is read from the page too
+export function parseYtmp3Page(html: string) {
+  const token = /\btoken\s*=\s*['"]([\w-]+,\d+)['"]/.exec(html)?.[1];
+  if (!token) return null;
+  const site = /<link rel="canonical" href="(https:\/\/[a-z0-9.-]+)\/?"/i.exec(html)?.[1] || GL_SITE;
+  return { token, site };
 }
 
-// ytmp3.gl via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
+// ytmp3.click via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
 export async function convertWithYtmp3(videoId: string, format: string, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
-  const get = (url: string, label: string, extra: Record<string, string> = {}) =>
-    scraperFetch({ url: withCacheBuster(url), headers: { ...GL_HEADERS, ...extra } }, label);
-
-  let apiKey = null;
+  let page: ReturnType<typeof parseYtmp3Page> = null;
   try {
-    apiKey = await ytmp3ApiKey();
+    const html = await scraperFetch(
+      { url: `${GL_SITE}/`, headers: { "User-Agent": CHROME_UA }, parseJson: false },
+      "ytmp3.click",
+    );
+    page = parseYtmp3Page(String(html || ""));
   } catch (_) {}
-  if (!apiKey || isCancelled()) return null;
+  if (!page || isCancelled()) return null;
+
+  const { token, site } = page;
+  const headers = {
+    Origin: site,
+    Referer: `${site}/`,
+    "User-Agent": CHROME_UA,
+    Accept: "application/json, text/plain, */*",
+  };
+  const get = (url: string, label: string, extra: Record<string, string> = {}) =>
+    scraperFetch({ url: withCacheBuster(url), headers: { ...headers, ...extra } }, label);
 
   try {
-    const auth = await get(`${GL_API}/auth?api_key=${apiKey}`, "ytmp3 Auth");
-    if (auth?.key) {
-      const init = await get(`${GL_API}/init`, "ytmp3 Init", {
-        Authorization: `Bearer ${auth.key}`,
-      });
-      let convertUrl = trustedConverterUrl(init?.convertURL, isGammaHost);
+    const init = await get(`${GL_API}/init`, "ytmp3 Init", { "X-Init-Token": token });
+    if (init && !(init.error > 0)) {
+      let convertUrl = trustedConverterUrl(init.convertURL, isGammaHost);
       for (let hop = 0; convertUrl && hop < 5; hop++) {
         if (isCancelled()) return null;
         const conv = await get(
@@ -148,12 +143,13 @@ export async function convertWithYtmp3(videoId: string, format: string, opts: Co
         const progressUrl = trustedConverterUrl(conv.progressURL, isGammaHost);
         if (!downloadUrl) break;
         if (!progressUrl) return downloadUrl;
-        for (let poll = 1; poll <= 30; poll++) {
+        // About 4 seconds of work per minute of video
+        for (let poll = 1; poll <= 100; poll++) {
           if (isCancelled()) return null;
           const p = await get(progressUrl, "ytmp3 Progress");
           if (!p || p.error > 0) break;
           if (p.progress >= 3) return downloadUrl;
-          onStatus(poll, 30);
+          onStatus(poll, 100);
           await sleep(3000);
         }
         break;
@@ -164,7 +160,7 @@ export async function convertWithYtmp3(videoId: string, format: string, opts: Co
   if (isCancelled()) return null;
   try {
     const init = await get(
-      `${GL_WORKER}?m=i&k=${apiKey}&v=${videoId}&f=${format}`,
+      `${GL_WORKER}?m=i&t=${token}&v=${videoId}&f=${format}`,
       "ytmp3 Worker",
     );
     if (!init || init.error) return null;
@@ -188,7 +184,7 @@ export async function convertWithYtmp3(videoId: string, format: string, opts: Co
   }
 }
 
-// Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.gl
+// Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.click
 export async function resolveYouTubeDownload(videoId: string, format = "mp3", quality = "128", opts: ConvertOptions = {}) {
   const gg = await convertWithConvert1s(videoId, format, quality, opts);
   if (gg?.url) return gg.url;

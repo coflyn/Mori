@@ -1,11 +1,11 @@
 import {
   CHROME_UA,
   getCookiesFromHeaders,
-  serializeData,
   cleanUrl,
 } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
 import { createMultipartBody, tryParseJson } from "./text.js";
+import { formFields, spotidownPost } from "./spotidown.js";
 
 interface SoundloadersTrack {
   data: string;
@@ -18,11 +18,6 @@ interface SoundloadersTrack {
 
 export let _spSource: string | null = null;
 let _slSessionCache: { cookies: string; time: number } | null = null;
-let _spSessionCache: {
-  cookies: string;
-  baseData: Record<string, string>;
-  time: number;
-} | null = null;
 
 // The CLI still selects servers through this; the app passes the source argument
 export function setSpotifySource(source: string | null) {
@@ -268,76 +263,9 @@ export async function scrapeSpotify(url: string, source?: string | null) {
     }
 
     // Default: SpotiDown
-    let cookies = "";
-    let baseData: Record<string, string> = {};
-    const now = Date.now();
     const parser = new DOMParser();
-
-    if (_spSessionCache && now - _spSessionCache.time < 5 * 60 * 1000) {
-      cookies = _spSessionCache.cookies;
-      baseData = { ..._spSessionCache.baseData };
-    } else {
-      const r1 = await scraperFetch(
-        {
-          url: "https://spotidown.app/",
-          headers: { "User-Agent": CHROME_UA },
-          rawResponse: true,
-        },
-        "SpotiDown Main",
-      );
-      currentStatus = r1.status;
-      cookies = getCookiesFromHeaders(r1.headers);
-
-      const doc1 = parser.parseFromString(r1.data, "text/html");
-      const form = doc1.querySelector('form[name="spotifyurl"]');
-      form?.querySelectorAll("input").forEach((input) => {
-        const name = input.getAttribute("name");
-        const value = input.getAttribute("value") || "";
-        if (name && name !== "url") baseData[name] = value;
-      });
-      _spSessionCache = { cookies, baseData, time: now };
-    }
-
-    const data: Record<string, string> = { ...baseData, url: url };
-    data["g-recaptcha-response"] = "dummy_token";
-
-    const r2Headers: Record<string, string> = {
-      "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
-      "User-Agent": CHROME_UA,
-      Origin: "https://spotidown.app",
-      Referer: "https://spotidown.app/",
-      "X-Requested-With": "XMLHttpRequest",
-    };
-    if (cookies) r2Headers["Cookie"] = cookies;
-
-    const r2 = await scraperFetch(
-      {
-        url: "https://spotidown.app/action",
-        method: "POST",
-        data: serializeData(data),
-        headers: r2Headers,
-        rawResponse: true,
-      },
-      "SpotiDown Action",
-    );
-
-    const r2Cookies = getCookiesFromHeaders(r2.headers);
-    if (r2Cookies) {
-      cookies = cookies ? `${cookies}; ${r2Cookies}` : r2Cookies;
-      if (_spSessionCache) {
-        _spSessionCache.cookies = cookies;
-      }
-    }
-
-    const r2Data = tryParseJson(r2.data);
-
-    if (r2Data.error) {
-      _spSessionCache = null;
-      throw new Error(r2Data.message || "Spotify error");
-    }
-
-    let finalHtml = r2Data.data || r2Data;
-    const doc2 = parser.parseFromString(finalHtml, "text/html");
+    const { html, cookies } = await spotidownPost("/action", { url });
+    const doc2 = parser.parseFromString(html, "text/html");
     const forms2 = doc2.querySelectorAll('form[name="submitspurl"]');
 
     const downloads = [];
@@ -345,13 +273,7 @@ export async function scrapeSpotify(url: string, source?: string | null) {
 
     for (let i = 0; i < forms2.length; i++) {
       const form2 = forms2[i];
-      const data2: Record<string, string> = {};
-      form2.querySelectorAll("input").forEach((input) => {
-        const name = input.getAttribute("name");
-        const value = input.getAttribute("value") || "";
-        if (name) data2[name] = value;
-      });
-      data2["g-recaptcha-response"] = "dummy_token";
+      const data2 = formFields(form2);
       const prefix = isMultiTrack
         ? `${(i + 1).toString().padStart(String(forms2.length).length, "0")}. `
         : "";
@@ -381,33 +303,8 @@ export async function scrapeSpotify(url: string, source?: string | null) {
       if (i === 0 && !isMultiTrack) {
         // Fetch track 1 immediately for single track
         try {
-          const trackMp = createMultipartBody({
-            data: data2.data,
-            base: data2.base || url,
-            token: data2.token,
-          });
-          const r3HeadersMultipart: Record<string, string> = {
-            "Content-Type": trackMp.contentType,
-            "User-Agent": CHROME_UA,
-            Origin: "https://spotidown.app",
-            Referer: "https://spotidown.app/",
-            "X-Requested-With": "XMLHttpRequest",
-          };
-          if (cookies) r3HeadersMultipart["Cookie"] = cookies;
-
-          const r3 = await scraperFetch(
-            {
-              url: "https://spotidown.app/action/track",
-              method: "POST",
-              data: trackMp.body,
-              headers: r3HeadersMultipart,
-              rawResponse: true,
-            },
-            "SpotiDown Track",
-          );
-          const r3Data = tryParseJson(r3.data);
-          const trackHtml = r3Data.data || r3Data;
-          const doc3 = parser.parseFromString(trackHtml, "text/html");
+          const track = await spotidownPost("/action/track", data2, cookies);
+          const doc3 = parser.parseFromString(track.html, "text/html");
 
           doc3.querySelectorAll("a").forEach((a) => {
             const link = a.getAttribute("href");
@@ -449,7 +346,7 @@ export async function scrapeSpotify(url: string, source?: string | null) {
           type: isMultiTrack
             ? `${prefix}${itemTitle || "Track " + (i + 1)} [MP3]`
             : "MP3",
-          url: `spotidown_resolve:${data2.data || ""}|||${data2.token || ""}|||${encodeURIComponent(data2.base || url)}|||${encodeURIComponent(cookies || "")}`,
+          url: `spotidown_resolve:${data2.data || ""}|||${data2.token || ""}|||${encodeURIComponent(data2.base || url)}|||${encodeURIComponent(cookies)}|||${data2.proof || ""}`,
         });
       }
     }
@@ -471,9 +368,10 @@ export async function scrapeSpotify(url: string, source?: string | null) {
       return 0;
     });
 
-    const title =
-      doc2.querySelector("h3")?.textContent?.trim() || "Spotify Track";
-    const artist = doc2.querySelector("p")?.textContent?.trim();
+    // Album pages also hold a promo with its own h3 and p
+    const info = doc2.querySelector(".spotidown-downloader-middle") || doc2;
+    const title = info.querySelector("h3")?.textContent?.trim() || "Spotify Track";
+    const artist = info.querySelector("p")?.textContent?.trim();
     const thumbnail = doc2.querySelector("img")?.getAttribute("src");
 
     return createScraperResult(true, {
@@ -483,7 +381,7 @@ export async function scrapeSpotify(url: string, source?: string | null) {
       sourceUrl: url,
     });
   } catch (err: any) {
-    return createScraperResult(false, err.message, currentStatus);
+    return createScraperResult(false, err.message, err.status ?? currentStatus);
   }
 }
 

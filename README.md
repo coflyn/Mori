@@ -188,7 +188,7 @@ The Tools page (bottom-left menu) provides client-side utilities that run locall
 | :--- | :--- | :--- | :--- |
 | <img src="https://cdn.simpleicons.org/instagram/E4405F" width="16" /> Instagram | `instagram.com` (`/p/`, `/reel/`, `/stories/`), `instagr.am`, `ddinstagram.com` | Reels / Stories / Photos | Direct Embed Extractor, InDown (`indown.net`) & FastDL (`fastdl.to`) |
 | <img src="https://cdn.simpleicons.org/tiktok/000000" width="16" /> TikTok | `tiktok.com`, `vt.tiktok.com` | Video (No WM) / Slide Photos / Live Photos | TikDownloader (`tikdownloader.io`) & TikTokIO (`tiktokio.com`), TikWM (`tikwm.com`) for photo posts |
-| <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Playlist / Album / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) & Ytmp3.gl (`ytmp3.gl`) |
+| <img src="https://cdn.simpleicons.org/youtube/FF0000" width="16" /> YouTube | `youtube.com`, `youtu.be`, `music.youtube.com` | Playlist / Album / MP4 / MP3 | Ytmp3.gg (`media.ytmp3.gg`) & Ytmp3.click (`ytmp3.click`) |
 | <img src="https://cdn.simpleicons.org/x/000000" width="16" /> Twitter (X) | `twitter.com`, `x.com` | HD Video / GIFs | TwitterVideoDownloader (`twittervideodownloader.com`) & SaveTWT (`savetwt.com`) |
 | <img src="https://cdn.simpleicons.org/spotify/1DB954" width="16" /> Spotify | `open.spotify.com` (`track`, `album`, `playlist`, `/s/`) | Playlist / Album / MP3 | SpotiDown (`spotidown.app`) & SoundLoaders (`spotimate.app`) |
 | <img src="https://cdn.simpleicons.org/applemusic/FA243C" width="16" /> Apple Music | `music.apple.com` | Album / Playlist / MP3 Track | AplMate (`aplmate.com`) |

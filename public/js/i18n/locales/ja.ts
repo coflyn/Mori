@@ -421,7 +421,7 @@
   "server-desc-twitter":
     "サーバー 1: TVD (フルHD 1080p・720p・マルチ解像度)\nサーバー 2: SaveTWT (HD MP4・マルチ解像度)",
   "server-desc-youtube":
-    "サーバー 1: YTMP3.gg (マルチ解像度 1080p - 360p + MP3)\nサーバー 2: YTMP3.mobi (高速＆安定 MP4 / MP3)",
+    "サーバー 1: YTMP3.gg (マルチ解像度 1080p - 360p + MP3)\nサーバー 2: YTMP3.click (高速＆安定 MP4 / MP3)",
   "settings-desc": "アプリの設定",
   "shape-bubbles": "泡",
   "shape-fireflies": "ホタル",

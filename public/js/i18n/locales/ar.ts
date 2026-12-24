@@ -398,7 +398,7 @@ export default {
   "server-desc-spotify": "الخادم 1: SpotiDown (قوائم التشغيل والمسارات)\nالخادم 2: SoundLoaders (قوائم التشغيل والمسارات)",
   "server-desc-tiktok": "الخادم 1: TikTokIO (فيديو HD · صوت MP3 · عرض شرائح الصور)\nالخادم 2: TikDownloader (فيديو 1080p Full HD · صوت MP3 · عرض شرائح الصور)",
   "server-desc-twitter": "الخادم 1: TVD (فيديو Full HD 1080p · 720p)\nالخادم 2: SaveTWT (فيديو HD MP4 · دقات متعددة)",
-  "server-desc-youtube": "الخادم 1: YTMP3.gg (دقة متعددة 1080p - 360p + MP3)\nالخادم 2: YTMP3.mobi (سريع ومستقر MP4 / MP3)",
+  "server-desc-youtube": "الخادم 1: YTMP3.gg (دقة متعددة 1080p - 360p + MP3)\nالخادم 2: YTMP3.click (سريع ومستقر MP4 / MP3)",
   "settings-desc": "تخصيص تجربتك",
   "shape-bubbles": "فقاعات",
   "shape-fireflies": "يراعات",

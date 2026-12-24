@@ -398,7 +398,7 @@ export default {
   "server-desc-spotify": "Server 1: SpotiDown (Playlist at Single Track)\nServer 2: SoundLoaders (Playlist at Single Track)",
   "server-desc-tiktok": "Server 1: TikTokIO (HD Video · MP3 · Photo Slideshow)\nServer 2: TikDownloader (Full HD 1080p · MP3 · Photo Slideshow)",
   "server-desc-twitter": "Server 1: TVD (Full HD 1080p · 720p · Multi-Res)\nServer 2: SaveTWT (HD MP4 · Multi-Res)",
-  "server-desc-youtube": "Server 1: YTMP3.gg (Multi Resolution 1080p - 360p + MP3)\nServer 2: YTMP3.mobi (Mabilis at Matatag MP4 / MP3)",
+  "server-desc-youtube": "Server 1: YTMP3.gg (Multi Resolution 1080p - 360p + MP3)\nServer 2: YTMP3.click (Mabilis at Matatag MP4 / MP3)",
   "settings-desc": "I-configure ang iyong karanasan",
   "shape-bubbles": "Mga Bubble",
   "shape-fireflies": "Mga Alitaptap",

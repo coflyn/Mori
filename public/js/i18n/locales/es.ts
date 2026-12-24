@@ -402,7 +402,7 @@ export default {
   "server-desc-spotify": "Servidor 1: SpotiDown (listas y canciones sueltas)\nServidor 2: SoundLoaders (listas y canciones sueltas)",
   "server-desc-tiktok": "Servidor 1: TikTokIO (vídeo HD · MP3 · presentación de fotos)\nServidor 2: TikDownloader (Full HD 1080p · MP3 · presentación de fotos)",
   "server-desc-twitter": "Servidor 1: TVD (Full HD 1080p · 720p · varias resoluciones)\nServidor 2: SaveTWT (MP4 HD · varias resoluciones)",
-  "server-desc-youtube": "Servidor 1: YTMP3.gg (varias resoluciones, de 1080p a 360p + MP3)\nServidor 2: YTMP3.mobi (MP4 / MP3 rápido y estable)",
+  "server-desc-youtube": "Servidor 1: YTMP3.gg (varias resoluciones, de 1080p a 360p + MP3)\nServidor 2: YTMP3.click (MP4 / MP3 rápido y estable)",
   "settings-desc": "Configura tu experiencia",
   "shape-bubbles": "Burbujas",
   "shape-fireflies": "Luciérnagas",

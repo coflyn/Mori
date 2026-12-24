@@ -218,8 +218,8 @@ export async function scrapeDouyin(url: string) {
       if (apiItem) return buildResultFromItem(apiItem, url);
     }
 
-    // If clean URL is a slides URL, switch to share/video URL which contains full SSR data
-    if (itemId && clean.includes("/share/slides/")) {
+    // Only the share page still carries the data; www.douyin.com answers with a script challenge
+    if (itemId) {
       clean = `https://www.iesdouyin.com/share/video/${itemId}/`;
     }
 

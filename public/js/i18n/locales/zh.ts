@@ -402,7 +402,7 @@ export default {
   "server-desc-spotify": "服务器 1: SpotiDown (播放列表与单曲)\n服务器 2: SoundLoaders (播放列表与单曲)",
   "server-desc-tiktok": "服务器 1: TikTokIO (高清无水印 · MP3 · 图集幻灯)\n服务器 2: TikDownloader (1080p 超清 · MP3 · 图集幻灯)",
   "server-desc-twitter": "服务器 1: TVD (全高清 1080p · 720p · 多分辨率)\n服务器 2: SaveTWT (高清 MP4 · 多分辨率)",
-  "server-desc-youtube": "服务器 1: YTMP3.gg (多分辨率 1080p - 360p + MP3)\n服务器 2: YTMP3.mobi (快速稳定 MP4 / MP3)",
+  "server-desc-youtube": "服务器 1: YTMP3.gg (多分辨率 1080p - 360p + MP3)\n服务器 2: YTMP3.click (快速稳定 MP4 / MP3)",
   "settings-desc": "配置您的应用体验",
   "shape-bubbles": "气泡",
   "shape-fireflies": "萤火虫",

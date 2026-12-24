@@ -1,6 +1,6 @@
 import { CHROME_DESKTOP_UA } from "@mori/utils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
-import { convertWithConvert1s, convertWithYtmp3 } from "./youtubeConvert.js";
+import { convertWithConvert1s } from "./youtubeConvert.js";
 
 export let _ytSource: string | null = null;
 // The CLI still selects servers through this; the app passes the source argument
@@ -76,18 +76,17 @@ export async function scrapeYouTube(url: string, source?: string | null) {
         });
       }
 
-      console.warn("[ytmp3.gg] Failed, falling back to ytmp3.gl...");
+      console.warn("[ytmp3.gg] Failed, falling back to ytmp3.click...");
       return await scrapeYouTube(url, "mobi");
     }
 
     if (src === "mobi") {
-      const mp3Url = await convertWithYtmp3(videoId!, "mp3");
-      const mp4Url = await convertWithYtmp3(videoId!, "mp4");
-      const downloads = [];
-      if (mp4Url) downloads.push({ type: "MP4", url: mp4Url });
-      if (mp3Url) downloads.push({ type: "MP3", url: mp3Url });
-      if (!downloads.length)
-        throw new Error("Failed to get download links. Try again.");
+      // Converting takes longer the longer the video is, so it waits until a format is picked
+      const downloads = ["mp4", "mp3"].map((ext) => ({
+        type: ext.toUpperCase(),
+        url: `youtube_resolve:${videoId}|||${ext}||||||mobi`,
+        ext,
+      }));
       return createScraperResult(true, { ...meta, downloads, sourceUrl: url });
     }
 

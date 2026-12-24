@@ -93,7 +93,8 @@ export async function scrapeRedNote(url: string) {
         try {
           const rawJson = matchState[1]
             .replace(/;\s*$/, "")
-            .replace(/:\s*undefined/g, ":null");
+            .replace(/:\s*undefined/g, ":null")
+            .replace(/new Set\((\[[^\]]*\])\)/g, "$1");
           const state = JSON.parse(rawJson);
           const noteData = findNoteObjectFromState(state);
 
@@ -236,7 +237,19 @@ export async function scrapeRedNote(url: string) {
 
     let extractedNoteId = null;
 
-    const userAgentsToTry = [CHROME_DESKTOP_UA, CHROME_MOBILE_UA];
+    // rednote.com sends desktop visitors to a login page, so mobile goes first
+    const userAgentsToTry = [CHROME_MOBILE_UA, CHROME_DESKTOP_UA];
+
+    const limitError = new Error("RedNote is limiting requests right now. Try again later.");
+    const checkLimit = (pageUrl: string) => {
+      if (pageUrl.includes("/website-login/error")) throw limitError;
+    };
+
+    // The login page keeps the post link, with its xsec_token, in redirectPath
+    const unwrapLoginUrl = (pageUrl: string) => {
+      const m = pageUrl.match(/[?&]redirectPath=([^&]+)/);
+      return m ? decodeURIComponent(m[1]).replace(/^http:/, "https:") : pageUrl;
+    };
 
     // Resolve redirection if it's a short URL (xhslink.com or xhslink.cn)
     if (cleanUrl.includes("xhslink.com") || cleanUrl.includes("xhslink.cn")) {
@@ -253,6 +266,8 @@ export async function scrapeRedNote(url: string) {
             "RedNote Redirect",
           );
 
+          checkLimit(redirectRes.url || "");
+
           const resHtml =
             typeof redirectRes.data === "string" ? redirectRes.data : "";
           const extracted = extractMediaFromHtml(resHtml);
@@ -265,17 +280,22 @@ export async function scrapeRedNote(url: string) {
             redirectRes.headers?.location ||
             redirectRes.headers?.Location ||
             "";
-          const targetSearchStr = `${redirectRes.url || ""} ${locationHdr} ${resHtml}`;
-          const noteIdMatch = targetSearchStr.match(/\/([a-f0-9]{24})/i);
+          const finalUrl = unwrapLoginUrl(redirectRes.url || "");
+          const targetSearchStr = `${finalUrl} ${locationHdr} ${resHtml}`;
+          // Asset file names also hold 24 hex characters, so the path has to match too
+          const noteIdMatch = targetSearchStr.match(
+            /\/(?:explore|discovery\/item|red_video)\/([a-f0-9]{24})/i,
+          );
           if (noteIdMatch) {
             extractedNoteId = noteIdMatch[1];
           }
 
-          if (redirectRes.url && !redirectRes.url.includes("xhslink.com")) {
-            cleanUrl = redirectRes.url;
+          if (finalUrl && !finalUrl.includes("xhslink.com")) {
+            cleanUrl = finalUrl;
             break;
           }
         } catch (e) {
+          if (e === limitError) throw e;
           console.error("RedNote redirect resolve failed:", e);
         }
       }
@@ -298,11 +318,7 @@ export async function scrapeRedNote(url: string) {
       urlsToTry.push(cleanUrl);
     }
     if (extractedNoteId) {
-      urlsToTry.push(`https://www.xiaohongshu.com/explore/${extractedNoteId}`);
-      urlsToTry.push(
-        `https://www.rednote.com/discovery/item/${extractedNoteId}`,
-      );
-      urlsToTry.push(`https://www.rednote.com/explore/${extractedNoteId}`);
+      // One fallback only: it redirects to rednote.com by region, and many requests get the user limited
       urlsToTry.push(
         `https://www.xiaohongshu.com/discovery/item/${extractedNoteId}`,
       );
@@ -311,10 +327,10 @@ export async function scrapeRedNote(url: string) {
     for (const targetUrl of urlsToTry) {
       for (const ua of userAgentsToTry) {
         try {
-          const html = await scraperFetch(
+          const res = await scraperFetch(
             {
               url: targetUrl,
-              parseJson: false,
+              rawResponse: true,
               headers: {
                 "User-Agent": ua,
                 Cookie:
@@ -325,11 +341,13 @@ export async function scrapeRedNote(url: string) {
             "RedNote Direct HTML",
           );
 
-          const extracted = extractMediaFromHtml(html);
+          checkLimit(res.url || "");
+          const extracted = extractMediaFromHtml(res.data);
           if (extracted) {
             return createScraperResult(true, extracted);
           }
         } catch (directErr) {
+          if (directErr === limitError) throw directErr;
           console.error(
             "RedNote direct HTML fetch failed for",
             targetUrl,
