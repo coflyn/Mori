@@ -27,6 +27,13 @@ Mori is distributed outside Google Play without commercial certificates, so Play
 2. Tap Install Anyway.
 3. You can verify the APK on [VirusTotal](https://www.virustotal.com/) before installing.
 
+### Flagged as harmful after install
+Play Protect may also report an installed copy of Mori as harmful. This is a false positive. Play Protect doesn't show a reason, but the likely trigger is two sensitive permissions in an app from outside Google Play:
+- All files access (`MANAGE_EXTERNAL_STORAGE`) lets Mori save downloads to the folder you choose.
+- Install unknown apps (`REQUEST_INSTALL_PACKAGES`) lets Mori install its own updates.
+
+You can check where the APK comes from. Since v4.8.0, GitHub Actions builds it from the public source code and uploads it to the [releases page](https://github.com/coflyn/Mori/releases), and the [build logs](https://github.com/coflyn/Mori/actions/workflows/build-mobile.yml) are public. Download Mori only from that page, because copies on other sites may have been modified.
+
 ## Desktop CLI
 
 Run Mori from the terminal:

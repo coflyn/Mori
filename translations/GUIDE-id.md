@@ -27,6 +27,13 @@ Mori didistribusikan di luar Google Play Store tanpa sertifikat komersial, jadi 
 2. Pilih Tetap Install (Install Anyway).
 3. Kamu bisa cek file APK di [VirusTotal](https://www.virustotal.com/) sebelum memasang.
 
+### Ditandai berbahaya setelah terpasang
+Play Protect juga bisa menandai Mori yang sudah terpasang sebagai aplikasi berbahaya. Ini false positive (salah deteksi). Play Protect tidak menampilkan alasannya, tapi kemungkinan pemicunya adalah dua izin sensitif pada aplikasi dari luar Google Play:
+- Akses semua file (`MANAGE_EXTERNAL_STORAGE`) dipakai untuk menyimpan hasil download ke folder pilihan kamu.
+- Instal aplikasi tidak dikenal (`REQUEST_INSTALL_PACKAGES`) dipakai untuk memasang update Mori.
+
+Kamu bisa cek sendiri asal APK-nya. Sejak v4.8.0, GitHub Actions mem-build APK dari source code publik lalu mengunggahnya ke [halaman rilis](https://github.com/coflyn/Mori/releases), dan [log build-nya](https://github.com/coflyn/Mori/actions/workflows/build-mobile.yml) terbuka untuk umum. Download Mori hanya dari halaman itu, karena salinan di situs lain bisa saja sudah diubah.
+
 ## Desktop CLI
 
 Jalankan Mori langsung lewat terminal:

@@ -27,6 +27,13 @@ Mori 是开源应用，不通过 Google Play 商店分发，没有商业证书�
 2. 点击“仍然安装”。
 3. 安装前可将 APK 上传至 [VirusTotal](https://www.virustotal.com/) 扫描。
 
+### 安装后被标记为有害应用
+Play 保护机制也可能将已安装的 Mori 标记为有害应用。这是误报。Play 保护机制不会显示具体原因，但很可能是因为 Mori 来自 Google Play 之外，并且申请了两项敏感权限：
+- 所有文件访问权限（`MANAGE_EXTERNAL_STORAGE`）：用于将下载内容保存到你选择的文件夹。
+- 安装未知应用（`REQUEST_INSTALL_PACKAGES`）：用于安装 Mori 自身的更新。
+
+你可以自行核实 APK 的来源。从 v4.8.0 起，GitHub Actions 使用公开的源代码构建 APK，并上传到[发布页面](https://github.com/coflyn/Mori/releases)，[构建日志](https://github.com/coflyn/Mori/actions/workflows/build-mobile.yml)也是公开的。请只从该页面下载 Mori，其他网站上的副本可能被修改过。
+
 ## 桌面 CLI
 
 在终端中直接运行 Mori：
