@@ -258,6 +258,13 @@ const patchedMp4Buffer = await patchedMp4Blob.arrayBuffer();
 const patchedMp4Dv = new DataView(patchedMp4Buffer);
 assert.equal(patchedMp4Dv.getUint32(32), 18000); // 18s = 18000ms at timescale 1000
 
+// Only the header is patched; the rest of a big file must come back unchanged
+const bigTail = new Uint8Array(2 * 1024 * 1024).map((_, i) => i % 251);
+const bigPatched = await patchMediaDuration(new Blob([rawMp4, bigTail], { type: "video/mp4" }), 18.0);
+const bigBytes = Buffer.from(await bigPatched.arrayBuffer());
+assert.equal(bigBytes.readUInt32BE(32), 18000);
+assert.ok(bigBytes.subarray(rawMp4.length).equals(Buffer.from(bigTail)));
+
 // Video Compressor validation
 const est1 = estimateCompressedSize(20 * 1024 * 1024, 60, "medium");
 assert.ok(est1.estimatedBytes > 0);
@@ -276,15 +283,6 @@ await assert.rejects(
     await compressVideo(null);
   },
   { message: /Invalid video file provided/i },
-);
-
-await assert.rejects(
-  async () => {
-    const hugeBlob = new Blob([]);
-    Object.defineProperty(hugeBlob, "size", { value: 300 * 1024 * 1024 });
-    await compressVideo(hugeBlob);
-  },
-  { message: /too large/i },
 );
 
 await assert.rejects(

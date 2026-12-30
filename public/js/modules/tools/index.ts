@@ -7,6 +7,8 @@ import {
   pauseAllMedia,
   Filesystem,
   escapeHtml as esc,
+  requestWakeLock,
+  releaseWakeLock,
 } from "../../utils/index.ts";
 import { startNativeDownload } from "../../ui/nativeDownload.ts";
 import {
@@ -1940,6 +1942,8 @@ function initVideoCompressorController() {
     }
 
     try {
+      // Compression plays the video in real time, and it stalls when the screen turns off
+      await requestWakeLock(true);
       const res = await compressVideo(selectedFile, {
         level: selectedLevel,
         scale: customScale,
@@ -1967,6 +1971,7 @@ function initVideoCompressorController() {
     } catch (err) {
       showToast((err as Error).message || t("err-compress-video"));
     } finally {
+      releaseWakeLock();
       runBtn.disabled = false;
       loader?.classList.add("hidden");
     }

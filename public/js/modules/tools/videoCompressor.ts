@@ -2,7 +2,8 @@
 
 import { patchMediaDuration, getSupportedVideoMime, getVideoInfo } from "./fpsConverter.ts";
 
-const MAX_SAFE_VIDEO_SIZE = 250 * 1024 * 1024; // 250MB limit to prevent WebView OOM
+// The input streams from disk, so only the recorded output counts toward memory
+const MAX_OUTPUT_SIZE = 500 * 1024 * 1024;
 
 export { getVideoInfo };
 
@@ -74,10 +75,6 @@ export async function compressVideo(
 ) {
   if (!file || !(file instanceof Blob || file instanceof File)) {
     throw new Error("Invalid video file provided.");
-  }
-
-  if (file.size > MAX_SAFE_VIDEO_SIZE) {
-    throw new Error("Video file is too large for in-browser compression (>250MB).");
   }
 
   if (typeof document === "undefined") {
@@ -186,6 +183,11 @@ export async function compressVideo(
           6_000_000,
           Math.max(800_000, Math.round(pixels * 30 * 0.06)),
         );
+
+        if ((finalBitrate * duration) / 8 > MAX_OUTPUT_SIZE) {
+          cleanup();
+          return reject(new Error("The compressed video would be over 500 MB. Pick a smaller size or a lower bitrate."));
+        }
 
         const canvas = document.createElement("canvas");
         canvas.width = targetWidth;

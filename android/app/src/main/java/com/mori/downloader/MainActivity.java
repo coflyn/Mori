@@ -232,7 +232,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public boolean saveBase64File(String base64Data, String folder, String fileName) {
+        public boolean saveBase64File(String base64Data, String folder, String fileName, boolean append, boolean last) {
             File targetFile = null;
             try {
                 if (base64Data == null || fileName == null || base64Data.isEmpty() || fileName.isEmpty()) return false;
@@ -241,12 +241,12 @@ public class MainActivity extends BridgeActivity {
                 File dir = MediaPaths.targetDir(folder, MediaPaths.hasAllFiles(MainActivity.this));
                 
                 targetFile = new File(dir, fileName);
-                try (FileOutputStream fos = new FileOutputStream(targetFile)) {
+                try (FileOutputStream fos = new FileOutputStream(targetFile, append)) {
                     fos.write(bytes);
                     fos.flush();
                 }
                 
-                MediaPaths.scan(MainActivity.this, targetFile);
+                if (last) MediaPaths.scan(MainActivity.this, targetFile);
                 return true;
             } catch (Throwable e) {
                 // Throwable so OutOfMemoryError on big files falls back to JS instead of crashing

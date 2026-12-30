@@ -11,6 +11,21 @@ type SaveBlobMeta = {
   type?: string;
 };
 
+// Big videos are saved piece by piece: one base64 string of the whole file runs out of memory
+const CHUNK_SIZE = 6 * 1024 * 1024;
+
+function readBase64(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || "");
+      resolve(res.slice(res.indexOf(",") + 1));
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function saveBlobToMori(blob: Blob, fileName: string, folder = "Download/Mori", meta: SaveBlobMeta = {}) {
   if (!blob) {
     showToast(t("toast-no-data"));
@@ -42,18 +57,9 @@ export async function saveBlobToMori(blob: Blob, fileName: string, folder = "Dow
     );
   };
 
-  let base64Data = "";
+  let firstChunk = "";
   try {
-    const reader = new FileReader();
-    base64Data = await new Promise((resolve, reject) => {
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        const commaIdx = res.indexOf(",");
-        resolve(commaIdx !== -1 ? res.slice(commaIdx + 1) : res);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
+    firstChunk = await readBase64(blob.slice(0, CHUNK_SIZE));
   } catch (err) {
     showToast(t("toast-process-failed"));
     return { success: false, error: (err as Error).message };
@@ -62,7 +68,11 @@ export async function saveBlobToMori(blob: Blob, fileName: string, folder = "Dow
   // Android bridge first, it is the most reliable
   if (typeof window !== "undefined" && window.MoriMainBridge?.saveBase64File) {
     try {
-      const ok = window.MoriMainBridge.saveBase64File(base64Data, folder, fileName);
+      let ok = window.MoriMainBridge.saveBase64File(firstChunk, folder, fileName, false, blob.size <= CHUNK_SIZE);
+      for (let pos = CHUNK_SIZE; ok && pos < blob.size; pos += CHUNK_SIZE) {
+        const data = await readBase64(blob.slice(pos, pos + CHUNK_SIZE));
+        ok = window.MoriMainBridge.saveBase64File(data, folder, fileName, true, pos + CHUNK_SIZE >= blob.size);
+      }
       if (ok) {
         triggerHaptic("success");
         showToast(t("toast-saved-file", { name: fileName }));
@@ -92,9 +102,16 @@ export async function saveBlobToMori(blob: Blob, fileName: string, folder = "Dow
           await Filesystem.writeFile({
             path: `${targetFolder}/${fileName}`,
             directory: dir,
-            data: base64Data,
+            data: firstChunk,
             recursive: true,
           });
+          for (let pos = CHUNK_SIZE; pos < blob.size; pos += CHUNK_SIZE) {
+            await Filesystem.appendFile({
+              path: `${targetFolder}/${fileName}`,
+              directory: dir,
+              data: await readBase64(blob.slice(pos, pos + CHUNK_SIZE)),
+            });
+          }
 
           const fullSavedPath = `${targetFolder}/${fileName}`;
           const shouldSaveToPhotos =

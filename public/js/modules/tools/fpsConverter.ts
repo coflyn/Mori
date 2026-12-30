@@ -89,15 +89,18 @@ export async function patchMp4Duration(blob: Blob, durationSec: number) {
   }
 }
 
+// The duration fields sit in the first bytes, so the rest of a big file is never read into memory
+const HEADER_SIZE = 1024 * 1024;
+
 export async function patchMediaDuration(blob: Blob, durationSec: number) {
   if (!blob || durationSec <= 0) return blob;
-  if (blob.type.includes("mp4")) {
-    return patchMp4Duration(blob, durationSec);
-  }
-  if (blob.type.includes("webm")) {
-    return injectWebmDuration(blob, durationSec);
-  }
-  return blob;
+  const isMp4 = blob.type.includes("mp4");
+  if (!isMp4 && !blob.type.includes("webm")) return blob;
+  const head = blob.slice(0, HEADER_SIZE, blob.type);
+  const patched = isMp4
+    ? await patchMp4Duration(head, durationSec)
+    : await injectWebmDuration(head, durationSec);
+  return new Blob([patched, blob.slice(HEADER_SIZE)], { type: blob.type });
 }
 
 // MediaRecorder WebM has no Duration in Info, so players show an unknown length; insert one
