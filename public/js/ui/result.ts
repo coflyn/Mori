@@ -970,10 +970,8 @@ export function renderResult(result: ScraperResult, originalUrl: string) {
 
         let currentFailedIndices: number[] = [];
 
-        const concurrentSetting =
+        const concurrentLimit =
           parseInt(localStorage.getItem("mori_concurrent") || "1", 10) || 1;
-        // Honor full concurrent limit up to 5 without capping audio/playlist to 3
-        const concurrentLimit = Math.max(1, Math.min(5, concurrentSetting));
 
         let completedCount = 0;
         const files = indicesToProcess.map((i) => {
