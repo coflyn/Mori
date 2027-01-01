@@ -139,6 +139,10 @@ document.getElementById("guideWaChannelBtn")?.addEventListener("click", () => {
   openExternalUrl("https://whatsapp.com/channel/0029VbDXoqs6mYPSVp4UcT2A");
 });
 
+document.getElementById("guideDiscordBtn")?.addEventListener("click", () => {
+  openExternalUrl("https://discord.gg/7e4zUg7z8x");
+});
+
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initUserGuide);
 } else {

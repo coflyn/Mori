@@ -104,6 +104,8 @@
   "glass-liquid": "リキッドガラス（ベータ）",
   "glass-off": "オフ (単色)",
   "glass-subtle": "控えめ",
+  "guide-discord": "質問や不具合の報告は、Discord サーバーへどうぞ。",
+  "guide-discord-action": "Discord に参加 →",
   "guide-step-1":
     "TikTok、Instagram、YouTube、SoundCloud、Weiboなど18以上のプラットフォームからリンクをコピーします。",
   "guide-step-2":
@@ -733,6 +735,7 @@
   "label-diag-errors": "最近のエラー",
   "label-diag-config": "ネットワーク設定",
   "label-diag-bridge": "ネイティブブリッジ",
+  "guide-warning-fake": "Mori は無料です。改変されたものや転売されているものが出回っています。お金を払わず、必ず github.com/coflyn/Mori からダウンロードしてください。",
   "guide-warning-long": "注意：30分以上の長時間動画（YouTubeやBilibiliなど）は、メモリや通信制限により非常に遅くなったり失敗する場合があります。",
   "label-clean-filename": "ファイル名を整理",
   "toast-clean-filename-on": "ファイル名整理を有効にしました",

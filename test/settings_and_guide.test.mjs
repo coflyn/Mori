@@ -110,8 +110,11 @@ assert.ok(
 const locales = ["ar", "en", "hi", "id", "ja", "ko", "ru", "tl", "zh"];
 const requiredKeys = [
   "btn-join",
+  "guide-discord",
+  "guide-discord-action",
   "guide-wa-action",
   "guide-wa-channel",
+  "guide-warning-fake",
   "label-community",
   "label-whatsapp-channel",
   "label-tools-autoclean",

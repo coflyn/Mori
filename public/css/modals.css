@@ -81,7 +81,13 @@
 .guide-footer {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px;
+  /* Keeps Close in view while the guide scrolls */
+  position: sticky;
+  bottom: -24px;
+  margin-bottom: -24px;
+  padding: 12px 0 24px;
+  background: var(--bg-color);
 }
 
 .guide-checkbox {
