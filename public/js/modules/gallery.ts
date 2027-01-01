@@ -37,6 +37,7 @@ let galleryFilter = "all";
 let gallerySort = localStorage.getItem("mori_gallery_sort") || "newest";
 let galleryQuery = "";
 let activeScanPromise: Promise<GalleryItem[]> | null = null;
+let queuedScanPromise: Promise<GalleryItem[]> | null = null;
 let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null;
 const cardCache = new Map();
 let galleryNeedsRescan = false;
@@ -79,8 +80,16 @@ function historyFilePaths() {
     .filter(Boolean);
 }
 
-export async function scanGallery(force = false) {
-  if (activeScanPromise) return activeScanPromise;
+export async function scanGallery(force = false): Promise<GalleryItem[]> {
+  if (activeScanPromise) {
+    if (!force) return activeScanPromise;
+    // The running scan may have listed the folder before the newest file was saved
+    queuedScanPromise ??= activeScanPromise.catch(() => {}).then(() => {
+      queuedScanPromise = null;
+      return scanGallery(true);
+    });
+    return queuedScanPromise;
+  }
   if (!force && galleryItems.length > 0) return galleryItems;
 
   activeScanPromise = (async () => {

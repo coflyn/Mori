@@ -628,6 +628,31 @@ const saved = () => JSON.parse(localStorage.getItem("mori_history"));
   delete window.MoriMainBridge;
 }
 
+// Photos saved while the gallery is scanning are picked up by one more scan
+{
+  const { scanGallery } = await import("../public/js/modules/gallery.ts");
+  const saved = ["1.jpg"];
+  let scans = 0;
+  fakeFilesystem.readdir = async ({ path, directory }) => {
+    if (path !== "Download/Mori" || directory !== "EXTERNAL_STORAGE") throw new Error("missing");
+    scans++;
+    const files = saved.map((name) => ({ name, type: "file", size: 5, mtime: 9 }));
+    await sleep(20);
+    return { files };
+  };
+  localStorage.setItem("mori_history", "[]");
+  await sleep(850);
+  const results = [scanGallery(true)];
+  for (const name of ["2.jpg", "3.jpg", "4.jpg"]) {
+    await sleep(3);
+    saved.push(name);
+    results.push(scanGallery(true));
+  }
+  assert.deepEqual((await Promise.all(results)).map((items) => items.length), [1, 4, 4, 4]);
+  assert.equal(scans, 2);
+  delete fakeFilesystem.readdir;
+}
+
 // "Remove entries without files" only lists entries that surely have nothing on the device
 {
   const { findHistoryWithoutFiles } = await import("../public/js/modules/history.ts");
