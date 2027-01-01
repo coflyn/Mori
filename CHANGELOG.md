@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [4.10.1] - 2027-01-01
+
+### Added
+
+- The user guide shown on launch warns about modified and resold copies of Mori, and links to the Discord server.
+- `GUIDE.md` explains why Play Protect may flag Mori after installation, and how to check where the APK comes from (#54).
+
+### Changed
+
+- Download All follows **Concurrent Downloads** up to 20. It used to stop at 5.
+- The video compressor no longer refuses videos over 250 MB. The limit is now on the result, at about 500 MB.
+- Tools save files in parts on Android and iOS, so a large result no longer has to fit in memory at once.
+- iOS: the app starts through a scene (`UIScene`), which apps built with the iOS 27 SDK need in order to open.
+- YouTube Server 2 moved to ytmp3s.sc, and Instagram Server 2 to SnapSave.
+
+### Fixed
+
+- Fixed YouTube on both servers. Server 2 had moved to a new address, and when Server 1 refuses a copyrighted video, Mori now goes straight to Server 2.
+- Fixed Spotify failing when SpotiDown asks for a browser check. Mori now uses SoundLoaders, also for single tracks of an album or playlist.
+- Fixed Spotify Server 2 labelling single tracks as playlists and playlists as albums.
+- Fixed Facebook having no fallback. If SnapSave fails or takes longer than 15 seconds, Mori reads the video from the public Facebook page.
+- Fixed Instagram Server 2, and Instagram posts being titled "InDown".
+- Fixed photos missing from Gallery when they were saved while it was still scanning.
+
+---
+
 ## [4.10.0] - 2026-12-24
 
 ### Added

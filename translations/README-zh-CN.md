@@ -7,7 +7,7 @@
 <p align="center"><a href="../README.md">English</a> · <strong>简体中文</strong> · <a href="README-id.md">Bahasa Indonesia</a> · <a href="README-es.md">Español</a></p>
 
 <p align="center">
-  <img src="https://shieldcn.dev/badge/Version-v4.10.0.svg" alt="Version">
+  <img src="https://shieldcn.dev/badge/Version-v4.10.1.svg" alt="Version">
   <a href="https://www.npmjs.com/package/@coflyn/mori"><img src="https://shieldcn.dev/npm/@coflyn/mori.svg" alt="NPM Version"></a>
   <img src="https://shieldcn.dev/github/downloads/coflyn/Mori.svg" alt="Downloads">
   <img src="https://shieldcn.dev/github/stars/coflyn/Mori.svg" alt="Stars">
