@@ -72,7 +72,7 @@ jobs:
 
       - name: Upload Release Asset (Android)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: android/app/build/outputs/apk/release/*.apk
         env:
@@ -117,7 +117,7 @@ jobs:
 
       - name: Upload Release Asset (iOS)
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: dist-assets/*.ipa
         env:
