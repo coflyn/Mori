@@ -24,7 +24,7 @@ export function setSpotifySource(source: string | null) {
   _spSource = source;
 }
 
-export async function scrapeSpotify(url: string, source?: string | null) {
+export async function scrapeSpotify(url: string, source?: string | null, isFallback = false): Promise<any> {
   const src = source === undefined ? _spSource : source;
   _spSource = null;
   if (!src) {
@@ -253,12 +253,13 @@ export async function scrapeSpotify(url: string, source?: string | null) {
           downloads,
           sourceUrl: url,
         });
-      } catch (soundloadersErr) {
+      } catch (soundloadersErr: any) {
+        if (isFallback) return createScraperResult(false, soundloadersErr.message, currentStatus);
         console.warn(
           "[SoundLoaders] Failed, falling back to SpotiDown...",
           soundloadersErr,
         );
-        return await scrapeSpotify(url, "spotidown");
+        return await scrapeSpotify(url, "spotidown", true);
       }
     }
 
@@ -381,6 +382,11 @@ export async function scrapeSpotify(url: string, source?: string | null) {
       sourceUrl: url,
     });
   } catch (err: any) {
+    if (!isFallback) {
+      console.warn("[SpotiDown] Failed, falling back to SoundLoaders...", err);
+      const other = await scrapeSpotify(url, "soundloaders", true);
+      if (other.status) return other;
+    }
     return createScraperResult(false, err.message, err.status ?? currentStatus);
   }
 }
@@ -406,14 +412,12 @@ function parseSoundloadersTracks(html: string) {
   const img = doc.querySelector(".spotimate img, .spotifymate img, .dltracks img");
   if (img) out.thumbnail = img.getAttribute("src") || "";
 
-  const titleEl = doc.querySelector("[itemprop='name'], h2, h3");
-  if (titleEl) out.title = titleEl.textContent.trim();
-
-  const artistEl = doc.querySelector(".spotimate-middle p, .spotifymate-middle p, .grid-text");
-  if (artistEl) out.artist = artistEl.textContent.trim();
-
-  if (html.includes("playlist-songs") || html.includes("Playlist") || html.includes("dltracks")) {
-    out.type = html.includes("Album") ? "album" : "playlist";
+  // Albums and playlists have a header; a single track is named by its own data below
+  const collection = doc.querySelector("[data-kind]");
+  if (collection) {
+    out.type = (collection.getAttribute("data-kind") || "").toLowerCase();
+    out.title = collection.querySelector(".sm-collection-summary h3")?.textContent?.trim() || "";
+    out.artist = collection.querySelector(".sm-collection-summary h3 + p")?.textContent?.trim() || "";
   }
 
   doc.querySelectorAll("form").forEach((form) => {
@@ -443,7 +447,7 @@ function parseSoundloadersTracks(html: string) {
 
     if (!out.thumbnail && track.thumbnail) out.thumbnail = track.thumbnail;
     if (!out.title && track.title) out.title = track.title;
-    if (!out.artist && track.artist) out.artist = track.artist;
+    if (!out.artist && track.artist && !collection) out.artist = track.artist;
 
     out.tracks.push(track);
   });

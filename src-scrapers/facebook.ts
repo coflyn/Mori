@@ -1,34 +1,30 @@
 import {
   CHROME_UA,
+  CHROME_DESKTOP_UA,
   getCookiesFromHeaders,
   serializeData,
   decodeSnapSave,
   extractFinalUrl,
 } from "@mori/utils";
-import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { scraperFetch, createScraperResult, type ScraperResult } from "./httpHelper.js";
 import type { ConvertOptions } from "./youtubeConvert.js";
 
-export async function scrapeFacebook(url: string) {
-  let currentStatus = null;
-  try {
-    const headers = {
-      "User-Agent": CHROME_UA,
-      Origin: "https://snapsave.app",
-      Referer: "https://snapsave.app/id",
-    };
+// SnapSave answers in about 6 seconds or hangs until the request times out
+const SNAPSAVE_LIMIT_MS = 15000;
 
-    const r1 = await scraperFetch(
-      {
-        url: "https://snapsave.app/id",
-        headers: { ...headers, Accept: "text/html" },
-        rawResponse: true,
-      },
+// Returns SnapSave's decoded reply for a Facebook or Instagram link
+export async function requestSnapSave(url: string): Promise<{ status: number; html: string }> {
+  const headers = {
+    "User-Agent": CHROME_UA,
+    Origin: "https://snapsave.app",
+    Referer: "https://snapsave.app/id",
+  };
+  const ask = async () => {
+    const home = await scraperFetch(
+      { url: "https://snapsave.app/id", headers: { ...headers, Accept: "text/html" }, rawResponse: true },
       "SnapSave Main",
     );
-    currentStatus = r1.status;
-    const cookies = getCookiesFromHeaders(r1.headers);
-
-    const r2Res = await scraperFetch(
+    const res = await scraperFetch(
       {
         url: "https://snapsave.app/action.php?lang=id",
         method: "POST",
@@ -36,15 +32,83 @@ export async function scrapeFacebook(url: string) {
         headers: {
           ...headers,
           "Content-Type": "application/x-www-form-urlencoded",
-          Cookie: cookies,
+          Cookie: getCookiesFromHeaders(home.headers),
         },
         rawResponse: true,
       },
       "SnapSave Action",
     );
-    currentStatus = r2Res.status;
+    return { status: res.status, html: String(decodeSnapSave(res.data) || "") };
+  };
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("SnapSave took too long to answer.")), SNAPSAVE_LIMIT_MS);
+  });
+  return Promise.race([ask(), limit]).finally(() => clearTimeout(timer));
+}
 
-    const decodedHtml = decodeSnapSave(r2Res.data);
+export async function scrapeFacebook(url: string): Promise<ScraperResult> {
+  const snapsave = await scrapeSnapSave(url);
+  if (snapsave.status) return snapsave;
+  try {
+    return await scrapeFacebookPage(url);
+  } catch (err) {
+    console.warn("[Facebook] Page fallback failed:", err);
+    return snapsave;
+  }
+}
+
+const jsonString = (raw: string): string => JSON.parse(`"${raw}"`);
+
+// Finds the SD and HD files of one video in a public Facebook page, which can list other videos too
+export function parseFacebookPage(html: string, pageUrl: string) {
+  const id = /(?:\/videos\/(?:[^/?]+\/)?|\/reel\/|[?&]v=)(\d+)/.exec(pageUrl)?.[1];
+  const links: Record<string, string> = {};
+  let owner = "";
+  for (const m of html.matchAll(/"id":"(\d+)"|"browser_native_(hd|sd)_url":"([^"]+)"/g)) {
+    if (m[1]) owner = m[1];
+    else if ((!id || owner === id) && !links[m[2]]) links[m[2]] = jsonString(m[3]);
+  }
+  const meta = (name: string) => {
+    const tag = new RegExp(`<meta property="og:${name}" content="[^"]*"`).exec(html)?.[0];
+    const doc = tag && new DOMParser().parseFromString(`${tag}>`, "text/html");
+    return (doc && doc.querySelector("meta")?.getAttribute("content")) || "";
+  };
+  // "65K views · 1.3K reactions | Title | Page"
+  const title = meta("title").replace(/^[^|]*\b(?:views|reactions)\b[^|]*\|\s*/, "").replace(/\s*\|[^|]*$/, "").trim();
+  return { links, title, thumbnail: meta("image") };
+}
+
+async function scrapeFacebookPage(url: string) {
+  const res = await scraperFetch(
+    {
+      url,
+      headers: {
+        "User-Agent": CHROME_DESKTOP_UA,
+        Accept: "text/html",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+        // Reel pages answer 400 without it
+        "Sec-Fetch-Site": "none",
+      },
+      rawResponse: true,
+    },
+    "Facebook",
+  );
+  const { links, title, thumbnail } = parseFacebookPage(String(res.data || ""), res.url || url);
+  const downloads = ["hd", "sd"].filter((q) => links[q]).map((q) => ({ type: q.toUpperCase(), url: links[q] }));
+  if (!downloads.length) throw new Error("No public video on this Facebook page.");
+  return createScraperResult(true, { title: shortTitle(title || "Facebook Media"), thumbnail, downloads, sourceUrl: url });
+}
+
+const shortTitle = (title: string) => (title.length > 90 ? title.substring(0, 87) + "..." : title);
+
+async function scrapeSnapSave(url: string) {
+  let currentStatus = null;
+  try {
+    const reply = await requestSnapSave(url);
+    currentStatus = reply.status;
+    const decodedHtml = reply.html;
     const parser = new DOMParser();
     const doc = parser.parseFromString(decodedHtml, "text/html");
     const downloads: { type: string; url: string; isRender?: boolean }[] = [];
@@ -111,12 +175,8 @@ export async function scrapeFacebook(url: string) {
         fbTitle = txt;
       }
     }
-    if (fbTitle.length > 90) {
-      fbTitle = fbTitle.substring(0, 87) + "...";
-    }
-
     return createScraperResult(true, {
-      title: fbTitle,
+      title: shortTitle(fbTitle),
       thumbnail,
       downloads,
       sourceUrl: url,

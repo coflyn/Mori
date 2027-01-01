@@ -1,7 +1,7 @@
 {
-  "scraperVersion": 23,
-  "updatedAt": 1798072433215,
+  "scraperVersion": 24,
+  "updatedAt": 1798767749136,
   "minAppVersion": "4.3.0",
-  "sourceHash": "7816aab064b6bb1773fc8bcce57de15063618ab41a0357a211b8390a8ac70404",
-  "changelog": "Fix RedNote share links, YouTube Server 2, TikTok Server 1, Spotify Server 1 and Douyin links"
+  "sourceHash": "3b89ce39dbf1a82dc5de7bc38f9040690bdd2446dc366075a2c6fe3913dcd45a",
+  "changelog": "Fix YouTube, Spotify, Facebook and Instagram downloads"
 }

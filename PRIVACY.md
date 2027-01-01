@@ -10,15 +10,15 @@ The file itself is downloaded from wherever the service points: usually the plat
 
 | Platform | Sent to |
 | :--- | :--- |
-| Instagram | InDown (`indown.net`), or Instagram's embed page with FastDL (`fastdl.to`) as fallback, depending on the server you pick |
+| Instagram | InDown (`indown.net`) or SnapSave (`snapsave.app`), with Instagram's embed page as the last fallback |
 | TikTok | TikTokIO (`tiktokio.com`) or TikDownloader (`tikdownloader.io`). Photo posts go to TikWM (`tikwm.com`). |
-| YouTube | YouTube's oEmbed API for the title. Server 1 is ytmp3.gg (`media.ytmp3.gg`, `hub.convert1s.com`, and the download host it assigns to each job). Server 2 is ytmp3.click (`ytmp3.click`, `*.gammacloud.net`, and its fallback `fancy-sea-5d3d.holy-breeze-fec5.workers.dev`). If one server fails, Mori tries the other. Playlist tracks try ytmp3.gg first. |
+| YouTube | YouTube's oEmbed API for the title. Server 1 is ytmp3.gg (`media.ytmp3.gg`, `hub.convert1s.com`, and the download host it assigns to each job). Server 2 is ytmp3s.sc (`ytmp3s.sc`, `*.gammacloud.net`, and its fallback `floral-haze-c337.holy-breeze-fec5.workers.dev`). If one server fails, Mori tries the other. Playlist tracks try ytmp3.gg first. |
 | Twitter (X) | TwitterVideoDownloader (`twittervideodownloader.com`) or SaveTWT (`savetwt.com`), plus FxTwitter (`api.fxtwitter.com`) for the tweet text |
 | Spotify | SpotiDown (`spotidown.app`) and SoundLoaders (`spotimate.app`, `soundloaders.app`) |
 | Apple Music | AplMate (`aplmate.com`) |
 | SoundCloud | SoundCloud only |
 | Pinterest | Pinterest, then PinDown (`pindown.io`) |
-| Facebook | SnapSave (`snapsave.app`) |
+| Facebook | SnapSave (`snapsave.app`). If it fails, Mori reads the public page on `facebook.com` itself. |
 | Threads | Threadster (`threadster.app`) |
 | Reddit | RapidSave (`rapidsave.com`), and Reddit's oEmbed API for the thumbnail |
 | Bandcamp | Bandcamp, then BandcampDownloader (`bandcampdownloader.app`) |

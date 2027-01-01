@@ -99,12 +99,12 @@ const SERVERS: Record<string, ServerOption[]> = {
     {
       id: "savevid",
       name: "Server 2",
-      sub: "FastDL (Reels & Photos)",
+      sub: "SnapSave (Reels & Photos)",
     },
   ],
   youtube: [
     { id: "gg", name: "Server 1", sub: "YTMP3.gg (1080p / MP3)" },
-    { id: "mobi", name: "Server 2", sub: "YTMP3.click (Fast MP4/MP3)" },
+    { id: "mobi", name: "Server 2", sub: "YTMP3s.sc (Fast MP4/MP3)" },
   ],
   twitter: [
     { id: "tvd", name: "Server 1", sub: "TVD (1080p / 720p)" },
@@ -438,11 +438,11 @@ async function triggerDownload(dlItem: Download, title: string, idx: number) {
       dlHeaders.Origin = "https://media.ytmp3.gg";
     } else if (
       finalUrl.includes("holy-breeze-fec5.workers.dev") ||
-      finalUrl.includes("ytmp3.click") ||
+      finalUrl.includes("ytmp3s.sc") ||
       finalUrl.includes("gammacloud.net")
     ) {
-      dlHeaders.Referer = "https://ytmp3.click/";
-      dlHeaders.Origin = "https://ytmp3.click";
+      dlHeaders.Referer = "https://ytmp3s.sc/";
+      dlHeaders.Origin = "https://ytmp3s.sc";
     } else if (
       finalUrl.includes("ymcdn.org") ||
       finalUrl.includes("ytmp3.mobi")

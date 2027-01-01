@@ -12,9 +12,9 @@ const GG_HEADERS = {
   "User-Agent": CHROME_UA,
   Accept: "application/json, text/plain, */*",
 };
-const GL_SITE = "https://ytmp3.click";
+const GL_SITE = "https://ytmp3s.sc";
 const GL_API = "https://gamma.gammacloud.net/api/v1";
-const GL_WORKER = "https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/";
+const GL_WORKER = "https://floral-haze-c337.holy-breeze-fec5.workers.dev/";
 
 // A converter's answer decides what the app downloads, so only https links on the converter's own host are followed
 export function trustedConverterUrl(raw: string, isAllowedHost: (host: string) => boolean, base?: string) {
@@ -64,6 +64,8 @@ export async function convertWithConvert1s(videoId: string, format: string, qual
         "ytmp3.gg Convert",
       );
       status = res?.status ?? status;
+      // Refused for copyright: asking again gives the same answer
+      if (status === 451) break;
       let data = res?.data;
       if (typeof data === "string") {
         if (data.trim().startsWith("<")) continue;
@@ -95,22 +97,31 @@ export async function convertWithConvert1s(videoId: string, format: string, qual
 
 // The page carries a short-lived token. The site changes domains often and its API only accepts the current one, so that is read from the page too
 export function parseYtmp3Page(html: string) {
-  const token = /\btoken\s*=\s*['"]([\w-]+,\d+)['"]/.exec(html)?.[1];
-  if (!token) return null;
+  const found = /\btoken\s*=\s*\{\s*"signature"\s*:\s*"([\w-]+)"\s*,\s*"expires"\s*:\s*"?(\d+)/.exec(html);
+  if (!found) return null;
+  const token = `${found[1]},${found[2]}`;
   const site = /<link rel="canonical" href="(https:\/\/[a-z0-9.-]+)\/?"/i.exec(html)?.[1] || GL_SITE;
   return { token, site };
 }
 
-// ytmp3.click via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
+// An old domain answers with a page that only links to the new one
+export function parseYtmp3Move(html: string) {
+  return /has moved/i.test(html) ? /<a href="(https:\/\/[a-z0-9.-]+)\/?"/i.exec(html)?.[1] || null : null;
+}
+
+// ytmp3s.sc via its gammacloud.net API; like the site, uses its workers.dev endpoint only when that fails. Returns the URL or null.
 export async function convertWithYtmp3(videoId: string, format: string, opts: ConvertOptions = {}) {
   const { isCancelled = () => false, onStatus = () => {} } = opts;
   let page: ReturnType<typeof parseYtmp3Page> = null;
   try {
-    const html = await scraperFetch(
-      { url: `${GL_SITE}/`, headers: { "User-Agent": CHROME_UA }, parseJson: false },
-      "ytmp3.click",
-    );
-    page = parseYtmp3Page(String(html || ""));
+    let next: string | null = GL_SITE;
+    for (let hop = 0; next && !page && hop < 3; hop++) {
+      const html = String(
+        (await scraperFetch({ url: `${next}/`, headers: { "User-Agent": CHROME_UA }, parseJson: false }, "ytmp3")) || "",
+      );
+      page = parseYtmp3Page(html);
+      next = parseYtmp3Move(html);
+    }
   } catch (_) {}
   if (!page || isCancelled()) return null;
 
@@ -160,8 +171,9 @@ export async function convertWithYtmp3(videoId: string, format: string, opts: Co
   if (isCancelled()) return null;
   try {
     const init = await get(
-      `${GL_WORKER}?m=i&t=${token}&v=${videoId}&f=${format}`,
+      `${GL_WORKER}?m=i&v=${videoId}&f=${format}`,
       "ytmp3 Worker",
+      { "X-Init-Token": token },
     );
     if (!init || init.error) return null;
     let downloadUrl = trustedConverterUrl(init.downloadURL, isWorkerHost, GL_WORKER);
@@ -184,7 +196,7 @@ export async function convertWithYtmp3(videoId: string, format: string, opts: Co
   }
 }
 
-// Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3.click
+// Resolves a `youtube_resolve:` playlist track: convert1s first, then ytmp3s.sc
 export async function resolveYouTubeDownload(videoId: string, format = "mp3", quality = "128", opts: ConvertOptions = {}) {
   const gg = await convertWithConvert1s(videoId, format, quality, opts);
   if (gg?.url) return gg.url;

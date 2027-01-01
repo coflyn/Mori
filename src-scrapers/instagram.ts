@@ -3,10 +3,10 @@ import {
   SAFARI_MOBILE_UA,
   getCookiesFromHeaders,
   serializeData,
-  decodeSnapSave,
 } from "@mori/utils";
 import { getCleanUrl } from "@mori/urlUtils";
 import { scraperFetch, createScraperResult } from "./httpHelper.js";
+import { requestSnapSave } from "./facebook.js";
 
 export let _igSource: string | null = null;
 // The CLI still selects servers through this; the app passes the source argument
@@ -50,7 +50,8 @@ function extractInstagramTitle(doc: Document, cleanUrl: string) {
           alt.toLowerCase() !== "instagram" &&
           alt.toLowerCase() !== "image" &&
           alt.toLowerCase() !== "video" &&
-          !alt.toLowerCase().includes("download")
+          !alt.toLowerCase().includes("download") &&
+          !alt.toLowerCase().includes("indown")
         ) {
           title = alt;
           break;
@@ -183,21 +184,15 @@ async function scrapeInstagramEmbedDirect(cleanUrl: string) {
 }
 
 type KToken = { exp: string; token: string; timestamp: number };
-const fastdlTokenCache: KToken = { exp: "", token: "", timestamp: 0 };
 const indownTokenCache: KToken = { exp: "", token: "", timestamp: 0 };
 
-async function getKToken(
-  host: string,
-  label: string,
-  cache: KToken,
-  checkExp: boolean,
-) {
+async function getKToken(host: string, label: string, cache: KToken) {
   const now = Date.now();
   const expSec = Number(cache.exp);
   if (
     cache.token &&
     now - cache.timestamp < 10 * 60 * 1000 &&
-    (!checkExp || !expSec || now / 1000 < expSec - 30)
+    (!expSec || now / 1000 < expSec - 30)
   ) {
     return cache;
   }
@@ -277,7 +272,7 @@ function decodeUrlToken(url: string) {
 }
 
 async function scrapeFallbackServers(cleanUrl: string) {
-  for (const server of [scrapeInstagramEmbedDirect, scrapeSnapSave]) {
+  for (const server of [scrapeSnapSave, scrapeInstagramEmbedDirect]) {
     const result = await server(cleanUrl);
     if (result) {
       return result;
@@ -288,101 +283,9 @@ async function scrapeFallbackServers(cleanUrl: string) {
 
 async function scrapeSnapSave(cleanUrl: string) {
   try {
-    const tokenData = await getKToken(
-      "fastdl.to",
-      "FastDL Token",
-      fastdlTokenCache,
-      false,
-    );
-    const res = await ajaxSearch("fastdl.to", "FastDL", cleanUrl, tokenData);
-
-    if (!res || !res.data) {
-      console.warn("[FastDL] res or res.data is empty:", res);
-      return null;
-    }
-
-    let htmlContent = "";
-    let rawData = res.data;
-    if (typeof rawData === "string") {
-      try {
-        const parsed = JSON.parse(rawData);
-        if (parsed && typeof parsed === "object") rawData = parsed;
-      } catch (_) {}
-    }
-
-    if (rawData && typeof rawData === "object" && rawData.data) {
-      htmlContent = rawData.data;
-    } else if (typeof rawData === "string") {
-      htmlContent = rawData;
-    }
-
-    const extractFromScriptStr = (str: unknown) => {
-      if (typeof str !== "string") return "";
-      let matched = "";
-      const idxDouble = str.indexOf('innerHTML = "');
-      if (idxDouble !== -1) {
-        const start = idxDouble + 'innerHTML = "'.length;
-        const lastQuote = str.lastIndexOf('"');
-        if (lastQuote > start) {
-          const rawString = str.slice(start, lastQuote);
-          try {
-            matched = (0, eval)('"' + rawString + '"');
-          } catch (_) {
-            matched = rawString;
-          }
-        }
-      }
-      if (!matched) {
-        const idxSingle = str.indexOf("innerHTML = '");
-        if (idxSingle !== -1) {
-          const start = idxSingle + "innerHTML = '".length;
-          const lastQuote = str.lastIndexOf("'");
-          if (lastQuote > start) {
-            const rawString = str.slice(start, lastQuote);
-            try {
-              matched = (0, eval)("'" + rawString + "'");
-            } catch (_) {
-              matched = rawString;
-            }
-          }
-        }
-      }
-      if (!matched) {
-        const boxIdx = str.indexOf("<ul class=");
-        if (boxIdx !== -1) {
-          const endBox = str.lastIndexOf("</ul>");
-          if (endBox > boxIdx) {
-            matched = str.slice(boxIdx, endBox + 5);
-          }
-        }
-      }
-      return matched;
-    };
-
-    if (typeof rawData === "string" && rawData.trim().startsWith("<")) {
-      htmlContent = rawData;
-    } else if (typeof rawData === "string") {
-      try {
-        if (typeof decodeSnapSave === "function") {
-          const decoded = decodeSnapSave(rawData);
-          if (decoded && decoded !== rawData) {
-            htmlContent = extractFromScriptStr(decoded) || decoded;
-          }
-        }
-        if (!htmlContent) {
-          const codeToRun = rawData.replace(
-            /\beval\s*\(\s*function/g,
-            "(function",
-          );
-          const unpackedScript = (0, eval)(codeToRun);
-          htmlContent =
-            extractFromScriptStr(unpackedScript) || extractFromScriptStr(rawData);
-        }
-      } catch (evalErr) {
-        console.warn("[SnapSave] Unpack JS failed:", evalErr);
-        htmlContent = extractFromScriptStr(rawData);
-      }
-    }
+    const { html } = await requestSnapSave(cleanUrl);
+    // The reply is a script that fills the page through innerHTML
+    const htmlContent = (/innerHTML = "((?:[^"\\]|\\.)*)"/.exec(html)?.[1] || "").replace(/\\(.)/g, "$1");
 
     if (htmlContent) {
       const parser = new DOMParser();
@@ -420,8 +323,6 @@ async function scrapeSnapSave(cleanUrl: string) {
           !href ||
           !href.startsWith("http") ||
           href.includes("snapsave.app") ||
-          href.includes("fastdl.to") ||
-          href.includes("indown.net") ||
           href.includes("play.google.com") ||
           href.includes("facebook.com")
         )
@@ -429,10 +330,8 @@ async function scrapeSnapSave(cleanUrl: string) {
         const key = href;
         if (downloadsMap.has(key)) return;
 
-        const isImage = getIsImageFromUrlOrText(
-          href,
-          (titleAttr || "") + " " + (textContent || ""),
-        );
+        // SnapSave titles every button "Download Photo"; only the text tells a video apart
+        const isImage = getIsImageFromUrlOrText(href, textContent.trim() || titleAttr);
 
         let itemThumb = thumb;
         if (!itemThumb && href.includes("rapidcdn.app")) {
@@ -476,9 +375,7 @@ async function scrapeSnapSave(cleanUrl: string) {
           if (
             !val ||
             !val.startsWith("http") ||
-            val.includes("snapsave.app") ||
-            val.includes("fastdl.to") ||
-            val.includes("indown.net")
+            val.includes("snapsave.app")
           )
             return;
           const key = val;
@@ -576,7 +473,7 @@ async function scrapeInstagramProxy(proxyUrl: string, igUrl: string) {
   return null;
 }
 
-export async function scrapeInstagram(url: string, source?: string | null) {
+export async function scrapeInstagram(url: string, source?: string | null, isFallback = false): Promise<any> {
   const src = source === undefined ? _igSource : source;
   _igSource = null;
   let currentStatus = null;
@@ -599,7 +496,7 @@ export async function scrapeInstagram(url: string, source?: string | null) {
     if (src === "savevid") {
       const fallbackResult = await scrapeFallbackServers(cleanUrl);
       if (fallbackResult) return fallbackResult;
-      return await scrapeInstagram(cleanUrl, "indown");
+      return await scrapeInstagram(cleanUrl, "indown", true);
     }
 
     if (src === "indown") {
@@ -608,7 +505,6 @@ export async function scrapeInstagram(url: string, source?: string | null) {
           "indown.net",
           "InDown Token",
           indownTokenCache,
-          true,
         );
         const res = await ajaxSearch("indown.net", "Indown Net", cleanUrl, tokenData);
 
@@ -771,7 +667,7 @@ export async function scrapeInstagram(url: string, source?: string | null) {
         console.warn("[Indown.Net] Request failed:", err);
       }
 
-      const fallbackResult = await scrapeFallbackServers(cleanUrl);
+      const fallbackResult = isFallback ? null : await scrapeFallbackServers(cleanUrl);
       if (fallbackResult) return fallbackResult;
 
       throw new Error(

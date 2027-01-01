@@ -413,7 +413,7 @@
   "server-2": "サーバー 2 (バックアップ)",
   "server-ask": "毎回確認",
   "server-desc-instagram":
-    "サーバー 1: InDown (マルチ画質 MP4 / 写真)\nサーバー 2: FastDL (高速 MP4 / ストーリー / リール)",
+    "サーバー 1: InDown (マルチ画質 MP4 / 写真)\nサーバー 2: SnapSave (高速 MP4 / ストーリー / リール)",
   "server-desc-spotify":
     "サーバー 1: SpotiDown (プレイリスト＆単曲)\nサーバー 2: SoundLoaders (プレイリスト＆単曲)",
   "server-desc-tiktok":
@@ -421,7 +421,7 @@
   "server-desc-twitter":
     "サーバー 1: TVD (フルHD 1080p・720p・マルチ解像度)\nサーバー 2: SaveTWT (HD MP4・マルチ解像度)",
   "server-desc-youtube":
-    "サーバー 1: YTMP3.gg (マルチ解像度 1080p - 360p + MP3)\nサーバー 2: YTMP3.click (高速＆安定 MP4 / MP3)",
+    "サーバー 1: YTMP3.gg (マルチ解像度 1080p - 360p + MP3)\nサーバー 2: YTMP3s.sc (高速＆安定 MP4 / MP3)",
   "settings-desc": "アプリの設定",
   "shape-bubbles": "泡",
   "shape-fireflies": "ホタル",

@@ -98,12 +98,25 @@ import {
 
 // The ytmp3 page names the token and the domain its API accepts right now
 {
-  const { parseYtmp3Page } = globalThis.__MoriCoreScrapers;
-  const script = "<script>var token='_-6Wer,1798074170';</script>";
+  const { parseYtmp3Page, parseYtmp3Move } = globalThis.__MoriCoreScrapers;
+  const script = '<script>var token={"signature":"_-6Wer","expires":1798074170};</script>';
   const canonical = '<link rel="canonical" href="https://ytmp3.next/">';
   assert.deepEqual(parseYtmp3Page(canonical + script), { token: "_-6Wer,1798074170", site: "https://ytmp3.next" });
-  assert.equal(parseYtmp3Page(script).site, "https://ytmp3.click");
+  assert.equal(parseYtmp3Page(script).site, "https://ytmp3s.sc");
   assert.equal(parseYtmp3Page(canonical), null);
+  assert.equal(parseYtmp3Move('<title>YTMP3 has moved</title>Go to <a href="https://ytmp3.next/">ytmp3.next</a>'), "https://ytmp3.next");
+  assert.equal(parseYtmp3Move(canonical + script), null);
+}
+
+// A Facebook page lists other videos too; only the files of the linked one count
+{
+  const { parseFacebookPage } = globalThis.__MoriCoreScrapers;
+  const video = (id) => `"id":"${id}","browser_native_sd_url":"https:\\/\\/v.test\\/${id}-sd.mp4","browser_native_hd_url":"https:\\/\\/v.test\\/${id}-hd.mp4"`;
+  const html = `<meta property="og:title" content="65K views &#xb7; 1K reactions | My clip | Page" />${video(11)}${video(22)}`;
+  const page = parseFacebookPage(html, "https://www.facebook.com/reel/22");
+  assert.deepEqual(page.links, { sd: "https://v.test/22-sd.mp4", hd: "https://v.test/22-hd.mp4" });
+  assert.equal(page.title, "My clip");
+  assert.deepEqual(parseFacebookPage(html, "https://www.facebook.com/reel/33").links, {});
 }
 
 // A RedNote short link that lands on the login page still leads to the post, not to an id from an asset name
@@ -147,6 +160,20 @@ import {
   }
 }
 
+// Instagram Server 2: SnapSave titles every button "Download Photo", so the button text decides the type
+{
+  const realFetch = globalThis.fetch;
+  const item = (n, text) => `<div class="download-items"><a href="https://d.rapidcdn.app/v2?token=${n}" title="Download Photo"><span>${text}</span></a></div>`;
+  const script = `x.innerHTML = ${JSON.stringify(item(1, "Download Photo") + item(2, "Download video"))}; y("z");`;
+  globalThis.fetch = async (url) => new Response(String(url).includes("action.php") ? script : "");
+  try {
+    const res = await globalThis.__MoriCoreScrapers.scrapeInstagram("https://www.instagram.com/p/abc/", "savevid");
+    assert.deepEqual(res.result.downloads.map((d) => d.type), ["PHOTO", "MP4"]);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+}
+
 // SpotiDown: a token before every POST, the track's own fields, and a new session once the old one expired
 {
   const { resolveUrl: resolve, scrapeTikTok } = globalThis.__MoriCoreScrapers;
@@ -175,14 +202,16 @@ import {
     assert.equal(await resolve(link("")), "https://rapid.spotidown.app/v2?token=abc");
     assert.deepEqual(calls, ["/action/token", "/action", "/action/track/token", "/action/track"]);
 
-    // A browser check stops at once instead of retrying
+    // A browser check is not retried: the track goes to SoundLoaders, and the reason is kept when that fails too
     calls.length = 0;
     globalThis.fetch = async (url) => {
-      calls.push(new URL(url).pathname);
+      calls.push(new URL(url).hostname);
       return new Response(JSON.stringify({ error: true, turnstile: "key", message: "Verification failed." }), { status: 403 });
     };
-    await assert.rejects(resolve(link("p2")), /browser check/);
-    assert.equal(calls.length, 1);
+    const blocked = link("p2").replace("dHdv=", btoa(JSON.stringify({ tid: "abc1" })));
+    await assert.rejects(resolve(blocked), /browser check/);
+    assert.equal(calls.filter((h) => h === "spotidown.app").length, 1);
+    assert.ok(calls.includes("spotimate.app"));
 
     // YouTube Server 2 lists its formats without converting, and falls back to Server 1's converter when its own fails
     calls.length = 0;
@@ -194,7 +223,7 @@ import {
     assert.deepEqual(yt.result.downloads.map((d) => d.type), ["MP4", "MP3"]);
     assert.deepEqual(calls, ["www.youtube.com"]);
     await assert.rejects(resolve(yt.result.downloads[0].url), /Failed to convert/);
-    assert.deepEqual([...new Set(calls)], ["www.youtube.com", "ytmp3.click", "hub.convert1s.com"]);
+    assert.deepEqual([...new Set(calls)], ["www.youtube.com", "ytmp3s.sc", "hub.convert1s.com"]);
 
     // TikTokIO leaves the host out of its download links
     globalThis.fetch = async () =>

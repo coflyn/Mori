@@ -5,6 +5,7 @@ import { createMultipartBody, tryParseJson } from "./text.js";
 import { convertWithConvert1s, convertWithYtmp3, resolveYouTubeDownload, type ConvertOptions } from "./youtubeConvert.js";
 import { resolveSnapSaveRender } from "./facebook.js";
 import { formFields, spotidownPost } from "./spotidown.js";
+import { scrapeSpotify } from "./spotify.js";
 
 export interface ResolveOptions {
   isCancelled?: () => boolean;
@@ -104,6 +105,15 @@ async function resolveAppleMusic(payload: string, ctx: Ctx) {
   throw lastErr || new Error("Could not resolve Apple Music download link");
 }
 
+// SpotiDown names each track's Spotify id in its data, so SoundLoaders can look the track up
+async function resolveOnSoundloaders(data: string) {
+  const id = tryParseJson(atob(data))?.tid;
+  if (!/^\w+$/.test(id || "")) return "";
+  const res = await scrapeSpotify(`https://open.spotify.com/track/${id}`, "soundloaders", true);
+  const link = res.result?.downloads?.find((d: { type: string }) => d.type === "MP3")?.url;
+  return link?.startsWith("http") ? link : "";
+}
+
 async function resolveSpotidown(raw: string, ctx: Ctx) {
   const parts = raw.split("|||");
   let dataVal = parts[0] || "";
@@ -139,10 +149,13 @@ async function resolveSpotidown(raw: string, ctx: Ctx) {
       const link = firstLink(html, spotidownKeep);
       if (link) return link;
     } catch (err: any) {
-      if (err.blocked) throw err;
       lastErr = err;
+      if (err.blocked) break;
     }
   }
+  if (ctx.isCancelled()) return null;
+  const backup = await resolveOnSoundloaders(dataVal).catch(() => "");
+  if (backup) return backup;
   throw lastErr || new Error("Could not resolve SpotiDown download link");
 }
 

@@ -61,10 +61,11 @@ export async function scrapeYouTube(url: string, source?: string | null) {
       for (const q of ["720p", "360p"]) {
         const r = await convertWithConvert1s(videoId!, "mp4", q);
         if (r?.status) currentStatus = r.status;
+        if (currentStatus === 451) break;
         if (r?.url) downloads.push({ type: `MP4 ${r.quality || q}`, url: r.url });
         await new Promise((res) => setTimeout(res, 300));
       }
-      const mp3 = await convertWithConvert1s(videoId!, "mp3", "");
+      const mp3 = currentStatus === 451 ? null : await convertWithConvert1s(videoId!, "mp3", "");
       if (mp3?.status) currentStatus = mp3.status;
       if (mp3?.url) downloads.push({ type: "MP3", url: mp3.url });
 
@@ -76,7 +77,7 @@ export async function scrapeYouTube(url: string, source?: string | null) {
         });
       }
 
-      console.warn("[ytmp3.gg] Failed, falling back to ytmp3.click...");
+      console.warn("[ytmp3.gg] Failed, falling back to ytmp3s.sc...");
       return await scrapeYouTube(url, "mobi");
     }
 

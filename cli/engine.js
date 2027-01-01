@@ -1228,7 +1228,7 @@ const MORI_SOURCES = {
     scrape: "scrapeInstagram",
     servers: [
       { source: "indown", label: "InDown" },
-      { source: "savevid", label: "SaveVid" },
+      { source: "savevid", label: "SnapSave" },
     ],
   },
   youtube: {
@@ -1236,7 +1236,7 @@ const MORI_SOURCES = {
     scrape: "scrapeYouTube",
     servers: [
       { source: "gg", label: "ytmp3.gg" },
-      { source: "mobi", label: "ytmp3.click" },
+      { source: "mobi", label: "ytmp3s.sc" },
     ],
   },
   twitter: {
